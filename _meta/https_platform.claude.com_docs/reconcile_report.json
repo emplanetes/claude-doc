@@ -1,11 +1,11 @@
 {
   "site": "platform.claude.com",
-  "generated_at": "2026-11-18T18:08:27+00:00",
+  "generated_at": "2026-12-15T19:09:19+00:00",
   "counts": {
-    "llms": 923,
-    "sitemap": 923,
-    "merged": 923,
-    "both": 923,
+    "llms": 1155,
+    "sitemap": 1155,
+    "merged": 1155,
+    "both": 1155,
     "only_in_llms": 0,
     "only_in_sitemap": 0
   },

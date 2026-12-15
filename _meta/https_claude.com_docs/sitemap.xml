@@ -3,607 +3,607 @@
     
   <url>
     <loc>https://claude.com/docs/build/overview</loc>
-    <lastmod>2026-09-25T18:00:07.665Z</lastmod>
+    <lastmod>2026-12-14T23:13:56.136Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/artifacts</loc>
+    <lastmod>2026-12-12T04:54:19.735Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/connectors-and-skills</loc>
+    <lastmod>2026-12-12T04:54:19.735Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/core-concepts</loc>
+    <lastmod>2026-12-10T22:53:21.995Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/find-your-claude-science</loc>
+    <lastmod>2026-12-09T21:45:43.792Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/get-started</loc>
+    <lastmod>2026-12-14T23:50:24.160Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/overview</loc>
+    <lastmod>2026-12-11T17:22:19.476Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/tools-and-environments</loc>
+    <lastmod>2026-12-14T23:50:24.160Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/troubleshooting</loc>
+    <lastmod>2026-12-14T23:50:24.160Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/whats-different-in-claude</loc>
+    <lastmod>2026-12-10T22:53:21.995Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/work-with-your-team</loc>
+    <lastmod>2026-12-11T17:22:19.476Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science-in-claude/your-own-compute</loc>
+    <lastmod>2026-12-14T23:58:51.118Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/admin-controls</loc>
-    <lastmod>2026-11-12T17:46:27.776Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/artifacts</loc>
-    <lastmod>2026-09-29T07:02:46.832Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/auto-mode</loc>
-    <lastmod>2026-11-15T18:39:54.331Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/changelog</loc>
-    <lastmod>2026-11-05T19:36:26.933Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/cloud-storage</loc>
-    <lastmod>2026-09-17T15:04:29.881Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/command-line-settings</loc>
-    <lastmod>2026-11-12T17:46:27.769Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/comments</loc>
-    <lastmod>2026-09-29T14:30:25.555Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/compute-providers</loc>
-    <lastmod>2026-10-13T22:37:31.781Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/configuration-file-reference</loc>
-    <lastmod>2026-11-12T17:46:27.520Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/connectors-and-skills</loc>
-    <lastmod>2026-11-12T17:46:27.522Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/core-concepts</loc>
-    <lastmod>2026-11-15T18:39:54.331Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/corporate-networks</loc>
-    <lastmod>2026-11-12T17:46:27.527Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/custom-connectors</loc>
-    <lastmod>2026-09-17T15:04:29.880Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/enable-claude-science</loc>
-    <lastmod>2026-11-12T17:46:27.522Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery</loc>
-    <lastmod>2026-10-16T16:02:20.298Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/bio-drift</loc>
-    <lastmod>2026-10-16T16:02:20.302Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/chem-titration</loc>
-    <lastmod>2026-10-16T16:02:20.295Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/clin-km</loc>
-    <lastmod>2026-10-16T16:02:20.303Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/cs-pagerank-tiny</loc>
-    <lastmod>2026-10-16T16:02:20.304Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/eng-beam</loc>
-    <lastmod>2026-10-16T16:02:20.297Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/mat-xrd</loc>
-    <lastmod>2026-10-16T16:02:20.303Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/math-ulam</loc>
-    <lastmod>2026-10-16T16:02:20.297Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/phys-doubleslit</loc>
-    <lastmod>2026-10-16T16:02:20.294Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/example-gallery/soc-schelling-small</loc>
-    <lastmod>2026-10-16T16:02:20.294Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/get-started</loc>
-    <lastmod>2026-11-10T21:29:28.210Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/glossary</loc>
-    <lastmod>2026-11-15T18:39:54.331Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/how-claude-science-works-with-your-data</loc>
-    <lastmod>2026-11-12T17:46:27.515Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/legal-and-compliance</loc>
-    <lastmod>2026-06-30T17:06:24.247Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/claude-science/literature-access</loc>
-    <lastmod>2026-11-12T17:46:27.510Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/mac-app-window</loc>
-    <lastmod>2026-10-15T20:17:07.754Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/manage-on-devices</loc>
-    <lastmod>2026-11-13T16:12:23.085Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science/migration-faq</loc>
+    <lastmod>2026-12-14T23:58:51.118Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/claude-science/migration-faq-admins</loc>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/monitor-usage</loc>
-    <lastmod>2026-11-13T16:12:23.085Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/multiple-computers</loc>
-    <lastmod>2026-10-07T04:51:41.844Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/network-requirements</loc>
-    <lastmod>2026-11-12T17:46:27.521Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/overview</loc>
-    <lastmod>2026-11-15T18:39:54.331Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/remote-compute-clusters</loc>
-    <lastmod>2026-09-29T07:02:46.794Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/run-on-remote-linux-server</loc>
-    <lastmod>2026-11-12T17:46:27.523Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/safeguards</loc>
-    <lastmod>2026-10-07T04:51:41.835Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/the-reviewer</loc>
-    <lastmod>2026-10-30T18:06:52.695Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/tools-and-environments</loc>
-    <lastmod>2026-10-27T22:01:01.853Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/troubleshooting</loc>
-    <lastmod>2026-11-10T17:26:51.436Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-science/update-claude-science</loc>
-    <lastmod>2026-10-30T21:32:48.630Z</lastmod>
+    <lastmod>2026-12-10T19:47:21.018Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/add-connections</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-14T18:17:24.347Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/attach-to-scope</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-14T18:06:27.670Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/attribute-costs</loc>
-    <lastmod>2026-11-12T18:57:58.727Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/audit</loc>
-    <lastmod>2026-11-11T21:27:09.809Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/configure-github</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-07T23:08:24.365Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/configure-gitlab</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/amplitude</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/asana</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/atlassian</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/bigquery</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/custom</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-10T19:13:12.934Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/datadog</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/gitlab</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/gong</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/google</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/hubspot</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/linear</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/notion</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/overview</loc>
-    <lastmod>2026-11-12T17:46:26.210Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/pagerduty</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/salesforce</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/sentry</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/snowflake</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/stripe</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/connections/vercel</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/customize</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-08T16:33:02.338Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/authorization-server</loc>
-    <lastmod>2026-11-12T17:46:26.222Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/aws</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/connect-a-gateway</loc>
-    <lastmod>2026-11-12T17:46:26.224Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/gcp</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/limits</loc>
-    <lastmod>2026-11-18T01:08:34.483Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/overview</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/token-reference</loc>
-    <lastmod>2026-11-17T06:43:17.609Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting</loc>
-    <lastmod>2026-11-13T16:12:23.085Z</lastmod>
+    <lastmod>2026-12-11T19:32:38.134Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/for-slack-admins</loc>
-    <lastmod>2026-10-09T19:07:20.916Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/healthcare</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/migrate-from-earlier</loc>
-    <lastmod>2026-11-12T17:46:26.206Z</lastmod>
+    <lastmod>2026-12-15T17:39:41.349Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/network-requirements</loc>
-    <lastmod>2026-11-12T17:46:26.211Z</lastmod>
+    <lastmod>2026-12-10T21:21:40.239Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/restrict-access</loc>
-    <lastmod>2026-11-12T17:46:26.236Z</lastmod>
+    <lastmod>2026-12-09T05:22:43.995Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/set-spend-limit</loc>
-    <lastmod>2026-11-12T17:46:26.203Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/setup-oncall</loc>
-    <lastmod>2026-10-05T22:07:34.402Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/setup-overview</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-15T17:39:41.349Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/skills-repo</loc>
-    <lastmod>2026-11-12T17:46:26.200Z</lastmod>
+    <lastmod>2026-12-10T19:13:12.934Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/troubleshooting</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/admins/workspaces</loc>
-    <lastmod>2026-11-12T17:46:26.207Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/agent-identity</loc>
-    <lastmod>2026-11-12T17:46:26.206Z</lastmod>
+    <lastmod>2026-12-14T19:21:41.787Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/data-lifecycle</loc>
-    <lastmod>2026-11-12T17:46:26.219Z</lastmod>
+    <lastmod>2026-12-09T05:22:43.995Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/for-claude-code-users</loc>
-    <lastmod>2026-11-12T17:46:26.202Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/glossary</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-04T17:02:01.465Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/how-it-works</loc>
-    <lastmod>2026-11-12T17:46:26.222Z</lastmod>
+    <lastmod>2026-12-15T17:39:41.349Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/personal-connectors</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-11T00:01:46.356Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/security-and-data</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-08T16:33:02.338Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/concepts/settings-map</loc>
-    <lastmod>2026-11-18T17:46:05.087Z</lastmod>
+    <lastmod>2026-12-09T05:22:43.995Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/overview</loc>
-    <lastmod>2026-11-04T19:55:52.006Z</lastmod>
+    <lastmod>2026-12-15T17:39:41.349Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/commands</loc>
-    <lastmod>2026-11-12T17:46:26.225Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/getting-started</loc>
-    <lastmod>2026-11-12T17:46:26.205Z</lastmod>
+    <lastmod>2026-12-15T17:39:41.349Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/good-habits</loc>
-    <lastmod>2026-11-12T17:46:26.225Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/group-dms</loc>
-    <lastmod>2026-11-12T17:46:26.212Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/memory</loc>
-    <lastmod>2026-11-12T17:46:26.201Z</lastmod>
+    <lastmod>2026-12-08T16:33:02.338Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/models</loc>
-    <lastmod>2026-10-30T18:06:52.701Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/proactivity</loc>
-    <lastmod>2026-11-04T01:11:51.187Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/prompt-library</loc>
-    <lastmod>2026-11-12T17:46:26.204Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/troubleshooting</loc>
-    <lastmod>2026-11-04T19:55:52.005Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases</loc>
-    <lastmod>2026-11-12T17:46:26.203Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/answer-data-questions</loc>
-    <lastmod>2026-11-12T17:46:25.667Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/catch-up</loc>
-    <lastmod>2026-06-23T17:24:38.940Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/create-artifacts</loc>
-    <lastmod>2026-11-12T17:46:25.668Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/find-answers</loc>
-    <lastmod>2026-11-12T17:46:25.666Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/fix-bugs</loc>
-    <lastmod>2026-11-12T17:46:25.675Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/marketing-team</loc>
-    <lastmod>2026-11-12T17:46:25.669Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/pull-deal-state</loc>
-    <lastmod>2026-11-12T17:46:25.670Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/review-documents</loc>
-    <lastmod>2026-11-12T17:46:25.667Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/track-projects</loc>
-    <lastmod>2026-11-12T17:46:25.670Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/triage-requests</loc>
-    <lastmod>2026-11-12T17:46:25.668Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/watch-monitors</loc>
-    <lastmod>2026-11-12T17:46:25.664Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/work-with-github</loc>
-    <lastmod>2026-11-12T17:46:25.666Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/use-cases/your-own-channel</loc>
-    <lastmod>2026-10-02T19:35:30.095Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/claude-tag/users/when-claude-responds</loc>
-    <lastmod>2026-11-12T17:46:25.677Z</lastmod>
+    <lastmod>2026-12-04T16:40:17.630Z</lastmod>
   </url>
 
   <url>
@@ -613,32 +613,42 @@
 
   <url>
     <loc>https://claude.com/docs/connectors/building/authentication</loc>
-    <lastmod>2026-11-12T17:46:25.679Z</lastmod>
+    <lastmod>2026-12-10T21:21:40.239Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/directory-vs-custom</loc>
-    <lastmod>2026-11-16T19:21:07.337Z</lastmod>
+    <lastmod>2026-11-24T17:01:01.208Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/connectors/building/elicitation</loc>
+    <lastmod>2026-12-14T14:34:28.194Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/enterprise-managed-auth</loc>
-    <lastmod>2026-11-18T02:56:09.804Z</lastmod>
+    <lastmod>2026-12-12T00:10:43.030Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/connectors/building/files</loc>
+    <lastmod>2026-12-02T15:23:12.283Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building</loc>
-    <lastmod>2026-11-13T22:21:04.457Z</lastmod>
+    <lastmod>2026-12-15T18:35:56.992Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/lazy-authentication</loc>
-    <lastmod>2026-11-05T03:05:15.154Z</lastmod>
+    <lastmod>2026-11-20T15:08:39.316Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/managing-your-listing</loc>
-    <lastmod>2026-11-12T17:46:25.672Z</lastmod>
+    <lastmod>2026-12-02T15:23:12.283Z</lastmod>
   </url>
 
   <url>
@@ -648,47 +658,47 @@
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/app-tools</loc>
-    <lastmod>2026-11-12T17:46:25.674Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/design-guidelines</loc>
-    <lastmod>2026-11-16T19:22:54.362Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/display-modes</loc>
-    <lastmod>2026-11-12T17:46:25.669Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/download-files</loc>
-    <lastmod>2026-11-10T17:02:18.428Z</lastmod>
+    <lastmod>2026-11-24T17:01:01.208Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/embedded-sites</loc>
-    <lastmod>2026-11-16T19:22:54.362Z</lastmod>
+    <lastmod>2026-11-24T17:03:33.941Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/entry-points</loc>
-    <lastmod>2026-11-16T19:22:00.482Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/external-links</loc>
-    <lastmod>2026-11-12T17:46:25.671Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/getting-started</loc>
-    <lastmod>2026-11-16T19:22:54.362Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/instance-supersession</loc>
-    <lastmod>2026-09-25T18:00:05.032Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
@@ -708,12 +718,12 @@
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcp-apps/troubleshooting</loc>
-    <lastmod>2026-11-16T19:19:18.657Z</lastmod>
+    <lastmod>2026-11-20T15:08:39.316Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/mcpb</loc>
-    <lastmod>2026-11-12T17:46:25.662Z</lastmod>
+    <lastmod>2026-12-01T16:41:44.255Z</lastmod>
   </url>
 
   <url>
@@ -723,112 +733,132 @@
 
   <url>
     <loc>https://claude.com/docs/connectors/building/review-criteria</loc>
-    <lastmod>2026-11-13T22:21:04.457Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/connectors/building/skills</loc>
+    <lastmod>2026-12-15T18:35:56.992Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/submission</loc>
-    <lastmod>2026-11-13T22:21:04.457Z</lastmod>
+    <lastmod>2026-11-24T16:50:06.802Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/testing</loc>
-    <lastmod>2026-11-16T19:21:07.337Z</lastmod>
+    <lastmod>2026-12-15T18:35:56.992Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/troubleshooting</loc>
-    <lastmod>2026-10-31T00:56:56.475Z</lastmod>
+    <lastmod>2026-11-20T15:08:39.316Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/building/what-to-build</loc>
-    <lastmod>2026-09-25T18:00:05.024Z</lastmod>
+    <lastmod>2026-12-01T18:51:04.871Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/custom/add-unlisted</loc>
-    <lastmod>2026-11-16T19:04:53.582Z</lastmod>
+    <lastmod>2026-12-12T00:10:43.030Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/connectors/custom/desktop-extensions-admin</loc>
+    <lastmod>2026-12-11T17:01:26.625Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/directory</loc>
-    <lastmod>2026-09-25T18:00:05.020Z</lastmod>
+    <lastmod>2026-12-09T00:17:03.486Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/getting-started</loc>
-    <lastmod>2026-09-25T18:00:05.018Z</lastmod>
+    <lastmod>2026-12-08T22:08:52.234Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/github</loc>
-    <lastmod>2026-11-12T17:46:25.662Z</lastmod>
+    <lastmod>2026-11-20T15:08:39.316Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/google/calendar</loc>
-    <lastmod>2026-10-30T18:06:52.693Z</lastmod>
+    <lastmod>2026-12-11T16:55:35.152Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/google/drive</loc>
-    <lastmod>2026-11-12T17:46:25.659Z</lastmod>
+    <lastmod>2026-12-11T16:55:35.152Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/google/gmail</loc>
-    <lastmod>2026-10-30T18:06:52.691Z</lastmod>
+    <lastmod>2026-12-11T16:55:35.152Z</lastmod>
   </url>
 
   <url>
-    <loc>https://claude.com/docs/connectors/mcp-tunnels/oauth</loc>
-    <lastmod>2026-11-12T17:46:25.658Z</lastmod>
+    <loc>https://claude.com/docs/connectors/interactive</loc>
+    <lastmod>2026-12-11T16:39:17.779Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/mcp-tunnels/overview</loc>
-    <lastmod>2026-11-12T17:46:25.225Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/connectors/mcp-tunnels/setup</loc>
-    <lastmod>2026-10-20T17:01:08.316Z</lastmod>
-  </url>
-
-  <url>
-    <loc>https://claude.com/docs/connectors/mcp-tunnels/troubleshooting</loc>
-    <lastmod>2026-10-30T22:59:09.330Z</lastmod>
+    <lastmod>2026-12-12T00:10:43.030Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/microsoft/365</loc>
-    <lastmod>2026-11-12T17:46:25.226Z</lastmod>
+    <lastmod>2026-12-11T16:53:06.515Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/connectors/microsoft/365-setup</loc>
+    <lastmod>2026-12-11T16:43:52.100Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/slack</loc>
-    <lastmod>2026-10-02T06:33:05.596Z</lastmod>
+    <lastmod>2026-11-24T16:14:33.315Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/connectors/verification</loc>
-    <lastmod>2026-11-16T19:21:07.337Z</lastmod>
+    <lastmod>2026-11-20T15:08:39.316Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/browser-setup</loc>
+    <lastmod>2026-12-08T23:21:46.530Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/built-in-browser</loc>
+    <lastmod>2026-12-10T22:24:53.361Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/changelog</loc>
-    <lastmod>2026-11-17T20:22:54.025Z</lastmod>
+    <lastmod>2026-12-11T21:33:26.868Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/get-started-legacy</loc>
+    <lastmod>2026-12-10T22:24:53.361Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/guide/dispatch</loc>
-    <lastmod>2026-11-12T17:46:25.224Z</lastmod>
+    <lastmod>2026-11-19T03:49:11.859Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/guide/network-access</loc>
-    <lastmod>2026-11-16T17:35:59.265Z</lastmod>
+    <lastmod>2026-12-02T15:28:59.507Z</lastmod>
   </url>
 
   <url>
@@ -838,47 +868,72 @@
 
   <url>
     <loc>https://claude.com/docs/cowork/guide/projects</loc>
-    <lastmod>2026-11-12T17:46:25.223Z</lastmod>
+    <lastmod>2026-12-11T21:33:26.868Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/guide/renamed-folders</loc>
-    <lastmod>2026-11-12T22:14:25.108Z</lastmod>
+    <lastmod>2026-11-19T03:49:11.859Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/guide/web-links</loc>
+    <lastmod>2026-12-01T21:14:32.259Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/hipaa-setup</loc>
-    <lastmod>2026-11-13T23:58:14.962Z</lastmod>
+    <lastmod>2026-12-14T20:11:15.133Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/monitoring</loc>
-    <lastmod>2026-11-13T21:38:19.952Z</lastmod>
+    <lastmod>2026-12-15T08:10:31.679Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/cowork/overview</loc>
-    <lastmod>2026-07-21T15:05:33.625Z</lastmod>
+    <lastmod>2026-12-10T23:21:00.114Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/safety</loc>
+    <lastmod>2026-12-10T23:21:00.114Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/scheduled-tasks</loc>
+    <lastmod>2026-12-10T23:21:00.114Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/surfaces</loc>
+    <lastmod>2026-12-10T22:24:53.361Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/cowork/team-enterprise-legacy</loc>
+    <lastmod>2026-12-10T22:24:53.361Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/directory/publish</loc>
-    <lastmod>2026-11-12T17:46:25.227Z</lastmod>
+    <lastmod>2026-11-20T20:38:50.606Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/directory/submission-status</loc>
-    <lastmod>2026-11-12T17:46:25.222Z</lastmod>
+    <lastmod>2026-11-20T20:38:50.606Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/extend/overview</loc>
-    <lastmod>2026-09-25T18:00:05.018Z</lastmod>
+    <lastmod>2026-12-04T16:13:03.398Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/account/overview</loc>
-    <lastmod>2026-11-06T19:29:58.529Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
@@ -888,42 +943,47 @@
 
   <url>
     <loc>https://claude.com/docs/government/account/sessions</loc>
-    <lastmod>2026-11-06T16:05:16.507Z</lastmod>
+    <lastmod>2026-11-24T19:56:14.113Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/account/usage</loc>
-    <lastmod>2026-11-06T16:05:16.510Z</lastmod>
+    <lastmod>2026-12-07T18:07:54.403Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/government/ask-claude</loc>
+    <lastmod>2026-12-14T20:37:13.828Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/changelog</loc>
-    <lastmod>2026-11-18T14:28:01.274Z</lastmod>
+    <lastmod>2026-12-11T16:47:40.779Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/config/overview</loc>
-    <lastmod>2026-11-18T00:24:15.647Z</lastmod>
+    <lastmod>2026-12-07T18:07:54.403Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/config/plugins-and-connectors</loc>
-    <lastmod>2026-11-06T19:39:25.567Z</lastmod>
+    <lastmod>2026-11-24T19:33:13.009Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/config/settings</loc>
-    <lastmod>2026-11-18T14:28:01.274Z</lastmod>
+    <lastmod>2026-12-10T17:42:18.740Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/connectors/microsoft-365</loc>
-    <lastmod>2026-11-12T17:46:25.221Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/connectors/overview</loc>
-    <lastmod>2026-11-13T00:38:46.408Z</lastmod>
+    <lastmod>2026-12-09T17:00:51.681Z</lastmod>
   </url>
 
   <url>
@@ -933,12 +993,12 @@
 
   <url>
     <loc>https://claude.com/docs/government/deploy-desktop/configure</loc>
-    <lastmod>2026-11-18T14:28:01.274Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/deploy-desktop/windows-checklist</loc>
-    <lastmod>2026-11-12T17:46:25.215Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
@@ -947,8 +1007,13 @@
   </url>
 
   <url>
+    <loc>https://claude.com/docs/government/desktop/design-and-slides</loc>
+    <lastmod>2026-12-10T17:42:18.740Z</lastmod>
+  </url>
+
+  <url>
     <loc>https://claude.com/docs/government/desktop/import</loc>
-    <lastmod>2026-11-17T20:50:28.214Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
@@ -958,22 +1023,22 @@
 
   <url>
     <loc>https://claude.com/docs/government/desktop/plugins</loc>
-    <lastmod>2026-11-06T19:34:21.622Z</lastmod>
+    <lastmod>2026-12-14T14:21:38.097Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/desktop/skills</loc>
-    <lastmod>2026-11-06T16:05:16.505Z</lastmod>
+    <lastmod>2026-12-08T18:12:40.626Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/desktop/video-walkthroughs</loc>
-    <lastmod>2026-11-10T20:04:29.696Z</lastmod>
+    <lastmod>2026-12-14T14:21:38.097Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/moving-from-web</loc>
-    <lastmod>2026-11-06T16:05:16.511Z</lastmod>
+    <lastmod>2026-12-08T20:19:49.718Z</lastmod>
   </url>
 
   <url>
@@ -988,7 +1053,7 @@
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/analytics-api</loc>
-    <lastmod>2026-11-12T22:40:35.718Z</lastmod>
+    <lastmod>2026-12-02T22:18:45.118Z</lastmod>
   </url>
 
   <url>
@@ -998,7 +1063,7 @@
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/compliance-api</loc>
-    <lastmod>2026-11-14T14:08:06.720Z</lastmod>
+    <lastmod>2026-12-07T18:07:54.403Z</lastmod>
   </url>
 
   <url>
@@ -1013,17 +1078,17 @@
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/provisioning</loc>
-    <lastmod>2026-11-06T19:39:25.568Z</lastmod>
+    <lastmod>2026-12-11T19:13:28.414Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/readiness</loc>
-    <lastmod>2026-11-12T17:46:25.211Z</lastmod>
+    <lastmod>2026-11-30T17:55:43.648Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/seat-tiers</loc>
-    <lastmod>2026-11-16T14:45:45.103Z</lastmod>
+    <lastmod>2026-12-11T19:13:28.414Z</lastmod>
   </url>
 
   <url>
@@ -1038,22 +1103,22 @@
 
   <url>
     <loc>https://claude.com/docs/government/org-admin/users</loc>
-    <lastmod>2026-11-16T14:45:45.103Z</lastmod>
+    <lastmod>2026-11-24T19:56:14.113Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/overview</loc>
-    <lastmod>2026-11-13T00:42:19.558Z</lastmod>
+    <lastmod>2026-12-02T19:04:05.529Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/security/security-and-data-handling</loc>
-    <lastmod>2026-11-17T19:31:55.052Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/admins</loc>
-    <lastmod>2026-11-06T16:05:16.503Z</lastmod>
+    <lastmod>2026-11-30T17:55:43.648Z</lastmod>
   </url>
 
   <url>
@@ -1068,12 +1133,12 @@
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/identity-and-access</loc>
-    <lastmod>2026-11-16T17:36:38.564Z</lastmod>
+    <lastmod>2026-12-03T01:24:49.654Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/organizations</loc>
-    <lastmod>2026-11-13T18:53:55.311Z</lastmod>
+    <lastmod>2026-12-08T20:19:49.718Z</lastmod>
   </url>
 
   <url>
@@ -1083,17 +1148,17 @@
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/readiness</loc>
-    <lastmod>2026-11-12T17:46:24.231Z</lastmod>
+    <lastmod>2026-11-30T17:55:43.648Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/seats</loc>
-    <lastmod>2026-11-05T19:27:34.474Z</lastmod>
+    <lastmod>2026-12-11T19:13:28.414Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/government/tenant-admin/setup-wizard</loc>
-    <lastmod>2026-11-13T18:53:55.311Z</lastmod>
+    <lastmod>2026-12-02T18:59:10.370Z</lastmod>
   </url>
 
   <url>
@@ -1103,37 +1168,42 @@
 
   <url>
     <loc>https://claude.com/docs/government/video-walkthroughs</loc>
-    <lastmod>2026-11-18T00:24:15.647Z</lastmod>
+    <lastmod>2026-12-09T17:00:51.681Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs</loc>
-    <lastmod>2026-09-25T18:00:04.955Z</lastmod>
+    <lastmod>2026-12-02T20:07:00.664Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/office-agents/admin-console</loc>
+    <lastmod>2026-12-14T19:34:55.549Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/connectors-and-skills</loc>
-    <lastmod>2026-10-29T21:21:43.135Z</lastmod>
+    <lastmod>2026-12-01T04:49:53.188Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/data-storage</loc>
-    <lastmod>2026-11-18T17:47:13.068Z</lastmod>
+    <lastmod>2026-12-14T19:34:55.549Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/dictation</loc>
-    <lastmod>2026-05-05T00:31:23.108Z</lastmod>
+    <lastmod>2026-12-14T04:25:27.067Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/enterprise-readiness</loc>
-    <lastmod>2026-08-25T00:03:40.893Z</lastmod>
+    <lastmod>2026-12-07T12:36:41.073Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/excel</loc>
-    <lastmod>2026-11-17T00:24:01.837Z</lastmod>
+    <lastmod>2026-12-10T23:22:52.916Z</lastmod>
   </url>
 
   <url>
@@ -1143,82 +1213,87 @@
 
   <url>
     <loc>https://claude.com/docs/office-agents/opentelemetry</loc>
-    <lastmod>2026-11-18T17:47:13.068Z</lastmod>
+    <lastmod>2026-12-10T23:22:52.916Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/outlook</loc>
-    <lastmod>2026-11-17T19:07:23.380Z</lastmod>
+    <lastmod>2026-12-14T21:13:35.125Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/overview</loc>
-    <lastmod>2026-08-25T00:03:40.892Z</lastmod>
+    <lastmod>2026-12-10T23:22:52.916Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/performance</loc>
-    <lastmod>2026-11-12T17:46:24.241Z</lastmod>
+    <lastmod>2026-12-01T04:49:53.188Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/powerpoint</loc>
-    <lastmod>2026-11-17T00:24:01.837Z</lastmod>
+    <lastmod>2026-12-10T23:22:52.916Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/office-agents/sensitivity-labels</loc>
+    <lastmod>2026-12-02T13:47:06.623Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/third-party-platforms</loc>
-    <lastmod>2026-11-18T17:47:13.068Z</lastmod>
+    <lastmod>2026-12-14T19:34:55.549Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/word</loc>
-    <lastmod>2026-11-17T00:24:01.837Z</lastmod>
+    <lastmod>2026-12-10T23:22:52.916Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/office-agents/work-across-apps</loc>
-    <lastmod>2026-10-31T01:01:21.372Z</lastmod>
+    <lastmod>2026-12-14T03:42:22.348Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/admin</loc>
-    <lastmod>2026-11-12T17:46:24.237Z</lastmod>
+    <lastmod>2026-12-08T22:09:10.504Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/build</loc>
-    <lastmod>2026-10-30T18:06:52.692Z</lastmod>
+    <lastmod>2026-12-08T06:26:48.041Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/create-with-claude</loc>
-    <lastmod>2026-09-25T18:00:03.240Z</lastmod>
+    <lastmod>2026-11-30T21:20:05.187Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/org-rollout</loc>
-    <lastmod>2026-11-12T17:46:24.227Z</lastmod>
+    <lastmod>2026-12-03T19:27:57.851Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/org-sync</loc>
-    <lastmod>2026-10-05T16:58:12.280Z</lastmod>
+    <lastmod>2026-12-08T21:39:46.784Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/overview</loc>
-    <lastmod>2026-11-12T17:46:24.232Z</lastmod>
+    <lastmod>2026-12-08T21:39:46.784Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/platform-support</loc>
-    <lastmod>2026-11-12T17:46:24.228Z</lastmod>
+    <lastmod>2026-12-08T06:26:48.041Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/pre-submission-checklist</loc>
-    <lastmod>2026-11-12T17:46:24.247Z</lastmod>
+    <lastmod>2026-12-11T00:36:31.691Z</lastmod>
   </url>
 
   <url>
@@ -1227,232 +1302,317 @@
   </url>
 
   <url>
+    <loc>https://claude.com/docs/plugins/scanning</loc>
+    <lastmod>2026-12-08T22:09:10.504Z</lastmod>
+  </url>
+
+  <url>
     <loc>https://claude.com/docs/plugins/share</loc>
-    <lastmod>2026-09-25T18:00:03.243Z</lastmod>
+    <lastmod>2026-12-07T19:58:30.795Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/plugins/submit</loc>
-    <lastmod>2026-09-26T00:02:06.771Z</lastmod>
+    <lastmod>2026-11-20T20:38:50.606Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/skills/how-to</loc>
-    <lastmod>2026-11-12T17:46:24.236Z</lastmod>
+    <lastmod>2026-12-08T21:40:01.737Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/skills/overview</loc>
-    <lastmod>2026-11-12T17:46:24.225Z</lastmod>
+    <lastmod>2026-12-08T21:40:01.737Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/admin-console</loc>
-    <lastmod>2026-11-18T02:52:39.737Z</lastmod>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-analytics</loc>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-api</loc>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code</loc>
+    <lastmod>2026-12-15T18:11:02.202Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-hooks</loc>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference</loc>
+    <lastmod>2026-12-15T18:11:02.202Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-data</loc>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-migration</loc>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/admin-console-sign-in</loc>
+    <lastmod>2026-12-15T16:52:27.533Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/bedrock</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/bootstrap</loc>
-    <lastmod>2026-11-18T02:52:39.737Z</lastmod>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/browser</loc>
-    <lastmod>2026-11-13T19:39:13.623Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/built-in-connectors</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/chat</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/claude-api</loc>
-    <lastmod>2026-11-12T17:10:55.539Z</lastmod>
+    <lastmod>2026-12-15T16:52:27.533Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/code</loc>
-    <lastmod>2026-11-18T02:52:21.983Z</lastmod>
+    <lastmod>2026-12-15T17:45:46.946Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/configuration</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-15T16:51:20.621Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/configuration-changelog</loc>
-    <lastmod>2026-11-17T20:22:54.025Z</lastmod>
+    <lastmod>2026-12-11T21:33:26.868Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/configuration-format</loc>
-    <lastmod>2026-11-17T18:03:25.743Z</lastmod>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/connectors-box</loc>
-    <lastmod>2026-11-12T17:46:21.726Z</lastmod>
+    <lastmod>2026-12-10T21:22:06.458Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/connectors-github</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/connectors-google-cloud</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-10T21:22:06.458Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/connectors-m365</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/connectors-m365-local</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/connectors-m365-remote</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/connectors-salesforce</loc>
-    <lastmod>2026-11-12T17:46:21.712Z</lastmod>
+    <lastmod>2026-12-10T21:22:06.458Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/credential-helper</loc>
-    <lastmod>2026-11-18T17:30:20.904Z</lastmod>
+    <lastmod>2026-11-24T21:11:08.301Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/data-storage</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/design-and-slides</loc>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/entra-broker</loc>
-    <lastmod>2026-11-12T17:46:21.709Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/extensions</loc>
-    <lastmod>2026-11-18T01:27:27.621Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/feature-matrix</loc>
-    <lastmod>2026-11-12T17:46:21.707Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/foundry</loc>
-    <lastmod>2026-11-16T18:37:16.236Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/gateway</loc>
-    <lastmod>2026-11-17T19:30:00.788Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/import</loc>
-    <lastmod>2026-11-17T18:03:25.743Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/in-app-configuration</loc>
-    <lastmod>2026-11-12T17:46:21.710Z</lastmod>
+    <lastmod>2026-12-15T16:52:27.533Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/installation</loc>
-    <lastmod>2026-11-17T18:03:25.743Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/legal</loc>
-    <lastmod>2026-11-16T18:37:16.236Z</lastmod>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/local-access</loc>
-    <lastmod>2026-11-18T02:52:21.983Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/mantle</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/mcp-sign-in</loc>
-    <lastmod>2026-11-13T19:39:13.623Z</lastmod>
+    <lastmod>2026-12-14T21:49:09.943Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/mdm</loc>
-    <lastmod>2026-11-17T21:34:56.240Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/models</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/move-to-claude-enterprise</loc>
-    <lastmod>2026-11-18T16:16:59.753Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/move-to-new-device</loc>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/network-proxy</loc>
-    <lastmod>2026-11-14T02:02:12.574Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/offline-installation</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/overview</loc>
-    <lastmod>2026-11-16T18:37:16.236Z</lastmod>
+    <lastmod>2026-12-14T23:13:56.136Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/scheduled-tasks</loc>
-    <lastmod>2026-11-13T17:13:09.852Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions</loc>
-    <lastmod>2026-11-18T02:52:21.983Z</lastmod>
+    <lastmod>2026-12-15T17:45:46.946Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/status-line</loc>
-    <lastmod>2026-11-17T18:03:25.743Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/telemetry</loc>
-    <lastmod>2026-11-17T18:03:25.743Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/unified-claude</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
+  </url>
+
+  <url>
+    <loc>https://claude.com/docs/third-party/claude-desktop/updates</loc>
+    <lastmod>2026-12-15T04:46:29.227Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/vertex</loc>
-    <lastmod>2026-11-13T18:27:46.786Z</lastmod>
+    <lastmod>2026-12-15T04:46:45.565Z</lastmod>
   </url>
 
   <url>
     <loc>https://claude.com/docs/third-party/claude-desktop/web-tools</loc>
-    <lastmod>2026-11-18T01:13:10.207Z</lastmod>
+    <lastmod>2026-12-14T16:54:26.778Z</lastmod>
   </url>
 </urlset>
