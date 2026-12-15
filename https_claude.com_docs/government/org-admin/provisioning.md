@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -9,6 +17,8 @@
 > **Who this is for:** Organization owners who want directory groups to drive seat tiers and roles automatically.
 
 Once a SCIM connection is in place, your directory groups appear here and you can map each one to a **seat tier** (a named level of access that determines which Claude models and usage limits a user gets) and a **role** (which controls whether a user can access this admin portal).
+
+You choose from all the groups synced to your tenant, and the mappings you add apply only to your organization's members.
 
 > [!NOTE]
 >

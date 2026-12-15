@@ -121,6 +121,20 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -173,7 +187,7 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
 
 - `BetaClaudeTagBundle object`
 
-  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, repositories and credentials. Created and edited in claude.ai; Update Bundle also changes its instructions.
+  A named set of access that Claude can use in a Slack channel or a Slack workspace: connectors, Plugins, repositories and credentials. Created and edited in claude.ai; this API also changes its instructions, Plugins and repositories.
 
   - `type: "bundle"`
 
@@ -204,6 +218,40 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
     Time of the last change to the Bundle.
 
     format: date-time
+
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `bundle_attachment_not_supported` (HTTP status 400)
+
+  The Bundle has an attachment this API does not support editing, so the Bundle can be changed only in claude.ai.
+
+- `bundle_on_call` (HTTP status 400)
+
+  This Bundle is managed in claude.ai and can't be changed through the API.
+
+- `api_key_scope_missing` (HTTP status 403)
+
+  The API key lacks the scope the request needs: `read:claude_tag` for a read, `write:claude_tag` for a change.
+
+- `claude_tag_writes_not_enabled` (HTTP status 403)
+
+  Changes through the Claude Tag API are not enabled for the organization.
+
+- `compliance_configuration_restricted` (HTTP status 403)
+
+  The organization's compliance configuration does not let Claude Tag store anything new.
+
+- `organization_level_scoped_api_key_required` (HTTP status 403)
+
+  The credential is not a scoped API key that is bound at the organization level.
+
+- `slack_channel_set_up_settings_conflict` (HTTP status 409)
+
+  The request set the channel up, and something else then changed the channel or removed it. Nothing of `settings` was stored.
 
 ## Example
 

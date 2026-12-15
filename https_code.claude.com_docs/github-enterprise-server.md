@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -53,7 +61,7 @@ From the GitHub App page on your GHES instance, install the app on the repositor
 
 **5. Enable Code Review**
 
-Go to [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) and enable [Code Review](https://code.claude.com/docs/en/code-review-setup.md) for your GHES repositories using the same configuration as github.com.
+Go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-code#code-review) and enable [Code Review](https://code.claude.com/docs/en/code-review-setup.md) for your GHES repositories using the same configuration as github.com.
 
 ### GitHub App permissions
 
@@ -67,11 +75,14 @@ The manifest configures the GitHub App with the permissions and webhook events b
 | Checks | Read and write | Posting Code Review check runs |
 | Actions | Read | Reading CI status for auto-fix |
 | Commit statuses | Read | Reading CI status from providers that report commit statuses instead of check runs |
-| Repository hooks | Read and write | Creating a webhook on a plugin marketplace repository when **Sync automatically** is turned on for a marketplace in [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces) |
+| Repository hooks | Read and write | Creating a webhook on a plugin marketplace repository when the **Sync automatically** setting is turned on for a marketplace on the [**Marketplaces** tab or page in claude.ai's **Organization settings**](https://claude.ai/admin-settings/skills?tab=marketplaces) |
+| Merge queues | Read | Reading the commits in a merge queue and receiving `merge_group` events |
 | Metadata | Read | Required by GitHub for all apps |
 | Organization members | Read | Matching the Claude GitHub App on github.com, which uses it to check a connecting user's organization role when linking an installation |
 
-The app subscribes to `pull_request`, `issue_comment`, `pull_request_review_comment`, `pull_request_review`, `check_run`, and `status` events.
+An app that the guided setup creates subscribes to `pull_request`, `issue_comment`, `pull_request_review_comment`, `pull_request_review`, `pull_request_review_thread`, `push`, `check_run`, `check_suite`, `status`, `merge_group`, and `release` events. If your GHES instance doesn't offer the Merge queues permission or the `merge_group` event, create the app with the [manual setup](#manual-setup) and omit both. Cloud sessions, Code Review, Claude Security, and plugin marketplaces work without them.
+
+### Update an existing app
 
 GitHub applies a manifest only when the app is created, so an app created from an earlier version of the manifest keeps the permissions and events it was created with. If your app is missing any of the permissions or events above, add them in the app's settings on your GHES instance. GitHub then asks an owner of each installation to approve the new permissions, and the installation keeps its old permissions until they do.
 
@@ -83,15 +94,15 @@ Claude generates the app's webhook URL when you save the connection. After you c
 
 ### Network requirements
 
-For Anthropic-hosted sessions, your GHES instance must be reachable from Anthropic infrastructure so Claude can clone repositories and post review comments. If your GHES instance is behind a firewall, allowlist Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses). Sessions in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#configure-git) clone from inside your network instead, unless the runner opts into the [Anthropic git proxy](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy), which fetches from Anthropic's side and needs the same reachability.
+For Anthropic-hosted sessions, your GHES instance must be reachable from Anthropic infrastructure so Claude can clone repositories and post review comments. If your GHES instance is behind a firewall, allowlist Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses). By default, sessions in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#configure-git) clone from inside your network instead.
 
-Hosted pre-session flows, such as the repository picker, run on Anthropic's side before a session starts. They need your GHES instance to be reachable from Anthropic infrastructure even when the session runs in a self-hosted environment. The [SCM connector](https://code.claude.com/docs/en/self-hosted-environments-reference.md#scm-connector-flags) isn't available, so those flows can't reach a GHES host that's only routable internally.
+Hosted pre-session flows, such as the repository picker, run on Anthropic's side before a session starts, so keep your GHES instance reachable from Anthropic infrastructure for self-hosted sessions too.
 
 ## Developer workflow
 
 Claude Code detects your GHES hostname automatically from the git remote in your working directory.
 
-Clone a repository from your GHES instance as you normally would, replacing `github.example.com` and the repository path with your GHES hostname and repository:
+Clone a repository from your GHES instance, replacing `github.example.com` and the repository path with your GHES hostname and repository:
 
 ```bash theme={null}
 git clone git@github.example.com:platform/api-service.git
@@ -108,7 +119,7 @@ The session clones your repository from GHES and pushes changes back to a branch
 
 ### Teleport sessions to your terminal
 
-Pull a cloud session into your local terminal with `claude --teleport`. Teleport verifies you're in a checkout of the same GHES repository before fetching the branch and loading the session history. See [teleport requirements](https://code.claude.com/docs/en/claude-code-on-the-web.md#teleport-requirements) for details.
+Pull a cloud session into your local terminal with `claude --teleport`. Teleport verifies you're in a checkout of the same GHES repository before loading the session history. See [teleport requirements](https://code.claude.com/docs/en/claude-code-on-the-web.md#teleport-requirements) for details.
 
 ## Plugin marketplaces on GHES
 
@@ -223,7 +234,7 @@ If reviews or Anthropic-hosted cloud sessions time out, your GHES instance may n
 
 ### Connection test passes but a second test fails
 
-The second test connects to your GHES instance the way Anthropic-hosted cloud sessions do. Find your message to see whether to check your firewall or try again:
+The second test connects to your GHES instance the way Anthropic-hosted cloud sessions do. Whether to check your firewall or try again depends on the message:
 
 * **`Connection test passed, but a second test failed.`**: if your instance is behind a firewall, allow all of Anthropic's [outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses), because a connection test can pass even when your firewall blocks some of them. You can also try again in a few minutes.
 * **`Connection test passed, but a second test could not run.`**: try again in a few minutes.

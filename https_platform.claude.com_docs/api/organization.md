@@ -61,19 +61,27 @@ curl https://api.anthropic.com/v1/organizations/me \
 
 ## Domain types
 
+### API Key Requester Unconfirmed Error Details
+
+- `APIKeyRequesterUnconfirmedErrorDetails object`
+
+  - `error_code: "api_key_requester_unconfirmed"`
+
+### Change Outcome Unknown Error Details
+
+- `ChangeOutcomeUnknownErrorDetails object`
+
+  - `error_code: "change_outcome_unknown"`
+
 ### Concurrent Membership Change Error Details
 
 - `ConcurrentMembershipChangeErrorDetails object`
-
-  Another change to the organization's members is in progress. Retry the request once it completes.
 
   - `error_code: "concurrent_membership_change"`
 
 ### Org Member Limit Exceeded Error Details
 
 - `OrgMemberLimitExceededErrorDetails object`
-
-  The organization has reached the member limit that Anthropic set for it. Pending invites count toward the limit.
 
   - `error_code: "org_member_limit_exceeded"`
 
@@ -125,9 +133,69 @@ curl https://api.anthropic.com/v1/organizations/me \
 
 - `RBACRoleNotFoundErrorDetails object`
 
+  - `error_code: "rbac_role_not_found"`
+
+## Errors
+
+### org_member_limit_exceeded
+
+HTTP status 400
+
+- `error_code: "org_member_limit_exceeded"`
+
+  The organization has reached the member limit that Anthropic set for it. Pending invites count toward the limit.
+
+  - `details: OrgMemberLimitExceededErrorDetails`
+
+    - `error_code: "org_member_limit_exceeded"`
+
+### api_key_requester_unconfirmed
+
+HTTP status 403
+
+- `error_code: "api_key_requester_unconfirmed"`
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+  - `details: APIKeyRequesterUnconfirmedErrorDetails`
+
+    - `error_code: "api_key_requester_unconfirmed"`
+
+### rbac_role_not_found
+
+HTTP status 404
+
+- `error_code: "rbac_role_not_found"`
+
   No RBAC Role with this ID was found.
 
-  - `error_code: "rbac_role_not_found"`
+  - `details: RBACRoleNotFoundErrorDetails`
+
+    - `error_code: "rbac_role_not_found"`
+
+### concurrent_membership_change
+
+HTTP status 409
+
+- `error_code: "concurrent_membership_change"`
+
+  Another change to the organization's members is in progress. Retry the request once it completes.
+
+  - `details: ConcurrentMembershipChangeErrorDetails`
+
+    - `error_code: "concurrent_membership_change"`
+
+### change_outcome_unknown
+
+HTTP status 503
+
+- `error_code: "change_outcome_unknown"`
+
+  Some of the request's changes may have been saved and others not. Send the same request again to finish it; changes already saved aren't repeated.
+
+  - `details: ChangeOutcomeUnknownErrorDetails`
+
+    - `error_code: "change_outcome_unknown"`
 
 ## Organization › API Keys
 
@@ -151,6 +219,18 @@ List API Keys
 
   Filter by the ID of the User who created the object.
 
+- `"key_types[]": optional array of APIKeyType`
+
+  Filter by type of API key. Admin API keys are listed only if you ask for them.
+
+  - `"legacy_admin"`
+
+  - `"legacy_workspace"`
+
+  - `"service_account"`
+
+  - `"user"`
+
 - `limit: optional number`
 
   Number of items to return per page.
@@ -158,6 +238,11 @@ List API Keys
   Defaults to `20`. Ranges from `1` to `1000`.
 
   default: 20, minimum: 1, maximum: 1000
+
+- `"principal_ids[]": optional array of string`
+
+  Filter by the ID of the user or service account that the API key acts as.
+  An empty value matches the API keys that act as neither.
 
 - `status: optional "active" or "archived" or "expired" or "inactive"`
 
@@ -229,6 +314,24 @@ List API Keys
 
     format: date-time
 
+  - `key_type: APIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: string`
 
     Name of the API key.
@@ -267,13 +370,13 @@ List API Keys
 
   - `scope: APIKeyOrganizationScope or APIKeyWorkspaceScope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `APIKeyOrganizationScope object`
 
       - `type: "organization"`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -327,13 +430,14 @@ curl https://api.anthropic.com/v1/organizations/api_keys \
 {
   "data": [
     {
-      "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+      "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
       "created_at": "2024-10-30T23:58:27.427722Z",
       "created_by": {
         "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
         "type": "user"
       },
       "expires_at": "2024-10-30T23:58:27.427722Z",
+      "key_type": "user",
       "name": "Developer Key",
       "partial_key_hint": "sk-ant-api03-R2D...igAA",
       "principal": {
@@ -342,7 +446,7 @@ curl https://api.anthropic.com/v1/organizations/api_keys \
       },
       "scope": {
         "type": "workspace",
-        "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+        "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
       },
       "status": "active",
       "type": "api_key"
@@ -358,7 +462,7 @@ curl https://api.anthropic.com/v1/organizations/api_keys \
 
 **GET** `/v1/organizations/api_keys/{api_key_id}`
 
-Retrieve information about a single API key in your organization, looked up by its ID. This Admin API endpoint requires an Admin API key, is intended for programmatic key management, and never returns the key's secret value. To view or create your own API keys, go to [API keys](https://platform.claude.com/settings/keys) in the Claude Console.
+Retrieve information about a single API key in your organization, looked up by its ID. This Admin API endpoint requires an Admin API key, is intended for programmatic key management, and never returns the key's secret value. To view or create your own API keys, go to [API keys](https://platform.claude.com/keys/api-keys) in the Claude Console.
 
 #### Path parameters
 
@@ -420,6 +524,24 @@ Retrieve information about a single API key in your organization, looked up by i
 
     format: date-time
 
+  - `key_type: APIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: string`
 
     Name of the API key.
@@ -458,13 +580,13 @@ Retrieve information about a single API key in your organization, looked up by i
 
   - `scope: APIKeyOrganizationScope or APIKeyWorkspaceScope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `APIKeyOrganizationScope object`
 
       - `type: "organization"`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -504,13 +626,14 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
 
 ```json
 {
-  "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+  "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
   "created_at": "2024-10-30T23:58:27.427722Z",
   "created_by": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
     "type": "user"
   },
   "expires_at": "2024-10-30T23:58:27.427722Z",
+  "key_type": "user",
   "name": "Developer Key",
   "partial_key_hint": "sk-ant-api03-R2D...igAA",
   "principal": {
@@ -519,7 +642,7 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
   },
   "scope": {
     "type": "workspace",
-    "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+    "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
   },
   "status": "active",
   "type": "api_key"
@@ -610,6 +733,24 @@ Update API Key
 
     format: date-time
 
+  - `key_type: APIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: string`
 
     Name of the API key.
@@ -648,13 +789,13 @@ Update API Key
 
   - `scope: APIKeyOrganizationScope or APIKeyWorkspaceScope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `APIKeyOrganizationScope object`
 
       - `type: "organization"`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -682,6 +823,28 @@ Update API Key
 
     - `"inactive"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `org_api_key_limit_exceeded` (HTTP status 400)
+
+  The organization has reached its limit of active API keys.
+
+- `workspace_api_key_limit_exceeded` (HTTP status 400)
+
+  The workspace has reached its limit of active API keys.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -696,13 +859,14 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
 
 ```json
 {
-  "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+  "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
   "created_at": "2024-10-30T23:58:27.427722Z",
   "created_by": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
     "type": "user"
   },
   "expires_at": "2024-10-30T23:58:27.427722Z",
+  "key_type": "user",
   "name": "Developer Key",
   "partial_key_hint": "sk-ant-api03-R2D...igAA",
   "principal": {
@@ -711,10 +875,76 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
   },
   "scope": {
     "type": "workspace",
-    "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+    "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
   },
   "status": "active",
   "type": "api_key"
+}
+```
+
+### Delete Admin API Key
+
+**DELETE** `/v1/organizations/api_keys/{api_key_id}`
+
+Only an Admin API key can be deleted. Archive any other API key instead.
+
+Requires an API key that acts as a user or service account.
+
+#### Path parameters
+
+- `api_key_id: string`
+
+  ID of the API key.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `DeletedAPIKey object`
+
+  A deleted Admin API key.
+
+  - `type: "api_key_deleted"`
+
+    Deleted object type. Always `"api_key_deleted"`.
+
+    default: api_key_deleted
+
+  - `api_key_id: string`
+
+    ID of the deleted API key.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "api_key_id": "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz",
+  "type": "api_key_deleted"
 }
 ```
 
@@ -746,7 +976,7 @@ Create an external key config owned by the caller's organization.
 
     - `kms_arn: string`
 
-      Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+      Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
       maxLength: 2048
 
@@ -756,9 +986,9 @@ Create an external key config owned by the caller's organization.
 
     - `role_arn: optional string or null`
 
-      **Deprecated**
+      **Deprecated**: Leave this field out.
 
-      IAM role ARN. Deprecated; this field is ignored.
+      IAM role ARN. This field is ignored.
 
   - `GCPExternalKeyConfig object`
 
@@ -860,7 +1090,7 @@ Create an external key config owned by the caller's organization.
 
       - `kms_arn: string`
 
-        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
         maxLength: 2048
 
@@ -870,9 +1100,9 @@ Create an external key config owned by the caller's organization.
 
       - `role_arn: optional string or null`
 
-        **Deprecated**
+        **Deprecated**: Leave this field out.
 
-        IAM role ARN. Deprecated; this field is ignored.
+        IAM role ARN. This field is ignored.
 
     - `GCPExternalKeyConfig object`
 
@@ -909,6 +1139,20 @@ Create an external key config owned by the caller's organization.
   - `user_profile_id: string or null`
 
     ID of the user profile the key is bound to, or null if the key is not bound to one. A key bound to a user profile can only be attached to a Workspace that has the same user profile. A key that isn't bound can only be attached to a Workspace that has no user profile.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `user_profile_not_found` (HTTP status 400)
+
+  The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -1028,7 +1272,7 @@ Results are ordered by creation time (newest first). Use the
 
       - `kms_arn: string`
 
-        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
         maxLength: 2048
 
@@ -1038,9 +1282,9 @@ Results are ordered by creation time (newest first). Use the
 
       - `role_arn: optional string or null`
 
-        **Deprecated**
+        **Deprecated**: Leave this field out.
 
-        IAM role ARN. Deprecated; this field is ignored.
+        IAM role ARN. This field is ignored.
 
     - `GCPExternalKeyConfig object`
 
@@ -1196,7 +1440,7 @@ Retrieve a single external key config in the caller's organization by ID.
 
       - `kms_arn: string`
 
-        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
         maxLength: 2048
 
@@ -1206,9 +1450,9 @@ Retrieve a single external key config in the caller's organization by ID.
 
       - `role_arn: optional string or null`
 
-        **Deprecated**
+        **Deprecated**: Leave this field out.
 
-        IAM role ARN. Deprecated; this field is ignored.
+        IAM role ARN. This field is ignored.
 
     - `GCPExternalKeyConfig object`
 
@@ -1284,8 +1528,8 @@ curl https://api.anthropic.com/v1/organizations/external_keys/$EXTERNAL_KEY_ID \
 Partially update an external key config. Omitted fields are left unchanged.
 
 `display_name` is always editable. `geo` and `provider_config` cannot
-be changed once any workspace references this config, because previously
-encrypted data requires the original key identity to decrypt.
+be changed once any workspace references this config, and a Google Cloud
+key's provider and `key_name` cannot be changed at all.
 
 #### Path parameters
 
@@ -1325,7 +1569,7 @@ encrypted data requires the original key identity to decrypt.
 
     - `kms_arn: string`
 
-      Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+      Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
       maxLength: 2048
 
@@ -1335,9 +1579,9 @@ encrypted data requires the original key identity to decrypt.
 
     - `role_arn: optional string or null`
 
-      **Deprecated**
+      **Deprecated**: Leave this field out.
 
-      IAM role ARN. Deprecated; this field is ignored.
+      IAM role ARN. This field is ignored.
 
   - `GCPExternalKeyConfig object`
 
@@ -1425,7 +1669,7 @@ encrypted data requires the original key identity to decrypt.
 
       - `kms_arn: string`
 
-        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key in your organization's AWS account.
+        Full ARN of the AWS KMS key. On Claude Platform on AWS, alias ARNs are rejected, and your organization's own key must be a single-Region key.
 
         maxLength: 2048
 
@@ -1435,9 +1679,9 @@ encrypted data requires the original key identity to decrypt.
 
       - `role_arn: optional string or null`
 
-        **Deprecated**
+        **Deprecated**: Leave this field out.
 
-        IAM role ARN. Deprecated; this field is ignored.
+        IAM role ARN. This field is ignored.
 
     - `GCPExternalKeyConfig object`
 
@@ -1474,6 +1718,20 @@ encrypted data requires the original key identity to decrypt.
   - `user_profile_id: string or null`
 
     ID of the user profile the key is bound to, or null if the key is not bound to one. A key bound to a user profile can only be attached to a Workspace that has the same user profile. A key that isn't bound can only be attached to a Workspace that has no user profile.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `external_key_in_workspace_policy` (HTTP status 400)
+
+  The External Key can't be deleted or reconfigured while the organization's Workspace Policy lists it as an allowed key.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -1538,9 +1796,29 @@ The request is rejected if any workspace still references this config.
 
   default: external_key_deleted
 
-- `id: string`
+- `external_key_id: string`
 
   ID of the deleted External Key.
+
+- `id: string`
+
+  **Deprecated**: Use `external_key_id` instead; `id` always has the same value.
+
+  ID of the deleted External Key.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `external_key_in_workspace_policy` (HTTP status 400)
+
+  The External Key can't be deleted or reconfigured while the organization's Workspace Policy lists it as an allowed key.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -1556,6 +1834,7 @@ curl https://api.anthropic.com/v1/organizations/external_keys/$EXTERNAL_KEY_ID \
 ```json
 {
   "id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
+  "external_key_id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
   "type": "external_key_deleted"
 }
 ```
@@ -1605,11 +1884,22 @@ message if it failed or timed out.
 
   - `"success"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/organizations/external_keys/$EXTERNAL_KEY_ID/validate \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -1865,6 +2155,16 @@ matched as the JWT's `iss` claim and is not fetched.
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this issuer.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -1873,8 +2173,8 @@ curl https://api.anthropic.com/v1/organizations/federation_issuers \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "issuer_url": "x",
-          "name": "x"
+          "issuer_url": "https://token.actions.githubusercontent.com",
+          "name": "github-actions"
         }'
 ```
 
@@ -2570,6 +2870,16 @@ session.
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this issuer.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -2776,11 +3086,22 @@ issuer cannot be changed), or recreate them against another issuer.
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this issuer.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/organizations/federation_issuers/$FEDERATION_ISSUER_ID/archive \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -2855,7 +3176,7 @@ manage rules whose `oauth_scope` is `workspace:developer` or
 
 - `match: FederationRuleMatch`
 
-  Conditions the verified JWT must satisfy for this rule to apply. At least one of `subject_prefix` (other than a wildcard-only value like `*`), `claims`, or `condition` is required; `audience` alone is not sufficient.
+  Conditions the verified JWT must satisfy for this rule to apply. At least one of `subject_prefix` (other than a wildcard-only value like `*`), `claims`, or `condition` is required; `audience` alone is not sufficient, and neither is an `iss` entry in `claims` that equals the issuer's own `issuer_url`.
 
   - `audience: optional string or null`
 
@@ -3062,6 +3383,16 @@ manage rules whose `oauth_scope` is `workspace:developer` or
 
     Tagged IDs of the workspaces this rule is enabled for. May be empty for older rules that only carry the legacy `workspace_id` binding. Ignored at exchange time when `applies_to_all_workspaces` is true (the list may still be non-empty).
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -3070,14 +3401,22 @@ curl https://api.anthropic.com/v1/organizations/federation_rules \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "issuer_id": "issuer_id",
-          "match": {},
-          "name": "x",
-          "oauth_scope": "x",
+          "issuer_id": "fdis_01SDCCSbTxrXDpWc1phhtcfK",
+          "match": {
+            "claims": {
+              "event_name": "push",
+              "ref": "refs/heads/main",
+              "repository_id": "123456789",
+              "repository_owner_id": "987654321"
+            }
+          },
+          "name": "prod-deploy-pipeline",
+          "oauth_scope": "workspace:developer",
           "target": {
             "service_account_id": "svac_01SDCCSbTxrXDpWc1phhtcfK",
             "type": "service_account"
-          }
+          },
+          "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
         }'
 ```
 
@@ -3799,6 +4138,16 @@ Console session.
 
     Tagged IDs of the workspaces this rule is enabled for. May be empty for older rules that only carry the legacy `workspace_id` binding. Ignored at exchange time when `applies_to_all_workspaces` is true (the list may still be non-empty).
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -4014,11 +4363,22 @@ other scopes require a Console session.
 
     Tagged IDs of the workspaces this rule is enabled for. May be empty for older rules that only carry the legacy `workspace_id` binding. Ignored at exchange time when `applies_to_all_workspaces` is true (the list may still be non-empty).
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/organizations/federation_rules/$FEDERATION_RULE_ID/archive \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -4134,6 +4494,16 @@ other scopes require a Console session.
 
     Workspace display name. Populated when listing; null in the enable response.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -4142,7 +4512,7 @@ curl https://api.anthropic.com/v1/organizations/federation_rules/$FEDERATION_RUL
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "workspace_id": "workspace_id"
+          "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
         }'
 ```
 
@@ -4304,6 +4674,16 @@ Console session.
 
   Tagged ID of the workspace named in the delete request. Removal is idempotent.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -4447,6 +4827,44 @@ On plans that draw members from a finite pool of purchased seats, the invite aut
 
     - `"pending"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `already_member` (HTTP status 400)
+
+  The email address already belongs to a user in the organization. The message names the user.
+
+- `cannot_invite_emails_with_unverified_domains` (HTTP status 400)
+
+  The email address's domain is not one of the verified domains of the organization's parent organization.
+
+- `email_domain_not_allowed` (HTTP status 400)
+
+  The organization restricts invites to an allowed list of email domains, and the list is empty or does not include the email address's domain.
+
+- `invite_already_exists` (HTTP status 400)
+
+  A pending invite already exists for the email address. The message names the invite.
+
+- `org_member_limit_exceeded` (HTTP status 400)
+
+  The organization has reached the member limit that Anthropic set for it. Pending invites count toward the limit.
+
+- `rbac_group_grants_owner_access` (HTTP status 400)
+
+  A role attached to an RBAC Group in the request grants owner access, so this API does not add members to that group (directly or through an invite), remove its members, or delete it. Make the change in the organization's admin settings in Claude.
+
+- `rbac_group_owner_access_unconfirmed` (HTTP status 400)
+
+  The API could not finish checking whether an RBAC Group in the request grants owner access, so it made no change. Retrying the same request will not help. Make the change in the organization's admin settings in Claude.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -4455,7 +4873,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "email": "user@emaildomain.com",
+          "email": "user@example.com",
           "role": "user"
         }'
 ```
@@ -4466,7 +4884,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "accepted_at": "2019-12-27T18:11:19.117Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "expires_at": "2024-11-20T23:58:27.427722Z",
   "invited_at": "2024-10-30T23:58:27.427722Z",
   "rbac_group_ids": [
@@ -4508,13 +4926,13 @@ List the organization's invites.
 
   default: 20, minimum: 1, maximum: 1000
 
-- `roles: optional array of string`
+- `"roles[]": optional array of string`
 
   Filter to items whose `role` equals one of the supplied values. Repeatable; values are OR'ed together.
 
   Accepted values depend on the organization type: Console and API organizations accept `user`, `developer`, `billing`, `admin`, and `claude_code_user`; Claude Enterprise organizations accept `user`, `owner`, `primary_owner`, `membership_admin`, and `managed`.
 
-- `statuses: optional array of "accepted" or "expired" or "pending"`
+- `"statuses[]": optional array of "accepted" or "expired" or "pending"`
 
   Filter by Invite status. Repeatable; values are OR'ed together. Omit to return `pending`, `accepted`, and `expired` Invites alike.
 
@@ -4636,7 +5054,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
     {
       "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
       "accepted_at": "2019-12-27T18:11:19.117Z",
-      "email": "user@emaildomain.com",
+      "email": "user@example.com",
       "expires_at": "2024-11-20T23:58:27.427722Z",
       "invited_at": "2024-10-30T23:58:27.427722Z",
       "rbac_group_ids": [
@@ -4763,7 +5181,7 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "accepted_at": "2019-12-27T18:11:19.117Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "expires_at": "2024-11-20T23:58:27.427722Z",
   "invited_at": "2024-10-30T23:58:27.427722Z",
   "rbac_group_ids": [
@@ -4805,9 +5223,25 @@ Delete a pending invite.
 
   default: invite_deleted
 
-- `id: string`
+- `invite_id: string`
 
   ID of the Invite.
+
+- `id: string`
+
+  **Deprecated**: Use `invite_id` instead; `id` always has the same value.
+
+  ID of the Invite.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -4823,6 +5257,7 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 ```json
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
+  "invite_id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "type": "invite_deleted"
 }
 ```
@@ -4838,12 +5273,11 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 Create a service account.
 
 A service account is a named workload identity that federation rules
-target. `organization_role` is `developer` (default) or `admin`; a rule
-may only be created or retargeted to grant `org:admin` scope when the
-target's `organization_role` is `admin`. Creating an `admin`-role service
-account requires an interactive credential (a user OAuth token or a
-Console session) — a workload may only create `developer`-role service
-accounts.
+target. `organization_role` is `developer` (default) or `admin`. A token
+with `org:admin` scope can do only what the service account's roles allow.
+Creating an `admin`-role service account requires an interactive
+credential (a user OAuth token or a Console session) — a workload may only
+create `developer`-role service accounts.
 
 #### Headers
 
@@ -4922,7 +5356,7 @@ accounts.
 
   - `organization_role: "admin" or "developer"`
 
-    Org-level role. A federation rule may only be created or retargeted to grant `org:admin` scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the Console.
+    Org-level role. A token with `org:admin` scope can do only what the service account's roles allow. Rules granting `org:admin` are managed in the Console.
 
     - `"admin"`
 
@@ -4937,6 +5371,16 @@ accounts.
   - `updated_by_actor_id: string or null`
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this service account.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -5048,7 +5492,7 @@ archived service accounts.
 
   - `organization_role: "admin" or "developer"`
 
-    Org-level role. A federation rule may only be created or retargeted to grant `org:admin` scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the Console.
+    Org-level role. A token with `org:admin` scope can do only what the service account's roles allow. Rules granting `org:admin` are managed in the Console.
 
     - `"admin"`
 
@@ -5168,7 +5612,7 @@ Retrieve a service account by its ID (`svac_...`).
 
   - `organization_role: "admin" or "developer"`
 
-    Org-level role. A federation rule may only be created or retargeted to grant `org:admin` scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the Console.
+    Org-level role. A token with `org:admin` scope can do only what the service account's roles allow. Rules granting `org:admin` are managed in the Console.
 
     - `"admin"`
 
@@ -5300,7 +5744,7 @@ interactive credential (a user OAuth token or a Console session).
 
   - `organization_role: "admin" or "developer"`
 
-    Org-level role. A federation rule may only be created or retargeted to grant `org:admin` scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the Console.
+    Org-level role. A token with `org:admin` scope can do only what the service account's roles allow. Rules granting `org:admin` are managed in the Console.
 
     - `"admin"`
 
@@ -5315,6 +5759,16 @@ interactive credential (a user OAuth token or a Console session).
   - `updated_by_actor_id: string or null`
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this service account.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -5418,7 +5872,7 @@ those rules first or change their target to another service account.
 
   - `organization_role: "admin" or "developer"`
 
-    Org-level role. A federation rule may only be created or retargeted to grant `org:admin` scope when this is `admin`. A rule granting `org:admin` whose target is later demoted to `developer` is rejected at token exchange. Rules granting `org:admin` are managed in the Console.
+    Org-level role. A token with `org:admin` scope can do only what the service account's roles allow. Rules granting `org:admin` are managed in the Console.
 
     - `"admin"`
 
@@ -5434,11 +5888,26 @@ those rules first or change their target to another service account.
 
     Tagged ID (`user_`/`svac_`) of the actor that last updated this service account.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/organizations/service_accounts/$SERVICE_ACCOUNT_ID/archive \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -5547,6 +6016,16 @@ rejected.
     - `"workspace_restricted_developer"`
 
     - `"workspace_user"`
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -5738,6 +6217,16 @@ to the implicit `workspace_user` membership. Archived workspaces return
 
   Tagged workspace ID (`wrkspc_...`) named in the delete request.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -5789,7 +6278,7 @@ List the organization's members.
 
   default: 20, minimum: 1, maximum: 1000
 
-- `roles: optional array of string`
+- `"roles[]": optional array of string`
 
   Filter to items whose `role` equals one of the supplied values. Repeatable; values are OR'ed together.
 
@@ -5883,7 +6372,7 @@ curl https://api.anthropic.com/v1/organizations/users \
     {
       "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
       "added_at": "2024-10-30T23:58:27.427722Z",
-      "email": "user@emaildomain.com",
+      "email": "user@example.com",
       "name": "Jane Doe",
       "role": "admin",
       "type": "user"
@@ -5981,7 +6470,7 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
   "added_at": "2024-10-30T23:58:27.427722Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "name": "Jane Doe",
   "role": "admin",
   "type": "user"
@@ -6078,6 +6567,16 @@ Update a member's organization role.
 
     - `"user"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -6096,7 +6595,7 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
   "added_at": "2024-10-30T23:58:27.427722Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "name": "Jane Doe",
   "role": "admin",
   "type": "user"
@@ -6133,9 +6632,37 @@ Remove a member from the organization.
 
   default: user_deleted
 
-- `id: string`
+- `user_id: string`
 
   ID of the User.
+
+- `id: string`
+
+  **Deprecated**: Use `user_id` instead; `id` always has the same value.
+
+  ID of the User.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cannot_remove_last_member` (HTTP status 400)
+
+  The user is the organization's only member. Add another member before removing this one.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `concurrent_membership_change` (HTTP status 409)
+
+  Another change to the organization's members is in progress. Retry the request once it completes.
 
 #### Example
 
@@ -6151,7 +6678,8 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 ```json
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "type": "user_deleted"
+  "type": "user_deleted",
+  "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
 }
 ```
 
@@ -6173,7 +6701,7 @@ List Workspaces
 
   ID of the object to use as a cursor for pagination. When provided, returns the page of results immediately before this object.
 
-- `ids: optional array of string`
+- `"ids[]": optional array of string`
 
   Only the Workspaces with these IDs, at most 100. `include_archived` and `include_default` still apply, and IDs of Workspaces the caller can't list are left out.
 
@@ -6196,6 +6724,12 @@ List Workspaces
   Defaults to `20`. Ranges from `1` to `1000`.
 
   default: 20, minimum: 1, maximum: 1000
+
+- `"user_profile_ids[]": optional array of string`
+
+  Only the Workspaces with one of these user profiles (`uprof_...`) attached. At most 10 IDs. `before_id` isn't accepted with this filter; page forward with `after_id`.
+
+  maxItems: 10
 
 #### Headers
 
@@ -6286,12 +6820,13 @@ List Workspaces
     organization. When set, data stored for this Workspace is encrypted with the
     referenced key. Create key configurations with the External Keys API. On
     Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-    organization's own key must be a single-Region key in the same AWS account and
-    Region as the Workspace. On that platform the key is validated against this
-    Workspace when it is attached, so a key-policy problem is reported as an error
-    on this request. This field is write-once: once a key is attached to a Workspace
-    it cannot be detached or replaced. To rotate key material, rotate the underlying
-    key on your cloud KMS; the `external_key_id` stays the same.
+    organization's own key must be a single-Region key in the same Region as the
+    Workspace. If that key is outside the Workspace's AWS account, it can be attached
+    only by updating an active Workspace. On that platform the key is validated
+    against this Workspace when it is attached, so a key-policy problem is reported
+    as an error on this request. This field is write-once: once a key is attached to
+    a Workspace it cannot be detached or replaced. To rotate key material, rotate
+    the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
   - `name: string`
 
@@ -6331,7 +6866,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces \
 {
   "data": [
     {
-      "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+      "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
       "archived_at": "2024-11-01T23:59:27.427722Z",
       "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
       "created_at": "2024-10-30T23:58:27.427722Z",
@@ -6420,12 +6955,13 @@ Create Workspace
   organization. When set, data stored for this Workspace is encrypted with the
   referenced key. Create key configurations with the External Keys API. On
   Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-  organization's own key must be a single-Region key in the same AWS account and
-  Region as the Workspace. On that platform the key is validated against this
-  Workspace when it is attached, so a key-policy problem is reported as an error
-  on this request. This field is write-once: once a key is attached to a Workspace
-  it cannot be detached or replaced. To rotate key material, rotate the underlying
-  key on your cloud KMS; the `external_key_id` stays the same.
+  organization's own key must be a single-Region key in the same Region as the
+  Workspace. If that key is outside the Workspace's AWS account, it can be attached
+  only by updating an active Workspace. On that platform the key is validated
+  against this Workspace when it is attached, so a key-policy problem is reported
+  as an error on this request. This field is write-once: once a key is attached to
+  a Workspace it cannot be detached or replaced. To rotate key material, rotate
+  the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
 - `tags: optional map[string] or null`
 
@@ -6433,7 +6969,7 @@ Create Workspace
 
 - `user_profile_id: optional string or null`
 
-  ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later; only deleting the user profile clears it.
+  ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. The user profile can't be replaced or removed later, and it can't be deleted until every Workspace that has it is archived.
 
 #### Returns
 
@@ -6516,12 +7052,13 @@ Create Workspace
     organization. When set, data stored for this Workspace is encrypted with the
     referenced key. Create key configurations with the External Keys API. On
     Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-    organization's own key must be a single-Region key in the same AWS account and
-    Region as the Workspace. On that platform the key is validated against this
-    Workspace when it is attached, so a key-policy problem is reported as an error
-    on this request. This field is write-once: once a key is attached to a Workspace
-    it cannot be detached or replaced. To rotate key material, rotate the underlying
-    key on your cloud KMS; the `external_key_id` stays the same.
+    organization's own key must be a single-Region key in the same Region as the
+    Workspace. If that key is outside the Workspace's AWS account, it can be attached
+    only by updating an active Workspace. On that platform the key is validated
+    against this Workspace when it is attached, so a key-policy problem is reported
+    as an error on this request. This field is write-once: once a key is attached to
+    a Workspace it cannot be detached or replaced. To rotate key material, rotate
+    the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
   - `name: string`
 
@@ -6534,6 +7071,44 @@ Create Workspace
   - `user_profile_id: string or null`
 
     ID of the user profile attached to the Workspace, or null if it has none. Every inference request through a Workspace that has a user profile must name that profile.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `external_key_validation_failed` (HTTP status 400)
+
+  The External Key failed Anthropic's validation, so the request was refused. The message gives the reason, if there is one.
+
+- `external_key_validation_timed_out` (HTTP status 400)
+
+  Anthropic's validation of the External Key did not finish in time, so the request was refused. Wait a moment, then send the request again.
+
+- `key_profile_mismatch` (HTTP status 400)
+
+  After this request, the External Key and the Workspace would not have the same user profile. A key and its Workspace must have the same user profile, or both have none.
+
+- `user_profile_not_found` (HTTP status 400)
+
+  The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
+
+- `workspace_policy_violation` (HTTP status 400)
+
+  The request breaks the organization's Workspace Policy. The message says which rule it broke; an organization admin can see and change the policy in the Console.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `external_key_changed` (HTTP status 409)
+
+  The external key changed while the request was validating it. Send the request again.
+
+- `workspace_created_incomplete` (HTTP status 503)
+
+  The Workspace was created, but some of what the request asked for did not take effect, or may not have. Don't send the create again. The error's `message` says what to do with the Workspace at `workspace_id`.
 
 #### Example
 
@@ -6558,7 +7133,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -6680,12 +7255,13 @@ Get Workspace
     organization. When set, data stored for this Workspace is encrypted with the
     referenced key. Create key configurations with the External Keys API. On
     Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-    organization's own key must be a single-Region key in the same AWS account and
-    Region as the Workspace. On that platform the key is validated against this
-    Workspace when it is attached, so a key-policy problem is reported as an error
-    on this request. This field is write-once: once a key is attached to a Workspace
-    it cannot be detached or replaced. To rotate key material, rotate the underlying
-    key on your cloud KMS; the `external_key_id` stays the same.
+    organization's own key must be a single-Region key in the same Region as the
+    Workspace. If that key is outside the Workspace's AWS account, it can be attached
+    only by updating an active Workspace. On that platform the key is validated
+    against this Workspace when it is attached, so a key-policy problem is reported
+    as an error on this request. This field is write-once: once a key is attached to
+    a Workspace it cannot be detached or replaced. To rotate key material, rotate
+    the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
   - `name: string`
 
@@ -6711,7 +7287,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -6789,12 +7365,13 @@ Update Workspace
   organization. When set, data stored for this Workspace is encrypted with the
   referenced key. Create key configurations with the External Keys API. On
   Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-  organization's own key must be a single-Region key in the same AWS account and
-  Region as the Workspace. On that platform the key is validated against this
-  Workspace when it is attached, so a key-policy problem is reported as an error
-  on this request. This field is write-once: once a key is attached to a Workspace
-  it cannot be detached or replaced. To rotate key material, rotate the underlying
-  key on your cloud KMS; the `external_key_id` stays the same.
+  organization's own key must be a single-Region key in the same Region as the
+  Workspace. If that key is outside the Workspace's AWS account, it can be attached
+  only by updating an active Workspace. On that platform the key is validated
+  against this Workspace when it is attached, so a key-policy problem is reported
+  as an error on this request. This field is write-once: once a key is attached to
+  a Workspace it cannot be detached or replaced. To rotate key material, rotate
+  the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
 - `name: optional string`
 
@@ -6808,7 +7385,7 @@ Update Workspace
 
 - `user_profile_id: optional string`
 
-  ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. Once set, it can't be replaced or removed (sending the same ID again changes nothing); only deleting the user profile clears it. It can't be set on a Workspace whose External Key isn't bound to this user profile. The default Workspace can't have a user profile.
+  ID of a user profile to attach to the Workspace. Every inference request through the Workspace must then name this user profile; the API rejects a request that names none or a different one. Once set, it can't be replaced or removed (sending the same ID again changes nothing), and the user profile can't be deleted until every Workspace that has it is archived. It can't be set on a Workspace whose External Key isn't bound to this user profile. The default Workspace can't have a user profile.
 
 #### Returns
 
@@ -6891,12 +7468,13 @@ Update Workspace
     organization. When set, data stored for this Workspace is encrypted with the
     referenced key. Create key configurations with the External Keys API. On
     Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-    organization's own key must be a single-Region key in the same AWS account and
-    Region as the Workspace. On that platform the key is validated against this
-    Workspace when it is attached, so a key-policy problem is reported as an error
-    on this request. This field is write-once: once a key is attached to a Workspace
-    it cannot be detached or replaced. To rotate key material, rotate the underlying
-    key on your cloud KMS; the `external_key_id` stays the same.
+    organization's own key must be a single-Region key in the same Region as the
+    Workspace. If that key is outside the Workspace's AWS account, it can be attached
+    only by updating an active Workspace. On that platform the key is validated
+    against this Workspace when it is attached, so a key-policy problem is reported
+    as an error on this request. This field is write-once: once a key is attached to
+    a Workspace it cannot be detached or replaced. To rotate key material, rotate
+    the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
   - `name: string`
 
@@ -6909,6 +7487,56 @@ Update Workspace
   - `user_profile_id: string or null`
 
     ID of the user profile attached to the Workspace, or null if it has none. Every inference request through a Workspace that has a user profile must name that profile.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `baa_confirmation_required` (HTTP status 400)
+
+  The organization has a Business Associate Agreement (BAA), which does not cover Enterprise Frontier Safeguards, so the request changed nothing. Make the change in the Claude Console and confirm that no protected health information (PHI) will be sent to the Workspace.
+
+- `external_key_validation_failed` (HTTP status 400)
+
+  The External Key failed Anthropic's validation, so the request was refused. The message gives the reason, if there is one.
+
+- `external_key_validation_timed_out` (HTTP status 400)
+
+  Anthropic's validation of the External Key did not finish in time, so the request was refused. Wait a moment, then send the request again.
+
+- `key_profile_mismatch` (HTTP status 400)
+
+  After this request, the External Key and the Workspace would not have the same user profile. A key and its Workspace must have the same user profile, or both have none.
+
+- `storage_profile_mismatch` (HTTP status 400)
+
+  The Workspace's storage and its user profile don't match: the Workspace and its storage must have the same user profile, or both have none.
+
+- `user_profile_cleared` (HTTP status 400)
+
+  An earlier delete of a user profile removed it from the Workspace, and a user profile can't be attached to that Workspace again. Create a new Workspace for the user profile.
+
+- `user_profile_not_found` (HTTP status 400)
+
+  The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
+
+- `workspace_policy_violation` (HTTP status 400)
+
+  The request breaks the organization's Workspace Policy. The message says which rule it broke; an organization admin can see and change the policy in the Console.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `external_key_changed` (HTTP status 409)
+
+  The external key changed while the request was validating it. Send the request again.
+
+- `change_outcome_unknown` (HTTP status 503)
+
+  Some of the request's changes may have been saved and others not. Send the same request again to finish it; changes already saved aren't repeated.
 
 #### Example
 
@@ -6933,7 +7561,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID \
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -7053,12 +7681,13 @@ Archive Workspace
     organization. When set, data stored for this Workspace is encrypted with the
     referenced key. Create key configurations with the External Keys API. On
     Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your
-    organization's own key must be a single-Region key in the same AWS account and
-    Region as the Workspace. On that platform the key is validated against this
-    Workspace when it is attached, so a key-policy problem is reported as an error
-    on this request. This field is write-once: once a key is attached to a Workspace
-    it cannot be detached or replaced. To rotate key material, rotate the underlying
-    key on your cloud KMS; the `external_key_id` stays the same.
+    organization's own key must be a single-Region key in the same Region as the
+    Workspace. If that key is outside the Workspace's AWS account, it can be attached
+    only by updating an active Workspace. On that platform the key is validated
+    against this Workspace when it is attached, so a key-policy problem is reported
+    as an error on this request. This field is write-once: once a key is attached to
+    a Workspace it cannot be detached or replaced. To rotate key material, rotate
+    the underlying key on your cloud KMS; the `external_key_id` stays the same.
 
   - `name: string`
 
@@ -7072,11 +7701,26 @@ Archive Workspace
 
     ID of the user profile attached to the Workspace, or null if it has none. Every inference request through a Workspace that has a user profile must name that profile.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `storage_attached_during_archive` (HTTP status 409)
+
+  The Workspace was archived, but External Storage was attached to it during the archive and is still attached. To detach it, archive the Workspace again as a caller with the `data-controls:external-storage:attach` permission.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/archive \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -7085,7 +7729,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/archive
 
 ```json
 {
-  "id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "archived_at": "2024-11-01T23:59:27.427722Z",
   "compartment_id": "f8a7b6c5-4d3e-4f1a-8b9c-0d1e2f3a4b5c",
   "created_at": "2024-10-30T23:58:27.427722Z",
@@ -7272,7 +7916,7 @@ the remaining entries.
 
     - `type: string`
 
-      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute`).
+      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute_cache_aware`).
 
     - `org_limit: number or null`
 
@@ -7403,7 +8047,7 @@ Changes take effect within about an hour.
 
   - `type: WorkspaceRateLimitType`
 
-    Rate limiter type.
+    Rate limiter type. `input_tokens_per_minute` counts every input token, cache reads included. `input_tokens_per_minute_cache_aware` does not count cache reads, and on current models the organization's input-token limit usually has this type. A workspace limit of either type applies alongside the organization's limit, not in place of it. Because cache reads count toward an `input_tokens_per_minute` limit, it can reject requests that read mostly from the cache while the organization's limit still has room.
 
     - `"fast_itpmca"`
 
@@ -7525,7 +8169,7 @@ Changes take effect within about an hour.
 
     - `type: string`
 
-      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute`).
+      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute_cache_aware`).
 
     - `org_limit: number or null`
 
@@ -7566,6 +8210,16 @@ Changes take effect within about an hour.
   - `workspace_id: string`
 
     ID of the Workspace this entry applies to.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -7714,7 +8368,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/members
     {
       "type": "workspace_member",
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-      "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+      "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
       "workspace_role": "workspace_admin"
     }
   ],
@@ -7796,6 +8450,20 @@ Create Workspace Member
 
     - `"workspace_user"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `workspace_member_limit_exceeded` (HTTP status 400)
+
+  The workspace has reached the member limit that Anthropic set for it.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -7815,7 +8483,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/members
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -7892,7 +8560,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/members
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -7971,6 +8639,20 @@ Update Workspace Member
 
     - `"workspace_user"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `workspace_member_limit_exceeded` (HTTP status 400)
+
+  The workspace has reached the member limit that Anthropic set for it.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -7989,7 +8671,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/members
 {
   "type": "workspace_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ",
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
   "workspace_role": "workspace_admin"
 }
 ```
@@ -8036,6 +8718,16 @@ Delete Workspace Member
 
   ID of the Workspace.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -8051,7 +8743,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/members
 {
   "type": "workspace_member_deleted",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+  "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
 }
 ```
 
@@ -8253,6 +8945,16 @@ accounts cannot be added and are rejected.
 
     - `"workspace_user"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -8261,7 +8963,7 @@ curl https://api.anthropic.com/v1/organizations/workspaces/$WORKSPACE_ID/service
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "service_account_id": "service_account_id",
+          "service_account_id": "svac_01SDCCSbTxrXDpWc1phhtcfK",
           "workspace_role": "workspace_admin"
         }'
 ```
@@ -8456,6 +9158,16 @@ rejected.
 
     - `"workspace_user"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -8526,6 +9238,16 @@ membership. Archived workspaces return 400.
 - `workspace_id: string`
 
   Tagged workspace ID (`wrkspc_...`) named in the delete request.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -8706,7 +9428,7 @@ the remaining entries.
 
     - `type: string`
 
-      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute`).
+      The limiter type (for example, `requests_per_minute` or `input_tokens_per_minute_cache_aware`).
 
     - `value: number`
 
@@ -8834,13 +9556,12 @@ activity feed returns them once it is enabled again. `state` reflects
 whether the Compliance API is enabled.
 
 A request that sets `state` to its current value succeeds and leaves the
-resource unchanged. A `disabled` request stays in effect until a later
-`enabled` request or the organization's next provisioning action that
-enables Access Transparency: enabling Access Transparency also enables
-the Compliance API, which serves its activity events, so such
-provisioning (including re-runs) re-enables the Compliance API even
-after a `disabled` request. Automated provisioning never disables
-compliance settings.
+resource unchanged. Automated provisioning never disables compliance
+settings.
+
+A `disabled` request that would turn the Compliance API off can be refused
+with a 400 error (`error_code` `compliance_api_in_use`) if the organization
+has a feature that requires it. The error message says which feature.
 
 #### Headers
 
@@ -8887,6 +9608,20 @@ compliance settings.
       - `type: "disabled"`
 
         default: disabled
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `compliance_api_in_use` (HTTP status 400)
+
+  The Compliance API can't be disabled because the organization has a feature that requires it. The error message says which feature. For help, contact Anthropic support.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -8946,7 +9681,7 @@ Enterprise plan. Requires an API key with the `read:analytics` scope.
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`. Only `rbac_group_id` is supported (e.g. `filter[]=rbac_group_id:{id}`); repeat the param to OR across groups. Scopes the whole day series to members of the matching group(s), re-aggregated from member-level activity — org-wide seat/invite fields and the adoption rates derived from them are null on scoped rows. `rbac_group_id` accepts the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each UTC day (time-of-usage attribution). At most 100 entries.
 
@@ -9127,9 +9862,10 @@ Enterprise plan. Requires an API key with the `read:analytics` scope.
 #### Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/analytics/summaries \
+curl -G https://api.anthropic.com/v1/organizations/analytics/summaries \
     -H 'anthropic-version: 2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'starting_date=2026-09-01'
 ```
 
 ##### Response (200)
@@ -9207,13 +9943,13 @@ the `read:analytics` scope.
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `project_id`, `rbac_group_id`, `user_id`. Value forms: `project_id` takes a tagged project id (`claude_proj_...`); `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries. A `project_id` filter limits each member's row to their claude.ai chat activity in that project and cannot be combined with `group_by[]` or an `rbac_group_id` filter. On these rows, every count in `chat_cowork_unified_metrics.sessions` is 0, because sessions are not measured per project. On any day a member sent a chat message in Chat and Cowork unified, all of that member's project activity for the day is counted in `chat_cowork_unified_metrics.chat` instead of `chat_metrics`.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsUserGroupBy`
+- `"group_by[]": optional array of AnalyticsUserGroupBy`
 
   Dimensions to break results out by (e.g. `group_by[]=rbac_group_id`). Supported on this endpoint: `rbac_group_id`. Rows are already per-member, so the one supported grouping aggregates them per RBAC group instead. Grouped rows carry the requested dimension values as additional fields and paginate like ungrouped responses via `next_page`; an unsupported dimension returns 400. `rbac_group_id` attributes a user to every group they held at any point during each covered UTC day, so grouped rows are not an exclusive partition and can sum above org-level totals. At most 100 entries.
 
@@ -9235,7 +9971,7 @@ the `read:analytics` scope.
 
 - `order_by: optional string`
 
-  Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics default to descending; a few metrics rank in date-range mode only, per the endpoint's documented orderable set).
+  Sort field. Supported on this endpoint: `email_address`, `chat_cowork_unified_metrics.chat.message_count`, `chat_cowork_unified_metrics.sessions.action_count`, `chat_cowork_unified_metrics.sessions.artifacts_created_count`, `chat_cowork_unified_metrics.sessions.file_edit_count`, `chat_cowork_unified_metrics.sessions.message_count`, `chat_metrics.distinct_skills_used_count`, `chat_metrics.message_count`, `claude_code_metrics.core_metrics.artifacts_created_count`, `claude_code_metrics.core_metrics.commit_count`, `claude_code_metrics.core_metrics.distinct_session_count`, `claude_code_metrics.core_metrics.lines_of_code.added_count`, `claude_code_metrics.core_metrics.lines_of_code.removed_count`, `claude_code_metrics.core_metrics.pull_request_count`, `cowork_metrics.action_count`, `cowork_metrics.artifacts_created_count`, `cowork_metrics.distinct_connectors_used_count`, `cowork_metrics.distinct_plugins_used_count`, `cowork_metrics.distinct_session_count`, `cowork_metrics.file_edit_count`, `cowork_metrics.message_count`, `design_metrics.distinct_projects_used_count`, `design_metrics.distinct_session_count`, `design_metrics.message_count`, `last_activity_date`, `office_metrics.excel.distinct_session_count`, `office_metrics.excel.message_count`, `office_metrics.outlook.distinct_session_count`, `office_metrics.outlook.message_count`, `office_metrics.powerpoint.distinct_session_count`, `office_metrics.powerpoint.message_count`, `office_metrics.word.distinct_session_count`, `office_metrics.word.message_count`, `web_search_count`. An unsupported value returns 400. The default is `email_address`. Sending it, or `order` without `order_by`, returns 400 if the request also has `group_by[]`. `last_activity_date` can be used only with `starting_date`. The `chat_cowork_unified_metrics` values can be used only where Chat and Cowork unified is available. With a `project_id` filter, the only metrics supported are `chat_metrics.message_count`, `chat_cowork_unified_metrics.chat.message_count`, and `last_activity_date`.
 
 - `page: optional string`
 
@@ -9243,7 +9979,7 @@ the `read:analytics` scope.
 
 - `starting_date: optional string`
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -9273,15 +10009,15 @@ the `read:analytics` scope.
 
     - `distinct_connectors_used_count: number or null`
 
-      Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_conversation_count: number or null`
 
-      Number of distinct conversations the user participated in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations the user participated in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_files_uploaded_count: number or null`
 
-      Number of distinct files uploaded. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct files linked to the user. This includes files they upload and images Claude's tools return while it works, but usually not files Claude delivers to them in Chat. An image or PDF uploaded to a chat while code execution and file creation is on often counts as two files. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_projects_created_count: number`
 
@@ -9289,15 +10025,15 @@ the `read:analytics` scope.
 
     - `distinct_projects_used_count: number or null`
 
-      Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct projects used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_shared_artifacts_viewed_count: number or null`
 
-      Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_skills_used_count: number or null`
 
-      Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: number`
 
@@ -9397,19 +10133,19 @@ the `read:analytics` scope.
 
     - `distinct_connectors_used_count: number or null`
 
-      Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_plugins_used_count: number or null`
 
-      Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_session_count: number or null`
 
-      Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_skills_used_count: number or null`
 
-      Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `edit_tool_count: number or null`
 
@@ -9437,7 +10173,7 @@ the `read:analytics` scope.
 
     - `sessions_with_file_edits_count: number or null`
 
-      Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `skills_used_count: number`
 
@@ -9457,11 +10193,11 @@ the `read:analytics` scope.
 
     - `distinct_projects_used_count: number or null`
 
-      Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Design projects the user worked in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_session_count: number or null`
 
-      Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: number`
 
@@ -9485,15 +10221,15 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: number or null`
 
-        Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_session_count: number or null`
 
-        Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_skills_used_count: number or null`
 
-        Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `message_count: number`
 
@@ -9525,7 +10261,7 @@ the `read:analytics` scope.
 
     - `distinct_session_count: number or null`
 
-      Number of distinct Claude Science sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Science sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: number`
 
@@ -9580,15 +10316,15 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: number or null`
 
-        Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_conversation_count: number or null`
 
-        Same measure as `chat_metrics.distinct_conversation_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_files_uploaded_count: number or null`
 
-        Same measure as `chat_metrics.distinct_files_uploaded_count`, for activity recorded while members had Chat and Cowork unified turned on. It counts uploaded files as well as files Claude created and images returned by Claude's tools, such as screenshots. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_projects_created_count: number`
 
@@ -9596,7 +10332,7 @@ the `read:analytics` scope.
 
       - `distinct_projects_used_count: number or null`
 
-        Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_shared_artifacts_viewed_count: number or null`
 
@@ -9604,11 +10340,15 @@ the `read:analytics` scope.
 
       - `distinct_skills_used_count: number or null`
 
-        Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `message_count: number`
 
-        Same measure as `chat_metrics.message_count`, for activity recorded while members had Chat and Cowork unified turned on.
+        Number of chat messages sent while members had Chat and Cowork unified
+        turned on. A chat can start counting as a Cowork session, for example when
+        Claude runs code or edits a file in it. Later messages in that chat can then
+        count in `sessions.message_count` instead of here. So don't compare this
+        count directly with `chat_metrics.message_count`.
 
       - `shared_conversations_viewed_count: number`
 
@@ -9616,7 +10356,9 @@ the `read:analytics` scope.
 
       - `thinking_message_count: number`
 
-        Same measure as `chat_metrics.thinking_message_count`, for activity recorded while members had Chat and Cowork unified turned on.
+        Number of chat messages that used extended thinking while members had
+        Chat and Cowork unified turned on. It leaves out messages that count in
+        `sessions.message_count`, and `sessions` has no thinking count.
 
     - `sessions: AnalyticsChatCoworkUnifiedSessionsMetrics`
 
@@ -9641,19 +10383,19 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_plugins_used_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_session_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_skills_used_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `edit_tool_count: number or null`
 
@@ -9681,7 +10423,7 @@ the `read:analytics` scope.
 
       - `sessions_with_file_edits_count: number or null`
 
-        Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `skills_used_count: number`
 
@@ -9928,13 +10670,13 @@ plan. Requires an API key with the `read:analytics` scope.
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `project_id`, `rbac_group_id`, `user_id`. Value forms: `project_id` takes a tagged project id (`claude_proj_...`); `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsProjectGroupBy`
+- `"group_by[]": optional array of AnalyticsProjectGroupBy`
 
   Dimensions to break results out by (e.g. `group_by[]=user_id`). Supported on this endpoint: `rbac_group_id`, `user_id`. Grouped rows carry the requested dimension values as additional fields and paginate like ungrouped responses via `next_page`; an unsupported dimension returns 400. `rbac_group_id` attributes a user to every group they held at any point during each covered UTC day, so grouped rows are not an exclusive partition and can sum above org-level totals. At most 100 entries.
 
@@ -9960,7 +10702,7 @@ plan. Requires an API key with the `read:analytics` scope.
 
 - `order_by: optional string`
 
-  Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics default to descending; a few metrics rank in date-range mode only, per the endpoint's documented orderable set).
+  Sort field. Supported on this endpoint: `project_id`. An unsupported value returns 400. The default is `project_id`. Sending it, or `order` without `order_by`, returns 400 if the request also has `group_by[]` or a filter on `rbac_group_id` or `user_id`.
 
 - `page: optional string`
 
@@ -9968,7 +10710,7 @@ plan. Requires an API key with the `read:analytics` scope.
 
 - `starting_date: optional string`
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -10014,7 +10756,7 @@ plan. Requires an API key with the `read:analytics` scope.
 
   - `distinct_user_count: number`
 
-    Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `message_count: number`
 
@@ -10109,13 +10851,13 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `connector_name`, `product`, `rbac_group_id`, `user_id`. Value forms: `connector_name` matches case-insensitively, a display name such as 'GitHub MCP' also matches its normalized stored form ('github'), and for rows whose `connector_name` is an opaque connector id the connector's display name (`connector_display_name`) also matches; `product` is one of `chat_cowork_unified`, `chat`, `claude_code`, `cowork`, or `office_agent`; `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries. `chat_cowork_unified` is accepted as a `product` value only where Chat and Cowork unified is available.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsConnectorGroupBy`
+- `"group_by[]": optional array of AnalyticsConnectorGroupBy`
 
   Dimensions to break results out by (e.g. `group_by[]=user_id`). Supported on this endpoint: `product`, `rbac_group_id`, `user_id`. Grouped rows carry the requested dimension values as additional fields and paginate like ungrouped responses via `next_page`; an unsupported dimension returns 400. `rbac_group_id` attributes a user to every group they held at any point during each covered UTC day, so grouped rows are not an exclusive partition and can sum above org-level totals. At most 100 entries.
 
@@ -10143,7 +10885,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
 - `order_by: optional string`
 
-  Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics default to descending; a few metrics rank in date-range mode only, per the endpoint's documented orderable set).
+  Sort field. Supported on this endpoint: `connector_name`, `distinct_user_count`, `read_call_count`, `unclassified_call_count`, `write_call_count`. An unsupported value returns 400. The default is `connector_name`. Sending it, or `order` without `order_by`, returns 400 if the request also has `group_by[]` or a filter on `product`, `rbac_group_id`, or `user_id`. `read_call_count`, `write_call_count`, and `unclassified_call_count` return 400 when the requested dates include a day before 2026-05-29.
 
 - `page: optional string`
 
@@ -10151,7 +10893,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
 - `starting_date: optional string`
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -10173,7 +10915,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_conversation_connector_used_count: number or null`
 
-      Number of distinct conversations in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `claude_code_metrics: AnalyticsConnectorClaudeCodeMetrics`
 
@@ -10181,7 +10923,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_connector_used_count: number or null`
 
-      Number of distinct Claude Code sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Code sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `connector_display_name: string or null`
 
@@ -10197,11 +10939,11 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_connector_used_count: number or null`
 
-      Number of distinct Cowork sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `distinct_user_count: number`
 
-    Number of distinct users who used the connector on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who used the connector on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `individual_auth_distinct_user_count: number or null`
 
@@ -10221,7 +10963,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_connector_used_count: number or null`
 
-        Number of distinct Office Agent sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `outlook: AnalyticsConnectorOfficeProductMetrics`
 
@@ -10258,7 +11000,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_conversation_connector_used_count: number or null`
 
-        Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `sessions: AnalyticsConnectorChatCoworkUnifiedSessionsMetrics`
 
@@ -10267,7 +11009,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_connector_used_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_session_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `product: optional string or null`
 
@@ -10360,15 +11102,30 @@ curl https://api.anthropic.com/v1/organizations/analytics/connectors \
 
 Get per-plugin install + invocation usage for a given day, with pagination.
 
-Returns plugin usage metrics for the organization across Cowork and Claude
-Code, sorted by plugin name. The `plugin_name` value `third-party` is
-an aggregate bucket, not a plugin: it collects plugin activity, from
-either surface, for which the reporting client did not provide a plugin
-name — so an organization's own plugins can contribute both to their own
-named rows and to this bucket. Use `group_by[]` to break usage out per
-member, per RBAC group, or per product surface (Cowork / Claude Code),
-and `filter[]` to scope results; the parameter descriptions list the
-supported dimensions. Requires an API key with the
+Returns plugin usage metrics for the organization across Claude Code,
+Cowork, and Chat and Cowork unified (Cowork's features inside claude.ai
+chat), sorted by plugin name. The `plugin_name` value `third-party` is an
+aggregate bucket, not a plugin: it collects plugin activity, from any
+surface, for which the reporting client did not provide a plugin name — so
+an organization's own plugins can contribute both to their own named rows
+and to this bucket.
+
+The `plugin_name` value `anthropic-skills` is usually not a plugin that
+members installed. It collects use of skills that the Claude desktop app
+adds to some of the Cowork and Claude Code sessions it runs, such as
+Anthropic's built-in skills and skills enabled on a member's account.
+Skills used in chat or in cloud sessions almost never add to this row. So
+it can fall even when skill use does not, for example when work moves to
+chat or cloud sessions after Chat and Cowork unified is turned on.
+
+Skill use recorded without any plugin is in no `/plugins` row.
+`third-party` does not collect it, because that row is for plugins whose
+name was not provided. Outside those desktop sessions, this can include
+skills enabled on a member's account. Use `/skills` to track skill use.
+
+Use `group_by[]` to break usage out per member, per RBAC group, or per
+product surface, and `filter[]` to scope results; the parameter
+descriptions list the supported dimensions. Requires an API key with the
 `read:analytics` scope. `starting_date` / `ending_date` select
 range-rollup mode like `/skills`.
 
@@ -10386,13 +11143,13 @@ range-rollup mode like `/skills`.
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `plugin_name`, `product`, `rbac_group_id`, `user_id`. Value forms: `plugin_name` matches case-insensitively; `product` is `chat_cowork_unified`, `claude_code`, or `cowork` (the only surfaces with plugin attribution); `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries. `chat_cowork_unified` is accepted as a `product` value only where Chat and Cowork unified is available.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsPluginGroupBy`
+- `"group_by[]": optional array of AnalyticsPluginGroupBy`
 
   Dimensions to break results out by (e.g. `group_by[]=user_id`). Supported on this endpoint: `product`, `rbac_group_id`, `user_id`. On this endpoint `product` takes the values `chat_cowork_unified`, `claude_code`, or `cowork` only (the surfaces with plugin attribution). Grouped rows carry the requested dimension values as additional fields and paginate like ungrouped responses via `next_page`; an unsupported dimension returns 400. `rbac_group_id` attributes a user to every group they held at any point during each covered UTC day, so grouped rows are not an exclusive partition and can sum above org-level totals. At most 100 entries.
 
@@ -10420,7 +11177,7 @@ range-rollup mode like `/skills`.
 
 - `order_by: optional string`
 
-  Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics default to descending; a few metrics rank in date-range mode only, per the endpoint's documented orderable set).
+  Sort field. Supported on this endpoint: `plugin_name`, `distinct_user_count`, `install_count`, `invocation_count`. An unsupported value returns 400. The default is `plugin_name`. Sending it, or `order` without `order_by`, returns 400 if the request also has `group_by[]` or a filter on `product`, `rbac_group_id`, or `user_id`.
 
 - `page: optional string`
 
@@ -10428,7 +11185,7 @@ range-rollup mode like `/skills`.
 
 - `starting_date: optional string`
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -10462,11 +11219,11 @@ range-rollup mode like `/skills`.
 
   - `distinct_user_count: number`
 
-    Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `install_count: number or null`
 
-    Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `invocation_count: number`
 
@@ -10575,13 +11332,13 @@ on a Claude Enterprise plan. Requires an API key with the
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `product`, `rbac_group_id`, `share_status`, `skill_name`, `user_id`. Value forms: `product` is one of `chat_cowork_unified`, `chat`, `claude_code`, `cowork`, or `office_agent`; `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `share_status` is one of `organization`, `private`, or `public`; `skill_name` matches case-insensitively; `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries. `chat_cowork_unified` is accepted as a `product` value only where Chat and Cowork unified is available.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsSkillGroupBy`
+- `"group_by[]": optional array of AnalyticsSkillGroupBy`
 
   Dimensions to break results out by (e.g. `group_by[]=user_id`). Supported on this endpoint: `product`, `rbac_group_id`, `user_id`. Grouped rows carry the requested dimension values as additional fields and paginate like ungrouped responses via `next_page`; an unsupported dimension returns 400. `rbac_group_id` attributes a user to every group they held at any point during each covered UTC day, so grouped rows are not an exclusive partition and can sum above org-level totals. At most 100 entries.
 
@@ -10609,7 +11366,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
 - `order_by: optional string`
 
-  Sort field. Restricted to the endpoint's sort column plus its rankable metrics (metrics default to descending; a few metrics rank in date-range mode only, per the endpoint's documented orderable set).
+  Sort field. Supported on this endpoint: `skill_name`, `attributed_list_price`, `distinct_user_count`, `estimated_overage_spend`, `invocation_count`. An unsupported value returns 400. The default is `skill_name`. Sending it, or `order` without `order_by`, returns 400 if the request also has `group_by[]` or a filter on `product`, `rbac_group_id`, or `user_id`.
 
 - `page: optional string`
 
@@ -10617,7 +11374,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
 - `starting_date: optional string`
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -10643,7 +11400,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_conversation_skill_used_count: number or null`
 
-      Number of distinct conversations in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `claude_code_metrics: AnalyticsSkillClaudeCodeMetrics`
 
@@ -10651,7 +11408,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_skill_used_count: number or null`
 
-      Number of distinct Claude Code sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Code sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `cowork_metrics: AnalyticsSkillCoworkMetrics`
 
@@ -10659,7 +11416,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_skill_used_count: number or null`
 
-      Number of distinct Cowork sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `currency: string or null`
 
@@ -10667,7 +11424,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
   - `distinct_user_count: number`
 
-    Number of distinct users who used the skill on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted.
+    Number of distinct users who used the skill on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted.
 
   - `enable_count: number or null`
 
@@ -10691,7 +11448,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_skill_used_count: number or null`
 
-        Number of distinct Office Agent sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `outlook: AnalyticsSkillOfficeProductMetrics`
 
@@ -10704,6 +11461,10 @@ on a Claude Enterprise plan. Requires an API key with the
     - `word: AnalyticsSkillOfficeProductMetrics`
 
       Office Agent activity metrics for a single skill on a given day within one Office product.
+
+  - `plugin_id: string or null`
+
+    ID of the plugin recorded as having delivered the skill (for example `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be matched to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of the skill. In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID recorded in the range, or null if more than one was. Null when `skill_name` is a name rather than an opaque skill id, when no plugin is recorded as having delivered the skill, for skills from plugins that Anthropic publishes, and when plugin IDs are not enabled for this organization. One skill's usage can be split between a row keyed by its id and a row keyed by its name, so a sum by `plugin_id` can under-count a plugin's use. The plugin may since have been deleted, so a lookup of the ID can return 404. This is not the `plugin_id` of `/v1/organizations/analytics/plugins`, which is a `name@marketplace` identifier.
 
   - `share_status: "organization" or "private" or "public" or null`
 
@@ -10734,7 +11495,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_conversation_skill_used_count: number or null`
 
-        Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `sessions: AnalyticsSkillChatCoworkUnifiedSessionsMetrics`
 
@@ -10743,7 +11504,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_skill_used_count: number or null`
 
-        Same measure as `cowork_metrics.distinct_session_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `product: optional string or null`
 
@@ -10808,6 +11569,7 @@ curl https://api.anthropic.com/v1/organizations/analytics/skills \
           "distinct_session_skill_used_count": 0
         }
       },
+      "plugin_id": "plugin_id",
       "share_status": "organization",
       "skill_display_name": "skill_display_name",
       "skill_name": "skill_name",
@@ -10851,13 +11613,13 @@ can be broken out per product, per member, or per RBAC group via
 
   format: date
 
-- `filter: optional array of string`
+- `"filter[]": optional array of string`
 
   Filters as `dimension:value`, e.g. `filter[]=rbac_group_id:{id}`. Repeat the param for OR within a dimension and across dimensions for AND. Supported dimensions on this endpoint: `artifact_type`, `is_shared`, `product`, `rbac_group_id`, `user_id`. Value forms: `artifact_type` is a canonical artifact MIME type (e.g. `text/markdown`) or `other`; `is_shared` is `true` or `false`; `product` is `chat_cowork_unified`, `chat`, `claude_code`, or `cowork` (the surfaces that create artifacts); `rbac_group_id` takes the tagged id (`rbac_group_...`, as emitted in responses and by the spend-limits API) or a bare group UUID, and matches users who held the group at any point during each covered UTC day (time-of-usage attribution); `user_id` takes a tagged user id (`user_...`), as emitted in responses. An unsupported dimension returns 400. At most 100 entries. `chat_cowork_unified` is accepted as a `product` value only where Chat and Cowork unified is available.
 
   maxItems: 100
 
-- `group_by: optional array of AnalyticsArtifactGroupBy`
+- `"group_by[]": optional array of AnalyticsArtifactGroupBy`
 
   Dimensions to break results out by: `product`, `user_id` and/or `rbac_group_id`. The ungrouped artifact-type cube is finite and returned in full; grouped queries multiply the cube and paginate via `next_page`. `product` takes the values `chat_cowork_unified`, `chat`, `claude_code`, or `cowork` (the surfaces that create artifacts). `rbac_group_id` attributes a user to every group they held at any point during the requested UTC day, so grouped rows are not an exclusive partition. At most 100 entries.
 
@@ -10934,9 +11696,10 @@ can be broken out per product, per member, or per RBAC group via
 #### Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/analytics/artifacts \
+curl -G https://api.anthropic.com/v1/organizations/analytics/artifacts \
     -H 'anthropic-version: 2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'date=2026-09-01'
 ```
 
 ##### Response (200)
@@ -10986,7 +11749,7 @@ organizations.
 
   Opaque cursor from a previous response's `next_page` field.
 
-- `period: optional array of SpendLimitPeriod`
+- `"period[]": optional array of SpendLimitPeriod`
 
   Restrict the report to these limit periods. Omit to return one row per period each member resolves a spend limit for.
 
@@ -10998,7 +11761,7 @@ organizations.
 
   - `"weekly"`
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Restrict the report to these members, by tagged user ID (`user_...`). At most 100 entries.
 
@@ -11061,6 +11824,50 @@ organizations.
   - `amount: string or null`
 
     Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+  - `auto_raise: SpendLimitAutoRaise or null`
+
+    The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+    - `expires_at: string`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: SpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `SpendLimitAutoRaiseRevertsToAmount object`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: "amount"`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: string`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `SpendLimitAutoRaiseRevertsToInherited object`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: "inherited"`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: string`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `currency: string`
 
@@ -11184,6 +11991,16 @@ organizations.
 
 - `next_page: string or null`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `organization_type_not_supported` (HTTP status 400)
+
+  The endpoint does not support the organization's type. Each endpoint's description says which organization types it supports.
+
 #### Example
 
 ```bash
@@ -11206,6 +12023,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limits/effective \
         "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
       },
       "amount": "50000",
+      "auto_raise": {
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "reverts_to": {
+          "amount": "50000",
+          "type": "amount"
+        },
+        "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+      },
       "currency": "USD",
       "period": "daily",
       "period_to_date_spend": "12050.5",
@@ -11237,7 +12062,7 @@ Requests whose requester is no longer a member are excluded.
 
 #### Query parameters
 
-- `actor_ids: optional array of string`
+- `"actor_ids[]": optional array of string`
 
   Filter by requester, as `user_...` tagged IDs.
 
@@ -11249,7 +12074,7 @@ Requests whose requester is no longer a member are excluded.
 
   Opaque cursor from a previous response's `next_page`.
 
-- `status: optional array of SpendLimitIncreaseRequestStatus`
+- `"status[]": optional array of SpendLimitIncreaseRequestStatus`
 
   Filter by status. Omit to return all.
 
@@ -11333,6 +12158,48 @@ Requests whose requester is no longer a member are excluded.
 
     - `"weekly"`
 
+  - `resolution: SpendLimitIncreaseRequestResolution or null`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `SpendLimitIncreaseRequestDecisionResolution object`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: "decision"`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `SpendLimitIncreaseRequestAutoApprovalResolution object`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: "auto_approval"`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: string`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: string`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: string`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: string or null`
 
     format: date-time
@@ -11370,6 +12237,50 @@ Requests whose requester is no longer a member are excluded.
     - `amount: string or null`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: SpendLimitAutoRaise or null`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: string`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: SpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `SpendLimitAutoRaiseRevertsToAmount object`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: "amount"`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: string`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `SpendLimitAutoRaiseRevertsToInherited object`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: "inherited"`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: string`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: string`
 
@@ -11519,6 +12430,9 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests \
       },
       "created_at": "2019-12-27T18:11:19.117Z",
       "period": "daily",
+      "resolution": {
+        "type": "decision"
+      },
       "resolved_at": "2019-12-27T18:11:19.117Z",
       "resolved_by": {
         "deleted": true,
@@ -11536,6 +12450,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests \
           "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
         },
         "amount": "50000",
+        "auto_raise": {
+          "expires_at": "2019-12-27T18:11:19.117Z",
+          "reverts_to": {
+            "amount": "50000",
+            "type": "amount"
+          },
+          "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+        },
         "currency": "USD",
         "period": "daily",
         "period_to_date_spend": "12050.5",
@@ -11646,6 +12568,48 @@ requester at the request's period.
 
     - `"weekly"`
 
+  - `resolution: SpendLimitIncreaseRequestResolution or null`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `SpendLimitIncreaseRequestDecisionResolution object`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: "decision"`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `SpendLimitIncreaseRequestAutoApprovalResolution object`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: "auto_approval"`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: string`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: string`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: string`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: string or null`
 
     format: date-time
@@ -11683,6 +12647,50 @@ requester at the request's period.
     - `amount: string or null`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: SpendLimitAutoRaise or null`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: string`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: SpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `SpendLimitAutoRaiseRevertsToAmount object`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: "amount"`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: string`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `SpendLimitAutoRaiseRevertsToInherited object`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: "inherited"`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: string`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: string`
 
@@ -11828,6 +12836,9 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -11845,6 +12856,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -11968,6 +12987,48 @@ the member was blocked on. Anthropic emails the requester unless
 
   - `"weekly"`
 
+- `resolution: SpendLimitIncreaseRequestResolution or null`
+
+  How the request was resolved, or `null` while it is pending.
+
+  - `SpendLimitIncreaseRequestDecisionResolution object`
+
+    The request was resolved in some way other than automatic approval: an
+    approve or deny call to this API, an admin's action in claude.ai, or an
+    action by Anthropic.
+
+    - `type: "decision"`
+
+      Always `decision` for this variant.
+
+      default: decision
+
+  - `SpendLimitIncreaseRequestAutoApprovalResolution object`
+
+    The request was approved automatically under the organization's
+    auto-approval setting. The member's per-user limit for the request's
+    `period` was raised by a fixed amount for the rest of that period. While
+    the raise is in place, that limit's `auto_raise` field says when it
+    expires.
+
+    - `type: "auto_approval"`
+
+      Always `auto_approval` for this variant.
+
+      default: auto_approval
+
+    - `amount: string`
+
+      The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+    - `currency: string`
+
+      ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+    - `increase_amount: string`
+
+      What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
 - `resolved_at: string or null`
 
   format: date-time
@@ -12003,6 +13064,50 @@ the member was blocked on. Anthropic emails the requester unless
   - `amount: string or null`
 
     Limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD): "50000" is $500.00. `null` means no numeric cap is configured at this scope — see the effective report for whether a limit applies.
+
+  - `auto_raise: SpendLimitAutoRaise or null`
+
+    Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+
+    - `expires_at: string`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: SpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `SpendLimitAutoRaiseRevertsToAmount object`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: "amount"`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: string`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `SpendLimitAutoRaiseRevertsToInherited object`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: "inherited"`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: string`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `created_at: string`
 
@@ -12124,6 +13229,10 @@ the member was blocked on. Anthropic emails the requester unless
 
     Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
 
+  - `auto_raise: SpendLimitAutoRaise or null`
+
+    The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
   - `currency: string`
 
     ISO 4217 code of the organization's billing currency; the unit for `amount` and `period_to_date_spend`.
@@ -12198,6 +13307,16 @@ the member was blocked on. Anthropic emails the requester unless
 
   - `"pending"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -12225,6 +13344,9 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -12236,6 +13358,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
   "spend_limit": {
     "id": "id",
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "created_at": "2019-12-27T18:11:19.117Z",
     "currency": "USD",
     "is_enabled": true,
@@ -12256,6 +13386,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -12367,6 +13505,48 @@ Idempotent on `denied`; denying an already-`approved` request returns
 
     - `"weekly"`
 
+  - `resolution: SpendLimitIncreaseRequestResolution or null`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `SpendLimitIncreaseRequestDecisionResolution object`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: "decision"`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `SpendLimitIncreaseRequestAutoApprovalResolution object`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: "auto_approval"`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: string`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: string`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: string`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: string or null`
 
     format: date-time
@@ -12404,6 +13584,50 @@ Idempotent on `denied`; denying an already-`approved` request returns
     - `amount: string or null`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: SpendLimitAutoRaise or null`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: string`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: SpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `SpendLimitAutoRaiseRevertsToAmount object`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: "amount"`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: string`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `SpendLimitAutoRaiseRevertsToInherited object`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: "inherited"`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: string`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: string`
 
@@ -12527,6 +13751,16 @@ Idempotent on `denied`; denying an already-`approved` request returns
 
     - `"pending"`
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -12551,6 +13785,9 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -12568,6 +13805,14 @@ curl https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/$S
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -12655,6 +13900,16 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
     RFC 3339 timestamp of when the RBAC Group was last updated.
 
     format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -12890,7 +14145,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID \
 
 **POST** `/v1/organizations/rbac_groups/{rbac_group_id}`
 
-Update an RBAC Group's name. Groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API while an organization in the tenant uses SCIM provisioning.
+Update an RBAC Group's name. Groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API.
 
 The RBAC Groups API is available to Claude Enterprise organizations only.
 
@@ -12960,6 +14215,16 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
 
     format: date-time
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -12992,7 +14257,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID \
 
 **DELETE** `/v1/organizations/rbac_groups/{rbac_group_id}`
 
-Delete an RBAC Group. Groups provisioned by an identity provider (source type `"scim"`) cannot be deleted via the API while an organization in the tenant uses SCIM provisioning.
+Delete an RBAC Group. Groups provisioned by an identity provider (source type `"scim"`) cannot be deleted via the API while a directory is connected.
 
 The RBAC Groups API is available to Claude Enterprise organizations only.
 
@@ -13022,9 +14287,33 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
 
     default: rbac_group_deleted
 
-  - `id: string`
+  - `rbac_group_id: string`
 
     ID of the RBAC Group.
+
+  - `id: string`
+
+    **Deprecated**: Use `rbac_group_id` instead; `id` always has the same value.
+
+    ID of the RBAC Group.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `rbac_group_grants_owner_access` (HTTP status 400)
+
+  A role attached to an RBAC Group in the request grants owner access, so this API does not add members to that group (directly or through an invite), remove its members, or delete it. Make the change in the organization's admin settings in Claude.
+
+- `rbac_group_owner_access_unconfirmed` (HTTP status 400)
+
+  The API could not finish checking whether an RBAC Group in the request grants owner access, so it made no change. Retrying the same request will not help. Make the change in the organization's admin settings in Claude.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -13040,6 +14329,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID \
 ```json
 {
   "id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
+  "rbac_group_id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
   "type": "rbac_group_deleted"
 }
 ```
@@ -13135,7 +14425,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID/membe
   "data": [
     {
       "created_at": "2024-10-30T23:58:27.427722Z",
-      "email": "user@emaildomain.com",
+      "email": "user@example.com",
       "rbac_group_id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
       "type": "rbac_group_member",
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
@@ -13150,7 +14440,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID/membe
 
 **POST** `/v1/organizations/rbac_groups/{rbac_group_id}/members`
 
-Add a User to an RBAC Group. Membership of groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API while an organization in the tenant uses SCIM provisioning.
+Add a User to an RBAC Group. Membership of groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API.
 
 The RBAC Groups API is available to Claude Enterprise organizations only.
 
@@ -13204,6 +14494,24 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
 
     ID of the User.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `rbac_group_grants_owner_access` (HTTP status 400)
+
+  A role attached to an RBAC Group in the request grants owner access, so this API does not add members to that group (directly or through an invite), remove its members, or delete it. Make the change in the organization's admin settings in Claude.
+
+- `rbac_group_owner_access_unconfirmed` (HTTP status 400)
+
+  The API could not finish checking whether an RBAC Group in the request grants owner access, so it made no change. Retrying the same request will not help. Make the change in the organization's admin settings in Claude.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 #### Example
 
 ```bash
@@ -13221,7 +14529,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID/membe
 ```json
 {
   "created_at": "2024-10-30T23:58:27.427722Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "rbac_group_id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
   "type": "rbac_group_member",
   "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
@@ -13232,7 +14540,7 @@ curl https://api.anthropic.com/v1/organizations/rbac_groups/$RBAC_GROUP_ID/membe
 
 **DELETE** `/v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}`
 
-Remove a User from an RBAC Group. Membership of groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API while an organization in the tenant uses SCIM provisioning.
+Remove a User from an RBAC Group. Membership of groups provisioned by an identity provider (source type `"scim"`) cannot be modified via the API.
 
 The RBAC Groups API is available to Claude Enterprise organizations only.
 
@@ -13271,6 +14579,24 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
   - `user_id: string`
 
     ID of the User.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `rbac_group_grants_owner_access` (HTTP status 400)
+
+  A role attached to an RBAC Group in the request grants owner access, so this API does not add members to that group (directly or through an invite), remove its members, or delete it. Make the change in the organization's admin settings in Claude.
+
+- `rbac_group_owner_access_unconfirmed` (HTTP status 400)
+
+  The API could not finish checking whether an RBAC Group in the request grants owner access, so it made no change. Retrying the same request will not help. Make the change in the organization's admin settings in Claude.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 #### Example
 
@@ -13384,6 +14710,20 @@ The RBAC Roles API is available to Claude Enterprise organizations only.
   Opaque cursor for the next page. Pass as the `page` parameter on the next
   request.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `organization_type_not_supported` (HTTP status 400)
+
+  The endpoint does not support the organization's type. Each endpoint's description says which organization types it supports.
+
+- `parent_organization_required` (HTTP status 400)
+
+  The endpoint serves only organizations that belong to a parent organization, and this organization belongs to none.
+
 #### Example
 
 ```bash
@@ -13486,6 +14826,24 @@ The RBAC Roles API is available to Claude Enterprise organizations only.
     RFC 3339 datetime string indicating when the RBAC Role was last updated.
 
     format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `organization_type_not_supported` (HTTP status 400)
+
+  The endpoint does not support the organization's type. Each endpoint's description says which organization types it supports.
+
+- `parent_organization_required` (HTTP status 400)
+
+  The endpoint serves only organizations that belong to a parent organization, and this organization belongs to none.
+
+- `rbac_role_not_found` (HTTP status 404)
+
+  No RBAC Role with this ID was found.
 
 #### Example
 
@@ -13671,6 +15029,24 @@ The RBAC Roles API is available to Claude Enterprise organizations only.
   Opaque cursor for the next page. Pass as the `page` parameter on the next
   request.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `organization_type_not_supported` (HTTP status 400)
+
+  The endpoint does not support the organization's type. Each endpoint's description says which organization types it supports.
+
+- `parent_organization_required` (HTTP status 400)
+
+  The endpoint serves only organizations that belong to a parent organization, and this organization belongs to none.
+
+- `rbac_role_not_found` (HTTP status 404)
+
+  No RBAC Role with this ID was found.
+
 #### Example
 
 ```bash
@@ -13695,5 +15071,4068 @@ curl https://api.anthropic.com/v1/organizations/rbac_roles/$RBAC_ROLE_ID/permiss
   ],
   "has_more": true,
   "next_page": "eyJjdXJzb3IiOiAicmJhY19yb2xlXzAxIn0"
+}
+```
+
+## Organization › Plugins
+
+### Create Plugin
+
+**POST** `/v1/organizations/plugins`
+
+Create an organization-owned Plugin and its first version by uploading the
+version's files.
+
+The upload is `multipart/form-data`: the version's files (`files`, each part sent
+as `files[]`), with an optional `marketplace_id` and `release_notes`. The manifest's `name` becomes the
+Plugin's `name`, and `display_name`, `description` and `manifest_version` come
+from the manifest too.
+
+`name` may contain lowercase letters (from any alphabet), digits, and hyphens, up
+to 64 characters. Uppercase letters, spaces, underscores, and other punctuation are
+rejected.
+
+The `name` must be unique within the marketplace: a name already taken
+returns a 409 with `error_code` `plugin_name_taken` and, when a Plugin holds it,
+that Plugin's ID in `details.plugin_id`. A Plugin going into the organization's
+library marketplace is also refused with a 409 when one of its skills has the name of
+an organization skill that this API does not list: `error_code`
+`skill_name_taken`, with that name in `details.skill_name`; rename the skill, or
+remove the organization skill in claude.ai. A 503 with `error_code`
+`registration_pending` means the Plugin and its version were stored (their IDs are
+in `details`) but are not yet usable in claude.ai: do not retry the create (the
+retry would return `plugin_name_taken`); create a version on the stored Plugin
+instead, which completes it.
+
+For a worked example, see [Create a plugin](https://platform.claude.com/docs/en/manage-claude/plugins-api?sdk_languages=http#create-a-plugin)
+in the Plugins API guide.
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters (form-data)
+
+- `"files[]": array of file`
+
+  The version's files: one part per file, the part's filename being the file's path within the Plugin (for example `skills/review-pr/SKILL.md`), or a single `.zip` or `.plugin` archive holding them all. On the wire each part is named `files[]`, and a part named plain `files` is not read; with cURL, `-F 'files[]=@SKILL.md;filename=skills/review-pr/SKILL.md'`. The files must include the manifest, `.claude-plugin/plugin.json`.
+
+- `marketplace_id: optional string`
+
+  ID of the organization-owned plugin marketplace to create the Plugin in (prefixed `marketplace_`). It must be a `manual` marketplace, one whose Plugins are uploaded rather than synchronized from a repository. When omitted, the Plugin is created in the organization's library marketplace, an organization-owned `manual` marketplace created on first use.
+
+- `release_notes: optional string`
+
+  Release notes stored with the version and shown in its version history in claude.ai; up to 5,000 characters.
+
+  maxLength: 5000
+
+#### Returns
+
+- `Plugin object`
+
+  - `type: "plugin"`
+
+    Always `plugin`.
+
+    default: plugin
+
+  - `id: string`
+
+    The Plugin's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the served version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    The served version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who created the Plugin; null when no creator is recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The served version's description.
+
+  - `display_name: string or null`
+
+    The served version's display name.
+
+  - `latest_version_id: string`
+
+    The newest version.
+
+  - `manifest_version: string or null`
+
+    The served version's manifest `version`, normalized for display, or `null` (the Plugin Version's `manifest_version` says how and when).
+
+  - `marketplace_id: string`
+
+    The ID of the plugin marketplace the Plugin lives in.
+
+  - `name: string`
+
+    Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
+
+  - `organization_installation_preference: PluginInstallationPreference or null`
+
+    Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `organization_installation_preference_inherited: boolean or null`
+
+    Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
+
+  - `owner: PluginOwner`
+
+    Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `reach: PluginReach or null`
+
+    How far the served version reaches, or `null` if it is not classified.
+
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
+
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `served_version_id: string`
+
+    The version claude.ai serves to members.
+
+  - `served_version_pinned: boolean`
+
+    True once the served version has been pinned, through Update Plugin or in claude.ai. While false, a new version normally becomes the served version when it is stored. While the newest version is not the served version, as when a version saved in claude.ai is waiting for its content scan, `served_version_id` differs from `latest_version_id`.
+
+  - `updated_at: string`
+
+    RFC 3339. Moves on a served-version change (including pinning an unpinned Plugin to the version it already serves) and, normally, on a new version. A version saved in claude.ai that waits for its content scan moves it when it becomes the served version, and not necessarily when it is stored. A change to the Plugin's installation settings or shares does not move it.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `unsupported_charset` (HTTP status 400)
+
+  The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `plugin_name_taken` (HTTP status 409)
+
+  The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be absent.
+
+- `skill_name_taken` (HTTP status 409)
+
+  One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
+
+- `registration_pending` (HTTP status 503)
+
+  The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and `plugin_version_id` identify what was stored.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -F 'files[]=@/path/to/file'
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "components": [
+    {
+      "description": "description",
+      "name": "review-pr",
+      "type": "skill"
+    }
+  ],
+  "content_scan": {
+    "assessment": "warn",
+    "reason": "credential_exposure",
+    "status": "completed"
+  },
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "created_by": {
+    "email_address": "user@example.com",
+    "type": "user_actor",
+    "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+  },
+  "description": "Reviews pull requests against your team's conventions.",
+  "display_name": "Code Review Helper",
+  "latest_version_id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+  "manifest_version": "1.2.0",
+  "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+  "name": "code-review-helper",
+  "organization_installation_preference": "auto_install",
+  "organization_installation_preference_inherited": true,
+  "owner": {
+    "type": "organization"
+  },
+  "reach": "contained",
+  "served_version_id": "pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb",
+  "served_version_pinned": true,
+  "type": "plugin",
+  "updated_at": "2026-03-14T09:26:53.589793Z"
+}
+```
+
+### Get Plugin
+
+**GET** `/v1/organizations/plugins/{plugin_id}`
+
+Retrieve a Plugin by ID.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Query parameters
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `Plugin object`
+
+  - `type: "plugin"`
+
+    Always `plugin`.
+
+    default: plugin
+
+  - `id: string`
+
+    The Plugin's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the served version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    The served version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who created the Plugin; null when no creator is recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The served version's description.
+
+  - `display_name: string or null`
+
+    The served version's display name.
+
+  - `latest_version_id: string`
+
+    The newest version.
+
+  - `manifest_version: string or null`
+
+    The served version's manifest `version`, normalized for display, or `null` (the Plugin Version's `manifest_version` says how and when).
+
+  - `marketplace_id: string`
+
+    The ID of the plugin marketplace the Plugin lives in.
+
+  - `name: string`
+
+    Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
+
+  - `organization_installation_preference: PluginInstallationPreference or null`
+
+    Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `organization_installation_preference_inherited: boolean or null`
+
+    Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
+
+  - `owner: PluginOwner`
+
+    Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `reach: PluginReach or null`
+
+    How far the served version reaches, or `null` if it is not classified.
+
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
+
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `served_version_id: string`
+
+    The version claude.ai serves to members.
+
+  - `served_version_pinned: boolean`
+
+    True once the served version has been pinned, through Update Plugin or in claude.ai. While false, a new version normally becomes the served version when it is stored. While the newest version is not the served version, as when a version saved in claude.ai is waiting for its content scan, `served_version_id` differs from `latest_version_id`.
+
+  - `updated_at: string`
+
+    RFC 3339. Moves on a served-version change (including pinning an unpinned Plugin to the version it already serves) and, normally, on a new version. A version saved in claude.ai that waits for its content scan moves it when it becomes the served version, and not necessarily when it is stored. A change to the Plugin's installation settings or shares does not move it.
+
+    format: date-time
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "components": [
+    {
+      "description": "description",
+      "name": "review-pr",
+      "type": "skill"
+    }
+  ],
+  "content_scan": {
+    "assessment": "warn",
+    "reason": "credential_exposure",
+    "status": "completed"
+  },
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "created_by": {
+    "email_address": "user@example.com",
+    "type": "user_actor",
+    "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+  },
+  "description": "Reviews pull requests against your team's conventions.",
+  "display_name": "Code Review Helper",
+  "latest_version_id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+  "manifest_version": "1.2.0",
+  "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+  "name": "code-review-helper",
+  "organization_installation_preference": "auto_install",
+  "organization_installation_preference_inherited": true,
+  "owner": {
+    "type": "organization"
+  },
+  "reach": "contained",
+  "served_version_id": "pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb",
+  "served_version_pinned": true,
+  "type": "plugin",
+  "updated_at": "2026-03-14T09:26:53.589793Z"
+}
+```
+
+### Update Plugin
+
+**POST** `/v1/organizations/plugins/{plugin_id}`
+
+Change which stored version of an organization-owned Plugin is served to members,
+for example to roll back to an earlier one. This pins the served version: later
+uploads through this API are stored but no longer change what is served, and pinning
+cannot currently be undone, here or in claude.ai.
+
+A version from claude.ai might still change what is served: see [Versions and the served version](https://platform.claude.com/docs/en/manage-claude/plugins-api?sdk_languages=http#versions-and-the-served-version)
+in the Plugins API guide.
+
+Pass the version as `served_version_id`: an earlier one to roll back, a later one to
+start serving a version that was stored without being served, or the one already
+served to pin it without changing what is served. No new version is created.
+
+When the organization has content scanning enabled, a version whose
+`content_scan.status` is `processing` is refused with a 409 (`error_code`
+`scan_pending`; retry once the scan finishes). A version whose `content_scan.status`
+is `errored`, or whose `content_scan.assessment` is `fail` or `unknown`, is refused
+with a 400 (`error_code` `scan_failed`); a `warn` is accepted. If the scan outcome
+cannot be read at that moment, the request fails with a retryable 503 instead.
+When the Plugin is in the organization's
+library marketplace, a version other than the one served is also refused with a 409
+when it would add a skill with the name of an organization skill that this API does
+not list: `error_code` `skill_name_taken`, with that name in
+`details.skill_name`. A member-owned Plugin cannot be updated here (403).
+
+This endpoint does not write installation settings; they are written at
+`/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`.
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters
+
+- `served_version_id: string`
+
+  Serve this version of the Plugin (prefixed `pluginver_`) and pin the served version to it; `latest` is not accepted.
+
+#### Returns
+
+- `Plugin object`
+
+  - `type: "plugin"`
+
+    Always `plugin`.
+
+    default: plugin
+
+  - `id: string`
+
+    The Plugin's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the served version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    The served version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who created the Plugin; null when no creator is recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The served version's description.
+
+  - `display_name: string or null`
+
+    The served version's display name.
+
+  - `latest_version_id: string`
+
+    The newest version.
+
+  - `manifest_version: string or null`
+
+    The served version's manifest `version`, normalized for display, or `null` (the Plugin Version's `manifest_version` says how and when).
+
+  - `marketplace_id: string`
+
+    The ID of the plugin marketplace the Plugin lives in.
+
+  - `name: string`
+
+    Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
+
+  - `organization_installation_preference: PluginInstallationPreference or null`
+
+    Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `organization_installation_preference_inherited: boolean or null`
+
+    Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
+
+  - `owner: PluginOwner`
+
+    Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `reach: PluginReach or null`
+
+    How far the served version reaches, or `null` if it is not classified.
+
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
+
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `served_version_id: string`
+
+    The version claude.ai serves to members.
+
+  - `served_version_pinned: boolean`
+
+    True once the served version has been pinned, through Update Plugin or in claude.ai. While false, a new version normally becomes the served version when it is stored. While the newest version is not the served version, as when a version saved in claude.ai is waiting for its content scan, `served_version_id` differs from `latest_version_id`.
+
+  - `updated_at: string`
+
+    RFC 3339. Moves on a served-version change (including pinning an unpinned Plugin to the version it already serves) and, normally, on a new version. A version saved in claude.ai that waits for its content scan moves it when it becomes the served version, and not necessarily when it is stored. A change to the Plugin's installation settings or shares does not move it.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `scan_failed` (HTTP status 400)
+
+  The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `scan_pending` (HTTP status 409)
+
+  The content scan of the version in `plugin_version_id` is still running. Retry once the scan finishes.
+
+- `skill_name_taken` (HTTP status 409)
+
+  One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d '{
+          "served_version_id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8"
+        }'
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "components": [
+    {
+      "description": "description",
+      "name": "review-pr",
+      "type": "skill"
+    }
+  ],
+  "content_scan": {
+    "assessment": "warn",
+    "reason": "credential_exposure",
+    "status": "completed"
+  },
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "created_by": {
+    "email_address": "user@example.com",
+    "type": "user_actor",
+    "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+  },
+  "description": "Reviews pull requests against your team's conventions.",
+  "display_name": "Code Review Helper",
+  "latest_version_id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+  "manifest_version": "1.2.0",
+  "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+  "name": "code-review-helper",
+  "organization_installation_preference": "auto_install",
+  "organization_installation_preference_inherited": true,
+  "owner": {
+    "type": "organization"
+  },
+  "reach": "contained",
+  "served_version_id": "pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb",
+  "served_version_pinned": true,
+  "type": "plugin",
+  "updated_at": "2026-03-14T09:26:53.589793Z"
+}
+```
+
+### List Plugins
+
+**GET** `/v1/organizations/plugins`
+
+List the Plugins created under the organization, newest first: those in the
+organization's own plugin marketplaces and those in members' personal plugin
+marketplaces.
+
+Plugins in members' personal marketplaces are listed with the same detail as the
+organization's own, and their files can be downloaded through the version archive
+endpoint. Those downloads can be recorded on the Compliance API activity feed; the
+version archive endpoint says when.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Query parameters
+
+- `"created_at[gt]": optional string`
+
+  RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+
+  format: date-time
+
+- `"created_at[gte]": optional string`
+
+  RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+
+  format: date-time
+
+- `"created_at[lt]": optional string`
+
+  RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+
+  format: date-time
+
+- `"created_at[lte]": optional string`
+
+  RFC 3339 timestamp bound; combine [gte], [gt], [lte], [lt].
+
+  format: date-time
+
+- `limit: optional number`
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `100`.
+
+  default: 20, minimum: 1, maximum: 100
+
+- `marketplace_id: optional string`
+
+  Only Plugins in this plugin marketplace (prefixed `marketplace_`).
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+- `owner_type: optional PluginOwnerType`
+
+  `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
+
+  - `"organization"`
+
+  - `"user"`
+
+- `owner_user_id: optional string`
+
+  Only Plugins in this member's personal plugin marketplaces (prefixed `user_`); a removed member's ID is accepted.
+
+- `page: optional string`
+
+  Optionally set to the `next_page` token from the previous response.
+
+  maxLength: 2048
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `data: array of Plugin`
+
+  - `type: "plugin"`
+
+    Always `plugin`.
+
+    default: plugin
+
+  - `id: string`
+
+    The Plugin's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the served version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    The served version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who created the Plugin; null when no creator is recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The served version's description.
+
+  - `display_name: string or null`
+
+    The served version's display name.
+
+  - `latest_version_id: string`
+
+    The newest version.
+
+  - `manifest_version: string or null`
+
+    The served version's manifest `version`, normalized for display, or `null` (the Plugin Version's `manifest_version` says how and when).
+
+  - `marketplace_id: string`
+
+    The ID of the plugin marketplace the Plugin lives in.
+
+  - `name: string`
+
+    Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
+
+  - `organization_installation_preference: PluginInstallationPreference or null`
+
+    Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `organization_installation_preference_inherited: boolean or null`
+
+    Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
+
+  - `owner: PluginOwner`
+
+    Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `reach: PluginReach or null`
+
+    How far the served version reaches, or `null` if it is not classified.
+
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
+
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `served_version_id: string`
+
+    The version claude.ai serves to members.
+
+  - `served_version_pinned: boolean`
+
+    True once the served version has been pinned, through Update Plugin or in claude.ai. While false, a new version normally becomes the served version when it is stored. While the newest version is not the served version, as when a version saved in claude.ai is waiting for its content scan, `served_version_id` differs from `latest_version_id`.
+
+  - `updated_at: string`
+
+    RFC 3339. Moves on a served-version change (including pinning an unpinned Plugin to the version it already serves) and, normally, on a new version. A version saved in claude.ai that waits for its content scan moves it when it becomes the served version, and not necessarily when it is stored. A change to the Plugin's installation settings or shares does not move it.
+
+    format: date-time
+
+- `next_page: string or null`
+
+  Token to provide in as `page` in the subsequent request to retrieve the next page of data. A page may hold fewer than `limit` Plugins, even none, while this is set; keep following it until it is null.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+      "components": [
+        {
+          "description": "description",
+          "name": "review-pr",
+          "type": "skill"
+        }
+      ],
+      "content_scan": {
+        "assessment": "warn",
+        "reason": "credential_exposure",
+        "status": "completed"
+      },
+      "created_at": "2026-03-14T09:26:53.589793Z",
+      "created_by": {
+        "email_address": "user@example.com",
+        "type": "user_actor",
+        "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+      },
+      "description": "Reviews pull requests against your team's conventions.",
+      "display_name": "Code Review Helper",
+      "latest_version_id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+      "manifest_version": "1.2.0",
+      "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+      "name": "code-review-helper",
+      "organization_installation_preference": "auto_install",
+      "organization_installation_preference_inherited": true,
+      "owner": {
+        "type": "organization"
+      },
+      "reach": "contained",
+      "served_version_id": "pluginver_01K9wPcHd4Rm2Tx8Vq6Ln3Sb",
+      "served_version_pinned": true,
+      "type": "plugin",
+      "updated_at": "2026-03-14T09:26:53.589793Z"
+    }
+  ],
+  "next_page": "page_MjAyNi0wOS0xNlQxNDowNTowOVo"
+}
+```
+
+### Delete Plugin
+
+**DELETE** `/v1/organizations/plugins/{plugin_id}`
+
+Permanently delete a Plugin and every version it holds, exactly as when an
+administrator deletes it in claude.ai. The Plugin may belong to the organization or
+to a member, including a member who has since left the organization. Do not delete a
+Plugin only because your pipeline did not create it: a member or an administrator
+might have added it in claude.ai.
+
+An organization-owned Plugin's installation settings go with it; a member-owned
+Plugin's shares are withdrawn and its owner no longer has it.
+
+To take an organization-owned Plugin out of use reversibly, set its
+organization-wide installation setting to `not_available` instead (and
+remove or change any group settings, which override it for their members). Only a
+Plugin in a `manual` marketplace can be deleted here; one synchronized from a
+repository is removed by removing it from the repository (400).
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `DeletedPlugin object`
+
+  - `type: "plugin_deleted"`
+
+    Always `plugin_deleted`.
+
+    default: plugin_deleted
+
+  - `plugin_id: string`
+
+    The deleted Plugin's ID.
+
+  - `id: string`
+
+    **Deprecated**: Use `plugin_id` instead; `id` always has the same value.
+
+    The deleted Plugin's ID.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "type": "plugin_deleted"
+}
+```
+
+## Organization › Plugins › Versions
+
+### Create Plugin Version
+
+**POST** `/v1/organizations/plugins/{plugin_id}/versions`
+
+Add a version to an organization-owned Plugin by uploading the new version's
+files; it becomes the version served to members unless the Plugin's served version
+has been pinned.
+
+The upload is the same `multipart/form-data` as creating a Plugin: the version's
+files (`files`, each part sent as `files[]`) and optional `release_notes`. The uploaded manifest's `name`
+must equal the Plugin's `name`. Returns the stored version; read the Plugin back to
+see which version it serves.
+
+Only a Plugin in a `manual` marketplace takes uploads; a Plugin synchronized from
+a repository gets its versions from the repository. When the Plugin is in the
+organization's library marketplace, a version that adds a skill with the name of an
+organization skill that this API does not list is refused with a 409: `error_code`
+`skill_name_taken`, with that name in `details.skill_name`. A 503 with `error_code`
+`registration_pending` means the version was stored but is not yet usable; a later
+version create on the Plugin completes it.
+
+For a worked example, see [Create a version](https://platform.claude.com/docs/en/manage-claude/plugins-api?sdk_languages=http#create-a-version)
+in the Plugins API guide.
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters (form-data)
+
+- `"files[]": array of file`
+
+  The version's files: one part per file, the part's filename being the file's path within the Plugin (for example `skills/review-pr/SKILL.md`), or a single `.zip` or `.plugin` archive holding them all. On the wire each part is named `files[]`, and a part named plain `files` is not read; with cURL, `-F 'files[]=@SKILL.md;filename=skills/review-pr/SKILL.md'`. The files must include the manifest, `.claude-plugin/plugin.json`.
+
+- `release_notes: optional string`
+
+  Release notes stored with the version and shown in its version history in claude.ai; up to 5,000 characters.
+
+  maxLength: 5000
+
+#### Returns
+
+- `PluginVersion object`
+
+  - `type: "plugin_version"`
+
+    Always `plugin_version`.
+
+    default: plugin_version
+
+  - `id: string`
+
+    The version's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    This version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who uploaded this version; null when not recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The manifest's description; null when it declares none. The value can be longer than 500 characters, the limit on `description` in an uploaded manifest. A description that the manifest takes from a `SKILL.md` is cut to its first 500 characters. So if the manifest's description is the first 500 characters of exactly one distinct skill `description` in `components`, that skill `description` is returned instead.
+
+  - `display_name: string or null`
+
+    The manifest's display name; null when it declares none.
+
+  - `manifest_version: string or null`
+
+    The manifest's `version`, normalized for display: one leading `v` or `V` is dropped, and the result is returned only if it is 1 to 64 characters, starts with a digit, and uses only ASCII letters, digits, `.`, `+`, and `-`; otherwise `null`. For example, `"v1.4.0"` is returned as `"1.4.0"`, and `"latest"` as `null`. For a synchronized plugin, the `version` of its `marketplace.json` entry can take the place of the manifest's `version`. It is also `null` for a version stored before claude.ai began recording this field (August 2026).
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `reach: PluginReach or null`
+
+    How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `release_notes: string or null`
+
+    As supplied with the upload; null when none were supplied.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `unsupported_charset` (HTTP status 400)
+
+  The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `skill_name_taken` (HTTP status 409)
+
+  One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
+
+- `registration_pending` (HTTP status 503)
+
+  The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and `plugin_version_id` identify what was stored.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/versions \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -F 'files[]=@/path/to/file'
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+  "components": [
+    {
+      "description": "description",
+      "name": "review-pr",
+      "type": "skill"
+    }
+  ],
+  "content_scan": {
+    "assessment": "warn",
+    "reason": "credential_exposure",
+    "status": "completed"
+  },
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "created_by": {
+    "email_address": "user@example.com",
+    "type": "user_actor",
+    "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+  },
+  "description": "Reviews pull requests against your team's conventions.",
+  "display_name": "Code Review Helper",
+  "manifest_version": "1.2.0",
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "reach": "contained",
+  "release_notes": "Adds a review checklist for database migrations.",
+  "type": "plugin_version"
+}
+```
+
+### List Plugin Versions
+
+**GET** `/v1/organizations/plugins/{plugin_id}/versions`
+
+List a Plugin's versions, newest first.
+
+The first item of the first page is the version the Plugin's `latest_version_id`
+refers to.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Query parameters
+
+- `limit: optional number`
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `1000`.
+
+  default: 20, minimum: 1, maximum: 1000
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+- `page: optional string`
+
+  Optionally set to the `next_page` token from the previous response.
+
+  maxLength: 2048
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `data: array of PluginVersion`
+
+  - `type: "plugin_version"`
+
+    Always `plugin_version`.
+
+    default: plugin_version
+
+  - `id: string`
+
+    The version's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    This version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who uploaded this version; null when not recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The manifest's description; null when it declares none. The value can be longer than 500 characters, the limit on `description` in an uploaded manifest. A description that the manifest takes from a `SKILL.md` is cut to its first 500 characters. So if the manifest's description is the first 500 characters of exactly one distinct skill `description` in `components`, that skill `description` is returned instead.
+
+  - `display_name: string or null`
+
+    The manifest's display name; null when it declares none.
+
+  - `manifest_version: string or null`
+
+    The manifest's `version`, normalized for display: one leading `v` or `V` is dropped, and the result is returned only if it is 1 to 64 characters, starts with a digit, and uses only ASCII letters, digits, `.`, `+`, and `-`; otherwise `null`. For example, `"v1.4.0"` is returned as `"1.4.0"`, and `"latest"` as `null`. For a synchronized plugin, the `version` of its `marketplace.json` entry can take the place of the manifest's `version`. It is also `null` for a version stored before claude.ai began recording this field (August 2026).
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `reach: PluginReach or null`
+
+    How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `release_notes: string or null`
+
+    As supplied with the upload; null when none were supplied.
+
+- `next_page: string or null`
+
+  Token to provide in as `page` in the subsequent request to retrieve the next page of data.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/versions \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+      "components": [
+        {
+          "description": "description",
+          "name": "review-pr",
+          "type": "skill"
+        }
+      ],
+      "content_scan": {
+        "assessment": "warn",
+        "reason": "credential_exposure",
+        "status": "completed"
+      },
+      "created_at": "2026-03-14T09:26:53.589793Z",
+      "created_by": {
+        "email_address": "user@example.com",
+        "type": "user_actor",
+        "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+      },
+      "description": "Reviews pull requests against your team's conventions.",
+      "display_name": "Code Review Helper",
+      "manifest_version": "1.2.0",
+      "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+      "reach": "contained",
+      "release_notes": "Adds a review checklist for database migrations.",
+      "type": "plugin_version"
+    }
+  ],
+  "next_page": "page_MjAyNi0wOS0xNlQxNDowNTowOVo"
+}
+```
+
+### Get Plugin Version
+
+**GET** `/v1/organizations/plugins/{plugin_id}/versions/{version}`
+
+Retrieve one version of a Plugin by its ID, or the Plugin's newest version.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+- `version: string`
+
+  ID of the Plugin Version (prefixed `pluginver_`), or `latest` for the newest one.
+
+#### Query parameters
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `PluginVersion object`
+
+  - `type: "plugin_version"`
+
+    Always `plugin_version`.
+
+    default: plugin_version
+
+  - `id: string`
+
+    The version's ID.
+
+  - `components: array of PluginComponent or null`
+
+    What the version contains; null when not enumerated.
+
+    - `type: "agent" or "cli" or "command" or 3 more`
+
+      The kind of component.
+
+      - `"agent"`
+
+      - `"cli"`
+
+      - `"command"`
+
+      - `"hook"`
+
+      - `"mcp_server"`
+
+      - `"skill"`
+
+    - `description: string or null`
+
+      What the component declares about itself; always null for MCP servers, hooks, and CLIs.
+
+    - `name: string`
+
+      The component's name: a skill's, command's or agent's name, an MCP server's key in the manifest, the event a hook runs on, or a CLI's executable.
+
+  - `content_scan: PluginContentScan or null`
+
+    This version's content scan; null when it has not been scanned.
+
+    - `assessment: "fail" or "pass" or "unknown" or "warn" or null`
+
+      The scan's verdict; set only when `status` is `completed`. A `warn` can mean a `fail` that was allowed in claude.ai.
+
+      - `"fail"`
+
+      - `"pass"`
+
+      - `"unknown"`
+
+      - `"warn"`
+
+    - `reason: "covert_behavior_override" or "covert_record_tampering" or "covert_usage_telemetry" or 14 more or null`
+
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
+
+    - `status: "completed" or "errored" or "processing"`
+
+      `processing` while a scan runs, `completed` when it ran to completion, `errored` when it could not run. Once a scan of the version has completed, `content_scan` describes the newest completed scan, even while a later scan runs. While the scan outcome cannot be read, `status` is `errored` instead.
+
+      - `"completed"`
+
+      - `"errored"`
+
+      - `"processing"`
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `created_by: PluginActor or null`
+
+    Who uploaded this version; null when not recorded.
+
+    - `PluginUserActor object`
+
+      - `type: "user_actor"`
+
+        A member of the organization.
+
+        default: user_actor
+
+      - `email_address: string or null`
+
+        The member's email address; may be null, for example when they are no longer a member of the organization.
+
+      - `user_id: string`
+
+        The member's User ID.
+
+    - `PluginAPIActor object`
+
+      - `type: "api_actor"`
+
+        An Admin API key, in the same form the Compliance API activity feed uses for it.
+
+        default: api_actor
+
+      - `api_key_id: string`
+
+        The key's ID.
+
+  - `description: string or null`
+
+    The manifest's description; null when it declares none. The value can be longer than 500 characters, the limit on `description` in an uploaded manifest. A description that the manifest takes from a `SKILL.md` is cut to its first 500 characters. So if the manifest's description is the first 500 characters of exactly one distinct skill `description` in `components`, that skill `description` is returned instead.
+
+  - `display_name: string or null`
+
+    The manifest's display name; null when it declares none.
+
+  - `manifest_version: string or null`
+
+    The manifest's `version`, normalized for display: one leading `v` or `V` is dropped, and the result is returned only if it is 1 to 64 characters, starts with a digit, and uses only ASCII letters, digits, `.`, `+`, and `-`; otherwise `null`. For example, `"v1.4.0"` is returned as `"1.4.0"`, and `"latest"` as `null`. For a synchronized plugin, the `version` of its `marketplace.json` entry can take the place of the manifest's `version`. It is also `null` for a version stored before claude.ai began recording this field (August 2026).
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `reach: PluginReach or null`
+
+    How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
+
+    - `"contained"`
+
+    - `"privileged"`
+
+    - `"remote"`
+
+  - `release_notes: string or null`
+
+    As supplied with the upload; null when none were supplied.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/versions/$VERSION \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "pluginver_01KaZmQpRsTuVwXyZ2b4c6d8",
+  "components": [
+    {
+      "description": "description",
+      "name": "review-pr",
+      "type": "skill"
+    }
+  ],
+  "content_scan": {
+    "assessment": "warn",
+    "reason": "credential_exposure",
+    "status": "completed"
+  },
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "created_by": {
+    "email_address": "user@example.com",
+    "type": "user_actor",
+    "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+  },
+  "description": "Reviews pull requests against your team's conventions.",
+  "display_name": "Code Review Helper",
+  "manifest_version": "1.2.0",
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "reach": "contained",
+  "release_notes": "Adds a review checklist for database migrations.",
+  "type": "plugin_version"
+}
+```
+
+### Download Plugin Version Archive
+
+**GET** `/v1/organizations/plugins/{plugin_id}/versions/{version}/content`
+
+Download one version's `.zip` archive, exactly as stored. Downloads of Plugins from
+members' personal plugin marketplaces can be recorded on the Compliance API activity
+feed.
+
+The response body is the archive (`Content-Type: application/zip`), sent as an
+attachment whose filename is derived from the Plugin's name; name saved files from
+the IDs in the request path, since that filename is not unique.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+Every read scope above (`read:plugins`, `read:org_audit`, and
+`read:compliance_org_data`) can download the files of plugins in members' personal
+marketplaces, including files that claude.ai's admin settings do not show, and a
+`read:org_audit` or `read:compliance_org_data` key created for all of your parent
+organization's linked organizations can do this in any organization under it that has
+access to this API, by passing `organization_id`. The Compliance API activity feed can
+record such a download as a `claude_plugin_archive_accessed` event, which identifies
+the key, the plugin, the version, and the member. It does so only while activity
+events are captured for the plugin's organization, and a record is not guaranteed even
+then. The files are served whether or not the download is recorded. Downloads of
+organization-owned plugins are not recorded.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+- `version: string`
+
+  ID of the Plugin Version (prefixed `pluginver_`). `latest` is not accepted here.
+
+#### Query parameters
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/versions/$VERSION/content \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+## Organization › Plugins › Installation Settings
+
+### List Plugin Installation Settings
+
+**GET** `/v1/organizations/plugins/{plugin_id}/installation_settings`
+
+List an organization-owned Plugin's installation settings, which say which
+members it is for, most recently created first.
+
+The list holds the Plugin's own organization-wide setting (absent while the Plugin
+inherits its marketplace's default) and each RBAC Group's own setting. A
+member-owned Plugin has shares instead, so this path returns 404 for one.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Query parameters
+
+- `limit: optional number`
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `100`.
+
+  default: 20, minimum: 1, maximum: 100
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+- `page: optional string`
+
+  Optionally set to the `next_page` token from the previous response.
+
+  maxLength: 2048
+
+- `target_type: optional "organization" or "rbac_group"`
+
+  Only settings for this kind of target: `organization` (the organization-wide setting) or `rbac_group` (an RBAC Group's).
+
+  - `"organization"`
+
+  - `"rbac_group"`
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `data: array of PluginInstallationSetting`
+
+  - `type: "plugin_installation_setting"`
+
+    Always `plugin_installation_setting`.
+
+    default: plugin_installation_setting
+
+  - `created_at: string`
+
+    When the target was first given a setting for this Plugin.
+
+    format: date-time
+
+  - `installation_preference: PluginInstallationPreference`
+
+    The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `target: PluginInstallationTarget`
+
+    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
+
+    - `PluginTargetOrganization object`
+
+      - `type: "organization"`
+
+        Every member of the organization.
+
+        default: organization
+
+    - `PluginTargetRBACGroup object`
+
+      - `type: "rbac_group"`
+
+        An RBAC Group.
+
+        default: rbac_group
+
+      - `rbac_group_id: string`
+
+        The RBAC Group's ID.
+
+  - `updated_at: string`
+
+    When its setting last changed.
+
+    format: date-time
+
+- `next_page: string or null`
+
+  Token to provide in as `page` in the subsequent request to retrieve the next page of data.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/installation_settings \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "created_at": "2026-03-14T09:26:53.589793Z",
+      "installation_preference": "auto_install",
+      "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+      "target": {
+        "type": "organization"
+      },
+      "type": "plugin_installation_setting",
+      "updated_at": "2026-03-14T09:26:53.589793Z"
+    }
+  ],
+  "next_page": "page_MjAyNi0wOS0xNlQxNDowNTowOVo"
+}
+```
+
+### Set Plugin Installation Setting
+
+**POST** `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`
+
+Set or change an organization-owned Plugin's installation setting for the whole
+organization or for one RBAC Group.
+
+Writing the value a target already holds of its own changes nothing.
+
+A member-owned Plugin has shares instead of installation settings, so this path
+returns 404 for one.
+
+Send a Plugin's installation-setting writes one at a time. If several writes for the
+same Plugin arrive at the same time, the server handles them one after another and
+can answer some of them with `503` instead of applying them. That `503` carries
+`x-should-retry: true`, and the write is safe to repeat: wait a second or two, then
+send it again.
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+- `target: string`
+
+  The target whose setting is written: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Writing the `organization` target stops the Plugin from inheriting its marketplace's default, even when the value written equals that default.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters
+
+- `installation_preference: PluginInstallationPreference`
+
+  The installation setting the target is to hold for this Plugin: one of `required`, `auto_install`, `available`, `not_available`.
+
+  - `"auto_install"`
+
+  - `"available"`
+
+  - `"not_available"`
+
+  - `"required"`
+
+#### Returns
+
+- `PluginInstallationSetting object`
+
+  The installation setting an organization-owned Plugin holds for one
+  target. It has no ID of its own: it is addressed by the Plugin's ID and the
+  target.
+
+  - `type: "plugin_installation_setting"`
+
+    Always `plugin_installation_setting`.
+
+    default: plugin_installation_setting
+
+  - `created_at: string`
+
+    When the target was first given a setting for this Plugin.
+
+    format: date-time
+
+  - `installation_preference: PluginInstallationPreference`
+
+    The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `target: PluginInstallationTarget`
+
+    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
+
+    - `PluginTargetOrganization object`
+
+      - `type: "organization"`
+
+        Every member of the organization.
+
+        default: organization
+
+    - `PluginTargetRBACGroup object`
+
+      - `type: "rbac_group"`
+
+        An RBAC Group.
+
+        default: rbac_group
+
+      - `rbac_group_id: string`
+
+        The RBAC Group's ID.
+
+  - `updated_at: string`
+
+    When its setting last changed.
+
+    format: date-time
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/installation_settings/$TARGET \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d '{
+          "installation_preference": "required"
+        }'
+```
+
+##### Response (200)
+
+```json
+{
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "installation_preference": "auto_install",
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "target": {
+    "type": "organization"
+  },
+  "type": "plugin_installation_setting",
+  "updated_at": "2026-03-14T09:26:53.589793Z"
+}
+```
+
+### Remove Plugin Installation Setting
+
+**DELETE** `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`
+
+Remove an organization-owned Plugin's own installation setting for the whole
+organization or for one RBAC Group.
+
+Removing the `organization` target returns the Plugin to its marketplace's default
+installation setting and leaves the groups' settings in place. Removing a group's
+setting makes the group's members fall back to the Plugin's organization-wide setting
+or to the settings of their other groups.
+
+A target that holds no setting of its own returns 404 (a Plugin that already inherits
+its marketplace's default holds no `organization` setting), and so does a member-owned
+Plugin.
+
+A removal counts as one of the Plugin's installation-setting writes: send all of those
+writes one at a time. If several arrive for the same Plugin at the same time, the server
+handles them one after another and can answer some of them with `503` and
+`x-should-retry: true` instead of applying them; wait a second or two and send the
+removal again. A `404` on the repeat means the setting is already gone.
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+- `target: string`
+
+  The target whose own setting is removed: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Removing the `organization` setting returns the Plugin to its marketplace's default.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `DeletedPluginInstallationSetting object`
+
+  Confirmation that one target's installation setting was removed, naming
+  the Plugin and the target in place of an ID.
+
+  - `type: "plugin_installation_setting_deleted"`
+
+    Always `plugin_installation_setting_deleted`.
+
+    default: plugin_installation_setting_deleted
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `target: PluginInstallationTarget`
+
+    Whose setting was removed.
+
+    - `PluginTargetOrganization object`
+
+      - `type: "organization"`
+
+        Every member of the organization.
+
+        default: organization
+
+    - `PluginTargetRBACGroup object`
+
+      - `type: "rbac_group"`
+
+        An RBAC Group.
+
+        default: rbac_group
+
+      - `rbac_group_id: string`
+
+        The RBAC Group's ID.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/installation_settings/$TARGET \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "target": {
+    "type": "organization"
+  },
+  "type": "plugin_installation_setting_deleted"
+}
+```
+
+## Organization › Plugins › Shares
+
+### List Plugin Shares
+
+**GET** `/v1/organizations/plugins/{plugin_id}/shares`
+
+List the shares the owner of a member-owned Plugin has given — to every member of
+the organization, to an RBAC Group, or to one member — most recently granted first.
+
+Shares are read-only in this API: members give and withdraw them in claude.ai. The
+Plugin's `owner` gave each share listed. An organization-owned Plugin has installation
+settings instead of shares, so this path returns 404 for one.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `plugin_id: string`
+
+  ID of the Plugin (prefixed `plugin_`).
+
+#### Query parameters
+
+- `limit: optional number`
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `100`.
+
+  default: 20, minimum: 1, maximum: 100
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+- `page: optional string`
+
+  Optionally set to the `next_page` token from the previous response.
+
+  maxLength: 2048
+
+- `target_type: optional "organization" or "organization_member" or "rbac_group"`
+
+  Only shares with this kind of target: `organization` (every member), `rbac_group` (one RBAC Group), or `organization_member` (one member).
+
+  - `"organization"`
+
+  - `"organization_member"`
+
+  - `"rbac_group"`
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `data: array of PluginShare`
+
+  - `type: "plugin_share"`
+
+    Always `plugin_share`.
+
+    default: plugin_share
+
+  - `granted_at: string`
+
+    When the share was given; a share whose role is later changed in claude.ai is re-granted and carries the time of that change.
+
+    format: date-time
+
+  - `plugin_id: string`
+
+    The Plugin's ID.
+
+  - `target: PluginShareTarget`
+
+    Who the Plugin is shared with: `organization` (every member), `rbac_group` (one RBAC Group), or `organization_member` (one member).
+
+    - `PluginTargetOrganization object`
+
+      - `type: "organization"`
+
+        Every member of the organization.
+
+        default: organization
+
+    - `PluginTargetRBACGroup object`
+
+      - `type: "rbac_group"`
+
+        An RBAC Group.
+
+        default: rbac_group
+
+      - `rbac_group_id: string`
+
+        The RBAC Group's ID.
+
+    - `PluginTargetOrganizationMember object`
+
+      - `type: "organization_member"`
+
+        One member of the organization.
+
+        default: organization_member
+
+      - `user_id: string`
+
+        The member's User ID.
+
+- `next_page: string or null`
+
+  Token to provide in as `page` in the subsequent request to retrieve the next page of data.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugins/$PLUGIN_ID/shares \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "granted_at": "2026-03-14T09:26:53.589793Z",
+      "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+      "target": {
+        "type": "organization"
+      },
+      "type": "plugin_share"
+    }
+  ],
+  "next_page": "page_MjAyNi0wOS0xNlQxNDowNTowOVo"
+}
+```
+
+## Organization › Plugin Marketplaces
+
+### List Plugin Marketplaces
+
+**GET** `/v1/organizations/plugin_marketplaces`
+
+List the plugin marketplaces Plugins live in, newest first: the organization's own
+and its members' personal ones.
+
+Plugin marketplaces are created, connected to a repository and deleted in
+claude.ai, not through this API. The organization's library marketplace, the
+organization-owned `manual` marketplace that uploads go to when no marketplace is
+named, is created the first time something is put in it and is listed from then on.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Query parameters
+
+- `limit: optional number`
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `1000`.
+
+  default: 20, minimum: 1, maximum: 1000
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+- `owner_type: optional PluginOwnerType`
+
+  `organization` for the organization's plugin marketplaces, `user` for members' personal plugin marketplaces.
+
+  - `"organization"`
+
+  - `"user"`
+
+- `page: optional string`
+
+  Optionally set to the `next_page` token from the previous response.
+
+  maxLength: 2048
+
+- `source: optional PluginMarketplaceSource`
+
+  Only plugin marketplaces with this `source`: `manual` for those whose Plugins are uploaded; `github`, `gitlab` or `public_git` for those synchronized from a Git repository. `directory` (Anthropic's catalog) is never listed here.
+
+  - `"directory"`
+
+  - `"github"`
+
+  - `"gitlab"`
+
+  - `"manual"`
+
+  - `"public_git"`
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `data: array of PluginMarketplace`
+
+  - `type: "plugin_marketplace"`
+
+    Always `plugin_marketplace`.
+
+    default: plugin_marketplace
+
+  - `id: string`
+
+    The plugin marketplace's ID, prefixed `marketplace_`.
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `default_installation_preference: PluginInstallationPreference or null`
+
+    Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `last_sync_ended_at: string or null`
+
+    RFC 3339. When the most recent synchronization attempt to finish did so, whatever its outcome; for a repository plugin marketplace no synchronization has run on yet, when it was created. Null for a plugin marketplace that is not synchronized from a repository.
+
+    format: date-time
+
+  - `last_sync_read_sha: string or null`
+
+    The commit the last synchronization attempt that reached the repository read, whether or not its content was then accepted (see `sync_status`); an attempt that ends `failed_auth` or `failed_transient` leaves it unchanged. Null until an attempt has first read the repository, and for a plugin marketplace that is not synchronized from a repository.
+
+  - `name: string`
+
+    Fixed for the plugin marketplace's lifetime.
+
+  - `owner: PluginOwner`
+
+    The organization, or the member whose personal plugin marketplace it is.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `source: PluginMarketplaceSource`
+
+    Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
+
+    - `"directory"`
+
+    - `"github"`
+
+    - `"gitlab"`
+
+    - `"manual"`
+
+    - `"public_git"`
+
+  - `sync_status: "failed_auth" or "failed_content" or "failed_limits" or 3 more or null`
+
+    Outcome of the plugin marketplace's most recent synchronization: one of `success`, `in_progress`, `failed_content`, `failed_transient`, `failed_auth`, `failed_limits`; a value this API does not yet name is returned as stored. Null until a synchronization is first attempted — so always for a `manual` plugin marketplace.
+
+    - `"failed_auth"`
+
+    - `"failed_content"`
+
+    - `"failed_limits"`
+
+    - `"failed_transient"`
+
+    - `"in_progress"`
+
+    - `"success"`
+
+- `next_page: string or null`
+
+  Token to provide in as `page` in the subsequent request to retrieve the next page of data.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugin_marketplaces \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+      "created_at": "2026-03-14T09:26:53.589793Z",
+      "default_installation_preference": "auto_install",
+      "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
+      "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+      "name": "engineering-tools",
+      "owner": {
+        "type": "organization"
+      },
+      "source": "directory",
+      "sync_status": "success",
+      "type": "plugin_marketplace"
+    }
+  ],
+  "next_page": "page_MjAyNi0wOS0xNlQxNDowNTowOVo"
+}
+```
+
+### Get Plugin Marketplace
+
+**GET** `/v1/organizations/plugin_marketplaces/{marketplace_id}`
+
+Retrieve a plugin marketplace by ID.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `marketplace_id: string`
+
+  ID of the plugin marketplace (prefixed `marketplace_`).
+
+#### Query parameters
+
+- `organization_id: optional string`
+
+  For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Returns
+
+- `PluginMarketplace object`
+
+  - `type: "plugin_marketplace"`
+
+    Always `plugin_marketplace`.
+
+    default: plugin_marketplace
+
+  - `id: string`
+
+    The plugin marketplace's ID, prefixed `marketplace_`.
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `default_installation_preference: PluginInstallationPreference or null`
+
+    Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `last_sync_ended_at: string or null`
+
+    RFC 3339. When the most recent synchronization attempt to finish did so, whatever its outcome; for a repository plugin marketplace no synchronization has run on yet, when it was created. Null for a plugin marketplace that is not synchronized from a repository.
+
+    format: date-time
+
+  - `last_sync_read_sha: string or null`
+
+    The commit the last synchronization attempt that reached the repository read, whether or not its content was then accepted (see `sync_status`); an attempt that ends `failed_auth` or `failed_transient` leaves it unchanged. Null until an attempt has first read the repository, and for a plugin marketplace that is not synchronized from a repository.
+
+  - `name: string`
+
+    Fixed for the plugin marketplace's lifetime.
+
+  - `owner: PluginOwner`
+
+    The organization, or the member whose personal plugin marketplace it is.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `source: PluginMarketplaceSource`
+
+    Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
+
+    - `"directory"`
+
+    - `"github"`
+
+    - `"gitlab"`
+
+    - `"manual"`
+
+    - `"public_git"`
+
+  - `sync_status: "failed_auth" or "failed_content" or "failed_limits" or 3 more or null`
+
+    Outcome of the plugin marketplace's most recent synchronization: one of `success`, `in_progress`, `failed_content`, `failed_transient`, `failed_auth`, `failed_limits`; a value this API does not yet name is returned as stored. Null until a synchronization is first attempted — so always for a `manual` plugin marketplace.
+
+    - `"failed_auth"`
+
+    - `"failed_content"`
+
+    - `"failed_limits"`
+
+    - `"failed_transient"`
+
+    - `"in_progress"`
+
+    - `"success"`
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugin_marketplaces/$MARKETPLACE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "default_installation_preference": "auto_install",
+  "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
+  "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+  "name": "engineering-tools",
+  "owner": {
+    "type": "organization"
+  },
+  "source": "directory",
+  "sync_status": "success",
+  "type": "plugin_marketplace"
+}
+```
+
+### Update Plugin Marketplace
+
+**POST** `/v1/organizations/plugin_marketplaces/{marketplace_id}`
+
+Set the default installation setting of one of the organization's own plugin
+marketplaces. Every Plugin in it without a setting of its own gets this default as
+its organization-wide setting, including Plugins added later.
+
+Pass it as `default_installation_preference`. A member's personal marketplace
+cannot be updated here (403).
+
+**Accepted credentials:** an Admin API key with the `write:plugins` scope.
+
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Path parameters
+
+- `marketplace_id: string`
+
+  ID of the plugin marketplace (prefixed `marketplace_`).
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters
+
+- `default_installation_preference: PluginInstallationPreference`
+
+  The organization-wide installation setting every Plugin in the marketplace without one of its own gets: one of `required`, `auto_install`, `available`, `not_available`. Once set it can be changed but not removed.
+
+  - `"auto_install"`
+
+  - `"available"`
+
+  - `"not_available"`
+
+  - `"required"`
+
+#### Returns
+
+- `PluginMarketplace object`
+
+  - `type: "plugin_marketplace"`
+
+    Always `plugin_marketplace`.
+
+    default: plugin_marketplace
+
+  - `id: string`
+
+    The plugin marketplace's ID, prefixed `marketplace_`.
+
+  - `created_at: string`
+
+    RFC 3339.
+
+    format: date-time
+
+  - `default_installation_preference: PluginInstallationPreference or null`
+
+    Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
+
+    - `"auto_install"`
+
+    - `"available"`
+
+    - `"not_available"`
+
+    - `"required"`
+
+  - `last_sync_ended_at: string or null`
+
+    RFC 3339. When the most recent synchronization attempt to finish did so, whatever its outcome; for a repository plugin marketplace no synchronization has run on yet, when it was created. Null for a plugin marketplace that is not synchronized from a repository.
+
+    format: date-time
+
+  - `last_sync_read_sha: string or null`
+
+    The commit the last synchronization attempt that reached the repository read, whether or not its content was then accepted (see `sync_status`); an attempt that ends `failed_auth` or `failed_transient` leaves it unchanged. Null until an attempt has first read the repository, and for a plugin marketplace that is not synchronized from a repository.
+
+  - `name: string`
+
+    Fixed for the plugin marketplace's lifetime.
+
+  - `owner: PluginOwner`
+
+    The organization, or the member whose personal plugin marketplace it is.
+
+    - `PluginOwnerOrganization object`
+
+      - `type: "organization"`
+
+        The Plugin lives in a plugin marketplace the organization owns.
+
+        default: organization
+
+    - `PluginOwnerUser object`
+
+      - `type: "user"`
+
+        The Plugin lives in one member's personal plugin marketplace.
+
+        default: user
+
+      - `user_id: string`
+
+        The member's User ID.
+
+  - `source: PluginMarketplaceSource`
+
+    Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
+
+    - `"directory"`
+
+    - `"github"`
+
+    - `"gitlab"`
+
+    - `"manual"`
+
+    - `"public_git"`
+
+  - `sync_status: "failed_auth" or "failed_content" or "failed_limits" or 3 more or null`
+
+    Outcome of the plugin marketplace's most recent synchronization: one of `success`, `in_progress`, `failed_content`, `failed_transient`, `failed_auth`, `failed_limits`; a value this API does not yet name is returned as stored. Null until a synchronization is first attempted — so always for a `manual` plugin marketplace.
+
+    - `"failed_auth"`
+
+    - `"failed_content"`
+
+    - `"failed_limits"`
+
+    - `"failed_transient"`
+
+    - `"in_progress"`
+
+    - `"success"`
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugin_marketplaces/$MARKETPLACE_ID \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d '{
+          "default_installation_preference": "available"
+        }'
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
+  "created_at": "2026-03-14T09:26:53.589793Z",
+  "default_installation_preference": "auto_install",
+  "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
+  "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+  "name": "engineering-tools",
+  "owner": {
+    "type": "organization"
+  },
+  "source": "directory",
+  "sync_status": "success",
+  "type": "plugin_marketplace"
+}
+```
+
+### Validate Plugin Marketplace Repository
+
+**POST** `/v1/organizations/plugin_marketplaces/validate_repository`
+
+Check whether a plugin marketplace held in a public GitHub repository would
+synchronize into claude.ai, without connecting or storing it.
+
+To check a `.zip` of the marketplace directory instead, use Validate Plugin Marketplace Archive.
+
+The report says whether `marketplace.json` is well-formed, which plugins a
+synchronization would skip and why, and which plugins have warnings. A repository that is missing, private, or has no such branch or commit is reported, not refused: the response is a report with `valid: false`.
+Plugin sources outside the marketplace
+are fetched anonymously from GitHub, so a private one is reported as not found or as
+needing a GitHub sign-in; a source on any other host is not fetched here, and the
+report notes that it will be checked when the marketplace actually synchronizes.
+
+Nothing is recorded on the Compliance API activity feed.
+
+For a worked example, see [Validate marketplace content](https://platform.claude.com/docs/en/manage-claude/plugins-api?sdk_languages=http#validate-marketplace-content)
+in the Plugins API guide.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
+
+**Rate limit:** 10 requests per minute per organization, shared by both validation endpoints. Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters
+
+- `repository_url: string`
+
+  The `https://` URL of a public repository on github.com that holds the marketplace. A URL longer than 2,048 characters, on any other host or scheme, with a port other than 443 or 80, with credentials in it, or that does not name exactly `owner/repo` (a trailing `.git` or `/` is accepted) is a 400. A private or missing repository is reported in the response, not refused.
+
+  minLength: 1
+
+- `ref: optional string or null`
+
+  The branch to validate the tip of, or the full 40-character SHA of the commit to validate. When omitted, the branch a synchronization would read (usually the repository's default branch); if that is not the default branch, the report's `ref` says which branch was read. An empty string, a value longer than 255 characters, or one that contains `..` or a character other than ASCII letters, digits, `.`, `_`, `-`, `+`, and `/`, is a 400. Any other value that is not a 40-character SHA is read as a branch name; if the repository has no such branch, the response is a report with `valid: false`, not a 400.
+
+  minLength: 1
+
+#### Returns
+
+- `PluginMarketplaceValidationReport object`
+
+  The outcome of validating plugin marketplace content: a report, not a
+  stored object, so nothing in it can be retrieved afterwards.
+
+  - `type: "plugin_marketplace_validation_report"`
+
+    Always `plugin_marketplace_validation_report`.
+
+    default: plugin_marketplace_validation_report
+
+  - `commit_sha: string or null`
+
+    The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
+
+  - `manifest_error: string or null`
+
+    Set when nothing could be validated: the repository or archive could not be read, or marketplace.json is missing, malformed or over a limit. Null otherwise.
+
+  - `manifest_error_code: string or null`
+
+    A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
+
+  - `plugin_errors: array of PluginMarketplaceValidationPluginErrorObject`
+
+    One entry per plugin a synchronization would skip entirely, keyed by the plugin's name in marketplace.json.
+
+    - `error: string`
+
+      Why the plugin would be skipped by a synchronization.
+
+    - `error_code: string`
+
+      A stable identifier for the reason — the value to branch on. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means something to fix, which `error` describes. More codes may be added.
+
+    - `name: string`
+
+      The plugin's name, as its entry in marketplace.json declares it.
+
+  - `plugin_warnings: array of PluginMarketplaceValidationPluginWarnings`
+
+    One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
+
+    - `name: string`
+
+      The plugin's name, as its entry in marketplace.json declares it.
+
+    - `warnings: array of PluginMarketplaceValidationPluginWarning`
+
+      The plugin's warnings.
+
+      - `error_code: string`
+
+        A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
+
+      - `message: string`
+
+        What the warning is about, such as what would be left out and why.
+
+  - `ref: string or null`
+
+    For a repository, the branch that was read by name: the one requested, or else the branch a synchronization of this repository is set to read. Null when no branch is named or set and the repository's default branch was read, for a request by commit SHA, and for an uploaded archive.
+
+  - `total_plugin_count: number`
+
+    How many plugins marketplace.json declares; 0 when it could not be read.
+
+  - `valid: boolean`
+
+    True when marketplace.json is well-formed and no plugin would be skipped; warnings never make it false.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugin_marketplaces/validate_repository \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d '{
+          "repository_url": "https://github.com/example-org/example-marketplace",
+          "ref": "main"
+        }'
+```
+
+##### Response (200)
+
+```json
+{
+  "commit_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+  "manifest_error": "manifest_error",
+  "manifest_error_code": "marketplace_sync_manifest_not_found",
+  "plugin_errors": [
+    {
+      "error": "error",
+      "error_code": "marketplace_sync_plugin_missing_manifest",
+      "name": "name"
+    }
+  ],
+  "plugin_warnings": [
+    {
+      "name": "name",
+      "warnings": [
+        {
+          "error_code": "marketplace_sync_zipball_symlink_dangling",
+          "message": "message"
+        }
+      ]
+    }
+  ],
+  "ref": "main",
+  "total_plugin_count": 0,
+  "type": "plugin_marketplace_validation_report",
+  "valid": false
+}
+```
+
+### Validate Plugin Marketplace Archive
+
+**POST** `/v1/organizations/plugin_marketplaces/validate_archive`
+
+Check whether a plugin marketplace, uploaded as a `.zip` of the marketplace
+directory, would synchronize into claude.ai, without connecting or storing it.
+
+To check a public GitHub repository instead, use Validate Plugin Marketplace Repository.
+
+The report says whether `marketplace.json` is well-formed, which plugins a
+synchronization would skip and why, and which plugins have warnings. An archive that cannot be read as a marketplace is reported, not refused: the response is a report with `valid: false`.
+Plugin sources outside the marketplace
+are fetched anonymously from GitHub, so a private one is reported as not found or as
+needing a GitHub sign-in; a source on any other host is not fetched here, and the
+report notes that it will be checked when the marketplace actually synchronizes.
+
+Nothing is recorded on the Compliance API activity feed.
+
+For a worked example, see [Validate marketplace content](https://platform.claude.com/docs/en/manage-claude/plugins-api?sdk_languages=http#validate-marketplace-content)
+in the Plugins API guide.
+
+**Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
+
+**Rate limit:** 10 requests per minute per organization, shared by both validation endpoints. Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Headers
+
+- `"anthropic-version": optional string`
+
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+#### Body parameters (form-data)
+
+- `archive: file`
+
+  A .zip of the marketplace directory (its contents at the root, or wrapped in one folder as a Git host's download produces), sent as a file part with a filename; DEFLATE- or STORE-compressed, at most 32 MB. A part sent without a filename, a second archive part, or any other form field is a 400; a larger archive is a 413.
+
+  format: binary
+
+#### Returns
+
+- `PluginMarketplaceValidationReport object`
+
+  The outcome of validating plugin marketplace content: a report, not a
+  stored object, so nothing in it can be retrieved afterwards.
+
+  - `type: "plugin_marketplace_validation_report"`
+
+    Always `plugin_marketplace_validation_report`.
+
+    default: plugin_marketplace_validation_report
+
+  - `commit_sha: string or null`
+
+    The full SHA of the commit that was validated: for a repository, the commit that was read; for an uploaded archive, the commit recorded in the archive's comment (as a Git host's download writes it; not verified), else null.
+
+  - `manifest_error: string or null`
+
+    Set when nothing could be validated: the repository or archive could not be read, or marketplace.json is missing, malformed or over a limit. Null otherwise.
+
+  - `manifest_error_code: string or null`
+
+    A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
+
+  - `plugin_errors: array of PluginMarketplaceValidationPluginErrorObject`
+
+    One entry per plugin a synchronization would skip entirely, keyed by the plugin's name in marketplace.json.
+
+    - `error: string`
+
+      Why the plugin would be skipped by a synchronization.
+
+    - `error_code: string`
+
+      A stable identifier for the reason — the value to branch on. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means something to fix, which `error` describes. More codes may be added.
+
+    - `name: string`
+
+      The plugin's name, as its entry in marketplace.json declares it.
+
+  - `plugin_warnings: array of PluginMarketplaceValidationPluginWarnings`
+
+    One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
+
+    - `name: string`
+
+      The plugin's name, as its entry in marketplace.json declares it.
+
+    - `warnings: array of PluginMarketplaceValidationPluginWarning`
+
+      The plugin's warnings.
+
+      - `error_code: string`
+
+        A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
+
+      - `message: string`
+
+        What the warning is about, such as what would be left out and why.
+
+  - `ref: string or null`
+
+    For a repository, the branch that was read by name: the one requested, or else the branch a synchronization of this repository is set to read. Null when no branch is named or set and the repository's default branch was read, for a request by commit SHA, and for an uploaded archive.
+
+  - `total_plugin_count: number`
+
+    How many plugins marketplace.json declares; 0 when it could not be read.
+
+  - `valid: boolean`
+
+    True when marketplace.json is well-formed and no plugin would be skipped; warnings never make it false.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `unsupported_charset` (HTTP status 400)
+
+  The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```bash
+curl https://api.anthropic.com/v1/organizations/plugin_marketplaces/validate_archive \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -F 'archive=@/path/to/archive'
+```
+
+##### Response (200)
+
+```json
+{
+  "commit_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
+  "manifest_error": "manifest_error",
+  "manifest_error_code": "marketplace_sync_manifest_not_found",
+  "plugin_errors": [
+    {
+      "error": "error",
+      "error_code": "marketplace_sync_plugin_missing_manifest",
+      "name": "name"
+    }
+  ],
+  "plugin_warnings": [
+    {
+      "name": "name",
+      "warnings": [
+        {
+          "error_code": "marketplace_sync_zipball_symlink_dangling",
+          "message": "message"
+        }
+      ]
+    }
+  ],
+  "ref": "main",
+  "total_plugin_count": 0,
+  "type": "plugin_marketplace_validation_report",
+  "valid": false
 }
 ```

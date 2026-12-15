@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -5,10 +13,6 @@
 # Give Claude access to your tools
 
 > Add connectors so Claude Tag acts in your tools with its own credentials. Covers service accounts, bundles, allowed websites, domain entries, and plugins.
-
-> [!NOTE]
->
-> Claude Tag is in public beta. Features and behavior described here may change before general availability.
 
 > [!TIP]
 >
@@ -57,7 +61,7 @@ A dedicated account keeps the agent's activity separately auditable in each tool
 If the person who administers a service isn't you, [send them a setup link](#send-a-setup-link-to-another-admin), or send them this:
 
 ```text wrap theme={null}
-Please create a service account in [service] for our Claude agent, scoped to [read-only / the specific project], and send me the credential through [your secrets channel]. It will be used by an org-managed agent, with the credential injected at a network proxy; the agent itself never holds the key. Details: https://claude.com/docs/claude-tag/admins/add-connections
+Please create a service account in [service] for our Claude agent, scoped to [read-only / the specific project], and send me the credential through [your secrets channel]. It will be used by an org-managed agent, with the credential injected at a network proxy outside the agent's sandbox. Details: https://claude.com/docs/claude-tag/admins/add-connections
 ```
 
 ### Limit access to specific resources
@@ -140,7 +144,7 @@ When someone else holds a service's secret, send them a setup link instead of co
 >
 > Setup links work for the Bearer and Basic credential types and can't carry path prefixes. For other types, or when the credential has path prefixes, the button is unavailable. To limit a credential a teammate submits through a setup link to specific paths, [restrict it by path](#restrict-by-path-or-method) after you approve it.
 
-After the teammate submits the credential, it waits for your approval. Go to [**Notifications**](https://claude.ai/admin-settings/notifications) in admin settings, open the **Requests** tab, and click **Review** on the **Approval needed** row. Then click **Approve** or **Reject**. The credential becomes active only after you approve it.
+After the teammate submits the credential, it waits for your approval. Go to the [**Requests** tab](https://claude.ai/admin-settings/notifications?tab=requests) in admin settings on claude.ai, under **Notifications** or the bell at the top. In Enterprise organizations that have **Home**, the tab is under **Home**. Click **Review** on the **Approval needed** row, then click **Approve** or **Reject**. The credential becomes active only after you approve it.
 
 A link that hasn't been used yet is listed in one of two places:
 
@@ -257,11 +261,11 @@ For a custom connector, choose the **Credential type** that matches how the serv
 | GCP IAP (with Service Account Key) | Google Cloud services behind Identity-Aware Proxy. |
 | OAuth 2.0 JWT bearer | Server-to-server OAuth. |
 | OAuth 2.0 client credentials | Server-to-server OAuth. Salesforce uses this. |
-| MCP Connector | Sign in once as an admin; the agent acts as that account. The picker offers a fixed set of providers plus the [remote MCP connectors](https://claude.com/docs/connectors/custom/add-unlisted.md) your organization has added on claude.ai. Other OAuth APIs can't be connected this way. |
+| MCP Connector | Sign in once as an admin; the agent acts as that account. The picker offers a fixed set of providers plus the [remote MCP connectors](https://claude.com/docs/connectors/custom/add-unlisted.md) your organization has added on claude.ai, which can use [fixed headers](https://claude.com/docs/claude-tag/admins/connections/custom.md#connect-an-mcp-server-with-a-sign-in-or-fixed-headers) instead of a sign-in. The **MCP Connector** type can't connect other OAuth APIs. |
 
 For GitHub repositories, use the Claude GitHub App at [Configure GitHub access](https://claude.com/docs/claude-tag/admins/configure-github.md) rather than a credential from this table.
 
-Credentials are injected at the network boundary by Agent Proxy; the model and the sandbox are not given the key. A request to a host you haven't allowed is blocked, not sent. See [how Agent Proxy works](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy).
+Credentials are injected at the network boundary by Agent Proxy, outside the sandbox. A request to a host you haven't allowed is blocked, not sent. See [how Agent Proxy works](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy).
 
 You can also add connectors from a channel's [Configure page](https://claude.com/docs/claude-tag/users/good-habits.md#configure-claude-for-a-channel). The option to add one appears there only for people who can manage Claude's setup for that channel or for the whole organization. [Channel managers](https://claude.com/docs/claude-tag/admins/restrict-access.md#delegate-channel-setup-to-channel-managers) can manage setup for their assigned channels. Other channel members see the channel's connectors on the Configure page but can't add one.
 
@@ -283,7 +287,7 @@ Open the bundle's page from the **Bundles** tab under **Claude's access** in [**
 
 * **Domain**: the hostname to allow; a wildcard is allowed as the leftmost label, like `*.example.com`, and covers subdomains at any depth but not `example.com` itself
 * **Ports**: `443` unless the service listens on another port
-* **Advanced**: the HTTP methods the entry allows, **Read-only** (`GET`, `HEAD`, and `OPTIONS`) unless you change it. Select **All methods** or **Custom** for a host that needs other methods, such as the `POST` requests an MCP server or `git clone` sends
+* **Advanced**: the HTTP methods the entry allows, **Read-only** (`GET`, `HEAD`, and `OPTIONS`) unless you change it. Select **All methods** or **Custom** for a host that needs other methods, such as the `POST` requests an MCP server or `git clone` sends. To allow only some paths, enter regular expressions such as `^/api/` under **Path patterns (optional)**
 
 For example, to let Claude check a vendor's status page at `status.example.org`, enter `status.example.org` in the **Domain** field and leave the other fields as they are.
 
@@ -293,6 +297,7 @@ You don't have to predict the full list up front. When a request is blocked, Cla
 * **The entry matches the exact host.** A wildcard like `*.example.com` doesn't cover `example.com` itself, and `www.example.com` and `example.com` are different hosts.
 * **The request didn't move to another host.** If the page redirects, or loads from a CDN or a sign-in host, allow that host too; Claude names the host it was blocked on.
 * **The port is listed.** Needed only when the service listens on something other than 443.
+* **No blocked domain covers the request.** Look for entries with a **Blocked** badge in the bundles that apply to the channel. See [Allowed and blocked domains](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) for when a block wins.
 * **The method is allowed.** A **Read-only** entry doesn't allow `POST`, `PUT`, `PATCH`, or `DELETE` requests to the host.
 * **A minute has passed since you saved the entry.** Agent Proxy picks up a new entry within about a minute, in existing threads as well as new ones, so retry in the same thread after a short wait.
 * **The bundle applied before the thread started.** A bundle added to a channel after a thread started isn't guaranteed to reach that thread, so start a fresh thread to use its entries.
@@ -303,6 +308,20 @@ Typical entries are hosts the work calls without a key, such as a docs site or a
 > [!NOTE]
 >
 > [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) carries only HTTP and HTTPS. A protocol that isn't HTTP, such as SSH, can't cross the proxy, so a domain entry doesn't make a host reachable over SSH.
+
+### Block a domain
+
+Block a domain to stop requests from a channel's sandbox to a host that the channel could otherwise reach. For example, you can allow `*.example.com` and block `uploads.example.com` in the same bundle. GitHub API requests and git operations aren't affected, because they go through a separate GitHub proxy.
+
+Open the bundle's page from the **Bundles** tab under **Claude's access** in [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag). Under **What's in it**, click **Add** and choose **Domain**. Select **Block**, fill in the fields, and click **Block domain**:
+
+* **Domain**: the hostname to block. A wildcard such as `*.example.com` covers subdomains but not `example.com` itself
+* **Ports (optional)**: the ports to block. Leave the field empty to block every port
+* **Advanced**: the HTTP methods and paths to block. A new block covers all of them. To block only some paths, enter regular expressions such as `^/api/npm/` under **Path patterns (optional)**
+
+The entry appears under **What's in it** with a **Blocked** badge.
+
+To block a domain for one workspace or channel, add the block to a bundle that applies only there. If another bundle allows the same host, see [Allowed and blocked domains](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) for which entry wins.
 
 ### Broad web access through the environment
 
@@ -340,7 +359,7 @@ Where you add a plugin decides where it applies:
 
 * **All of Slack**: under **Claude's access**, select the **Skills and plugins** tab, click **Add**, pick the plugin or skill, and click **Add**. To limit it afterward, open its page from the same tab and use **Assign access**.
 * **Wherever a bundle applies**: on the bundle's page, under **What's in it**, click **Add** and choose **Plugin**.
-* **One workspace or channel**: on that place's page, under **Claude's access**, click **Add** and select **Plugin** or **Skill**, then pick the plugin or skill in the dialog and click **Add**. The dialog lists only the plugins and skills already on the **Skills and plugins** tab. For one that isn't on the tab yet, add it there and then limit it under **Assign access** on its page, or add a plugin to a bundle that applies to the place.
+* **One workspace or channel**: on that place's page, under **Claude's access**, click **Add** and select **Plugin** or **Skill**, then pick the plugin or skill in the dialog and click **Add**. The dialog lists the plugins and skills already on the **Skills and plugins** tab. An Owner can also search the rest of your organization's library from the dialog, and so can a [Claude Tag admin](https://claude.com/docs/claude-tag/admins/restrict-access.md#delegate-claude-tag-administration) whose [custom role](https://claude.ai/admin-settings/roles) sets **Libraries** to **Can view** or **Can manage**. Enter the plugin's or skill's name in the search box and look under **More from your organization's library**.
 * **Along with a connector**: when a connect form shows a checkbox to include the service's plugin, leave it selected to add that plugin with the credential.
 * **By a channel member**: a member can ask Claude to add a plugin available to your organization, in the channel or from the channel's [Configure page](https://claude.com/docs/claude-tag/users/good-habits.md#configure-claude-for-a-channel), unless **Channel member edits** is set to **Block**; see [Restrict who can set channel instructions](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#restrict-who-can-set-channel-instructions). Claude proposes the change and adds the plugin only after someone in that channel selects **Confirm**.
 
@@ -361,11 +380,11 @@ Anthropic's **Security Guidance** [plugin](https://code.claude.com/docs/en/plugi
 * The connector appears on the **Claude's connectors** tab, under **Services** or **Custom hosts**.
 * On the connector's page, the **Access from** table lists each credential with the hosts it's sent to, and its **Used at** column shows where it applies.
 * A credential marked **Not enabled** is stored, but no allow rule sends it yet, so Claude can't use it. To let Claude reach its hosts with the credential, click **Enable** beside it and confirm.
-* A credential a teammate submitted through a setup link waits on the **Requests** tab of [**Notifications**](https://claude.ai/admin-settings/notifications) as **Approval needed** until you review and approve it.
+* A credential a teammate submitted through a setup link waits on the **Requests** tab of [**Notifications** or **Home**](https://claude.ai/admin-settings/notifications?tab=requests) in admin settings as **Approval needed** until you review and approve it.
 * New threads pick up new connectors on their own, and a connector that uses a key or token works in a thread that started before you added it.
 
 ## Related resources
 
 * [Set a spend limit](https://claude.com/docs/claude-tag/admins/set-spend-limit.md): fund usage so the connectors you just added can run
 * [Configure GitHub access](https://claude.com/docs/claude-tag/admins/configure-github.md): repository access, managed through the Claude GitHub App
-* [How agent identity works](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy): how the credentials you just added reach Claude without entering its sandbox
+* [How agent identity works](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy): how Agent Proxy attaches the credentials you just added

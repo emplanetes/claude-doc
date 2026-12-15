@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -326,9 +334,11 @@ In the TypeScript SDK, you can pass a custom prompt as an array of strings inste
 
 > [!NOTE]
 >
-> Claude Code splits the prompt only when it calls the Claude API directly or runs on [Claude Platform on AWS](https://code.claude.com/docs/en/claude-platform-on-aws.md). In every other configuration, such as Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or an [LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md), it sends the whole prompt as one block, the same as passing one string. The same happens whenever you set [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities).
+> Outside the Claude API and [Claude Platform on AWS](https://code.claude.com/docs/en/claude-platform-on-aws.md), such as on Amazon Bedrock or an [LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md), splitting the prompt requires Claude Code v2.1.334 or later. You also need v2.1.334 or later when pre-release capabilities are off, such as after you set [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities). The TypeScript Agent SDK bundles Claude Code v2.1.334 or later from v0.3.334.
 
-To split the prompt, import `SYSTEM_PROMPT_DYNAMIC_BOUNDARY` from `@anthropic-ai/claude-agent-sdk` and pass it as its own array element between the two parts. The SDK sends the strings before the marker as one text block and the strings after it as a second block, each with its own cache breakpoint. In the example below, a support agent loads its triage instructions from a file and receives details about one ticket on each request, so the instructions stay cached while the ticket details change:
+To split the prompt, import `SYSTEM_PROMPT_DYNAMIC_BOUNDARY` from `@anthropic-ai/claude-agent-sdk` and pass it as its own array element between the static part and the per-request part. The SDK sends the strings before the marker as one text block and the strings after it as a second block, each with its own cache breakpoint.
+
+In the example below, a support agent loads its triage instructions from a file and receives details about one ticket on each request:
 
 ```typescript TypeScript theme={null}
 import { readFile } from "node:fs/promises";
@@ -445,7 +455,7 @@ for await (const message of query({
       includeGitInstructions: false,
       attribution: { commit: "", pr: "" }
     },
-    allowedTools: ["Bash(git *)"]
+    allowedTools: ["Bash(git commit *)"]
   }
 })) {
   if (message.type === "result") console.log(message.subtype);
@@ -467,7 +477,7 @@ async def main():
                 "append": "Write commit messages as: <ticket id>: <summary>. Add no trailers.",
             },
             settings='{"includeGitInstructions": false, "attribution": {"commit": "", "pr": ""}}',
-            allowed_tools=["Bash(git *)"],
+            allowed_tools=["Bash(git commit *)"],
         ),
     ):
         print(message)
@@ -475,6 +485,8 @@ async def main():
 
 asyncio.run(main())
 ```
+
+Claude can run `git diff --staged` without an `allowedTools` or `allowed_tools` entry, because it's a [read-only command](https://code.claude.com/docs/en/permissions.md#read-only-commands).
 
 To confirm the change, run the example in a repository with staged changes and check the new commit with `git log -1`. The message ends without a `Co-Authored-By` trailer.
 

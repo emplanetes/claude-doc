@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -145,7 +153,9 @@ Commit signing requires git 2.34 or later; the runner checks at startup and exit
 
 On a runner on v2.1.280 or later, commits you make from a `checkout` or `post-session` lifecycle hook are signed as the session too, without the `Co-authored-by:` trailer. [Git configuration inside lifecycle hooks](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#git-configuration-inside-lifecycle-hooks) describes the git settings the runner fixes inside those hooks.
 
-With or without `--configure-git`, Claude Code instructs Claude to end its commit messages with a `Claude-Session: <url>` trailer and its pull request descriptions with the session's URL. To omit both, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false` in the runner host's [`~/.claude/settings.json`](https://code.claude.com/docs/en/self-hosted-environments-configuration#how-each-session’s-config-is-assembled), then restart the runner.
+> [!NOTE]
+>
+> With or without `--configure-git`, Claude Code instructs Claude to end its commit messages with a `Claude-Session: <url>` trailer. To turn off that trailer instruction, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false` in the runner host's [`~/.claude/settings.json`](https://code.claude.com/docs/en/self-hosted-environments-configuration#how-each-session’s-config-is-assembled), then restart the runner.
 
 ### Ship git config in your image
 
@@ -187,7 +197,7 @@ RUN git config --system --add safe.directory '*'
 
 With the Anthropic git proxy, also called Anthropic-managed git, the runner image needs no SSH keys, credential helper, `.netrc`, or other git credentials for the session itself. Instead, the runner asks Anthropic to serve git for its sessions. For a user's session that Anthropic serves, the runner's clone and the session's own fetches and pushes go through Anthropic, which uses the GitHub OAuth token stored for the session's creator. [How Anthropic serves git for a session](#how-anthropic-serves-git-for-a-session) covers bot and agent sessions.
 
-The git proxy is off unless you [turn it on](#turn-the-anthropic-git-proxy-on). A runner that reaches your git host with its own credentials doesn't need it, and its git works with any git host.
+A runner that reaches your git host with its own credentials doesn't need the git proxy, and its git works with any git host.
 
 In exchange, the git proxy limits what the runner supports and changes what it needs:
 
@@ -214,7 +224,7 @@ Keep git settings that aren't secret, such as identity and `safe.directory`, in 
 
 Before you start the runner with `--use-anthropic-git-proxy`, confirm that the runner host meets each of these requirements. The runner refuses to start when the capacity or git requirement is unmet:
 
-* **Claude Code v2.1.267 or later**: earlier versions accept the flag but don't report the request for Anthropic to serve git or print the `Registering as opted in` line, so Anthropic doesn't serve their sessions.
+* **Claude Code v2.1.267 or later**
 * **`--capacity 1`, the default**: each runner process handles one session at a time, so run more replicas for parallelism.
 * **Git 2.32 or later**: older git ignores the per-session git configuration that the runner sets up for the git proxy.
 
@@ -244,7 +254,7 @@ On a runner started with `--use-anthropic-git-proxy`, a session fails to start w
 
 For each session, a runner on Claude Code v2.1.267 or later also logs either a `[runner:session]` line containing `governed git ACTIVE` when Anthropic serves the session's git, or one `[runner:warn]` line containing `the server withheld Anthropic-managed git for this session` when it doesn't. Find the line you're seeing among these cases:
 
-* **Neither `governed git ACTIVE` nor the `withheld` line**: if the runner is older than Claude Code v2.1.267, Anthropic doesn't serve its sessions. Update the runner to v2.1.267 or later by following [Pin the version](#pin-the-version).
+* **Neither `governed git ACTIVE` nor the `withheld` line**: if the runner is older than Claude Code v2.1.267, update the runner by following [Pin the version](#pin-the-version).
 * **The `withheld` line**: Anthropic didn't serve the session. A runner that worked with the git proxy before can fail this way with no change on your side.
   * **A repository isn't on github.com**: a session with even one repository on another git host, such as GitHub Enterprise Server, isn't served, including its github.com repositories. [Turn the Anthropic git proxy off](#turn-the-anthropic-git-proxy-off) for that environment's runners.
   * **Every repository is on github.com**: report the failure to [your Anthropic account team](#report-an-issue) with the session ID from the `withheld` line. Anthropic records the reason on its side.
@@ -353,6 +363,14 @@ Repository URLs arrive from the control plane as HTTPS, with the hostname of you
 * `--git-ssh-rewrite <host>`: for git hosts that only accept SSH, or a runner host that has only an SSH key. For example, to clone github.com repositories over SSH, add `--git-ssh-rewrite github.com` to the runner command. The runner then rewrites `https://github.com/owner/repo` to `git@github.com:owner/repo`. SSH must [connect without a prompt](#git-must-work-without-a-prompt).
 
 Host rewriting runs first, so list the internal hostname in `--git-ssh-rewrite` if you need both. For full control over checkout, use a [`checkout` lifecycle hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#checkout).
+
+To clone Bitbucket Cloud repositories over SSH, update the runner to v2.1.335 or later, then point it at `ssh.bitbucket.org`:
+
+1. Add `--git-ssh-rewrite ssh.bitbucket.org` to the runner command. If you already pass `--git-ssh-rewrite bitbucket.org`, remove that flag.
+2. Allow egress to `ssh.bitbucket.org` on port 22, and add its host key to the runner's `known_hosts` file.
+3. If the runner's SSH config has a `Host bitbucket.org` block, copy its settings other than `HostName bitbucket.org` to a `Host ssh.bitbucket.org` block.
+
+If you already pass `ssh.bitbucket.org` or `altssh.bitbucket.org` to a runner's `--git-ssh-rewrite` flag without `bitbucket.org`, update the runner and keep the flag as it is.
 
 ### Start a session on a repository outside GitHub
 
@@ -719,6 +737,8 @@ Supply the clone in the image or on a persistent volume:
 * **Clone in the image**: build the clone into your runner image at that path. Every fresh container then starts with the warm clone without reusing a disk.
 * **Clone on a persistent volume**: on runners you pre-lock to one user's account with [`--lock-to-account`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags), point `--base-dir` at a persistent volume, so the disk only ever serves that account. A pre-locked runner never picks up Claude Tag channel sessions, so this option doesn't apply to runners that serve them.
 
+To use a clone outside `--base-dir`, pass its real path to [`--repository-folder`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) at `--capacity 1`, such as `--repository-folder acme/api=/volumes/warm/api`. The runner resets the clone's tracked files for each session. Give each runner its own copy, at the same path on every runner. Start each runner on a fresh copy, or pre-lock a fixed-fleet runner with `--lock-to-account`.
+
 What the reuse path does and doesn't guarantee:
 
 * **Clone depth**: build the clone without `--depth`, with or without `--single-branch`. The runner never passes `--depth` when it fetches into a clone with an `origin` remote, even if you set [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/en/self-hosted-environments-reference#environment-variable-only-settings). With a full clone, each session downloads only the commits the clone lacks. With a shallow clone, a session on a branch that forked before the clone's oldest commit downloads that branch's whole history.
@@ -955,6 +975,7 @@ Common issues:
 * **A session fails to start with `This runner couldn't read`**: the runner asked the git host for a repository with its [git credentials](#configure-git) and got a not-found answer. The repository doesn't exist, or those credentials can't reach the repository.
   * **If you administer the runner**: give its git credentials read access to the repository, then start a new session.
   * **If you started the session**: if the repository doesn't exist, start a new session with the right repository. If the runner can't reach the repository, ask the runner's administrator to grant access, then start a new session.
+* **A session fails to start with `This runner couldn’t use a folder on its machine`**: check the `[runner:error]` lines in the runner's log. If the folder is a link to your clone, name the clone with [`--repository-folder`](#reuse-a-pre-warmed-checkout).
 * **Sessions take minutes to start or resume**: one cause is a fresh clone. On a fleet that starts each runner on an empty disk, with no [`checkout` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#checkout), the runner clones the session's repositories afresh before it starts Claude Code. A session that resumes on an empty disk waits for the same clone again.
 
   To skip the fresh clone, supply a [pre-warmed checkout](#reuse-a-pre-warmed-checkout). If you already supply one, [confirm that the runner uses it](#confirm-that-the-runner-uses-your-clone). Where the runner makes the clone itself and exits after one session, lower [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/en/self-hosted-environments-reference#environment-variable-only-settings) from its default of 50 commits to fetch less history.
@@ -1043,7 +1064,7 @@ When the runner has exited right after starting several times in a row, stop and
 * **The combination of flags**: the [Anthropic git proxy](#use-the-anthropic-git-proxy) requires `--capacity 1`. The recipes on this page use a higher capacity, so lower it when you add the proxy to one of them.
 * **What the service's environment can reach**: if the runner starts by hand and fails under your supervisor, compare the user, the home directory, the `PATH`, and the memory limit. `--configure-git` and the Anthropic git proxy need git on the `PATH` and a writable `~/.gitconfig`.
 * **The environment secret**: if you revoked the secret or mistyped it, the runner prints a line that contains `RegisterRunner auth failed`.
-* **The environment's Activity tab**: open the environment and select **Activity**. If new runners keep appearing there and none picks up work, your supervisor is restarting the runner.
+* **The environment's Activity tab**: open the environment on the [**Cloud environments** page](https://claude.ai/admin-settings/cloud-environments), select **Activity**, then select the **Runners** view. If new runners keep appearing there and none picks up work, your supervisor is restarting the runner.
 
 For guided diagnosis on the runner host, run the [doctor subcommand](#troubleshooting).
 
@@ -1083,6 +1104,70 @@ If the log has none of these lines, or the proxy's log shows nothing wrong, [rep
 #### Stop the session from trying again
 
 The session keeps the message pending, and a runner that can serve the session's owner picks the session up again. Until you change the proxy, the session waits the same way each time. To stop that, archive the session in claude.ai/code.
+
+### Check whether auto mode's server-side review reaches your sessions
+
+To see whether [server-side classifier review](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) reaches the sessions on your runners, run a test session and read the runner's log. Requires Claude Code v2.1.341 or later on the runner and in the session.
+
+Without the review, a session in auto mode can stop to ask for approval, have actions denied, or fall back to classifier requests that [some accounts are billed for](https://code.claude.com/docs/en/auto-mode-classifier-billing.md).
+
+**1. Start a test runner**
+
+Start one runner yourself as the only runner in a [test environment](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner). Set it up like the runners in your fleet.
+
+**2. Start a session in auto mode**
+
+At claude.ai/code, start a session in that test environment and select **Auto** in the mode dropdown.
+
+**3. Run a command that writes a file**
+
+Ask Claude to run a shell command that writes a file, such as `touch /tmp/auto-mode-check`.
+
+**4. Search the runner's log**
+
+Search the runner's stdout or [`--log-file`](https://code.claude.com/docs/en/self-hosted-environments-reference#runner-cli-flags) file for `auto mode server check`. To find your session's lines, take the ID from the session's claude.ai/code URL and replace its `session_` prefix with `cse_`.
+
+If each matching line for the session ends in `on`, as this example does, the session reports that the review reached it:
+
+```text theme={null}
+[runner:session] <session-id> auto mode server check, as the session reports it: on
+```
+
+If Anthropic hasn't turned the review on for your [Claude Tag](https://claude.com/docs/claude-tag/overview) sessions, they can go without it and show `off reason=anthropic` or `off reason=set_by_server`.
+
+The wording of the `auto mode server check` line can change in any release.
+
+#### If the `auto mode server check` line says `off`
+
+A line that ends `off reason=<reason>` means that at least one model request in the session went without the review.
+
+When the fix is to remove a variable, remove it on the test runner first. Then restart that runner and test again in a new session.
+
+This table lists what to do for each reason:
+
+| Reason | What to do |
+| :- | :- |
+| `network_or_provider` | Have your proxy or gateway [pass the review request and results through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). With no proxy or gateway in the path, [report an issue](#report-an-issue) to confirm whether your provider and region have the review. |
+| `variable_off` | If you turned off [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/en/env-vars) because of a proxy or gateway, first have the proxy or gateway [pass the review through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). Then remove the variable where it's set, such as your [wrapper script](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#wrapper-scripts), the runner's environment variables, or the [`env` setting](https://code.claude.com/docs/en/settings-reference#env). |
+| `betas_off` | Once your proxy or gateway accepts beta features, remove [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/en/llm-gateway-protocol#disable-pre-release-capabilities) where it's set. If the variable isn't set, [report an issue](#report-an-issue). |
+| `anthropic`, `set_by_server`, `rules_too_large`, or any other reason | If Anthropic hasn't turned the review on for your Claude Tag sessions and one shows `anthropic` or `set_by_server`, leave your setup as it is. Otherwise, test again later, and report an issue with the session's ID if the reason repeats. |
+
+#### If the runner's log has no `auto mode server check` line
+
+If the runner's log has no `auto mode server check` line for the session, the test is inconclusive. To find the cause, check the session, your proxy or gateway, your wrapper script, and the runner's warnings:
+
+1. Confirm that the session ran the command in auto mode on Claude Code v2.1.341 or later.
+
+2. If the turn failed before the command ran, check whether your proxy or gateway rejects model requests that ask for the review. If it does, have it [pass the review request and results through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible). A rejection can fail the turn without a warning in the runner's log.
+
+3. Confirm that any wrapper script [keeps file descriptor 3 attached](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached).
+
+4. Search the log since the runner last started for these `[runner:warn]` lines, and follow the advice they print:
+
+   * **`auto mode's server-side safety check`**: a model request that asked for the review failed or came back without it
+   * **`Claude Code started without`**: your wrapper script or [`command` hook](https://code.claude.com/docs/en/self-hosted-environments-configuration#command) dropped a variable or file descriptor that the runner passes, or started an older Claude Code. This line can appear under an earlier session's ID.
+
+5. If none of these checks finds the cause, [report an issue](#report-an-issue) and include the session's ID.
 
 ## What's next
 

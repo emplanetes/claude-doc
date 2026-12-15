@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -5,10 +13,6 @@
 # Configure per-channel access
 
 > Choose which Slack workspaces and channels a Claude Tag bundle applies to, attach bundles to channels by name, and see how access stacks when bundles overlap.
-
-> [!NOTE]
->
-> Claude Tag is in public beta. Features and behavior described here may change before general availability.
 
 A bundle applies at one of three levels, called scopes, and each has its own page on the **Channels** tab under **Claude's access** at [`claude.ai/admin-settings/claude-tag`](https://claude.ai/admin-settings/claude-tag). The **Slack** page covers every connected workspace and channel, a workspace's page covers the channels in that workspace, and a channel's page covers one channel. Bundles inherit downward through those scopes, and when credentials overlap, Claude uses the one from the narrowest scope.
 
@@ -95,7 +99,7 @@ A channel rule grants its bundle under these conditions:
 * **Workspaces**: a rule for all workspaces, or on the **Slack** page, covers matching channels in every connected workspace. A rule on one workspace covers only that workspace's matching channels.
 * **Channels Claude is already in**: the rule grants the bundle in every matching channel Claude is in under the scope, including channels it was invited to before the rule existed
 * **Joining channels**: only the auto-join patterns, or an invite, add Claude to a channel. The rule itself doesn't.
-* **Blocked patterns**: a channel whose name matches a [blocked pattern](https://claude.com/docs/claude-tag/admins/restrict-access.md#block-or-auto-join-channels-by-name) stays off-limits even when a rule matches it
+* **Blocked patterns**: a channel whose name matches a [blocked pattern](https://claude.com/docs/claude-tag/admins/restrict-access.md#block-or-auto-join-channels-by-name) stays off-limits even when a rule matches it, except in [some Enterprise Grid setups](https://claude.com/docs/claude-tag/admins/restrict-access.md#blocked-patterns-on-an-enterprise-grid)
 * **Channel names, not channel IDs**: a rule matches a channel by its name, not its channel ID. After a channel is renamed, it gets the bundles of rules that match the new name and loses what rules matching only the old name gave it. As with other access changes, this takes full effect in new threads.
 
 A rule's pattern has its own constraints:
@@ -106,7 +110,7 @@ A rule's pattern has its own constraints:
 
 > [!WARNING]
 >
-> A channel rule grants its bundle in every matching channel Claude is in, now or in the future, and anyone who can rename a channel can move it into or out of a pattern. Keep elevated credentials out of broad patterns, and add a [blocked channel pattern](https://claude.com/docs/claude-tag/admins/restrict-access.md#block-or-auto-join-channels-by-name) for name shapes that should never carry access; a blocked channel stays off-limits whatever rules match it.
+> A channel rule grants its bundle in every matching channel Claude is in, now or in the future, and anyone who can rename a channel can move it into or out of a pattern. Keep elevated credentials out of broad patterns, and add a [blocked channel pattern](https://claude.com/docs/claude-tag/admins/restrict-access.md#block-or-auto-join-channels-by-name) for name shapes that should never carry access. A blocked channel stays off-limits whatever rules match it, except in [some Enterprise Grid setups](https://claude.com/docs/claude-tag/admins/restrict-access.md#blocked-patterns-on-an-enterprise-grid).
 
 ### Where rule-attached bundles appear
 
@@ -118,7 +122,9 @@ A channel's own page lists the bundles a rule attaches there as rows in its **Cl
 
 To give a place one item without going through a bundle, open the **Slack** page or a workspace's or channel's page from the **Channels** tab, select **Add** under **Claude's access**, and choose **Connector**, **Repository**, **Plugin**, or **Skill**. The dialog opens on that kind's tab, and its **Connectors**, **Plugins**, **Skills**, and **Repositories** tabs switch between kinds. To let Claude reach a host without a credential in that place, choose **Domain** from the same menu, as [Add a domain](https://claude.com/docs/claude-tag/admins/add-connections.md#add-a-domain) describes.
 
-The dialog's **Connectors** tab lists the connectors already on the **Claude's connectors** tab of **Claude's access**, and below them, under **Connect new**, services you can connect for that place; see [Add a connector](https://claude.com/docs/claude-tag/admins/add-connections.md#add-a-connection). A credential connected from a workspace's or channel's page applies only in that place, and one connected from the **Slack** page applies everywhere. The dialog's **Plugins** and **Skills** tabs list only the plugins and skills already on the **Skills and plugins** tab of **Claude's access**.
+The dialog's **Connectors** tab lists the connectors already on the **Claude's connectors** tab of **Claude's access**, and below them, under **Connect new**, services you can connect for that place; see [Add a connector](https://claude.com/docs/claude-tag/admins/add-connections.md#add-a-connection). A credential connected from a workspace's or channel's page applies only in that place, and one connected from the **Slack** page applies everywhere.
+
+The dialog's **Plugins** and **Skills** tabs list the plugins and skills already on the **Skills and plugins** tab of **Claude's access**. On a workspace's or channel's page, an Owner can also search the rest of your organization's library from the dialog. For the steps and the role a Claude Tag admin needs, see [Attach plugins](https://claude.com/docs/claude-tag/admins/add-connections.md#attach-plugins).
 
 ### Check or remove what a place has
 
@@ -141,6 +147,19 @@ When two bundles each carry a credential for the same host:
 * The credential from the **narrowest scope** is used: channel beats workspace, which beats **Slack**.
 * Within the same scope, the order isn't admin-configurable. Avoid binding overlapping credentials at the same scope; if you can't predict which key acts, neither can a security review.
 * There is no fallback. If the winning credential gets a `401` or `403`, Claude does not retry with the next one.
+
+### Allowed and blocked domains
+
+When a [block](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) and an allow for the same domain both apply to a channel, the scopes they apply at decide the result:
+
+| Where the domain is blocked | Where it's allowed | Result |
+| :- | :- | :- |
+| A channel, its workspace, or **Slack** | The same scope, by a domain entry or a connector | Claude can't reach it |
+| A narrower scope, such as the channel | A wider scope, such as **Slack** | Claude can't reach it |
+| A wider scope, such as **Slack** | A narrower scope, such as the channel, by a domain entry or a connector | Claude can make the requests that the narrower scope allows |
+| A channel, its workspace, or **Slack** | Only the [environment's network access setting](https://claude.com/docs/claude-tag/admins/add-connections.md#broad-web-access-through-the-environment) | Claude can't reach it |
+
+To keep a domain blocked across Slack, also check that no workspace or channel allows it. A `*` domain entry there allows it too, and so does a connector whose [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) include it.
 
 ### Repositories and plugins
 

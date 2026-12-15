@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,7 +29,7 @@ the composer in real time.
 > Dictation is also available only for organizations using direct Claude
 > authentication. It is not supported when Claude for M365 connects through
 > a third-party platform such as Amazon Bedrock, Google Cloud Vertex AI,
-> Azure AI Foundry, or an LLM gateway. See
+> Microsoft Foundry, or an LLM gateway. See
 > [Use Claude for M365 with third-party platforms](https://claude.com/docs/office-agents/third-party-platforms.md)
 > for platform support details.
 
@@ -51,9 +59,8 @@ transcription service, the same infrastructure that powers dictation in
 the Claude apps. The transcribed text displays in real time in the
 composer.
 
-Nothing is transcribed on your device. Audio is streamed to Anthropic,
-which uses a contracted speech-to-text subprocessor to generate the
-transcript. Audio is not retained after transcription; only the
+Nothing is transcribed on your device. Audio is streamed to Anthropic
+for transcription. Audio is not retained after transcription; only the
 resulting text remains in your composer.
 
 ## Why dictation is not available with third-party authentication

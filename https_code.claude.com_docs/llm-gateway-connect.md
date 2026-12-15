@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,7 +14,7 @@
 
 > Point Claude Code at your organization's LLM gateway. Check whether your admin already configured it, or set the base URL and credential yourself, then verify the connection and fix gateway errors.
 
-An [LLM gateway](https://code.claude.com/docs/en/llm-gateway) is a proxy your organization runs between Claude Code and the model provider. When your organization uses one, Claude Code authenticates to the gateway with a credential your organization issues instead of your personal claude.ai login.
+An [LLM gateway](https://code.claude.com/docs/en/llm-gateway) is a proxy your organization runs between Claude Code and the model provider. While a [gateway credential](https://code.claude.com/docs/en/llm-gateway#subscriptions-and-gateways) from your organization is active, Claude Code uses it instead of your personal claude.ai login.
 
 This page is for developers running Claude Code through a gateway their organization operates. It covers two paths: [checking whether your administrator already configured it for you](#check-for-an-existing-configuration), and [configuring it yourself](#configure-claude-code-yourself) when they haven't.
 
@@ -21,20 +29,21 @@ Administrators can distribute the gateway address and credential through [manage
 
 **1. Start Claude Code**
 
-Run `claude`. If it opens to the login screen instead of a session, no gateway credential was distributed; [configure it yourself](#configure-claude-code-yourself) below.
+Run `claude`. If it opens on the **Sign in to your organization's gateway** screen, press Enter and sign in with your company account. If it opens to another login screen, no gateway credential was distributed; [configure it yourself](#configure-claude-code-yourself) below.
 
 **2. Check the Status tab**
 
-If Claude Code started a session without showing the login screen, run `/status`, which opens on the **Status** tab, and check two lines:
+Once you're in a session, run `/status`, which opens on the **Status** tab, and check these lines:
 
 * `Anthropic base URL`: this line only appears when a gateway address is set. If it isn't there, Claude Code isn't pointed at the gateway; [configure it yourself](#configure-claude-code-yourself) below.
 * `Auth token` or `API key`: a line naming `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_API_KEY`, or an `apiKeyHelper` confirms a gateway credential is active. A `Login method` line naming a claude.ai account instead means the credential wasn't distributed; [set it yourself](#set-the-credential-variable).
+* `Gateway sign-in`: this line appears when your organization has you sign in with your company account. If it says `not signed in`, run `/login`.
 
 **3. Send a test message**
 
 Close the `/status` menu and send any prompt in Claude Code. A normal response from Claude, with no error, confirms the gateway connection works.
 
-If both lines in the `/status` menu look right but the message to Claude fails, see the [troubleshooting table](#troubleshoot-gateway-errors).
+If the lines in the `/status` menu look right but the message to Claude fails, see the [troubleshooting table](#troubleshoot-gateway-errors).
 
 ## Configure Claude Code yourself
 
@@ -65,7 +74,7 @@ If you weren't told which kind, use `ANTHROPIC_AUTH_TOKEN`; the [verification re
 
 ### Set the base URL and credential
 
-Set the gateway's base URL and the credential variable you picked above as environment variables. The examples use `ANTHROPIC_AUTH_TOKEN`; swap it for `ANTHROPIC_API_KEY` if that's [the variable you picked](#set-the-credential-variable). You can set them [in your shell](#set-as-shell-environment-variables), which lasts for one terminal session, or [in a Claude Code settings file](#set-in-a-settings-file), which persists everywhere Claude Code runs.
+Set the gateway's base URL and the credential variable you picked above as environment variables. The examples use `ANTHROPIC_AUTH_TOKEN`; swap it for `ANTHROPIC_API_KEY` if that's [the variable you picked](#set-the-credential-variable). You can set them [in your shell](#set-as-shell-environment-variables), which lasts for one terminal session, or [in a Claude Code settings file](#set-in-a-settings-file), which persists across sessions.
 
 For your first connection, start with shell exports and run the [verification request](#verify-the-connection) before moving the values to a settings file.
 
@@ -93,7 +102,7 @@ If you export the gateway only in your shell, it doesn't reliably reach backgrou
 
 #### Set in a settings file
 
-To make the configuration apply everywhere Claude Code runs, including [background agents](https://code.claude.com/docs/en/agent-view.md#how-background-sessions-are-hosted), set the variables in the `env` block of a [settings file](https://code.claude.com/docs/en/settings.md) instead of relying on your shell. Settings files have different scopes:
+To keep the configuration across sessions and apply it to [background agents](https://code.claude.com/docs/en/agent-view.md#how-background-sessions-are-hosted), set the variables in the `env` block of a [settings file](https://code.claude.com/docs/en/settings.md). Settings files have different scopes:
 
 * `~/.claude/settings.json` applies to all your projects. On Windows the path is `%USERPROFILE%\.claude\settings.json`
 * `.claude/settings.local.json` applies to one project. Claude Code adds it to your global gitignore when it saves a setting there; if you create it by hand or have Claude write it, add it to your gitignore yourself first so you don't accidentally commit your credential
@@ -162,11 +171,11 @@ Run `/status` to confirm which credential source is active. If startup shows an 
 
 ## Configure each surface
 
-The CLI reads the environment variables and settings files above. The other surfaces are the VS Code extension, the desktop app, GitHub Actions, the Agent SDK, and the cloud surfaces such as Slack and the web; the sections below cover whether those settings reach each one.
+The CLI reads the variables you set [in your shell](#set-as-shell-environment-variables) or [in a settings file](#set-in-a-settings-file). The other surfaces are the VS Code extension, the desktop app, GitHub Actions, the Agent SDK, and the cloud surfaces such as Claude Tag and the web.
 
 ### VS Code extension
 
-Set the gateway variables for the [VS Code extension](https://code.claude.com/docs/en/vs-code.md) in `claudeCode.environmentVariables`, in VS Code's own user settings opened with the **Preferences: Open User Settings (JSON)** command. The extension checks credentials from this setting before launching, so it's the reliable place for the gateway credential; values in `~/.claude/settings.json` reach the spawned process but not the extension's own login check.
+To set the gateway variables for the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), run the **Preferences: Open User Settings (JSON)** command and add them to the `claudeCode.environmentVariables` setting:
 
 ```json theme={null}
 {
@@ -186,7 +195,7 @@ The desktop app reads gateway routing from its [third-party inference configurat
 
 With the gateway configuration active, the environment selector doesn't offer Anthropic-hosted cloud environments, and [Remote Control](https://code.claude.com/docs/en/remote-control.md) is unavailable.
 
-SSH sessions are in beta with a gateway configuration and require Claude Desktop v1.40609.0 or later. Before you connect, check the allowlist and the gateway's address:
+With a gateway configuration, SSH sessions require Claude Desktop v1.40609.0 or later. Before you connect, check the allowlist and the gateway's address:
 
 * **Allowed hosts**: SSH sessions are off by default. To turn them on, you or your administrator lists the allowed hosts in the [`sshHostAllowlist`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostallowlist) key of the third-party inference configuration
 * **Gateway address**: the remote machine connects to the gateway itself, so a gateway at `localhost` on your computer doesn't work for SSH sessions
@@ -255,9 +264,9 @@ options = ClaudeAgentOptions(
 )
 ```
 
-### Slack, cloud sessions, and Remote Control
+### Cloud sessions, Claude Tag, and Remote Control
 
-[Claude Code in Slack](https://code.claude.com/docs/en/slack.md) and [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) aren't part of a gateway deployment. Gateway variables set in a cloud session's environment configuration are not applied. If your traffic must stay on the gateway, don't enable these surfaces for those users.
+[Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) and [Claude Tag](https://claude.com/docs/claude-tag/overview) aren't part of a gateway deployment. If your traffic must stay on the gateway, turn these surfaces off.
 
 [Remote Control](https://code.claude.com/docs/en/remote-control.md) and [voice dictation](https://code.claude.com/docs/en/voice-dictation.md) both rely on a claude.ai identity: Remote Control to pair a live session with your account, and voice dictation to reach the claude.ai transcription endpoint. They are unavailable while `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, or an `apiKeyHelper` is active. Remote Control is also disabled while `ANTHROPIC_BASE_URL` points at a non-Anthropic host, so signing in with claude.ai isn't enough on its own.
 
@@ -265,6 +274,8 @@ To restore either feature, log in with claude.ai and unset the gateway variables
 
 * Voice dictation: unset the gateway credential
 * Remote Control: unset the gateway credential and `ANTHROPIC_BASE_URL`
+
+Both features stay unavailable with [company sign-in](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts).
 
 ## Additional configuration
 
@@ -297,6 +308,8 @@ You can also set `ANTHROPIC_CUSTOM_HEADERS` in the `env` block of a settings fil
 ```
 
 Routing and tenant header names like these count as [headers that need approval](https://code.claude.com/docs/en/server-managed-settings.md#environment-variables-and-the-approval-dialog). When the headers come from a project settings file, Claude Code applies them under the [rules for when it applies `env` values](https://code.claude.com/docs/en/settings-reference#when-claude-code-applies-env-values).
+
+To send a short-lived token in an extra header, set the [`customHeadersHelper`](https://code.claude.com/docs/en/settings-reference#customheadershelper) settings key to a command that prints the header as JSON. For a credential in `Authorization` or `x-api-key`, use the [`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) key.
 
 ### Add gateway models to the model picker
 

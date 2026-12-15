@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,15 @@ The save is rejected in cases such as these:
 
 To move seats between organizations on the same billing account, lower one and raise the other. If no seats remain in the pool, save the reduction first, then the increase.
 
-If an account says **Managed by** an organization's administrators, that organization's [Primary Owners](https://claude.com/docs/government/org-admin/users.md#understanding-roles) manage its seats.
+If an account shows **Managed by** and an organization's name in place of the number fields, that organization's [Primary Owners](https://claude.com/docs/government/org-admin/users.md#understanding-roles) manage the account's seats.
+
+## Limit a seat tier to some organizations
+
+An organization can place people on a tier from the pool only while it holds seats on that tier. If you can [change the account's seat allocations](#change-seat-allocations), do this for each organization that shouldn't use a tier:
+
+1. If the organization uses the tier, give it enough seats on another one. Then ask its owners to move their [group mappings](https://claude.com/docs/government/org-admin/provisioning.md#group-to-seat-tier), the [**New members start here**](https://claude.com/docs/government/org-admin/seats.md#how-seats-are-assigned-automatically) mark, and [anyone still on the tier](https://claude.com/docs/government/org-admin/users.md#assigning-a-seat-tier) to that one.
+2. On the **Seats** page in the tenant admin portal, set the tier to 0 under the organization's name and click its **Save**.
+3. To take the tier off the organization's **Tiers**, **Seats**, **Users**, and **Group mappings** pages, contact Anthropic. It returns if you give the organization seats on it again.
 
 ## How seats affect new users
 

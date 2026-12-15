@@ -11,7 +11,7 @@ Register an OpenTelemetry destination for the organization.
 
 The destination starts in state `enabled`. An organization can have at most 10 destinations, including disabled ones.
 
-See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry?sdk_languages=http#add-a-destination) to learn more about adding a destination.
+See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=http#add-a-destination) to learn more about adding a destination.
 
 ## Headers
 
@@ -118,6 +118,20 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
   - `"analytics-usage-cost-2026-08-24"`
 
   - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -231,7 +245,7 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   Reserved names are rejected, for example `host`, `cookie`, `user-agent`, and names that start with `content-`, `proxy-`, `x-forwarded-`, or `anthropic-`. For this check, `_` in a name counts as `-`.
 
-- `traces: optional BetaTelemetryDestinationTracesParams`
+- `traces: optional BetaTelemetryDestinationTracesParams or null`
 
   The settings for the traces that the destination receives. If you leave it out, every setting takes its default.
 
@@ -259,9 +273,9 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The full URL of your collector's traces endpoint, for a collector that takes traces on a path other than `/v1/traces`. The API posts traces to it exactly as given and appends nothing.
 
-    The same rules as for `endpoint_url` apply, except that any path is allowed. It must have the same scheme, host, and port as `endpoint_url`. At most 2,048 characters.
+    The same rules as for the destination's `endpoint_url` apply, except that any path is allowed. It must have the same scheme, host, and port as the destination's `endpoint_url`. At most 2,048 characters.
 
-    On create, `null` is the same as leaving it out. On update, `null` removes it. The API then posts traces to `endpoint_url` with `/v1/traces` appended. A change of this URL alone keeps the registered headers.
+    On create, `null` is the same as leaving it out. On update, `null` removes it. The API then posts traces to the destination's `endpoint_url` with `/v1/traces` appended. A change of this URL alone keeps the registered headers.
 
     maxLength: 2048
 
@@ -295,7 +309,35 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The most recent delivery results for this destination.
 
+    - `traces: BetaTelemetryDestinationSignalDeliveryHealth`
+
+      The most recent results of the deliveries of spans to this destination.
+
+      - `last_error: string or null`
+
+        A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
+
+        Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
+
+        `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
+
+        See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=http#delivery-errors) to learn the likely cause of each error.
+
+      - `last_error_at: string or null`
+
+        Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
+
+        format: date-time
+
+      - `last_success_at: string or null`
+
+        Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
+
+        format: date-time
+
     - `last_error: string or null`
+
+      **Deprecated**: Read `delivery_health.traces.last_error` instead.
 
       A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
 
@@ -303,15 +345,19 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
       `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
 
-      See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry?sdk_languages=http#delivery-errors) to learn the likely cause of each error.
+      See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=http#delivery-errors) to learn the likely cause of each error.
 
     - `last_error_at: string or null`
+
+      **Deprecated**: Read `delivery_health.traces.last_error_at` instead.
 
       Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
 
       format: date-time
 
     - `last_success_at: string or null`
+
+      **Deprecated**: Read `delivery_health.traces.last_success_at` instead.
 
       Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
 
@@ -403,7 +449,7 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
       The full URL that the API posts traces to, exactly as registered, or `null` if the destination doesn't have one.
 
-      When it is `null`, the API posts traces to `endpoint_url` with `/v1/traces` appended.
+      When it is `null`, the API posts traces to the destination's `endpoint_url` with `/v1/traces` appended.
 
     - `max_content_bytes: number or null`
 
@@ -452,7 +498,7 @@ curl https://api.anthropic.com/v1/organizations/telemetry_destinations \
     -H 'anthropic-beta: telemetry-destinations-2026-08-11' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "endpoint_url": "x",
+          "endpoint_url": "https://gateway.example.com",
           "workspaces": {
             "type": "all"
           }
@@ -468,7 +514,12 @@ curl https://api.anthropic.com/v1/organizations/telemetry_destinations \
   "delivery_health": {
     "last_error": "last_error",
     "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z"
+    "last_success_at": "2019-12-27T18:11:19.117Z",
+    "traces": {
+      "last_error": "last_error",
+      "last_error_at": "2019-12-27T18:11:19.117Z",
+      "last_success_at": "2019-12-27T18:11:19.117Z"
+    }
   },
   "display_name": "display_name",
   "endpoint_url": "endpoint_url",

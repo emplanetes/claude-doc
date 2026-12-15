@@ -125,6 +125,20 @@ Create Skill Version
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -175,7 +189,7 @@ Create Skill Version
 
 ### Body parameters (form-data)
 
-- `files: array of file`
+- `"files[]": array of file`
 
   Files to upload for the skill.
 
@@ -222,6 +236,36 @@ Create Skill Version
     Unique identifier for the skill.
 
     The format and length of IDs may change over time.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `storage_quota_exceeded` (HTTP status 400)
+
+  The organization's file storage quota is exhausted. Delete files to free up space, then retry the upload.
+
+- `cmek_context_unavailable` (HTTP status 503)
+
+  The workspace's encryption settings could not be read, so the request was refused. Retry in a few minutes.
 
 ### Example
 
@@ -380,6 +424,20 @@ List Skill Versions
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -477,6 +535,20 @@ List Skill Versions
   Token for fetching the next page of results.
 
   If `null`, there are no more results available. Pass this value to the `page` parameter in the next request to get the next page.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 ### Example
 
@@ -629,6 +701,20 @@ Download a skill version's content as a zip archive.
   - `"analytics-usage-cost-2026-08-24"`
 
   - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -812,6 +898,20 @@ Get Skill Version
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -901,6 +1001,20 @@ Get Skill Version
     Unique identifier for the skill.
 
     The format and length of IDs may change over time.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 ### Example
 
@@ -1049,6 +1163,20 @@ Delete Skill Version
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -1109,10 +1237,30 @@ Delete Skill Version
 
     default: skill_version_deleted
 
+  - `skill_version_id: string`
+
+    ID of the deleted Skill Version.
+
   - `id: string`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 ### Example
 
@@ -1128,6 +1276,7 @@ curl https://api.anthropic.com/v1/skills/$SKILL_ID/versions/$VERSION \
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```
@@ -1146,7 +1295,13 @@ curl https://api.anthropic.com/v1/skills/$SKILL_ID/versions/$VERSION \
 
     default: skill_version_deleted
 
+  - `skill_version_id: string`
+
+    ID of the deleted Skill Version.
+
   - `id: string`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.

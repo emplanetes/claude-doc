@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -88,6 +96,8 @@ Save your edits as you go, then submit them for review. Submitted changes show a
 The URL slug is locked. It's permanent after publication because it determines your listing URL.
 
 To change how users sign in, including the OAuth client ID and secret that Anthropic holds, go to **Connection & authentication** on the listing's submission detail page and click **Edit authentication** or **Author authentication**, whichever the section shows. [Enter your OAuth client in the developer portal](https://claude.com/docs/connectors/building/authentication.md#enter-your-oauth-client-in-the-developer-portal) covers the client fields.
+
+To add or remove the hosts that your connector uses for file uploads and downloads, open your connector and go to **File hosts** on the **Settings** tab. [Request approval for your hosts](https://claude.com/docs/connectors/building/files.md#request-approval-for-your-hosts) covers the steps and what Anthropic approves.
 
 For other edits or escalations, email `mcp-review@anthropic.com`.
 

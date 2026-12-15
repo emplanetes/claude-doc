@@ -4,56 +4,68 @@ url: https://platform.claude.com/docs/en/manage-claude/user-management
 description: "Manage the people in your Claude Enterprise organization with the Admin API: list members and change roles, send and withdraw invites, manage groups, and read custom roles."
 ---
 
-This page covers managing the people in your **Claude Enterprise** (claude.ai) organization programmatically, using the [Admin API](https://platform.claude.com/docs/en/api/beta/organization):
+This page covers managing the people in your **Claude Enterprise** (claude.ai) organization programmatically, using the [Admin API endpoints](https://platform.claude.com/docs/en/api/beta/organization):
 
 * List members and look them up by email address
 * Change a member’s role
-* Remove members, or sign them out everywhere without removing them (beta)
+* Remove members or sign them out everywhere without removing them (in beta)
 * Send and withdraw invites
 * Manage your enterprise’s groups and their membership
 * Read your organization’s custom roles
 
-For Claude Console (Claude Platform) organizations, see the [Admin API guide for Claude Console](https://platform.claude.com/docs/en/manage-claude/admin-api).
+For Claude Console (Claude Platform) organizations, see the [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api) page.
 
 ## Which endpoints can your organization use?
 
 The Admin API is a single set of endpoints under `https://api.anthropic.com/v1/organizations/`. Claude Console and Claude Enterprise organizations authenticate with different [Admin API keys](https://platform.claude.com/docs/en/manage-claude/admin-api-keys) and each have access to a different subset of the endpoints:
 
-| Endpoints                                                                                                                                                                                                                                                                                                                                                     | Claude Console (Claude Platform)                                                                                              | Claude Enterprise (claude.ai)                                                                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Members](https://platform.claude.com/docs/en/manage-claude/user-management#members) and [invites](https://platform.claude.com/docs/en/manage-claude/user-management#invites)                                                                                                                                                                                 | Available; see the [Admin API guide](https://platform.claude.com/docs/en/manage-claude/admin-api)                             | Available (this page)                                                                                                                                                                                                                                                                         |
-| [Groups](https://platform.claude.com/docs/en/manage-claude/user-management#groups)                                                                                                                                                                                                                                                                            | Not available                                                                                                                 | Available (this page)                                                                                                                                                                                                                                                                         |
-| [Custom roles](https://platform.claude.com/docs/en/manage-claude/user-management#custom-roles)                                                                                                                                                                                                                                                                | Not available                                                                                                                 | Available, read-only (this page)                                                                                                                                                                                                                                                              |
-| [Plugins](https://platform.claude.com/docs/en/manage-claude/plugins-api) and [Claude Tag](https://platform.claude.com/docs/en/manage-claude/claude-tag-api)                                                                                                                                                                                                   | Not available                                                                                                                 | Available in beta                                                                                                                                                                                                                                                                             |
-| [Spend limits](https://platform.claude.com/docs/en/manage-claude/spend-limits-api)                                                                                                                                                                                                                                                                            | Not available                                                                                                                 | Available                                                                                                                                                                                                                                                                                     |
-| Usage and cost reports                                                                                                                                                                                                                                                                                                                                        | Available; see the [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) | Available through the [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) and the [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) |
-| [Workspaces](https://platform.claude.com/docs/en/manage-claude/workspaces), [API keys](https://platform.claude.com/docs/en/manage-claude/admin-api#api-keys), [rate limits](https://platform.claude.com/docs/en/manage-claude/rate-limits-api), and the other endpoints in the [Admin API guide](https://platform.claude.com/docs/en/manage-claude/admin-api) | Available                                                                                                                     | Not available                                                                                                                                                                                                                                                                                 |
+| Endpoints | Claude Console (Claude Platform) | Claude Enterprise (claude.ai) |
+| ----- | ----- | ----- |
+| [Members](https://platform.claude.com/docs/en/manage-claude/user-management#members) and [invites](https://platform.claude.com/docs/en/manage-claude/user-management#invites) | Available (see the [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api) page) | Available (this page) |
+| [Groups](https://platform.claude.com/docs/en/manage-claude/user-management#groups) | Not available | Available (this page) |
+| [Custom roles](https://platform.claude.com/docs/en/manage-claude/user-management#custom-roles) | Not available | Available, read-only (this page) |
+| [Plugins](https://platform.claude.com/docs/en/manage-claude/plugins-api), [project tags](https://platform.claude.com/docs/en/manage-claude/project-tags), and [Claude Tag](https://platform.claude.com/docs/en/manage-claude/claude-tag-api) | Not available | Available. Project tags and Claude Tag are in beta. |
+| [IP allowlist](https://platform.claude.com/docs/en/manage-claude/ip-allowlist-api) | Available in beta | Available in beta |
+| [Spend limits](https://platform.claude.com/docs/en/manage-claude/spend-limits-api) | Not available | Available |
+| Usage and cost reports | Available through the [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) | Available through the [Usage and Cost Analytics API](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api) and the [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) |
+| [Workspaces](https://platform.claude.com/docs/en/manage-claude/workspaces), [API keys](https://platform.claude.com/docs/en/manage-claude/admin-api#api-keys), [rate limits](https://platform.claude.com/docs/en/manage-claude/rate-limits-api), and the other endpoints on the [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api) page | Available | Not available |
 
 Members and invites are the same endpoints for both organization types; this page documents their Claude Enterprise behavior, including the Claude Enterprise [organization roles](https://platform.claude.com/docs/en/manage-claude/user-management#organization-roles). The group and custom-role endpoints exist only for Claude Enterprise.
 
 <Check>
-  **Scoped Admin API key required**
+  **Enterprise Admin API key required**
 
-  These endpoints require an Admin API key with the scope that matches the request. Member and invite `GET` endpoints, and all custom-role endpoints, need `read:members` (there is no separate role scope). Member and invite `POST` and `DELETE` endpoints need `write:members`. Group `GET` endpoints need `read:rbac_groups`, and group `POST` and `DELETE` endpoints need `write:rbac_groups`. Assigning the `managed` role, or groups on an invite, requires `write:rbac_groups` in addition to `write:members`. A key carrying the `read:org_audit` scope (a read-only scope for security-audit integrations) can also call every `GET` endpoint on this page and the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) read endpoints. See [Create an Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization) for where to create one and which scopes to select. Pass the key in the `x-api-key` header on every request, together with the [`anthropic-version`](https://platform.claude.com/docs/en/api/versioning) header.
+  For a Claude Enterprise organization, these endpoints require an Enterprise Admin API key with the scope that matches the request.
 </Check>
+
+The scope depends on the endpoint:
+
+* Member and invite `GET` endpoints need `read:members`, and custom-role endpoints accept it.
+* Member and invite `POST` and `DELETE` endpoints need `write:members`.
+* Group `GET` endpoints need `read:rbac_groups`.
+* Group `POST` and `DELETE` endpoints need `write:rbac_groups`.
+
+A key with the read-only `read:org_audit` scope can also call every `GET` endpoint on this page. See [Across several APIs](https://platform.claude.com/docs/en/manage-claude/enterprise-admin-api-key-scopes#across-several-apis) on the Enterprise Admin API key scopes page.
+
+For where to create the key, see [Create a key for a Claude Enterprise organization](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization) on the Admin API keys and tokens page. For what each scope allows, see [Enterprise Admin API key scopes](https://platform.claude.com/docs/en/manage-claude/enterprise-admin-api-key-scopes#admin-api-user-management). In a cURL request, pass the key in the `x-api-key` header, together with the `anthropic-version` header ([API versions](https://platform.claude.com/docs/en/api/versioning)).
 
 ## Overview
 
 This page covers five resources:
 
-| Resource          | Endpoints                                                                                                                                                                                                                                                    | Use for                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **Members**       | `GET /v1/organizations/users`<br />`GET /v1/organizations/users/{user_id}`<br />`POST /v1/organizations/users/{user_id}`<br />`DELETE /v1/organizations/users/{user_id}`<br />`POST /v1/organizations/users/{user_id}/sign_out` (beta)                       | List the organization’s members or look one up by email; change a member’s role; remove a member; sign a member out everywhere. |
-| **Invites**       | `POST /v1/organizations/invites`<br />`GET /v1/organizations/invites`<br />`GET /v1/organizations/invites/{invite_id}`<br />`DELETE /v1/organizations/invites/{invite_id}`                                                                                   | Invite a person to the organization, track the invitation’s status, and withdraw it before it is accepted.                      |
-| **Groups**        | `GET /v1/organizations/rbac_groups`<br />`GET /v1/organizations/rbac_groups/{rbac_group_id}`<br />`POST /v1/organizations/rbac_groups`<br />`POST /v1/organizations/rbac_groups/{rbac_group_id}`<br />`DELETE /v1/organizations/rbac_groups/{rbac_group_id}` | Read your enterprise’s groups and the custom roles attached to each; create, rename, and delete groups.                         |
-| **Group members** | `GET /v1/organizations/rbac_groups/{rbac_group_id}/members`<br />`POST /v1/organizations/rbac_groups/{rbac_group_id}/members`<br />`DELETE /v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}`                                                  | Read a group’s members; add and remove members.                                                                                 |
-| **Custom roles**  | `GET /v1/organizations/rbac_roles`<br />`GET /v1/organizations/rbac_roles/{rbac_role_id}`<br />`GET /v1/organizations/rbac_roles/{rbac_role_id}/permissions`                                                                                                 | Read your organization’s custom roles and the permissions each role grants.                                                     |
+| Resource | Endpoints | Use for |
+| ----- | ----- | ----- |
+| **Members** | `GET /v1/organizations/users`<br />`GET /v1/organizations/users/{user_id}`<br />`POST /v1/organizations/users/{user_id}`<br />`DELETE /v1/organizations/users/{user_id}`<br />`POST /v1/organizations/users/{user_id}/sign_out` (beta) | List the organization’s members or look one up by email; change a member’s role; remove a member; sign a member out everywhere. |
+| **Invites** | `POST /v1/organizations/invites`<br />`GET /v1/organizations/invites`<br />`GET /v1/organizations/invites/{invite_id}`<br />`DELETE /v1/organizations/invites/{invite_id}` | Invite a person to the organization, track the invitation’s status, and withdraw it before it is accepted. |
+| **Groups** | `GET /v1/organizations/rbac_groups`<br />`GET /v1/organizations/rbac_groups/{rbac_group_id}`<br />`POST /v1/organizations/rbac_groups`<br />`POST /v1/organizations/rbac_groups/{rbac_group_id}`<br />`DELETE /v1/organizations/rbac_groups/{rbac_group_id}` | Read your enterprise’s groups and the custom roles attached to each; create, rename, and delete groups. |
+| **Group members** | `GET /v1/organizations/rbac_groups/{rbac_group_id}/members`<br />`POST /v1/organizations/rbac_groups/{rbac_group_id}/members`<br />`DELETE /v1/organizations/rbac_groups/{rbac_group_id}/members/{user_id}` | Read a group’s members; add and remove members. |
+| **Custom roles** | `GET /v1/organizations/rbac_roles`<br />`GET /v1/organizations/rbac_roles/{rbac_role_id}`<br />`GET /v1/organizations/rbac_roles/{rbac_role_id}/permissions` | Read your organization’s custom roles and the permissions each role grants. |
 
 Custom roles and their group attachments are managed in [claude.ai organization settings](https://claude.ai/admin-settings); the API reads them but cannot change them.
 
 ## Quick start
 
-Set the `ANTHROPIC_API_KEY` environment variable to your Admin API key. The examples on this page read the key from it. The SDK and the `ant` CLI send the `Authorization` and `anthropic-version` headers for you.
+Set the `ANTHROPIC_API_KEY` environment variable to your Admin API key. The examples on this page read the key from it. The SDK and the [`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart) send the key and the `anthropic-version` header for you.
 
 List the organization’s members, newest first:
 
@@ -176,13 +188,13 @@ List the organization’s members, newest first:
 
 Every member has exactly one organization role. Reads return the member’s role as one of five values:
 
-| Role               | Meaning                                                                                   |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `user`             | A standard member.                                                                        |
-| `managed`          | A member whose permissions are granted through the custom roles attached to their groups. |
-| `owner`            | An organization owner.                                                                    |
-| `membership_admin` | A member who can manage the organization’s members.                                       |
-| `primary_owner`    | The organization’s primary owner. There is exactly one.                                   |
+| Role | Meaning |
+| ----- | ----- |
+| `user` | A standard member. |
+| `managed` | A member whose permissions are granted through the custom roles attached to their groups. |
+| `owner` | An organization owner. |
+| `membership_admin` | A member who can manage the organization’s members. |
+| `primary_owner` | The organization’s primary owner. There is exactly one. |
 
 The API can assign only the `user` and `managed` roles, on invite creation and on role updates. Assigning `managed` requires the `write:rbac_groups` scope in addition to `write:members`, because a managed member’s permissions come from the custom roles attached to their groups. The administrative roles (`owner`, `membership_admin`, and `primary_owner`) are assigned in claude.ai organization settings, and members holding them cannot be modified or removed through this API.
 
@@ -194,7 +206,7 @@ If your organization’s plan draws members from a finite pool of purchased seat
 
 ### Groups and roles
 
-Groups connect members to custom roles (role-based access control, the `rbac` in the endpoint paths and scope names). Groups belong to your parent organization and every organization under it, not to a single organization. So the group scopes (`read:rbac_groups` and `write:rbac_groups`) require a key created for all linked organizations. Each group carries a `source_type`: `direct` for groups created in claude.ai, `scim` for groups provisioned by your identity provider. A group’s `role_ids` field lists the IDs of the custom roles attached to it. Resolve them to names and permissions with the [custom role endpoints](https://platform.claude.com/docs/en/manage-claude/user-management#custom-roles). Each organization has its own role catalog, but groups are shared across your parent organization. So fetching a role that belongs to a different organization under your parent organization returns 404 for your key. The `role_ids` field is `null` (rather than `[]`) when role data was temporarily unavailable, so retry to distinguish a degraded read from a group with no roles.
+Groups connect members to custom roles (role-based access control, the `rbac` in the endpoint paths and scope names). Groups belong to your parent organization and every organization under it, not to a single organization. A key for one organization can hold the group scopes (`read:rbac_groups` and `write:rbac_groups`) and reaches the groups available to that organization. A key that works across all organizations reaches every group. Each group carries a `source_type`: `direct` for groups created in claude.ai, `scim` for groups provisioned by your identity provider. A group’s `role_ids` field lists the IDs of the custom roles attached to it. Resolve them to names and permissions with the [custom role endpoints](https://platform.claude.com/docs/en/manage-claude/user-management#custom-roles). Each organization has its own role catalog, but groups are shared across your parent organization. So fetching a role that belongs to a different organization under your parent organization returns 404 for your key. The `role_ids` field is `null` (rather than `[]`) when role data was temporarily unavailable, so retry to distinguish a degraded read from a group with no roles.
 
 ## Versioning
 
@@ -202,7 +214,7 @@ Send the `anthropic-version` header on every request; see [API versions](https:/
 
 ## Rate limits
 
-Admin API endpoints share a per-organization limit of **100 requests per minute**; invite creation has its own limit of **1,200 requests per hour** instead. Requests over a limit return **429 Too Many Requests**.
+Admin API endpoints share one limit of **100 requests per minute** for each organization; invite creation has its own limit of **1,200 requests per hour** instead. Requests over a limit return **429 Too Many Requests**.
 
 ## Pagination
 
@@ -742,9 +754,9 @@ The request doesn’t delete anything that is already stored on a device.
 
 The request doesn’t end any of the following:
 
-* **API keys:** They keep working, including Admin API keys that the person created. To stop an Admin API key, delete it in the **Keys** section of [claude.ai > Organization settings > API](https://claude.ai/admin-settings/api-access).
+* **API keys:** They keep working, including Admin API keys that the person created. To stop an Enterprise Admin API key, delete it in the **Keys** section of the [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai (**API** under **Organization settings**). If the key isn’t listed there, delete it on the [API keys page of admin.claude.com](https://admin.claude.com/api-keys).
 * **OAuth tokens for other organizations:** To end them, send the request in each organization with that organization’s key. The person has the same `id` in every organization. OAuth tokens issued to the person’s account and not to an organization also keep working, and this request can’t end them.
-* **Claude Code cloud sessions and routines:** Sessions that run on Anthropic’s infrastructure, such as Claude Code on the web, or in one of your [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) keep running. Work in progress when you send the request, or started soon after, can fail. The session then gets new credentials without the person signing in again, and continues. The person’s [routines](https://code.claude.com/docs/en/routines) that run on a schedule or on GitHub events keep starting new sessions. The **Sign out everywhere** action leaves these running too.
+* **Claude Code cloud sessions and routines:** Sessions that run on Anthropic’s infrastructure or in one of your [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) keep running. Work that’s in progress when you send the request or that starts soon after can fail, but the session continues. The person’s [routines](https://code.claude.com/docs/en/routines) that run on a schedule or on GitHub events keep starting new sessions. The **Sign out everywhere** action leaves these running too.
 * **Computers linked to Cowork:** They stay linked.
 * **A sign-in that is in progress:** One that’s already under way can finish during the request, or up to 5 minutes after it. If the [audit log export](https://platform.claude.com/docs/en/manage-claude/compliance-api#export-audit-logs) or [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) shows the person signing in after the request, send it again. Sign-ins to apps such as Claude Code aren’t recorded there, so if the person was signing in to one, send it again after 5 minutes.
 
@@ -758,17 +770,17 @@ The key keeps working after the person who created it changes role or leaves the
 
 #### Responses
 
-| Status                                  | Meaning                                                                                                                                                                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 200                                     | The sign-out completed. It’s safe to retry: a request that finds nothing left to end also returns 200, and a second request ends any session, trusted device, or OAuth token that the person has gained since the first.              |
-| 400 `cannot_sign_out_primary_owner`     | The member is the primary owner, who can’t be signed out. See [Who you can’t sign out](https://platform.claude.com/docs/en/manage-claude/user-management#who-you-cant-sign-out).                                                      |
-| 400 `organization_not_enrolled_in_beta` | The endpoint isn’t available to your organization.                                                                                                                                                                                    |
-| 400                                     | The request omits the `anthropic-beta` value, which the message names, or the `id` in the path doesn’t start with `user_`.                                                                                                            |
-| 401                                     | The key is missing, invalid, or deleted, or it was created for a parent organization and isn’t bound to one organization.                                                                                                             |
-| 403                                     | The key lacks the `write:members` scope.                                                                                                                                                                                              |
-| 404                                     | No member with that ID is in your organization.                                                                                                                                                                                       |
-| 429                                     | The organization is over the [rate limit](https://platform.claude.com/docs/en/manage-claude/user-management#rate-limits) that Admin API endpoints share. The `retry-after` header says when to retry. Sign-out has no separate limit. |
-| 503                                     | A service that the request needs is temporarily unavailable. What the request already ended stays ended. Send the request again to end the rest.                                                                                      |
+| Status | Meaning |
+| ----- | ----- |
+| 200 | The sign-out completed. It’s safe to retry: a request that finds nothing left to end also returns 200, and a second request ends any session, trusted device, or OAuth token that the person has gained since the first. |
+| 400 `cannot_sign_out_primary_owner` | The member is the primary owner, who can’t be signed out. See [Who you can’t sign out](https://platform.claude.com/docs/en/manage-claude/user-management#who-you-cant-sign-out). |
+| 400 `organization_not_enrolled_in_beta` | The endpoint isn’t available to your organization. |
+| 400 | The request omits the `anthropic-beta` value, which the message names, or the `id` in the path doesn’t start with `user_`. |
+| 401 | The key is missing, invalid, or deleted, or it was created for a parent organization and isn’t bound to one organization. |
+| 403 | The key lacks the `write:members` scope. |
+| 404 | No member with that ID is in your organization. |
+| 429 | The organization is over the [rate limit](https://platform.claude.com/docs/en/manage-claude/user-management#rate-limits) that Admin API endpoints share. The `retry-after` header says when to retry. Sign-out has no separate limit. |
+| 503 | A service that the request needs is temporarily unavailable. What the request already ended stays ended. Send the request again to end the rest. |
 
 Error responses follow the standard shape documented in [Claude API errors](https://platform.claude.com/docs/en/api/errors), with the error code in `error.details.error_code`:
 
@@ -2160,7 +2172,7 @@ For complete parameter details and response schemas, see [Remove group member](h
 
 ## Custom roles
 
-Custom roles are read-only through the API: these endpoints catalog your organization’s custom roles (defined in [claude.ai organization settings](https://claude.ai/admin-settings) or provisioned by Anthropic) and the permissions each role grants. Custom-role reads use the `read:members` scope (there is no separate role scope) and work with an organization-level key, and the catalog returned is your organization’s own.
+Custom roles are read-only through the API: these endpoints catalog your organization’s custom roles (defined in [claude.ai organization settings](https://claude.ai/admin-settings) or provisioned by Anthropic) and the permissions each role grants. Custom-role reads accept the `read:members` scope and work with an organization-level key, and the catalog returned is your organization’s own.
 
 Read a role’s name from its `display_name` field. For a role provisioned by Anthropic, `display_name` can differ from the label claude.ai shows, and Anthropic might change the name. To keep a lasting reference to a role, store its `id`.
 
@@ -2679,13 +2691,15 @@ No. [Signing a member out](https://platform.claude.com/docs/en/manage-claude/use
 
 ### What happens to an Admin API key when the person who created it leaves?
 
-The key keeps working. Admin API keys are scoped to the organization, not to individual users, and a key created in claude.ai does not expire. Removing the creator from the organization or deprovisioning them through your identity provider ends their own access, but not the keys they created. Downgrading their role does not change the keys either: each key stays active with its original scopes. When you offboard someone who created Admin API keys, delete those keys in the **Keys** section of [claude.ai > Organization settings > API](https://claude.ai/admin-settings/api-access) and create replacements.
+The key keeps working. Admin API keys belong to the organization, not to individual users, and a key created in claude.ai does not expire. Removing the creator from the organization or deprovisioning them through your identity provider ends their own access, but not the keys they created. Downgrading their role does not change the keys either: each key stays active with its original scopes.
+
+A key’s secret still works for anyone who has a copy. When you offboard someone who created Admin API keys, create replacement keys and switch your integrations to them, as [Replace an Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#replace-an-admin-api-key) describes. Then, delete the old keys in the **Keys** section of the [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai or on the [API keys page of admin.claude.com](https://admin.claude.com/api-keys). The claude.ai page is **API** under **Organization settings**.
 
 ## See also
 
 <CardGroup cols={2}>
-  <Card title="Create an Admin API key" href="https://platform.claude.com/docs/en/manage-claude/admin-api-keys">
-    Where to create a scoped key and which scopes to select.
+  <Card title="Admin API keys and tokens" href="https://platform.claude.com/docs/en/manage-claude/admin-api-keys">
+    Where to create an Enterprise Admin API key and which scopes to select.
   </Card>
 
   <Card title="Compliance API" href="https://platform.claude.com/docs/en/manage-claude/compliance-api">

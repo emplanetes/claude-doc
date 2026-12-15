@@ -10,15 +10,15 @@ For the full response schema, see the [Messages API reference](https://platform.
 
 ## Quick reference
 
-| Value                                                                                                                                        | When it occurs                                  | What to do                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`end_turn`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#end-turn)                                           | Claude completed its response naturally.        | Use the response.                                                                                                                                       |
-| [`max_tokens`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens)                                       | The response reached your `max_tokens` limit.   | Raise `max_tokens` or [continue the response](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#ensuring-complete-responses). |
-| [`stop_sequence`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#stop-sequence)                                 | Claude emitted one of your `stop_sequences`.    | Read `stop_sequence` to see which one fired.                                                                                                            |
-| [`tool_use`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use)                                           | Claude is calling a tool.                       | Run the tool and return the result. A server tool call still missing its result block completes in a later response.                                    |
-| [`pause_turn`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn)                                       | A server-tool loop reached its iteration limit. | Send the assistant content back to continue.                                                                                                            |
-| [`refusal`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal)                                             | Claude declined to respond.                     | Read `stop_details` and [retry on a fallback model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback).                       |
-| [`model_context_window_exceeded`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#model-context-window-exceeded) | The response filled the model’s context window. | Treat the response as truncated.                                                                                                                        |
+| Value | When it occurs | What to do |
+| ----- | ----- | ----- |
+| [`end_turn`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#end-turn) | Claude completed its response naturally. | Use the response. With async tools, a tool call can still be running: [send the call’s result when it’s ready](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async#continue-after-claude-ends-its-turn). |
+| [`max_tokens`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens) | The response reached your `max_tokens` limit. | Raise `max_tokens` or [continue the response](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#ensuring-complete-responses). |
+| [`stop_sequence`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#stop-sequence) | Claude emitted one of your `stop_sequences`. | Read `stop_sequence` to see which one fired. |
+| [`tool_use`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use) | Claude is calling a tool. | Run the tool and return the result. A server tool call still missing its result block completes in a later response. |
+| [`pause_turn`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn) | A server-tool loop reached its iteration limit. | Send the assistant content back to continue. |
+| [`refusal`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#refusal) | Claude declined to respond. | Read `stop_details` and [retry on a fallback model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback). |
+| [`model_context_window_exceeded`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#model-context-window-exceeded) | The response filled the model’s context window. | Treat the response as truncated. |
 
 ## The stop\_reason field
 
@@ -204,6 +204,8 @@ The most common stop reason. Indicates Claude completed its response naturally.
   end
   ```
 </CodeGroup>
+
+If you use [async tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools), Claude can end its turn while a tool call that you answered with `status: "running"` hasn’t finished. The samples on this page don’t wait for such a call, so follow [Continue after Claude ends its turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async#continue-after-claude-ends-its-turn) in Make tool calls async instead.
 
 <Accordion title="Empty responses with end_turn">
   Sometimes Claude returns an empty response (exactly 2–3 tokens with no content) with `stop_reason: "end_turn"`. This typically occurs when Claude determines that the assistant turn is complete, particularly after tool results.
@@ -532,6 +534,8 @@ The most common stop reason. Indicates Claude completed its response naturally.
     ]
     ```
   </CodeGroup>
+
+  If you use async tools and a tool call is still running, don’t use the continuation prompt that follows. Instead, see [If the response is empty](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async#if-the-response-is-empty) in Make tool calls async.
 
   If you still get empty responses after fixing the message structure, add a continuation prompt in a new user message rather than retrying with the empty response:
 
@@ -1541,13 +1545,13 @@ Two cases need one more field in the follow-up request:
 
 Each of these mistakes in the follow-up request fails with a 400 `invalid_request_error`. The messages shown are for web search. For other server tools, the names in them differ.
 
-| Mistake                                                                                    | The error message includes                                                     |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| `tools` no longer defines the waiting server tool                                          | ``but no `web_search` tool was provided``                                      |
-| Text or other content comes after the `tool_result` blocks                                 | ``was found without a corresponding `web_search_tool_result` block``           |
-| With programmatic tool calling, text or other content comes after the `tool_result` blocks | `only tool_result blocks are allowed`                                          |
-| Text or other content comes before the `tool_result` blocks                                | `` `tool_use` ids were found without `tool_result` blocks immediately after `` |
-| A `tool_result` block is missing                                                           | `` `tool_use` ids were found without `tool_result` blocks immediately after `` |
+| Mistake | The error message includes |
+| ----- | ----- |
+| `tools` no longer defines the waiting server tool | ``but no `web_search` tool was provided`` |
+| Text or other content comes after the `tool_result` blocks | ``was found without a corresponding `web_search_tool_result` block`` |
+| With programmatic tool calling, text or other content comes after the `tool_result` blocks | `only tool_result blocks are allowed` |
+| Text or other content comes before the `tool_result` blocks | `` `tool_use` ids were found without `tool_result` blocks immediately after `` |
+| A `tool_result` block is missing | `` `tool_use` ids were found without `tool_result` blocks immediately after `` |
 
 Content after the `tool_result` blocks fails because it ends Claude’s turn while the server tool is still waiting. To give Claude more input, continue until a response’s `stop_reason` is neither `tool_use` nor `pause_turn`. Then, send the input as a new user message in the same `messages` list.
 
@@ -1922,21 +1926,17 @@ Claude declined to generate a response. Safety classifiers return this stop reas
   ```
 </CodeGroup>
 
-<Tip>
-  If you encounter `refusal` stop reasons frequently while using Claude Sonnet 4.5 ([deprecated](https://platform.claude.com/docs/en/about-claude/model-deprecations)) or Claude Opus 4.1 (the latter [retired, except on Claude Models on Google Cloud (Google managed) and Amazon Bedrock](https://platform.claude.com/docs/en/about-claude/model-deprecations)), you can try updating your API calls to use Claude Haiku 4.5 (`claude-haiku-4-5-20251001`), which has different usage restrictions. Learn more about [understanding Sonnet 4.5’s API safety filters](https://support.claude.com/en/articles/12449294-understanding-sonnet-4-5-s-api-safety-filters).
-</Tip>
-
 On a refusal, the [`stop_details`](https://platform.claude.com/docs/en/api/messages/create#message.stop_details) object identifies the policy category that triggered it. The categories and the full refusal response shape are covered in [What a refusal looks like](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#refusal-response). `stop_details` is `null` for all stop reasons other than `refusal`.
 
 You can usually get a response to a refused request by retrying it on another Claude model. This works for Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, and Claude Haiku 5.5. [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) shows how to set up that retry, server-side or in your client. Claude Haiku 5.5 has no server-side fallback, so set up its retry with [client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#client-side-fallback). If you build the retry yourself from any of these models except Claude Haiku 5.5, [Fallback credit](https://platform.claude.com/docs/en/build-with-claude/fallback-credit) covers how to avoid paying the prompt-cache cost twice.
+
+A `reasoning_extraction` refusal is an exception: change the prompt instead of retrying on another model, as [Keep reasoning in thinking blocks](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks) says.
 
 ### model\_context\_window\_exceeded
 
 Claude stopped because it reached the model’s context window limit. This lets you request the maximum possible tokens without knowing the exact input size.
 
-<Note>
-  This stop reason is currently typed only in the SDK’s `beta` (csharp, go: `Beta`; java: `beta()`) namespace, so the following examples call `client.beta.messages` (csharp, go: `client.Beta.Messages`; java: `client.beta().messages()`; php: `$client->beta->messages`) and use the `Beta`-prefixed types. On Sonnet 4.5 (deprecated) and newer models, the API returns this value without a beta header. For earlier models, add the `model-context-window-exceeded-2025-08-26` beta header to enable it.
-</Note>
+On Claude 4.5 and later models, the API can return this value. On earlier models, add the `model-context-window-exceeded-2025-08-26` [beta header](https://platform.claude.com/docs/en/api/beta-headers) to enable it.
 
 <CodeGroup>
   ```bash cURL
@@ -3111,6 +3111,8 @@ When using streaming, `stop_reason` is:
 <Tip>
   **Simpler with tool runner:** The following example shows manual tool handling. For most use cases, the [tool runner](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner) automatically handles tool execution with much less code.
 </Tip>
+
+Neither the following loop nor the tool runner supports async tools. The loop ends at the first response whose `stop_reason` isn’t `tool_use`, and a tool call can still be running then. For a loop that supports them, see [Build an async tool loop](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tool-loop).
 
 <CodeGroup exclude="shell">
   ```python Python

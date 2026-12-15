@@ -36,7 +36,27 @@ workspace limits through the API is in an early access preview.
 
   default: spend_limit_deleted
 
+- `spend_limit_id: string`
+
+  ID of the deleted spend limit.
+
 - `id: string`
+
+  **Deprecated**: Use `spend_limit_id` instead; `id` always has the same value.
+
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `spend_limits_admin_api_writes_not_enabled` (HTTP status 403)
+
+  The organization cannot retrieve, set or delete spend limits with an Admin API credential.
 
 ## Example
 
@@ -52,6 +72,7 @@ curl https://api.anthropic.com/v1/organizations/spend_limits/$SPEND_LIMIT_ID \
 ```json
 {
   "id": "id",
+  "spend_limit_id": "spend_limit_id",
   "type": "spend_limit_deleted"
 }
 ```

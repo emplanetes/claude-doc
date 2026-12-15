@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -13,7 +21,7 @@ PowerPoint, Word, and Outlook. Both are enabled in your Claude settings.
 >
 > This page describes Connectors and Skills when you sign in with your
 > Claude account directly. When connecting through a third-party platform
-> such as Amazon Bedrock, Google Cloud Vertex AI, Azure AI Foundry, or an
+> such as Amazon Bedrock, Google Cloud Vertex AI, Microsoft Foundry, or an
 > LLM gateway, connectors are the MCP servers your admin configures.
 > Skills from your Claude settings aren't available there, but built-in
 > skills, skills your admin provides, and skills you upload are. See the

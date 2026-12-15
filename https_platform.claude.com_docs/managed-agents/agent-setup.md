@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -41,19 +41,21 @@ An agent is a reusable, versioned configuration that defines persona and capabil
 
 Create the agent once as a reusable resource and reference it by ID each time you [start a session](https://platform.claude.com/docs/en/managed-agents/sessions). Agents are versioned and easier to manage across many sessions.
 
+On Amazon Bedrock, some of what this page describes works differently: see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
+
 ## Agent configuration fields
 
-| Field                                                                           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name` (csharp, go: `Name`)                                                     | Required. A human-readable name for the agent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `model` (csharp, go: `Model`)                                                   | Required. The Claude [model](https://platform.claude.com/docs/en/models/overview) that powers the agent. Accepts a model ID string or an object, for example `{"id": "claude-opus-5-5"}`. Claude 4.5 and later models are supported. The object form also accepts `speed` (csharp, go: `Speed`), `effort` (csharp, go: `Effort`), and `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) fields; see the tips under [Create an agent](https://platform.claude.com/docs/en/managed-agents/agent-setup#create-an-agent), [Effort levels](https://platform.claude.com/docs/en/build-with-claude/effort#effort-levels), and [Pin the inference geo](https://platform.claude.com/docs/en/managed-agents/agent-setup#pin-the-inference-geo). |
-| `system` (csharp, go: `System`; ruby: `system_`)                                | A [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role) that defines the agent’s behavior and persona. The system prompt is distinct from [user messages](https://platform.claude.com/docs/en/managed-agents/reference#event-types), which should describe the work to be done.                                                                                                                                                                                                                                                                                                                                                                                      |
-| `tools` (csharp, go: `Tools`)                                                   | The tools available to the agent. Combines [pre-built agent tools](https://platform.claude.com/docs/en/managed-agents/tools), [MCP tools](https://platform.claude.com/docs/en/managed-agents/mcp-connector), and [custom tools](https://platform.claude.com/docs/en/managed-agents/tools#custom-tools).                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) | [MCP servers](https://platform.claude.com/docs/en/managed-agents/mcp-connector) that provide standardized third-party capabilities.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `skills` (csharp, go: `Skills`)                                                 | [Skills](https://platform.claude.com/docs/en/managed-agents/skills) that supply domain-specific context with progressive disclosure.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `multiagent` (csharp, go: `Multiagent`)                                         | Lets the agent hand work to other agents, as subagents or in [dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#dynamic-workflows), and optionally consult an [advisor](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor) model. With the `multiagent_20261001` type, dynamic workflows are on unless you disable them. See [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration).                                                                                                                                                                                                                    |
-| `description` (csharp, go: `Description`)                                       | A description of what the agent does.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `metadata` (csharp, go: `Metadata`)                                             | Arbitrary key-value pairs for your own tracking.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Field | Description |
+| ----- | ----- |
+| `name` (csharp, go: `Name`) | Required. A human-readable name for the agent. |
+| `model` (csharp, go: `Model`) | Required. The Claude model that powers the agent (see [Models overview](https://platform.claude.com/docs/en/models/overview)). Accepts a model ID string (for example, `"claude-opus-5-5"`) or an object (for example, `{"id": "claude-opus-5-5", "speed": "standard", "effort": "high", "inference_geo": "global"}`). |
+| `system` (csharp, go: `System`; ruby: `system_`) | A [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role) that defines the agent’s behavior and persona. The system prompt is distinct from [user messages](https://platform.claude.com/docs/en/managed-agents/reference#event-types), which should describe the work to be done. |
+| `tools` (csharp, go: `Tools`) | The tools available to the agent. Combines [pre-built agent tools](https://platform.claude.com/docs/en/managed-agents/tools), [MCP tools](https://platform.claude.com/docs/en/managed-agents/mcp-connector), and [custom tools](https://platform.claude.com/docs/en/managed-agents/tools#custom-tools). |
+| `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) | [MCP servers](https://platform.claude.com/docs/en/managed-agents/mcp-connector) that provide standardized third-party capabilities. |
+| `skills` (csharp, go: `Skills`) | [Skills](https://platform.claude.com/docs/en/managed-agents/skills) that supply domain-specific context with progressive disclosure. |
+| `multiagent` (csharp, go: `Multiagent`) | Lets the agent hand work to other agents, as subagents or in [dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#dynamic-workflows), and optionally consult an [advisor](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor) model. With the `multiagent_20261001` type, dynamic workflows are on unless you disable them. See [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration). |
+| `description` (csharp, go: `Description`) | A description of what the agent does. |
+| `metadata` (csharp, go: `Metadata`) | Arbitrary key-value pairs for your own tracking. |
 
 You can also override `model` (csharp, go: `Model`), `system` (csharp, go: `System`; ruby: `system_`), `tools` (csharp, go: `Tools`), `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`), and `skills` (csharp, go: `Skills`) for a single session without changing the agent. A `model` (csharp, go: `Model`) override replaces the agent’s `model` (csharp, go: `Model`) object in full, so the agent’s own `effort` (csharp, go: `Effort`) isn’t carried over. To run the session at a specific effort level, set `effort` (csharp, go: `Effort`) inside the override’s `model` (csharp, go: `Model`) object. See [Override agent configuration for a session](https://platform.claude.com/docs/en/managed-agents/sessions#override-agent-configuration-for-a-session).
 
@@ -175,6 +177,17 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
     tools: [{type: "agent_toolset_20260401"}]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name   = "Coding Assistant"
+    model  = { id = "claude-opus-5-5" }
+    system = "You are a helpful coding agent."
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+  }
+  ```
 </CodeGroup>
 
 The response echoes your configuration and adds `id`, `type`, `version`, `created_at`, `updated_at`, and `archived_at` fields, and fills in `model` fields you omit, such as `effort`, with their defaults. The `version` starts at 1 and increments each time an update changes the agent.
@@ -213,7 +226,7 @@ The response echoes your configuration and adds `id`, `type`, `version`, `create
 The `default_config` on the toolset shows its default [permission policy](https://platform.claude.com/docs/en/managed-agents/permission-policies), `always_allow`, which applies unless you configure one.
 
 <Tip>
-  To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode), pass `model` (csharp, go: `Model`) as an object, for example: `{"id": "claude-opus-5-5", "speed": "fast"}`. Fast mode on Claude Opus 4.8 is deprecated. See the fast mode page’s [supported models](https://platform.claude.com/docs/en/build-with-claude/fast-mode#supported-models) for the models that support it on Claude Managed Agents.
+  To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode), pass `model` (csharp, go: `Model`) as an object, such as `{"id": "claude-opus-5-5", "speed": "fast"}`. See [Availability of fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability) for the models that support it on Claude Managed Agents.
 </Tip>
 
 <Tip>
@@ -352,6 +365,21 @@ The following example pins an agent to US inference. The response carries the `i
 
   puts "Inference geo: #{agent.model.inference_geo}"
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "geo_pinned_assistant" {
+    name = "Geo-pinned assistant"
+    model = {
+      id            = "claude-opus-5-5"
+      inference_geo = "us"
+    }
+    system = "You are a helpful assistant."
+  }
+
+  output "inference_geo" {
+    value = anthropic_beta_agent.geo_pinned_assistant.model.inference_geo
+  }
+  ```
 </CodeGroup>
 
 To change or clear the pin later, update the agent’s `model` (csharp, go: `Model`) object. Supplying `model` (csharp, go: `Model`) without `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) clears the pin, as described under [Update semantics](https://platform.claude.com/docs/en/managed-agents/agent-setup#update-semantics).
@@ -365,6 +393,8 @@ The API checks an `inference_geo` (java, php: `inferenceGeo`; csharp, go: `Infer
 ## Update an agent
 
 Updating an agent generates a new version when the configuration changes. The `version` (csharp, go: `Version`) field is optional. Supply the version that you last read, and the update applies only if the agent is still at that version. Otherwise, the request returns a 409 error. Omit `version` (csharp, go: `Version`) to apply the update whatever the agent’s current version. In that case, if two updates set the same field or `metadata` (csharp, go: `Metadata`) key, the last write wins. The API rejects updates to archived agents.
+
+To move an agent off a retiring model, see [When a model is retired](https://platform.claude.com/docs/en/managed-agents/migration#when-a-model-is-retired).
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -472,6 +502,17 @@ Updating an agent generates a new version when the configuration changes. The `v
 
   puts "New version: #{updated_agent.version}"
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name   = "Coding Assistant"
+    model  = { id = "claude-opus-5-5" }
+    system = "You are a helpful coding agent. Always write tests."
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+  }
+  ```
 </CodeGroup>
 
 The preceding example supplies `version` (csharp, go: `Version`), so the update only applies if the agent is still at that version. To apply an update unconditionally, omit `version` (csharp, go: `Version`) from the request:
@@ -569,7 +610,7 @@ The preceding example supplies `version` (csharp, go: `Version`), so the update 
 
 * **`model` (csharp, go: `Model`), `system` (csharp, go: `System`; ruby: `system_`), `name` (csharp, go: `Name`), and `description` (csharp, go: `Description`)** are replaced with the new value. To clear `system` (csharp, go: `System`; ruby: `system_`) or `description` (csharp, go: `Description`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`). Every agent needs a `model` (csharp, go: `Model`) and a `name` (csharp, go: `Name`), so those two can’t be cleared. When you supply `model` (csharp, go: `Model`), it replaces the stored object as a whole, so `model` (csharp, go: `Model`) fields that you omit aren’t kept. For example, supplying `model` (csharp, go: `Model`) without `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) clears the agent’s inference geo pin. The one exception to this rule is `effort` (csharp, go: `Effort`). If the model `id` (csharp, go: `ID`) is unchanged, omitting `effort` (csharp, go: `Effort`) leaves the stored effort level unchanged. If you change the model `id` (csharp, go: `ID`), an omitted `effort` (csharp, go: `Effort`) resets to the new model’s default.
 
-* **Array fields** (`tools` (csharp, go: `Tools`), `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`), `skills` (csharp, go: `Skills`)) are fully replaced by the new array. To clear an array field entirely, pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['mcp_servers' => null]]`) or an empty array.
+* **Array fields** (`tools` (csharp, go: `Tools`), `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`), `skills` (csharp, go: `Skills`)) take the new array, which fully replaces the stored one. To clear an array field entirely, pass an empty array or null. For example, to clear `tools` (csharp, go: `Tools`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`). When you update an agent or session, include each custom tool’s `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`), or the policy goes back to `always_allow`. If you send back tools that you read, check that the request still includes that field.
 
 * **`multiagent` (csharp, go: `Multiagent`)** updates merge or replace, depending on the type:
 
@@ -726,11 +767,11 @@ The following update clears the description, deletes the `team` key from `metada
 
 ## Agent lifecycle
 
-| Operation         | Behavior                                                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------- |
-| **Update**        | Generates a new agent version when the configuration changes.                                       |
-| **List versions** | Returns the full version history so you can track changes over time.                                |
-| **Archive**       | Makes the agent read-only. New sessions cannot reference it, but existing sessions continue to run. |
+| Operation | Behavior |
+| ----- | ----- |
+| **Update** | Generates a new agent version when the configuration changes. |
+| **List versions** | Returns the full version history so you can track changes over time. |
+| **Archive** | Makes the agent read-only. New sessions cannot reference it, but existing sessions continue to run. |
 
 ### List versions
 
@@ -884,9 +925,9 @@ Agent configurations are in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms                                                                                                                                                                                                                                                                | Models                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
+| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 
@@ -900,10 +941,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -36,7 +44,7 @@ A transport is how Claude and your server exchange MCP messages. Use [Streamable
 
 Decide on authentication before you write tool code. Claude's OAuth client differs from the generic MCP specification in a few places.
 
-Your server can let Claude in with OAuth 2.0, where each user signs in with their own account; with a static credential that an organization Owner enters once and Claude sends as a request header; or with no authentication at all. [Supported authentication types](https://claude.com/docs/connectors/building/authentication.md#supported-authentication-types) lists each type and which ones you contact Anthropic to use.
+Your server can let Claude in with OAuth 2.0, where each user signs in with their own account; with a static credential that Claude sends as a request header on every call; or with no authentication at all. [Supported authentication types](https://claude.com/docs/connectors/building/authentication.md#supported-authentication-types) lists each type and which ones you contact Anthropic to use.
 
 If you use OAuth, check these parts of your setup against Claude's client:
 
@@ -58,11 +66,13 @@ Your server can expose these to Claude:
 * [Text](https://modelcontextprotocol.io/specification/latest/schema#textcontent) and [image-based](https://modelcontextprotocol.io/specification/latest/server/tools#image-content) tool results
 * [Text](https://modelcontextprotocol.io/specification/latest/schema#textresourcecontents) and [binary](https://modelcontextprotocol.io/specification/latest/schema#blobresourcecontents) resources
 
+On specification version 2026-07-28, your server can also ask the person for input during a tool call, with a form or a link. See [Ask the user for input with MCP elicitation](https://claude.com/docs/connectors/building/elicitation.md) for where Claude shows these requests, the specification version to target, and the limits.
+
 Claude doesn't yet support these MCP features, so don't build a feature that depends on them:
 
 * Resource subscriptions
 * Sampling
-* Advanced or draft capabilities
+* Advanced or draft capabilities, apart from [file transfers](https://claude.com/docs/connectors/building/files.md) and [Skills over MCP](https://claude.com/docs/connectors/building/skills.md), which are in beta
 
 If you plan to list the server in the directory, [Design tools that pass review](https://claude.com/docs/connectors/building/review-criteria.md#design-tools-that-pass-review) covers how to name, describe, and annotate tools.
 
@@ -74,6 +84,14 @@ Keep tool results and tool call durations within these limits. They differ betwe
 | - | - | - |
 | Maximum tool result size | \~150,000 characters | 25,000 tokens, configurable with `MAX_MCP_OUTPUT_TOKENS` |
 | Tool call timeout | 240 seconds per tool call | Configurable with `MCP_TOOL_TIMEOUT` |
+
+If a tool starts a job that can outlast the timeout, such as a report export, see [MCP tasks for server authors](https://code.claude.com/docs/en/mcp#mcp-tasks-for-server-authors) for how to accept the job and report its result later. [MCP tasks in cloud sessions and claude.ai chats](https://code.claude.com/docs/en/mcp#mcp-tasks-in-the-cloud) lists where a connector call can become a task.
+
+Once your server advertises file transfers, also follow the [limits on file transfers](https://claude.com/docs/connectors/building/files.md#limits-on-file-transfers).
+
+### Decide whether to support file uploads and downloads
+
+File transfers, which are in beta, let a tool receive a user's file from Claude or return a file to Claude, with the bytes outside the tool call and its result. To build them, see [Support file uploads and downloads](https://claude.com/docs/connectors/building/files.md).
 
 ### Decide whether to add interactive UI
 

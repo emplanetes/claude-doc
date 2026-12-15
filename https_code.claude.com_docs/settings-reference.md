@@ -1,10 +1,18 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # All settings
 
-> Complete reference for every Claude Code settings.json key: where each one goes, its type and default, and a paste-ready example, with an index of every key.
+> Reference for Claude Code settings.json keys: where each one goes, its type and default, and a paste-ready example, with an index of keys.
 
 [Back to index](#all-settings)
 
@@ -17,10 +25,11 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | Key | Description | Topic | Scope |
 | :- | :- | :- | :- |
 | [`advisorModel`](#advisormodel) | Pick which model answers when Claude asks the [advisor tool](https://code.claude.com/docs/en/advisor.md) | Model and responses | Any file |
-| [`agent`](#agent) | Start every session as a named [subagent](https://code.claude.com/docs/en/sub-agents.md) with its prompt, tools, and model | Agents, sessions, and worktrees | Any file |
+| [`agent`](#agent) | Start sessions as a named [subagent](https://code.claude.com/docs/en/sub-agents.md) with its prompt, tools, and model | Agents, sessions, and worktrees | Any file |
 | [`agentPushNotifEnabled`](#agentpushnotifenabled) | Let Claude send a [push notification to your phone](https://code.claude.com/docs/en/remote-control.md#mobile-push-notifications) when it decides to | Remote, desktop, and notifications | Any file |
 | [`allowAllClaudeAiMcps`](#allowallclaudeaimcps) | Load the [claude.ai connectors](https://code.claude.com/docs/en/mcp.md) Claude Code fetches itself alongside a deployed [`managed-mcp.json`](https://code.claude.com/docs/en/managed-mcp#exclusive-control-with-managed-mcp-json) | MCP | Managed |
 | [`allowClaudeInChromeWithManagedMcp`](#allowclaudeinchromewithmanagedmcp) | Let the built-in [Claude in Chrome](https://code.claude.com/docs/en/chrome.md) server run alongside a deployed [`managed-mcp.json`](https://code.claude.com/docs/en/managed-mcp#exclusive-control-with-managed-mcp-json) | MCP | Managed |
+| [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) | List the Enterprise Admin Console organizations whose settings a machine accepts | Authentication and providers | Managed |
 | [`allowedChannelPlugins`](#allowedchannelplugins) | Replace the default allowlist of [channel plugins](https://code.claude.com/docs/en/channels.md#restrict-which-channel-plugins-can-run) that can push messages | Plugins and skills | Managed |
 | [`allowedHttpHookUrls`](#allowedhttphookurls) | Limit which URLs [HTTP hooks](https://code.claude.com/docs/en/hooks.md) can target | Hooks and automation | Any file |
 | [`allowedMcpServers`](#allowedmcpservers) | Allowlist which [MCP servers](https://code.claude.com/docs/en/mcp.md) users can add | MCP | Any file |
@@ -36,6 +45,8 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`attribution.commit`](#attribution-commit) | Change or hide the trailer Claude Code adds to commits | Git and attribution | Any file |
 | [`attribution.pr`](#attribution-pr) | Change or hide the attribution line in pull request descriptions | Git and attribution | Any file |
 | [`attribution.sessionUrl`](#attribution-sessionurl) | Omit the claude.ai session link from [cloud](https://code.claude.com/docs/en/claude-code-on-the-web.md) and [Remote Control](https://code.claude.com/docs/en/remote-control.md) commits | Git and attribution | Any file |
+| [`attributionProject`](#attributionproject) | Name the claude.ai Project your usage is reported under | Privacy and telemetry | Any file |
+| [`attributionProjectPolicy`](#attributionprojectpolicy) | Set your organization's default Project for usage reports | Privacy and telemetry | Managed |
 | [`autoCompactEnabled`](#autocompactenabled) | Turn [automatic compaction](https://code.claude.com/docs/en/context-window.md) off or on | Memory and context | Any file |
 | [`autoCompactWindow`](#autocompactwindow) | Set how full the context gets before Claude Code [compacts](https://code.claude.com/docs/en/context-window.md) | Memory and context | Any file |
 | [`autoConnectIde`](#autoconnectide) | Connect to a running [VS Code](https://code.claude.com/docs/en/vs-code.md) or [JetBrains](https://code.claude.com/docs/en/jetbrains.md#from-external-terminals) IDE automatically from an external terminal | Global config settings | Global config |
@@ -66,10 +77,12 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`copyFullResponse`](#copyfullresponse) | Make [`/copy`](https://code.claude.com/docs/en/commands) copy the full response without showing the picker | Global config settings | Global config |
 | [`copyOnSelect`](#copyonselect) | Turn off automatic copying of text you select with the mouse in [fullscreen rendering](https://code.claude.com/docs/en/fullscreen.md#use-the-mouse) and agent view | Global config settings | Global config |
 | [`crossSessionInbound`](#crosssessioninbound) | Choose whether Claude Code delivers [messages from your other sessions](https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages), shows a notice without delivering them, or refuses them | Agents, sessions, and worktrees | Any file |
+| [`customHeadersHelper`](#customheadershelper) | Generate rotating HTTP headers for a [gateway](https://code.claude.com/docs/en/llm-gateway) with your own command | Authentication and providers | User or managed |
 | [`defaultShell`](#defaultshell) | Choose whether Bash or PowerShell runs the shell commands you type with the [`!` prefix](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) | Interface and terminal | Any file |
 | [`defaultToAgentsView`](#defaulttoagentsview) | Open [agent view](https://code.claude.com/docs/en/agent-view.md) instead of a new conversation when you run `claude` with no arguments | Global config settings | Global config |
 | [`deniedMcpServers`](#deniedmcpservers) | Block specific [MCP servers](https://code.claude.com/docs/en/mcp.md) by URL, command, or name | MCP | Any file |
 | [`deniedModels`](#deniedmodels) | [Block specific models](https://code.claude.com/docs/en/model-config.md#block-specific-models-or-versions), even ones `availableModels` permits | Model and responses | Managed |
+| [`desktopMcpServersListScope`](#desktopmcpserverslistscope) | Choose where the managed [MCP](https://code.claude.com/docs/en/mcp.md) lists apply to servers added in the [desktop app](https://code.claude.com/docs/en/desktop.md) | MCP | Managed |
 | [`desktopSessionCleanupPeriodDays`](#desktopsessioncleanupperioddays) | Set an age limit in days for [Claude Desktop and Cowork transcripts](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically) | Privacy and telemetry | User or managed |
 | [`dialogExpiry`](#dialogexpiry) | Set how long Claude Code waits for [Remote Control](https://code.claude.com/docs/en/remote-control.md) or an SDK host to answer a forwarded dialog before it cancels the dialog | Interface and terminal | User or managed |
 | [`diffTool`](#difftool) | Choose whether Claude's proposed file changes open in the [VS Code](https://code.claude.com/docs/en/vs-code.md) or [JetBrains](https://code.claude.com/docs/en/jetbrains.md#features) diff viewer or stay in the terminal | Global config settings | Global config |
@@ -83,12 +96,14 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`disableCommandPluginSources`](#disablecommandpluginsources) | Block [plugins](https://code.claude.com/docs/en/plugins/overview.md) that install by running a marketplace-declared command | Plugins and skills | Managed |
 | [`disableDeepLinkRegistration`](#disabledeeplinkregistration) | Stop Claude Code from registering the [`claude-cli://` handler](https://code.claude.com/docs/en/deep-links) | Remote, desktop, and notifications | Any file |
 | [`disableDesktopLocalSessions`](#disabledesktoplocalsessions) | Turn off [Desktop Code sessions](https://code.claude.com/docs/en/desktop.md#local-sessions-on-managed-devices) that run on the device, leaving SSH to other hosts and cloud | Remote, desktop, and notifications | Managed |
+| [`disableDirectMcpSkills`](#disabledirectmcpskills) | Turn [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#turn-on-skills-for-an-organization) other than connectors on or off for your organization | MCP | Managed |
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | Reject specific servers from a project's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | Block Claude's tools in the [desktop](https://code.claude.com/docs/en/desktop.md) iOS Simulator pane | Tools | Managed |
 | [`disableRemoteControl`](#disableremotecontrol) | Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md) everywhere it can start | Remote, desktop, and notifications | Any file |
-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in the [desktop](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's HTML previews in SSH and WSL sessions | Remote, desktop, and notifications | Managed |
+| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in HTML files that people open in the [desktop](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's SSH and WSL sessions | Remote, desktop, and notifications | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | Reject the CLI flags that sideload [plugins](https://code.claude.com/docs/en/plugins/overview.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [MCP servers](https://code.claude.com/docs/en/mcp.md) | Enterprise and managed settings | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | Stop [skills](https://code.claude.com/docs/en/skills.md) and custom commands from running inline shell | Plugins and skills | Any file |
+| [`disableWindowsBashCommandSplit`](#disablewindowsbashcommandsplit) | On Windows, stop Claude Code from splitting a long [Bash command](https://code.claude.com/docs/en/tools-reference.md#bash-tool-behavior) into multiple arguments | Enterprise and managed settings | Managed |
 | [`disableWorkflows`](#disableworkflows) | Turn [dynamic workflows](https://code.claude.com/docs/en/workflows.md) off for everyone; use `enableWorkflows` for yourself | Hooks and automation | Any file |
 | [`editorMode`](#editormode) | Use [vim key bindings](https://code.claude.com/docs/en/interactive-mode.md#vim-editor-mode) in the input prompt | Interface and terminal | Any file |
 | [`effortLevel`](#effortlevel) | Set a default [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) for models without a saved level of their own | Model and responses | Any file |
@@ -98,6 +113,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`enabledMcpjsonServers`](#enabledmcpjsonservers) | Approve specific servers from a project's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-server-approvals-and-workspace-trust) | MCP | Any file |
 | [`enabledPlugins`](#enabledplugins) | Turn individual [plugins](https://code.claude.com/docs/en/plugins/overview.md) on or off per scope | Plugins and skills | Any file |
 | [`enableWorkflows`](#enableworkflows) | Turn [dynamic workflows](https://code.claude.com/docs/en/workflows.md) on or off against your plan's default | Hooks and automation | Any file |
+| [`enforceAnthropicSignIn`](#enforceanthropicsignin) | Require a claude.ai login on Anthropic's API, or an Enterprise Admin Console sign-in | Authentication and providers | Managed |
 | [`enforceAvailableModels`](#enforceavailablemodels) | Keep the [`/model` Default choice](https://code.claude.com/docs/en/model-config#enforce-the-allowlist-for-the-default-model) inside your `availableModels` allowlist | Model and responses | Any file |
 | [`env`](#env) | Set [environment variables](https://code.claude.com/docs/en/env-vars.md#in-settings-files) for every session and its subprocesses | Memory and context | Any file |
 | [`externalEditorContext`](#externaleditorcontext) | Show Claude's last response as comments when you press [Ctrl+G](https://code.claude.com/docs/en/interactive-mode.md#general-controls) to edit | Global config settings | Global config |
@@ -121,6 +137,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`idleCompaction`](#idlecompaction) | Stop Claude Code from compacting a long conversation that you've stepped away from | Memory and context | Any file |
 | [`includeCoAuthoredBy`](#includecoauthoredby) | Deprecated; use `attribution` to hide or change commit and PR attribution | Git and attribution | Any file |
 | [`includeGitInstructions`](#includegitinstructions) | Remove the built-in commit and PR instructions from Claude's context | Git and attribution | Any file |
+| [`inferenceIdpOidc`](#inferenceidpoidc) | Have developers sign in to your [LLM gateway](https://code.claude.com/docs/en/llm-gateway) with their company accounts | Authentication and providers | Managed |
 | [`inputNeededNotifEnabled`](#inputneedednotifenabled) | Get a [push notification](https://code.claude.com/docs/en/remote-control.md#mobile-push-notifications) when Claude is waiting on you | Remote, desktop, and notifications | Any file |
 | [`isolatePeerMachines`](#isolatepeermachines) | Ask you before Claude [messages one of your sessions on another machine](https://code.claude.com/docs/en/cross-session-messaging.md#require-approval-for-cross-machine-messages) | Agents, sessions, and worktrees | Any file |
 | [`keybindingFlavor`](#keybindingflavor) | Deprecated and has no effect; the word-editing shortcuts always [follow readline conventions](https://code.claude.com/docs/en/interactive-mode.md#make-ctrl-w-delete-back-to-whitespace) | Interface and terminal | Any file |
@@ -143,7 +160,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`permissions`](#permissions) | Set allow, ask, and deny rules and the default [permission mode](https://code.claude.com/docs/en/permission-modes.md) | Permission settings | Any file |
 | [`permissions.additionalDirectories`](#permissions-additionaldirectories) | Give Claude file access to [directories outside the current one](https://code.claude.com/docs/en/permissions.md#working-directories) | Permission settings | Any file |
 | [`permissions.allow`](#permissions-allow) | Approve listed [tool uses](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) without a prompt | Permission settings | Any file |
-| [`permissions.ask`](#permissions-ask) | Always prompt before listed [tool uses](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) | Permission settings | Any file |
+| [`permissions.ask`](#permissions-ask) | Prompt before listed [tool uses](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) | Permission settings | Any file |
 | [`permissions.blockReadsOutsideWorkingDirectories`](#permissions-blockreadsoutsideworkingdirectories) | Make the file tools refuse reads outside the [working directories](https://code.claude.com/docs/en/permissions.md#working-directories) in every permission mode | Permission settings | Any file |
 | [`permissions.blockWritesOutsideWorkingDirectories`](#permissions-blockwritesoutsideworkingdirectories) | Make the `Write`, `Edit`, and `NotebookEdit` tools refuse paths outside the [working directories](https://code.claude.com/docs/en/permissions.md#working-directories) in every permission mode, apart from [some of Claude Code's own files](#what-the-write-block-refuses-and-what-stays-writable) | Permission settings | Any file |
 | [`permissions.defaultMode`](#permissions-defaultmode) | Set the default [permission mode](https://code.claude.com/docs/en/permission-modes.md#which-mode-a-session-starts-in) for new sessions | Permission settings | Any file |
@@ -158,6 +175,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`policyHelper.path`](#policyhelper-path) | Name the [helper executable](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) Claude Code runs | Enterprise and managed settings | Managed |
 | [`policyHelper.refreshIntervalMs`](#policyhelper-refreshintervalms) | Re-run the [helper](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) in the background on an interval | Enterprise and managed settings | Managed |
 | [`policyHelper.timeoutMs`](#policyhelper-timeoutms) | Set how long Claude Code waits for the [helper](https://code.claude.com/docs/en/managed-settings.md#compute-the-policy-with-a-helper-program) | Enterprise and managed settings | Managed |
+| [`precomputeCompactionEnabled`](#precomputecompactionenabled) | Stop Claude Code from writing the [compaction](https://code.claude.com/docs/en/context-window.md) summary in the background before your context fills up | Memory and context | Any file |
 | [`preferredNotifChannel`](#preferrednotifchannel) | Choose a [terminal bell or desktop notification](https://code.claude.com/docs/en/terminal-config.md#get-a-terminal-bell-or-notification) for task completion | Remote, desktop, and notifications | Any file |
 | [`prefersReducedMotion`](#prefersreducedmotion) | [Reduce or turn off](https://code.claude.com/docs/en/accessibility.md#accessibility-settings) spinner, shimmer, and flash animations | Interface and terminal | Any file |
 | [`prependPlugins`](#prependplugins) | Run your organization's [mods](https://code.claude.com/docs/en/plugins/mods/admin.md) before every mod a user installs | Plugins and skills | User or managed |
@@ -174,41 +192,43 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`respondToBashCommands`](#respondtobashcommands) | Stop Claude from responding after a [`!` shell command](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) runs | Interface and terminal | Any file |
 | [`sandbox`](#sandbox) | [Isolate Bash commands](https://code.claude.com/docs/en/sandboxing.md) from your filesystem and network on macOS, Linux, and WSL2 | Sandbox settings | Any file |
 | [`sandbox.allowAppleEvents`](#sandbox-allowappleevents) | Let [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands send Apple Events on macOS | Sandbox settings | User or managed |
-| [`sandbox.allowNestedUserNamespaces`](#sandbox-allownestedusernamespaces) | Let [sandboxed](https://code.claude.com/docs/en/sandboxing.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux) commands create user namespaces on Linux and WSL2 | Sandbox settings | User or managed |
-| [`sandbox.allowUnsandboxedCommands`](#sandbox-allowunsandboxedcommands) | Let Claude retry a blocked command outside the [sandbox](https://code.claude.com/docs/en/sandboxing.md#the-unsandboxed-retry-escape-hatch), or forbid it | Sandbox settings | Any file |
-| [`sandbox.autoAllowBashIfSandboxed`](#sandbox-autoallowbashifsandboxed) | Run [sandboxed](https://code.claude.com/docs/en/sandboxing.md#auto-allow-mode) commands without a permission prompt | Sandbox settings | Any file |
+| [`sandbox.allowNestedUserNamespaces`](#sandbox-allownestedusernamespaces) | Let [sandboxed](https://code.claude.com/docs/en/sandbox-troubleshooting.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux) commands create user namespaces on Linux and WSL2 | Sandbox settings | User or managed |
+| [`sandbox.allowNewRepositories`](#sandbox-allownewrepositories) | Let [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands clone or create Git repositories in your working directory on macOS | Sandbox settings | User or managed |
+| [`sandbox.allowUnsandboxedCommands`](#sandbox-allowunsandboxedcommands) | Let Claude retry a blocked command outside the [sandbox](https://code.claude.com/docs/en/sandbox-setup.md#the-unsandboxed-retry-escape-hatch), or forbid it | Sandbox settings | Any file |
+| [`sandbox.autoAllowBashIfSandboxed`](#sandbox-autoallowbashifsandboxed) | Run [sandboxed](https://code.claude.com/docs/en/sandbox-setup.md#auto-allow-mode) commands without a permission prompt | Sandbox settings | Any file |
 | [`sandbox.bwrapPath`](#sandbox-bwrappath) | Point the [sandbox](https://code.claude.com/docs/en/sandboxing.md) at a bubblewrap binary outside `PATH` | Sandbox settings | Managed |
-| [`sandbox.credentials`](#sandbox-credentials) | Hide or mask credential files and variables inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md#protect-credentials) | Sandbox settings | Any file |
-| [`sandbox.credentials.allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) | Let [masked credentials](https://code.claude.com/docs/en/sandboxing.md#mask-credentials) reach plain HTTP services on trusted test networks | Sandbox settings | User or managed |
-| [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs) | Link custom-named AWS key variables into one credential for [re-signing](https://code.claude.com/docs/en/sandboxing.md#re-sign-aws-requests) | Sandbox settings | User or managed |
-| [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) | Unset or mask an environment variable inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md#mask-environment-variables) | Sandbox settings | Any file |
-| [`sandbox.credentials.files`](#sandbox-credentials-files) | Block or mask reads of a credential file inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md#mask-credential-files) | Sandbox settings | Any file |
-| [`sandbox.credentials.sigv4`](#sandbox-credentials-sigv4) | Choose whether streaming, presigned, or [SigV4A AWS requests](https://code.claude.com/docs/en/sandboxing.md#re-sign-aws-requests) fail or pass through | Sandbox settings | User or managed |
-| [`sandbox.enabled`](#sandbox-enabled) | Turn on [Bash sandboxing](https://code.claude.com/docs/en/sandboxing.md#get-started) on macOS, Linux, and WSL2 | Sandbox settings | Any file |
+| [`sandbox.credentials`](#sandbox-credentials) | Deny or mask credential files and variables for [sandboxed](https://code.claude.com/docs/en/sandbox-setup.md#protect-credentials) commands | Sandbox settings | Any file |
+| [`sandbox.credentials.allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) | Let [masked credentials](#sandbox-credentials) reach plain HTTP services on trusted test networks | Sandbox settings | User or managed |
+| [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs) | Link custom-named AWS key variables into one credential for re-signing | Sandbox settings | User or managed |
+| [`sandbox.credentials.envVars`](#sandbox-credentials-envvars) | Deny or mask an environment variable for [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands | Sandbox settings | Any file |
+| [`sandbox.credentials.files`](#sandbox-credentials-files) | Block or mask reads of a credential file inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md) | Sandbox settings | Any file |
+| [`sandbox.credentials.preset`](#sandbox-credentials-preset) | Choose whether the [sandbox](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default) hides common credential locations such as `~/.ssh` and `~/.aws` | Sandbox settings | User or managed |
+| [`sandbox.credentials.sigv4`](#sandbox-credentials-sigv4) | Choose whether streaming, presigned, or SigV4A AWS requests fail or pass through | Sandbox settings | User or managed |
+| [`sandbox.enabled`](#sandbox-enabled) | Turn on [Bash sandboxing](https://code.claude.com/docs/en/sandbox-setup.md#get-started) on macOS, Linux, and WSL2 | Sandbox settings | Any file |
 | [`sandbox.enableWeakerNestedSandbox`](#sandbox-enableweakernestedsandbox) | Run the Linux [sandbox](https://code.claude.com/docs/en/sandboxing.md) inside an unprivileged container | Sandbox settings | Any file |
-| [`sandbox.enableWeakerNetworkIsolation`](#sandbox-enableweakernetworkisolation) | Let `gh`, `gcloud`, and `terraform` verify TLS behind a MITM proxy inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md#go-based-clis-fail-tls-verification-on-macos) on macOS | Sandbox settings | Any file |
+| [`sandbox.enableWeakerNetworkIsolation`](#sandbox-enableweakernetworkisolation) | Let `gh`, `gcloud`, and `terraform` verify TLS behind a MITM proxy inside the [sandbox](https://code.claude.com/docs/en/sandbox-troubleshooting.md#go-based-clis-fail-tls-verification-on-macos) on macOS | Sandbox settings | Any file |
 | [`sandbox.excludedCommands`](#sandbox-excludedcommands) | Name commands Claude Code can run outside the [sandbox](https://code.claude.com/docs/en/sandboxing.md) | Sandbox settings | Any file |
 | [`sandbox.failIfUnavailable`](#sandbox-failifunavailable) | Refuse to start when the [sandbox](https://code.claude.com/docs/en/sandboxing.md) can't, instead of running unsandboxed, except in an Anthropic-hosted environment | Sandbox settings | Any file |
-| [`sandbox.filesystem`](#sandbox-filesystem) | Control which paths [sandboxed](https://code.claude.com/docs/en/sandboxing.md#filesystem-isolation) commands can read and write | Sandbox settings | Any file |
-| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | Stop developers from re-opening [read paths your organization blocked](https://code.claude.com/docs/en/sandboxing.md#keep-developers-from-widening-the-policy) | Sandbox settings | Managed |
-| [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | Re-open reading inside a region [`denyRead`](#sandbox-filesystem-denyread) blocks | Sandbox settings | Any file |
+| [`sandbox.filesystem`](#sandbox-filesystem) | Control which paths [sandboxed](https://code.claude.com/docs/en/sandbox-reference.md#filesystem-isolation) commands can read and write | Sandbox settings | Any file |
+| [`sandbox.filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) | Honor `allowRead` entries only from [managed settings](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy) | Sandbox settings | Managed |
+| [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) | Re-open reading inside a region that [`denyRead`](#sandbox-filesystem-denyread) blocks or that's hidden by default | Sandbox settings | Any file |
 | [`sandbox.filesystem.allowWrite`](#sandbox-filesystem-allowwrite) | Add paths [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands can write to | Sandbox settings | Any file |
 | [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread) | Block [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands from reading specific paths | Sandbox settings | Any file |
 | [`sandbox.filesystem.denyWrite`](#sandbox-filesystem-denywrite) | Block [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands from writing to specific paths | Sandbox settings | Any file |
-| [`sandbox.filesystem.disabled`](#sandbox-filesystem-disabled) | [Turn off filesystem isolation](https://code.claude.com/docs/en/sandboxing.md#disable-filesystem-isolation) while keeping network isolation | Sandbox settings | User or managed |
+| [`sandbox.filesystem.disabled`](#sandbox-filesystem-disabled) | Turn off filesystem isolation while keeping network isolation | Sandbox settings | User or managed |
 | [`sandbox.ignoreViolations`](#sandbox-ignoreviolations) | Silence violation reports for paths a command is expected to probe | Sandbox settings | Any file |
-| [`sandbox.network`](#sandbox-network) | Control which hosts, ports, and sockets [sandboxed](https://code.claude.com/docs/en/sandboxing.md#network-isolation) commands reach | Sandbox settings | Any file |
+| [`sandbox.network`](#sandbox-network) | Control which hosts, ports, and sockets [sandboxed](https://code.claude.com/docs/en/sandbox-setup.md#network-isolation) commands reach | Sandbox settings | Any file |
 | [`sandbox.network.allowAllUnixSockets`](#sandbox-network-allowallunixsockets) | Let [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands connect to every Unix socket | Sandbox settings | Any file |
 | [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) | Pre-allow domains so [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands don't prompt for them | Sandbox settings | Any file |
 | [`sandbox.network.allowLocalBinding`](#sandbox-network-allowlocalbinding) | Let [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands listen on network ports and connect to localhost on macOS | Sandbox settings | Any file |
 | [`sandbox.network.allowMachLookup`](#sandbox-network-allowmachlookup) | Let macOS [sandboxed](https://code.claude.com/docs/en/sandboxing.md) tools like the iOS Simulator or Playwright reach their XPC services | Sandbox settings | Any file |
-| [`sandbox.network.allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) | Lock the network allowlist to [managed settings](https://code.claude.com/docs/en/sandboxing.md#keep-developers-from-widening-the-policy) | Sandbox settings | Managed |
+| [`sandbox.network.allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) | Lock the network allowlist to [managed settings](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy) | Sandbox settings | Managed |
 | [`sandbox.network.allowUnixSockets`](#sandbox-network-allowunixsockets) | List Unix socket paths [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands can use on macOS | Sandbox settings | Any file |
 | [`sandbox.network.deniedDomains`](#sandbox-network-denieddomains) | Block domains for [sandboxed](https://code.claude.com/docs/en/sandboxing.md) commands, even inside an allowed wildcard | Sandbox settings | Any file |
-| [`sandbox.network.httpProxyPort`](#sandbox-network-httpproxyport) | Route [sandbox](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration) HTTP traffic through your own proxy | Sandbox settings | Any file |
-| [`sandbox.network.socksProxyPort`](#sandbox-network-socksproxyport) | Route [sandbox](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration) SOCKS traffic through your own proxy | Sandbox settings | Any file |
-| [`sandbox.network.strictAllowlist`](#sandbox-network-strictallowlist) | Deny hosts outside the [allowlist](https://code.claude.com/docs/en/sandboxing.md#network-isolation) instead of prompting | Sandbox settings | User or managed |
-| [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) | Have the [sandbox](https://code.claude.com/docs/en/sandboxing.md#network-isolation) proxy terminate TLS so it can read HTTPS requests | Sandbox settings | User or managed |
+| [`sandbox.network.httpProxyPort`](#sandbox-network-httpproxyport) | Route [sandbox](https://code.claude.com/docs/en/sandboxing.md) HTTP traffic through your own proxy | Sandbox settings | Any file |
+| [`sandbox.network.socksProxyPort`](#sandbox-network-socksproxyport) | Route [sandbox](https://code.claude.com/docs/en/sandboxing.md) SOCKS traffic through your own proxy | Sandbox settings | Any file |
+| [`sandbox.network.strictAllowlist`](#sandbox-network-strictallowlist) | Deny hosts outside the [allowlist](https://code.claude.com/docs/en/sandbox-setup.md#network-isolation) instead of prompting | Sandbox settings | User or managed |
+| [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate) | Have the [sandbox](https://code.claude.com/docs/en/sandbox-setup.md#network-isolation) proxy terminate TLS so it can read HTTPS requests | Sandbox settings | User or managed |
 | [`sandbox.ripgrep`](#sandbox-ripgrep) | Use your own ripgrep binary inside the [sandbox](https://code.claude.com/docs/en/sandboxing.md) | Sandbox settings | User or managed |
 | [`sandbox.socatPath`](#sandbox-socatpath) | Point the [sandbox](https://code.claude.com/docs/en/sandboxing.md) proxy at a `socat` binary outside `PATH` | Sandbox settings | Managed |
 | [`showClearContextOnPlanAccept`](#showclearcontextonplanaccept) | Show a "clear context" option on the [plan accept screen](https://code.claude.com/docs/en/permission-modes.md#review-and-approve-a-plan) | Interface and terminal | Any file |
@@ -224,9 +244,9 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`spinnerTipsEnabled`](#spinnertipsenabled) | Hide tips in the spinner while Claude works | Interface and terminal | Any file |
 | [`spinnerTipsOverride`](#spinnertipsoverride) | Add your own tips to the spinner rotation, or replace the built-in tips | Interface and terminal | Any file |
 | [`spinnerVerbs`](#spinnerverbs) | Add or replace the verbs shown while a turn runs | Interface and terminal | Any file |
-| [`sshConfigs`](#sshconfigs) | Add [SSH connections](https://code.claude.com/docs/en/desktop.md#pre-configure-ssh-connections-for-your-team) to the Desktop environment selector | Remote, desktop, and notifications | User or managed |
-| [`sshHostAllowlist`](#sshhostallowlist) | Limit which hosts [Desktop SSH sessions](https://code.claude.com/docs/en/desktop.md#restrict-which-ssh-hosts-users-can-connect-to) can reach | Remote, desktop, and notifications | Managed |
-| [`sshHostCommands`](#sshhostcommands) | Add [SSH connections whose host comes from a command](https://code.claude.com/docs/en/desktop.md#create-an-ssh-connection-from-a-command) to the Desktop environment selector | Remote, desktop, and notifications | User or managed |
+| [`sshConfigs`](#sshconfigs) | Add [SSH connections](https://code.claude.com/docs/en/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team) to the Desktop environment selector | Remote, desktop, and notifications | User or managed |
+| [`sshHostAllowlist`](#sshhostallowlist) | Limit which hosts [Desktop SSH sessions](https://code.claude.com/docs/en/desktop-ssh-admin.md#restrict-which-ssh-hosts-users-can-connect-to) can reach | Remote, desktop, and notifications | Managed |
+| [`sshHostCommands`](#sshhostcommands) | Add [SSH connections whose host comes from a command](https://code.claude.com/docs/en/desktop-ssh-admin.md#create-an-ssh-connection-from-a-command) to the Desktop environment selector | Remote, desktop, and notifications | User or managed |
 | [`statusLine`](#statusline) | Run your own command to render a [status line](https://code.claude.com/docs/en/statusline.md) below the prompt | Interface and terminal | Any file |
 | [`strictKnownMarketplaces`](#strictknownmarketplaces) | Allowlist the [marketplace](https://code.claude.com/docs/en/plugins/overview.md) sources users can add and install from | Plugins and skills | Managed |
 | [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) | Block [skills](https://code.claude.com/docs/en/skills.md), [agents](https://code.claude.com/docs/en/sub-agents.md), [hooks](https://code.claude.com/docs/en/hooks.md), and [MCP servers](https://code.claude.com/docs/en/mcp.md) from user and project sources | Plugins and skills | Managed |
@@ -236,8 +256,8 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`strictPluginOnlyCustomization.skills`](#strictpluginonlycustomization-skills) | Block [skills](https://code.claude.com/docs/en/skills.md) from user and project sources | Plugins and skills | Managed |
 | [`subagentPromptCacheTtl`](#subagentpromptcachettl) | Choose the [prompt cache lifetime](https://code.claude.com/docs/en/prompt-caching.md#cache-lifetime) for subagents and other requests outside the main conversation | Model and responses | Any file |
 | [`switchModelsOnFlag`](#switchmodelsonflag) | Switch models automatically or pause when a [safety classifier](https://code.claude.com/docs/en/model-config.md#ask-before-switching) flags a request | Model and responses | Any file |
-| [`syncClaudeAiPlugins`](#syncclaudeaiplugins) | Stop loading the [plugins enabled on your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins) and stop downloading new ones | Plugins and skills | User, local, or managed |
-| [`syncClaudeAiSkills`](#syncclaudeaiskills) | Stop loading the [skills enabled on your claude.ai account](https://code.claude.com/docs/en/skills.md#how-synced-skills-behave) and stop downloading new ones | Plugins and skills | User, local, or managed |
+| [`syncClaudeAiPlugins`](#syncclaudeaiplugins) | In terminal sessions, stop loading the [plugins enabled on your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins) and stop downloading new ones | Plugins and skills | User, local, or managed |
+| [`syncClaudeAiSkills`](#syncclaudeaiskills) | In terminal sessions, stop downloading the [skills enabled on your claude.ai account](https://code.claude.com/docs/en/skills.md#how-synced-skills-behave) | Plugins and skills | User, local, or managed |
 | [`syntaxHighlightingDisabled`](#syntaxhighlightingdisabled) | Turn off syntax highlighting in diffs and code blocks | Interface and terminal | Any file |
 | [`taskOutputMaxChars`](#taskoutputmaxchars) | Removed in v2.1.277, together with the `TaskOutput` tool it sized | Memory and context | Any file |
 | [`teammateDefaultModel`](#teammatedefaultmodel) | Removed in v2.1.234; see [Specify teammates and models](https://code.claude.com/docs/en/agent-teams.md#specify-teammates-and-models) for how Claude Code picks a teammate's model | Global config settings | Global config |
@@ -261,7 +281,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`worktree`](#worktree) | Configure how Claude Code creates git [worktrees](https://code.claude.com/docs/en/worktrees.md) | Agents, sessions, and worktrees | Any file |
 | [`worktree.baseRef`](#worktree-baseref) | Branch new [worktrees](https://code.claude.com/docs/en/worktrees.md) from the remote default branch or your local HEAD | Agents, sessions, and worktrees | Any file |
 | [`worktree.bgIsolation`](#worktree-bgisolation) | Let background sessions edit the working copy without a [worktree](https://code.claude.com/docs/en/worktrees.md) | Agents, sessions, and worktrees | Any file |
-| [`worktree.location`](#worktree-location) | Choose where [Desktop SSH sessions](https://code.claude.com/docs/en/desktop.md#ssh-sessions) create their worktrees on a remote machine | Agents, sessions, and worktrees | User |
+| [`worktree.location`](#worktree-location) | Choose where [Desktop SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md) create their worktrees on a remote machine | Agents, sessions, and worktrees | User |
 | [`worktree.sparsePaths`](#worktree-sparsepaths) | Check out only the directories you need in each [worktree](https://code.claude.com/docs/en/worktrees.md) | Agents, sessions, and worktrees | Any file |
 | [`worktree.symlinkDirectories`](#worktree-symlinkdirectories) | Symlink large directories into each [worktree](https://code.claude.com/docs/en/worktrees.md) instead of duplicating them | Agents, sessions, and worktrees | Any file |
 | [`wslInheritsWindowsSettings`](#wslinheritswindowssettings) | Have WSL read [managed settings](https://code.claude.com/docs/en/managed-settings.md) from the Windows policy chain | Enterprise and managed settings | Managed |
@@ -335,7 +355,7 @@ Choose how [`availableModels`](#availablemodels) entries match model IDs. By def
 * **Scope**: [`Managed`](#scopes). Claude Code ignores the key in user, project, and local settings and in `--settings`, with a warning
 * **Type**: string, one of:
   * `"prefix"`: a model ID entry permits its version and any model ID that extends it with another segment
-  * `"exact"`: a model ID entry permits only the version it names, so `"claude-opus-5"` permits Opus 5 but not `claude-opus-5-5`. An entry such as `"claude-opus-4-5"` also permits its dated Anthropic model ID `claude-opus-4-5-20251101`. A family alias such as `"opus"` still permits the whole family, and `best`, `opusplan`, and `default` entries are ignored
+  * `"exact"`: a model ID entry permits only the version it names, so `"claude-opus-5"` permits Opus 5 but not `claude-opus-5-5`. An entry such as `"claude-opus-4-5"` also permits its dated Anthropic model ID `claude-opus-4-5-20251101`. A family alias such as `"opus"` still permits the whole family unless [another entry names a model in that family](https://code.claude.com/docs/en/model-config.md#merge-behavior). Claude Code ignores `best`, `opusplan`, and `default` entries
 * **Default**: `"prefix"`
 
 This example permits Opus 5 and Sonnet 5 and no later release of either:
@@ -397,7 +417,7 @@ In a session attached to a remote worker, in a `-p` run, and in the Agent SDK, `
 }
 ```
 
-In your user settings file, `~/.claude/settings.json`, this key is the older form `/effort` wrote before it saved levels per model, and it keeps applying where it applied before, on Opus 5, Fable 5.1, and earlier models. Opus 5.5 and models released after it ignore it and start at their own default until you save a level for them, which `/effort` writes under [`modelSettings`](#modelsettings). In project, local, and managed settings, and with `--settings`, this key applies to every model.
+To set a default effort level for every model, add the `effortLevel` key to project, local, or managed settings, or to the settings you pass with the `--settings` flag. In your user settings file, `~/.claude/settings.json`, Claude Code ignores this key for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and newer models.
 
 ### `enforceAvailableModels`
 
@@ -449,7 +469,7 @@ Unlike most array settings, this key doesn't merge across settings files: the hi
 
 Turn [fast mode](https://code.claude.com/docs/en/fast-mode.md) on for sessions where it's available, for interactive work such as rapid iteration or live debugging where you want speed at a higher cost per token. You don't usually edit this key yourself. Running `/fast` writes `fastMode: true` to `~/.claude/settings.json`, and running it again to turn fast mode off removes the key.
 
-On the Anthropic API, only Fable 5.2, Opus 5.5, Opus 5, and Opus 4.8 support fast mode. Running `/fast` from another model switches you to Opus, and switching to an unsupported model turns fast mode off. See [Switch models while fast mode is on](https://code.claude.com/docs/en/fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
+On the Anthropic API, Fable 5.2, Opus 5.5, and Opus 5 support fast mode. Running `/fast` from an unsupported model other than Opus 4.8 switches you to Opus. See [Switch models while fast mode is on](https://code.claude.com/docs/en/fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -500,9 +520,11 @@ Have Claude respond in a language other than English by default. There is no fix
 
 ### `maxEffortLevel`
 
-Cap the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars), a skill's or subagent's `effort` frontmatter, or the model's own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later.
+Cap the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) a session can use, leaving lower levels available. Requires Claude Code v2.1.267 or later.
 
-* **Scope**: [`Any file`](#scopes). Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies, so a cap set in one scope can't be raised from another
+Claude Code applies the cap on the client, so some requests can run above it. Apart from those, a request for a higher level runs at the cap on every provider, including Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry. That covers a level from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/en/env-vars), a skill's or subagent's `effort` frontmatter, or the model's own default.
+
+* **Scope**: [`Any file`](#scopes). Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies
 * **Type**: string, one of `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. A `"max"` value sets no cap
 * **Default**: unset, so no cap applies
 * **Per-model caps**: add `maxEffortLevel` to a model's [`modelSettings`](#modelsettings) entry. That entry replaces this key for the model only within the settings source that sets both, such as your user settings or one [managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources). Set `"max"` there to exempt the model from that source's cap; Claude Code still applies caps from other sources
@@ -670,7 +692,7 @@ To cap one model's effort rather than set its level, add a [`maxEffortLevel`](#m
 * **Type**: object mapping a model name to an object with any of these fields:
   * `effortLevel`: one of `"low"`, `"medium"`, `"high"`, or `"xhigh"`
   * [`maxEffortLevel`](#maxeffortlevel): the highest effort level the model may run at
-  * `autoCompactWindow`: a number of tokens from `100000` to `1000000`, or `"auto"` for the window tuned for the model. [`/autocompact`](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window) saves here. For that model, the value takes precedence over a top-level [`autoCompactWindow`](#autocompactwindow) in the same settings file. Requires Claude Code v2.1.288 or later
+  * `autoCompactWindow`: a token count of `100000` or more, or `"auto"` for the window tuned for the model. [`/autocompact`](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window) saves here. For that model, the value takes precedence over a top-level [`autoCompactWindow`](#autocompactwindow) in the same settings file. Requires Claude Code v2.1.288 or later
 * **Default**: unset
 
 Claude Code writes each entry under the model's canonical name, such as `claude-opus-5-5`, and matches that model's alias, date-suffixed, `[1m]`, and recognized provider-specific IDs to the same entry.
@@ -825,6 +847,7 @@ When you set this key, Claude Code v2.1.282 or later also ignores the [`allowed-
 * Your `~/.claude/skills/` and `~/.claude/commands/` directories, including [skills synced from claude.ai](https://code.claude.com/docs/en/skills.md#where-synced-skills-load)
 * An `--add-dir` directory
 * [Plugins declared with a `.claude-plugin` manifest](https://code.claude.com/docs/en/plugins/loading#plugins-shared-through-a-repository) inside `~/.claude/skills/` or the project's `.claude/skills/`
+* Plugins installed from a marketplace or synced from claude.ai, apart from [exempt sources](https://code.claude.com/docs/en/plugins/org.md#exempt-plugins-from-managed-only-rules). Requires Claude Code v2.1.284 or later
 * Plugins loaded for one session only, whose ids end in [`@inline`](https://code.claude.com/docs/en/plugins/loading#find-where-a-plugin-came-from), when all of these hold:
   * The session is a [Code session](https://code.claude.com/docs/en/desktop.md#environment-configuration) or [Cowork session](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies), other than a cloud session, for which the Claude Desktop app itself starts Claude Code
   * Your managed settings set the key, not only an embedding host's [parent settings](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy)
@@ -925,7 +948,7 @@ The three rule arrays share one syntax; see [Permission rule syntax](#permission
 
 ### `useAutoModeDuringPlan`
 
-Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. With the default `true`, the classifier reviews each command during planning when auto mode is available and you see no prompt, except for [critical-path removals](https://code.claude.com/docs/en/permission-modes.md#critical-paths). Set `false` to get a permission prompt for every command outside the built-in read-only set. Appears in `/config` as **Use auto mode during plan**.
+Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. Appears in `/config` as **Use auto mode during plan**.
 
 * **Scope**: [`User, local, or managed`](#scopes).
   * A `false` in any of these files or in `--settings` turns it off, unless you leave that user or local file out with an option such as [`--setting-sources`](https://code.claude.com/docs/en/cli-reference#cli-flags). Ignoring a left-out file requires Claude Code v2.1.314 or later
@@ -949,12 +972,12 @@ List the tool uses Claude Code approves without asking you. In an MCP rule, `*` 
 * **Default**: unset
 * **Per-session overrides**: `--allowedTools` adds allow rules for one session, and a deny rule from any settings file still blocks a tool it names
 
-This example approves `git diff` and lets Claude Code read your `.zshrc` without asking:
+This example lets Claude Code read your `.zshrc` without asking:
 
 ```json settings.json theme={null}
 {
   "permissions": {
-    "allow": ["Bash(git diff *)", "Read(~/.zshrc)"]
+    "allow": ["Read(~/.zshrc)"]
   }
 }
 ```
@@ -980,6 +1003,8 @@ For the complete rule syntax, including wildcard behavior, tool-specific pattern
 
 List the tool uses that prompt you for confirmation even in a permission mode that would otherwise approve them, such as `acceptEdits` or `bypassPermissions`. In `dontAsk` mode Claude Code denies a matching tool use instead of prompting.
 
+A matching tool use can still run without your approval if a [`PermissionRequest` hook](https://code.claude.com/docs/en/hooks#permissionrequest) or a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md#what-a-mod-can-reach) allows it. With [sandbox auto-allow](https://code.claude.com/docs/en/permissions.md#how-permissions-interact-with-sandboxing), sandboxed commands can skip a bare `Bash` ask rule.
+
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of permission rule strings
 * **Default**: unset
@@ -996,7 +1021,7 @@ List the tool uses that prompt you for confirmation even in a permission mode th
 
 List the tool uses Claude Code blocks. Use it for files that hold API keys, secrets, or environment values: Claude Code excludes matching files from file discovery and search results, denies reads of them, and blocks the [Edit and Write tools](https://code.claude.com/docs/en/permissions.md#read-and-edit) on the matching paths.
 
-Read and Edit deny rules apply to Claude's built-in file tools, to file commands Claude Code recognizes in Bash, such as `cat`, `head`, `tail`, `sed`, and `tee`, and to the targets of Bash [redirections](https://code.claude.com/docs/en/permissions.md#redirections) such as `> file` and `< file`; they don't apply to a command that reads files without naming them, such as `grep -r pattern .`, or to arbitrary subprocesses, so for OS-level enforcement [enable the sandbox](https://code.claude.com/docs/en/sandboxing.md).
+Read and Edit deny rules apply to Claude's built-in file tools and to [some Bash commands](https://code.claude.com/docs/en/permissions.md#what-read-and-edit-rules-cover), such as `cat .env`. These rules aren't a complete block. For example, they don't apply to a script that opens files itself or to a command that reads files without naming them, such as `grep -r pattern .`. For OS-level enforcement, [enable the sandbox](https://code.claude.com/docs/en/sandboxing.md).
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of permission rule strings
@@ -1025,7 +1050,7 @@ Tool names accept glob patterns, so `"*"` denies every tool and `"mcp__*"` denie
 
 Give Claude file access to directories outside the one you started in, as additional [working directories](https://code.claude.com/docs/en/permissions.md#working-directories). Most `.claude/` configuration is [not discovered](https://code.claude.com/docs/en/permissions.md#additional-directories-grant-file-access-not-configuration) from these directories.
 
-* **Scope**: [`Any file`](#scopes), with [limits on the sandbox write access](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox) that project and local entries give
+* **Scope**: [`Any file`](#scopes), with [limits on the sandbox write access](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox) that project and local entries give
 * **Type**: array of directory paths
 * **Default**: unset
 * **Per-session overrides**: `--add-dir` and `/add-dir` add directories for one session alongside this key
@@ -1050,8 +1075,6 @@ Claude Code doesn't refuse shell commands the same way:
 * [Sandboxed commands under the block](#sandboxed-commands-under-the-block) covers what a sandboxed command can read
 
 A Bash command the shell parser can't trace, such as one that changes directory more than once or runs a subshell, prompts you even in auto mode and `bypassPermissions` mode. The prompt appears even when the command names no path outside the working directories. This prompt doesn't apply when the command runs in the [sandbox](https://code.claude.com/docs/en/sandboxing.md) and the sandbox enforces the block.
-
-Claude Code also writes `true` here when you choose to block such reads on [auto mode's prompt before the first read outside the working directories](https://code.claude.com/docs/en/permission-modes.md#first-read-outside-the-working-directories).
 
 * **Scope**: [`Any file`](#scopes). A `true` in any file applies, so a repository can turn the block on for itself but can't lift yours.
 * **Type**: Boolean
@@ -1144,9 +1167,9 @@ Set the default [permission mode](https://code.claude.com/docs/en/permission-mod
 
 * **Scope**: [`Any file`](#scopes). `auto` and `bypassPermissions` don't take effect from project or local settings, so set them in `~/.claude/settings.json` instead. Before v2.1.257, `bypassPermissions` took effect from any file. For conversations the VS Code extension starts, Claude Code reads only user, managed, and `--settings` values.
 * **Type**: string, one of:
-  * `"default"`: Claude Code runs only reads without asking
+  * `"default"`: Claude Code runs file reads inside your working directories and [some other actions](https://code.claude.com/docs/en/permission-modes.md#available-modes) without asking
   * `"acceptEdits"`: Claude Code also runs file edits and common filesystem commands such as `mkdir` and `mv` without asking
-  * `"plan"`: Claude Code reads and plans but blocks edits until you approve a plan
+  * `"plan"`: Claude Code reads and plans; see [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) for what runs during planning
   * `"auto"`: Claude Code runs without routine prompts; before actions such as shell commands and network requests run, a background classifier checks that they align with your request
   * `"dontAsk"`: Claude Code auto-denies every call that would otherwise prompt, though a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) you installed can still approve [some of those calls](https://code.claude.com/docs/en/permissions.md#precedence-among-rules-hooks-and-mods). File reads inside your working directories, other actions that need no approval, and pre-approved tools still run, apart from reads from [network paths](https://code.claude.com/docs/en/permissions.md#network-paths)
   * `"bypassPermissions"`: Claude Code runs everything without asking
@@ -1187,7 +1210,7 @@ In `~/.claude/settings.json`, this example starts sessions in auto mode and deni
 }
 ```
 
-The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), local sessions in the [Desktop app](https://code.claude.com/docs/en/desktop.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [agent teams](https://code.claude.com/docs/en/agent-teams.md). To deny what would prompt in a single [non-interactive](https://code.claude.com/docs/en/headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
+The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), local sessions and [SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md) in the [Desktop app](https://code.claude.com/docs/en/desktop.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [agent teams](https://code.claude.com/docs/en/agent-teams.md). To deny what would prompt in a single [non-interactive](https://code.claude.com/docs/en/headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
 
 #### What else `denyInsteadOfPrompting` stops
 
@@ -1195,7 +1218,7 @@ With the setting on, Claude Code also stops these requests for an answer:
 
 * **Question and plan tools**: Claude Code leaves out [`AskUserQuestion`](https://code.claude.com/docs/en/tools-reference#askuserquestion-tool-behavior), `EnterPlanMode`, and `ExitPlanMode`, so a session in plan mode can't leave it on its own. A teammate in an agent team keeps `EnterPlanMode` and `ExitPlanMode`
 * **MCP elicitation**: Claude Code cancels an [elicitation request](https://code.claude.com/docs/en/mcp.md#respond-to-mcp-elicitation-requests) unless an [`Elicitation` hook](https://code.claude.com/docs/en/hooks#elicitation) answers it
-* **Permission hosts**: Claude Code doesn't ask your [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/user-input) or [`--permission-prompt-tool`](https://code.claude.com/docs/en/cli-reference#cli-flags). To approve calls from code, answer from a `PermissionRequest` hook. Some calls are denied before any hook is asked, such as a [critical-path removal](https://code.claude.com/docs/en/permission-modes.md#critical-path-removals-in-each-permission-mode) in `auto` mode that no ask rule covers.
+* **Permission hosts**: Claude Code doesn't ask your [`canUseTool` callback](https://code.claude.com/docs/en/agent-sdk/user-input) or [`--permission-prompt-tool`](https://code.claude.com/docs/en/cli-reference#cli-flags). To approve calls from code, answer from a `PermissionRequest` hook. Some calls are denied before any hook is asked, such as [`rm -rf ~`](https://code.claude.com/docs/en/permission-modes#critical-path-removals-in-each-permission-mode) in `auto` mode when no ask rule covers it.
 * **Classifier billing notice**: where the [notice about billed classifier requests](https://code.claude.com/docs/en/auto-mode-classifier-billing.md) would open a dialog, Claude Code doesn't show it and denies the actions that need those requests
 
 A session can still wait on the [workspace trust dialog](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust) and on [project MCP server approval](https://code.claude.com/docs/en/mcp.md#project-server-approvals-and-workspace-trust). Answer both before you leave the session running.
@@ -1226,12 +1249,12 @@ A `-p` run reports that turn as `error_during_execution`.
 
 ### `permissions.disableBypassPermissionsMode`
 
-Prevent anyone from entering `bypassPermissions` mode. Claude Code then rejects the `--dangerously-skip-permissions` flag, and ignores an [agent definition's](https://code.claude.com/docs/en/sub-agents.md#permission-modes) `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode.
+Prevent anyone from entering `bypassPermissions` mode. A session started with the `--dangerously-skip-permissions` flag then opens in another permission mode, such as the one in the [`permissions.defaultMode`](#permissions-defaultmode) setting. Claude Code also ignores an [agent definition's](https://code.claude.com/docs/en/sub-agents.md#permission-modes) `permissionMode: bypassPermissions`, so the subagent runs with the parent session's permission mode.
 
 * **Scope**: [`Any file`](#scopes). Typically set in [managed settings](https://code.claude.com/docs/en/managed-settings.md) to enforce organizational policy.
 * **Type**: the string `"disable"`
 * **Default**: unset
-* **Per-session overrides**: this key takes precedence over `--dangerously-skip-permissions`, which Claude Code rejects while the key is set
+* **Per-session overrides**: this key takes precedence over `--dangerously-skip-permissions`, which Claude Code ignores while the key is set
 
 ```json settings.json theme={null}
 {
@@ -1287,17 +1310,17 @@ Isolate the Bash commands Claude runs from your filesystem and network with [san
 * **Type**: object with `enabled`, `failIfUnavailable`, `autoAllowBashIfSandboxed`, `excludedCommands`, `allowUnsandboxedCommands`, `enableWeakerNestedSandbox`, `enableWeakerNetworkIsolation`, `allowAppleEvents`, `allowNestedUserNamespaces`, `bwrapPath`, `socatPath`, `ignoreViolations`, and `ripgrep`, plus the `filesystem`, `network`, and `credentials` objects
 * **Default**: unset, so Claude Code runs commands without a sandbox
 
-This turns the sandbox on, skips permission prompts for sandboxed commands, runs `docker` outside the sandbox, opens two extra write paths, hides your AWS credentials file, and pre-allows GitHub and npm:
+This turns the sandbox on, skips most permission prompts for sandboxed commands, and runs `docker compose` outside the sandbox. It also opens two extra write paths, hides your PostgreSQL password file, and pre-allows GitHub and npm:
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
-    "excludedCommands": ["docker *"],
+    "excludedCommands": ["docker compose *"],
     "filesystem": {
       "allowWrite": ["/tmp/build", "~/.kube"],
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     },
     "network": {
       "allowedDomains": ["github.com", "*.npmjs.org"]
@@ -1306,13 +1329,13 @@ This turns the sandbox on, skips permission prompts for sandboxed commands, runs
 }
 ```
 
-When managed settings set a Boolean key such as `enabled` or `failIfUnavailable`, that value overrides anything a developer sets. Claude Code merges array keys across the settings scopes the session loads, so a developer can append entries; see [Keep developers from widening the policy](https://code.claude.com/docs/en/sandboxing.md#keep-developers-from-widening-the-policy) for the managed-only locks. To require the sandbox for an organization, see [Enforce sandboxing with managed settings](https://code.claude.com/docs/en/sandboxing.md#enforce-sandboxing-with-managed-settings).
+If you set the `enabled` or `failIfUnavailable` key in managed settings, the managed value applies. Claude Code merges array keys across the settings scopes the session loads, so a developer can append entries; see [Limit which sandbox settings developers can change](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy) for the managed-only locks. To require Bash sandboxing for an organization, see [Deploy a Bash sandboxing policy](https://code.claude.com/docs/en/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings).
 
 ### `sandbox.enabled`
 
 Turn on [sandboxing](https://code.claude.com/docs/en/sandboxing.md) for Bash commands. When you pick a mode in the `/sandbox` panel, Claude Code writes this key to `.claude/settings.local.json` for the current project; set it in `~/.claude/settings.json` to sandbox every project.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
   * `true`: Claude Code sandboxes Bash commands
   * `false`: Bash commands run unsandboxed
@@ -1326,18 +1349,18 @@ Turn on [sandboxing](https://code.claude.com/docs/en/sandboxing.md) for Bash com
 }
 ```
 
-On Linux and WSL2 the sandbox needs `bubblewrap` and `socat`; see [Set up Linux and WSL2](https://code.claude.com/docs/en/sandboxing.md#set-up-linux-and-wsl2). When the sandbox can't start, Claude Code runs commands unsandboxed unless you also set [`failIfUnavailable`](#sandbox-failifunavailable).
+On Linux and WSL2 the sandbox needs `bubblewrap` and `socat`; see [Set up Linux and WSL2](https://code.claude.com/docs/en/sandbox-setup.md#set-up-linux-and-wsl2). When the sandbox can't start, Claude Code runs commands unsandboxed unless you also set [`failIfUnavailable`](#sandbox-failifunavailable).
 
 ### `sandbox.failIfUnavailable`
 
-Make Claude Code exit with an error at startup when `sandbox.enabled` is `true` but the sandbox can't start because the platform doesn't support it or the dependency check fails. Without this key, Claude Code runs commands unsandboxed. Managed deployments that require sandboxing as a security gate can use this setting.
+Make Claude Code exit with an error at startup when `sandbox.enabled` is `true` but the sandbox can't start because the platform doesn't support it or the dependency check fails. Without this key, Claude Code runs commands unsandboxed. Managed deployments that require sandboxing can use this setting.
 
-On a platform the sandbox doesn't support, Claude Code doesn't start with this key on. See [Enforce sandboxing with managed settings](https://code.claude.com/docs/en/sandboxing.md#enforce-sandboxing-with-managed-settings).
+On a platform the sandbox doesn't support, Claude Code doesn't start with this key on. See [Choose a rollout option for Windows computers](https://code.claude.com/docs/en/sandbox-admin-config.md#plan-for-native-windows).
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
-  * `true`: Claude Code exits with an error at startup when `sandbox.enabled` is `true` but the sandbox can't start. If the sandbox passes that check and then fails to initialize, the session keeps running. Claude Code then [refuses each sandboxed command](https://code.claude.com/docs/en/sandboxing.md#commands-refused-with-sandbox-is-required). A session in an Anthropic-hosted environment can start anyway, with a warning, and doesn't enforce your `sandbox.filesystem` or `sandbox.network` rules
-  * `false`: Claude Code runs commands unsandboxed when the sandbox can't start
+  * `true`: Claude Code exits with an error at startup when `sandbox.enabled` is `true` but the sandbox can't start. If the sandbox passes that check and then fails to initialize, the session keeps running. Claude Code then [refuses each sandboxed command](https://code.claude.com/docs/en/sandbox-troubleshooting.md#commands-refused-with-sandbox-is-required). A session in an Anthropic-hosted environment can start anyway and doesn't enforce your `sandbox` rules
+  * `false`: Claude Code can run commands unsandboxed when the sandbox can't start. On native Windows in strict sandbox mode, it [refuses PowerShell commands](https://code.claude.com/docs/en/sandbox-admin-config.md#plan-for-native-windows) other than some excluded ones
 * **Default**: `false`
 
 This turns the sandbox on for managed machines and sets `failIfUnavailable` to `true`:
@@ -1351,15 +1374,13 @@ This turns the sandbox on for managed machines and sets `failIfUnavailable` to `
 }
 ```
 
-See [Enforce sandboxing with managed settings](https://code.claude.com/docs/en/sandboxing.md#enforce-sandboxing-with-managed-settings).
-
 ### `sandbox.autoAllowBashIfSandboxed`
 
-Let Claude Code run sandboxed Bash commands without a permission prompt. Commands that can't run in the sandbox still go through the regular permission flow. `deny` rules and content-scoped `ask` rules such as `Bash(git push *)` still apply, but a bare `Bash` ask rule is skipped for sandboxed commands. To set it to `true` in managed settings, add it to the `sandbox` block of your [highest-ranked managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
+Let Claude Code run sandboxed Bash commands without a permission prompt. Commands that can't run in the sandbox still go through the regular permission flow. Outside plan mode and auto mode, sandboxed commands can skip a bare `Bash` ask rule. To set this key to `true` in managed settings, add it to the `sandbox` block of your [highest-ranked managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code runs sandboxed Bash commands without a permission prompt, except in the cases that [Auto-allow mode](https://code.claude.com/docs/en/sandboxing.md#auto-allow-mode) describes; `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off
+  * `true`: Claude Code runs most sandboxed Bash commands without a permission prompt, as [Auto-allow mode](https://code.claude.com/docs/en/sandbox-setup.md#auto-allow-mode) describes; `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` turns auto-allow off
   * `false`: sandboxed commands go through the regular permission flow, so your allow rules and permission mode decide. The `/sandbox` **Mode** tab calls this regular permissions mode
 * **Default**: `false`. Before v2.1.324, the default was `true`
 
@@ -1374,7 +1395,7 @@ To keep the sandbox on and run sandboxed commands without a permission prompt, s
 }
 ```
 
-See [Auto-allow mode](https://code.claude.com/docs/en/sandboxing.md#auto-allow-mode) for what auto-allow mode still prompts on and how it behaves in plan mode.
+In Claude Code v2.1.345 and later, the setting doesn't approve commands in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), but it changes [who reviews blocked reads](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) there.
 
 ### `sandbox.excludedCommands`
 
@@ -1382,21 +1403,22 @@ Name commands that Claude Code runs outside the sandbox, such as tools that don'
 
 Your entries take a Bash call out of the sandbox only when they cover every command in it, and some call shapes stay sandboxed even then. A `docker *` entry alone doesn't take `npm ci && docker build .` out of the sandbox.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes). Entries combine into one list. Claude Code ignores entries in `.claude/settings.json` and `.claude/settings.local.json` when [certain managed or `--settings` keys](https://code.claude.com/docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox) are set. On Linux and WSL2, it ignores the whole list while [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars#variables) is set to `1`.
 * **Type**: array of command patterns
 * **Default**: unset, so no command is excluded
 
 ```json settings.json theme={null}
 {
   "sandbox": {
-    "excludedCommands": ["docker *"]
+    "excludedCommands": ["docker compose *"]
   }
 }
 ```
 
-Claude Code keeps a Bash call sandboxed when it has one of these shapes, among others:
+Claude Code can keep a Bash call sandboxed when it has one of these shapes, among others:
 
-* A command starting with `sudo`, `eval`, or `xargs`
+* A full path or a `make` target, such as `/usr/local/bin/docker ps` or `make up`, under a `docker *` entry
+* A command starting with `sudo`, `eval`, `xargs`, or `unshare`
 * A `cd`, `pushd`, or `popd`, wherever it appears in the call
 * A command substitution, a subshell, or a control-flow block such as `if` or `for`
 * A redirection, such as `docker build . > build.log` or a `<<EOF` heredoc, other than one that only duplicates a file descriptor, as `2>&1` does
@@ -1405,21 +1427,21 @@ Claude Code keeps a Bash call sandboxed when it has one of these shapes, among o
 
 For example, `cd build && docker compose up` stays sandboxed under a `docker *` entry, and adding a `cd` entry doesn't change that. Under a `git *` entry, `git clone <url> vendor/lib` runs outside the sandbox, but `git clone <url> ~/tools` stays sandboxed. A clone writes a whole tree of files, possibly executable ones, wherever its destination path points.
 
-Excluded commands still go through the regular permission flow. Exclusion is a convenience, not a security boundary: when a tool only needs to write somewhere specific, [`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) keeps it sandboxed.
-
-Entries from the settings scopes the session loads combine into one list unless the sandbox is [admin-required](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox). While it is, Claude Code ignores entries in `.claude/settings.json` and `.claude/settings.local.json`, so a cloned repository can't take commands out of the sandbox. Entries in managed settings, `--settings`, and your `~/.claude/settings.json` still apply, and no managed-only lock covers this list.
+Excluded commands still go through the regular permission flow. The `excludedCommands` list isn't a security boundary: an excluded command [runs unsandboxed](https://code.claude.com/docs/en/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands), with the same access to files, credentials, and hosts that you have. When a tool only needs to write somewhere specific, [`filesystem.allowWrite`](#sandbox-filesystem-allowwrite) keeps it sandboxed.
 
 ### `sandbox.allowUnsandboxedCommands`
 
-Let Claude retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter after the sandbox blocks it. When it's `false`, Claude Code ignores that parameter. While the sandbox is running, commands Claude runs are then sandboxed unless they match an [`excludedCommands`](#sandbox-excludedcommands) entry. The `/sandbox` **Overrides** tab shows that state as **Strict sandbox mode**. A `false` in managed settings turns on strict sandbox mode for the developers it covers.
+Let Claude retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter, such as after the sandbox blocks it. To turn off these retries from `/sandbox`, select **Strict sandbox mode** on the **Overrides** tab.
 
-* **Scope**: [`Any file`](#scopes), with [a limit on project and local settings](https://code.claude.com/docs/en/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)
+* **Scope**: [`Any file`](#scopes). If you set `false` in user settings, `--settings`, or managed settings, it overrides a project's `true`. For user settings, this requires v2.1.285 or later. With `false` in managed settings or `--settings`, Claude Code can also [ignore some repository settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox).
 * **Type**: Boolean
-  * `true`: Claude can retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter after the sandbox blocks it
-  * `false`: Claude Code ignores that parameter, so while the sandbox is running, commands Claude runs are sandboxed unless they match an `excludedCommands` entry
+  * `true`: Claude can retry a command outside the sandbox with the `dangerouslyDisableSandbox` parameter
+  * `false`: Claude Code ignores that parameter, so while the sandbox is running, commands Claude runs are sandboxed unless they match an [`excludedCommands`](#sandbox-excludedcommands) entry
 * **Default**: `true`
 
-This enforces strict sandbox mode for everyone the managed settings cover:
+[Whether you see a prompt for a retry](https://code.claude.com/docs/en/sandbox-setup.md#the-unsandboxed-retry-escape-hatch) depends on your permission mode and permission rules. To be prompted on Bash retries in auto mode and `bypassPermissions` mode, add an [ask rule](https://code.claude.com/docs/en/permissions.md#match-by-input-parameter) for `Bash(dangerouslyDisableSandbox:true)`.
+
+This turns on strict sandbox mode in managed settings:
 
 ```json managed-settings.json theme={null}
 {
@@ -1430,38 +1452,44 @@ This enforces strict sandbox mode for everyone the managed settings cover:
 }
 ```
 
-A `false` from managed settings or `--settings` also makes the sandbox [admin-required](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox). A `false` in your user settings holds against a project's `true` but doesn't make the sandbox admin-required. Holding against a project's value requires Claude Code v2.1.285 or later.
-
-Who approves an unsandboxed retry depends on your permission mode and allow rules. See [The unsandboxed retry escape hatch](https://code.claude.com/docs/en/sandboxing.md#the-unsandboxed-retry-escape-hatch).
-
-To see when commands you type yourself at the [`!` shell-mode prompt](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) run sandboxed, see [strict sandbox mode](https://code.claude.com/docs/en/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode).
+Commands you type at the [`!` shell-mode prompt](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) run [outside the sandbox](https://code.claude.com/docs/en/sandbox-reference.md#what-runs-outside-the-sandbox) in most sessions, whether `allowUnsandboxedCommands` is `true` or `false`.
 
 ### `sandbox.filesystem`
 
-Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with `disabled`. See [Filesystem isolation](https://code.claude.com/docs/en/sandboxing.md#filesystem-isolation) for the default boundaries.
+Control which paths sandboxed commands can read and write. By default they can read most of the filesystem, including credential files that aren't [hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default), and write to paths such as these:
+
+* The working directory and the per-user temp directory
+* Directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`
+* `/tmp/claude` and `~/.npm/_logs`
+
+Widen or narrow that access with the four path lists, or switch the filesystem layer off with `disabled`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: object with `allowWrite`, `denyWrite`, `denyRead`, and `allowRead` arrays, plus the `allowManagedReadPathsOnly` and `disabled` Booleans
-* **Default**: unset, so the default read and write boundaries apply
+* **Default**: unset, so the default read and write limits apply
 
-This lets sandboxed commands write to a build directory and your kubeconfig, and hides your AWS credentials file:
+This example lets sandboxed commands write to a build directory and your kubeconfig, and hides your PostgreSQL password file:
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "filesystem": {
       "allowWrite": ["/tmp/build", "~/.kube"],
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     }
   }
 }
 ```
 
-Claude Code enforces these lists at the OS sandbox boundary, so they apply to every subprocess a sandboxed command starts, such as `kubectl`, `terraform`, or `npm`. Claude Code adds your [permission rules](https://code.claude.com/docs/en/sandboxing.md#permission-rules) to the same lists: `Edit` allow and deny rules to `allowWrite` and `denyWrite`, `Read` deny rules to `denyRead`, and `WebFetch(domain:...)` allow and deny rules to the [`network`](#sandbox-network) domain lists.
+Claude Code enforces these lists at the OS sandbox boundary, so they apply to every subprocess a sandboxed command starts, such as `kubectl`, `terraform`, or `npm`. Claude Code adds [permission rules](https://code.claude.com/docs/en/sandboxing.md#permission-rules) in your settings to the same lists: `Edit` allow and deny rules to `allowWrite` and `denyWrite`, `Read` deny rules to `denyRead`, and `WebFetch(domain:...)` allow and deny rules to the [`network`](#sandbox-network) domain lists.
 
-Unless a lock applies, Claude Code merges these lists across the settings files the session loads. [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) limits `allowRead` to entries from managed settings, and [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) does the same for allowed domains. [Repository locks](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox) leave out entries from a repository's settings files.
+Claude Code merges these lists across the settings files the session loads, apart from locked and excluded sources:
 
-[Configure sandboxing](https://code.claude.com/docs/en/sandboxing.md#configure-sandboxing) covers sources you exclude with `--setting-sources`. When you edit a list during a session, Claude Code [applies the change to the running session](https://code.claude.com/docs/en/settings.md#when-edits-take-effect).
+* **Managed-only locks**: the [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) setting limits `allowRead` to entries from managed settings, and [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) does the same for allowed domains
+* **Repository entries**: if you set `allowManagedDomainsOnly` to `true`, or set `allowUnsandboxedCommands` to `false` in managed settings or `--settings`, Claude Code can [ignore some entries](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox) in a repository's settings files
+* **Excluded sources**: if you exclude a source with [`--setting-sources`](https://code.claude.com/docs/en/cli-reference) or the Agent SDK's [`settingSources`](https://code.claude.com/docs/en/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources) option, its `filesystem` entries, `Edit` rules, and `Read` deny rules don't apply to the sandbox
+
+When you edit a list during a session, Claude Code [applies the change to the running session](https://code.claude.com/docs/en/settings.md#when-edits-take-effect).
 
 #### Sandbox path prefixes
 
@@ -1475,7 +1503,7 @@ Paths in `allowWrite`, `denyWrite`, `denyRead`, `allowRead`, and [`credentials.f
 
 The `//path` prefix for absolute paths also works. If you use single-slash `/path` expecting project-relative resolution, switch to `./path`. This syntax differs from [Read and Edit permission rules](https://code.claude.com/docs/en/permissions.md#read-and-edit), which use `//path` for absolute and `/path` for project-relative: sandbox filesystem paths use standard conventions, so `/tmp/build` is an absolute path.
 
-Claude Code strips a trailing slash from a directory path, so `~/.aws` and `~/.aws/` match the same directory. Before v2.1.224, Claude Code passed the trailing slash through to the sandbox, and Claude could still read or write paths under a `denyRead` or `denyWrite` entry written with one.
+In the `sandbox.filesystem` lists, Claude Code strips a trailing slash from a directory path, so `~/.aws` and `~/.aws/` match the same directory.
 
 ##### Where wildcards work in sandbox paths
 
@@ -1509,16 +1537,18 @@ app/
 That entry covers everything under the directory, so leave off a trailing `/**`. On macOS and on Linux and WSL2, the `app/[slug]` directory has to exist when the sandboxed command starts.
 
 * **Brackets such as `[slug]`**: in every list on macOS, and in `denyRead` and `allowRead` on Linux and WSL2, the brackets in `./app/[slug]` are also a pattern. The entry then also matches any path under `app` named with one character from `slug`, such as `app/s` or `app/g`. With that entry in `allowRead`, or in `allowWrite` on macOS, sandboxed commands can reach those paths as well. Rename any they shouldn't reach.
-* **Brackets such as `[user-id]` or `[post-id]`, where the hyphen's left character sorts after its right**: `./app/[user-id]` covers only the directory with exactly that name, in every list on every platform. Before v2.1.304, sandboxed commands on Linux and WSL2 failed to start while `denyRead` or `allowRead` held such an entry.
+* **Brackets such as `[user-id]` or `[post-id]`, where the hyphen's left character sorts after its right**: `./app/[user-id]` covers only the directory with exactly that name, in every list on every platform.
 * **Braces and parentheses**: these are ordinary characters, so `~/data/{keys,tokens}` covers one directory named `{keys,tokens}`, not two alternatives. To cover `~/data/keys` and `~/data/tokens`, add each as its own entry.
 
 ### `sandbox.filesystem.allowWrite`
 
 Add paths where sandboxed commands can write, beyond the working directory, the per-user temp directory, and the directories you've added with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`. Use it when a subprocess such as `kubectl` or a build tool needs to write outside the project.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+Avoid directories on `$PATH`, system configuration, and shell startup files, because code written there can run outside the sandbox later.
+
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: array of path strings, using the [sandbox path prefixes](#sandbox-path-prefixes)
-* **Default**: unset, so sandboxed commands can write to the working directory, the per-user temp directory, directories you've added with `--add-dir` or `/add-dir`, and directories in [`permissions.additionalDirectories`](#permissions-additionaldirectories)
+* **Default**: unset, so sandboxed commands have the [default write access](#sandbox-filesystem)
 
 This lets a build write under `/tmp/build` and lets `kubectl` update your kubeconfig:
 
@@ -1534,7 +1564,7 @@ This lets a build write under `/tmp/build` and lets `kubectl` update your kubeco
 
 On Linux and WSL2, an entry for a path that doesn't exist yet has no effect, so create the path first.
 
-Claude Code merges `allowWrite` entries and the paths from your `Edit(...)` allow permission rules across the settings scopes the session loads, leaving out the ones from repository settings while [`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) is on. [Repository locks](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox) can leave out a repository's entries too. An `allowWrite` entry can't lift a [protected path](https://code.claude.com/docs/en/sandboxing.md#protected-paths).
+Claude Code merges `allowWrite` entries and the paths from your `Edit(...)` allow permission rules across the settings scopes the session loads, excluding the ones from repository settings while the [`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) setting is on. If managed settings or `--settings` include [certain keys](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox) or a read deny, such as a `denyRead` entry, Claude Code can also exclude a repository's entries. To change a file at a [protected path](https://code.claude.com/docs/en/sandbox-reference.md#protected-paths), edit it yourself.
 
 ### `sandbox.filesystem.denyWrite`
 
@@ -1556,7 +1586,7 @@ This keeps sandboxed commands from changing system configuration or installing b
 }
 ```
 
-Claude Code merges entries across every settings scope the session loads, and adds the paths from your `Edit(...)` deny permission rules.
+Claude Code merges entries across every settings scope the session loads.
 
 ### `sandbox.filesystem.denyRead`
 
@@ -1564,25 +1594,27 @@ Block sandboxed commands from reading specific paths, such as credential files t
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of path strings, using the [sandbox path prefixes](#sandbox-path-prefixes)
-* **Default**: unset, so sandboxed commands keep the [default read access](https://code.claude.com/docs/en/sandboxing.md#filesystem-isolation), which includes credential files such as `~/.aws/credentials`
+* **Default**: unset, so sandboxed commands keep the [default read access](https://code.claude.com/docs/en/sandbox-reference.md#filesystem-isolation), which excludes [common credential locations](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default)
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "filesystem": {
-      "denyRead": ["~/.aws/credentials"]
+      "denyRead": ["~/.pgpass"]
     }
   }
 }
 ```
 
-Claude Code merges entries across every settings scope the session loads, and adds the paths from your `Read(...)` deny permission rules. When [`filesystem.disabled`](#sandbox-filesystem-disabled) is `true`, Claude Code doesn't enforce these entries.
+Claude Code merges entries across every settings scope the session loads. When [`filesystem.disabled`](#sandbox-filesystem-disabled) is `true`, Claude Code doesn't enforce these entries.
 
 ### `sandbox.filesystem.allowRead`
 
-Re-open reading for specific paths inside a region that [`denyRead`](#sandbox-filesystem-denyread) blocks, to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the [overlap table](https://code.claude.com/docs/en/sandboxing.md#configure-sandboxing) shows. When a wildcard `denyRead` entry such as `~/**/.env` matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard `denyRead` entry matched wherever a broader `allowRead` entry covered them, and left a matched directory's contents readable.
+Re-open reading for specific paths inside a region that [`denyRead`](#sandbox-filesystem-denyread) blocks or that's [hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default). An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead` directory.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+When a wildcard `denyRead` entry such as `~/**/.env` matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard `denyRead` entry matched wherever a broader `allowRead` entry covered them, and left a matched directory's contents readable.
+
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox). In project or local settings, Claude Code ignores an entry for a credential location that's [hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default) or for a path inside one.
 * **Type**: array of path strings, using the [sandbox path prefixes](#sandbox-path-prefixes)
 * **Default**: unset
 
@@ -1599,11 +1631,13 @@ This blocks reads of your home directory except the project itself:
 }
 ```
 
-Claude Code resolves a `.` entry to the project root in project settings and to `~/.claude` in user settings. Claude Code merges entries across the settings files the session loads unless [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) is set, and leaves out entries from repository settings while [`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) is on. [Repository locks](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox) can leave out a repository's entries too.
+Claude Code resolves a `.` entry to the project root in project settings and to `~/.claude` in user settings. Claude Code merges entries across the settings files the session loads unless [`allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) is set, and excludes entries from repository settings while the [`permissions.blockReadsOutsideWorkingDirectories`](#sandboxed-commands-under-the-block) setting is on.
+
+If managed settings or `--settings` include [certain keys](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox) or a read deny, such as a `denyRead` entry, Claude Code can also exclude a repository's `allowRead` entries.
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
-Honor only the [`allowRead`](#sandbox-filesystem-allowread) entries that come from managed settings, so developers can't re-open read access to paths your organization blocked. Claude Code still merges `denyRead` entries from every settings scope the session loads.
+Honor only the [`allowRead`](#sandbox-filesystem-allowread) entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads. If your organization sets Claude Desktop's [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) policy, Desktop turns this key on in the [settings it passes to Claude Code](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy).
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean
@@ -1611,7 +1645,7 @@ Honor only the [`allowRead`](#sandbox-filesystem-allowread) entries that come fr
   * `false`: `allowRead` entries from other settings files can merge in
 * **Default**: `false`
 
-This blocks reads of the home directory, re-opens `~/work`, and stops developers from re-opening anything else:
+This example blocks sandboxed commands from reading the home directory, re-opens `~/work`, and ignores `allowRead` entries from other settings files:
 
 ```json managed-settings.json theme={null}
 {
@@ -1625,19 +1659,23 @@ This blocks reads of the home directory, re-opens `~/work`, and stops developers
 }
 ```
 
-See [Keep developers from widening the policy](https://code.claude.com/docs/en/sandboxing.md#keep-developers-from-widening-the-policy).
+See [Limit which sandbox settings developers can change](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy).
 
 ### `sandbox.filesystem.disabled`
 
-Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem, and their network egress stays confined to [`network.allowedDomains`](#sandbox-network-alloweddomains). Use it when you sandbox to control where commands connect rather than what they write.
+Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem.
 
-* **Scope**: [`User or managed`](#scopes). When managed settings configure `sandbox.filesystem` at all, or list a `sandbox.credentials.files` entry with `"mode": "deny"`, only managed settings can set it.
+> [!WARNING]
+>
+> With this key on, sandboxed commands can write anywhere you can, including shell startup files, executables on `$PATH`, and `~/.claude/settings.json`, and so widen their own access. That risk remains when the [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) setting is on. Use this key only for workloads you trust.
+
+* **Scope**: [`User or managed`](#scopes). When managed settings configure `sandbox.filesystem` at all, or list a `sandbox.credentials.files` entry with `"mode": "deny"`, or set [`sandbox.credentials.preset`](#sandbox-credentials-preset) to `"standard"`, only managed settings can set it. Valid `mask` entries, `envVars` entries, and `Read` or `Edit` deny rules don't lock it. Claude Code ignores the key while [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars#variables) is set to `1`.
 * **Type**: Boolean
   * `true`: Claude Code skips filesystem isolation and keeps network isolation
   * `false`: filesystem isolation stays on
 * **Default**: `false`, so filesystem isolation stays on
 
-This leaves the filesystem open and confines network egress to GitHub and npm:
+This leaves the filesystem open and [pre-allows](#sandbox-network-alloweddomains) GitHub and npm:
 
 ```json settings.json theme={null}
 {
@@ -1653,13 +1691,13 @@ This leaves the filesystem open and confines network egress to GitHub and npm:
 }
 ```
 
-With the layer off, Claude Code doesn't enforce `denyRead` or `credentials.files` `deny` entries, while `credentials.envVars` entries and applied `mask` entries keep working. See [Disable filesystem isolation](https://code.claude.com/docs/en/sandboxing.md#disable-filesystem-isolation) for the full list of sources that can set it and what changes when isolation is off.
+With the layer off, Claude Code doesn't enforce `denyRead` entries, `credentials.files` `deny` entries, `mask` entries that fell back to `deny`, or the list of [locations hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default). `credentials.envVars` entries and applied `mask` entries keep working.
 
 ### `sandbox.ignoreViolations`
 
 Silence sandbox violation reports for paths you expect a command to probe and be refused, such as a tool that checks `/etc/hosts` on startup, so those denials don't show up as violations or in what Claude sees. The sandbox still blocks the access; only the report is suppressed. Keys are substrings to match against the command, with `*` matching every command, and values are substrings of the violation to ignore for that command, such as a filesystem path.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: object mapping a command substring to an array of violation substrings, usually paths
 * **Default**: unset, so every violation is reported
 
@@ -1677,7 +1715,7 @@ Silence sandbox violation reports for paths you expect a command to probe and be
 
 Run the Linux sandbox inside an unprivileged Docker container, where bubblewrap can't mount a fresh `/proc`. Instead the inner sandbox bind-mounts the container's existing `/proc`, which exposes process information that a fresh mount would hide. This reduces security; use it only when the outer container already provides the isolation you need.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
   * `true`: the inner sandbox bind-mounts the container's existing `/proc` instead of mounting a fresh one
   * `false`: the sandbox mounts a fresh `/proc`, which doesn't work in an unprivileged Docker container
@@ -1692,13 +1730,13 @@ Run the Linux sandbox inside an unprivileged Docker container, where bubblewrap 
 }
 ```
 
-Linux and WSL2 only. See [Bubblewrap fails to start inside a container](https://code.claude.com/docs/en/sandboxing.md#bubblewrap-fails-to-start-inside-a-container).
+Linux and WSL2 only. See [`Can't mount proc on /newroot/proc`](https://code.claude.com/docs/en/sandbox-troubleshooting#bubblewrap-fails-to-start-inside-a-container).
 
 ### `sandbox.enableWeakerNetworkIsolation`
 
 Let sandboxed commands on macOS reach the system TLS trust service, `com.apple.trustd.agent`. Go-based tools such as `gh`, `gcloud`, and `terraform` need it to verify TLS certificates when you use [`network.httpProxyPort`](#sandbox-network-httpproxyport) with a MITM proxy and a custom CA. This reduces security by opening a potential data exfiltration path through the trust service.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
   * `true`: sandboxed commands on macOS can reach `com.apple.trustd.agent`
   * `false`: sandboxed commands on macOS can't reach the system TLS trust service
@@ -1713,11 +1751,11 @@ Let sandboxed commands on macOS reach the system TLS trust service, `com.apple.t
 }
 ```
 
-If you don't use a MITM proxy, list the failing tools in [`excludedCommands`](#sandbox-excludedcommands) instead; see [Go-based CLIs fail TLS verification on macOS](https://code.claude.com/docs/en/sandboxing.md#go-based-clis-fail-tls-verification-on-macos).
+If you don't use a MITM proxy, list the failing tools in [`excludedCommands`](#sandbox-excludedcommands) instead; see [TLS verification failures on macOS](https://code.claude.com/docs/en/sandbox-troubleshooting.md#go-based-clis-fail-tls-verification-on-macos).
 
 ### `sandbox.allowAppleEvents`
 
-Let sandboxed commands on macOS send Apple Events, which `open`, `osascript`, and tools that open URLs in a browser need; without it they fail with error `-600`. This removes code-execution isolation: sandboxed commands can launch other applications unsandboxed with no user prompt, and can send AppleScript commands to running applications such as Terminal, subject to the per-app macOS automation-consent prompt (TCC).
+Let sandboxed commands on macOS send Apple Events, which `open`, `osascript`, and tools that open URLs in a browser need; without it they fail with error `-600`. With this key on, sandboxed commands can launch other applications unsandboxed with no user prompt. They can also send AppleScript commands to running applications such as Terminal, subject to the per-app macOS automation-consent prompt (TCC).
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: Boolean
@@ -1734,11 +1772,13 @@ Let sandboxed commands on macOS send Apple Events, which `open`, `osascript`, an
 }
 ```
 
-To keep isolation and still run one such tool, add it to [`excludedCommands`](#sandbox-excludedcommands) instead. See [Apple Events on macOS](https://code.claude.com/docs/en/sandboxing.md#security-limitations).
+To run one such tool outside the sandbox, add a pattern such as `open *` to the [`excludedCommands`](#sandbox-excludedcommands) setting instead.
+
+An excluded `open` command can launch any file or app, including one Claude wrote.
 
 ### `sandbox.allowNestedUserNamespaces`
 
-Let sandboxed commands on Linux and WSL2 create user namespaces, which Chromium's and Electron's own sandbox, a nested bubblewrap, and `unshare` need. If you set this key to `true`, you turn off a security boundary: code from a sandboxed command can end up running outside the sandbox. For rootless Podman or Buildah, use [`excludedCommands`](#sandbox-excludedcommands) instead, because the sandbox stops them in other ways too. Requires Claude Code v2.1.305 or later.
+Let sandboxed commands on Linux and WSL2 create user namespaces, which Chromium's and Electron's own sandbox, a nested bubblewrap, and `unshare` need. If you set this key to `true`, you loosen Bash sandboxing: code from a sandboxed command can end up running outside the sandbox. For rootless Podman or Buildah, use [`excludedCommands`](#sandbox-excludedcommands) instead, because the sandbox stops them in other ways too. Requires Claude Code v2.1.305 or later.
 
 * **Scope**: [`User or managed`](#scopes). A `true` counts from `~/.claude/settings.json`, JSON passed with `--settings`, or [managed settings](https://code.claude.com/docs/en/managed-settings.md). Claude Code ignores a `true` in a project's `.claude/settings.json` or `.claude/settings.local.json`. In a session with [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](https://code.claude.com/docs/en/env-vars#variables) set to `1`, Claude Code ignores a `true` from every source. A `false` counts from any file, by [settings precedence](https://code.claude.com/docs/en/settings.md#settings-precedence).
 * **Type**: Boolean
@@ -1755,9 +1795,28 @@ Let sandboxed commands on Linux and WSL2 create user namespaces, which Chromium'
 }
 ```
 
-With this key on, don't rely on any of the sandbox's restrictions, including [protected paths](https://code.claude.com/docs/en/sandboxing.md#protected-paths) and [`credentials.files`](#sandbox-credentials-files) entries, to stop a malicious command. In [auto-allow mode](https://code.claude.com/docs/en/sandboxing.md#auto-allow-mode), that command can run without a permission prompt. If your organization has a security team, check with them before you turn the key on.
+Don't rely on any of the sandbox's restrictions, including [protected paths](https://code.claude.com/docs/en/sandbox-reference.md#protected-paths) and [`credentials.files`](#sandbox-credentials-files) entries, to stop a malicious command. In [auto-allow mode](https://code.claude.com/docs/en/sandbox-setup.md#auto-allow-mode), that command can run without a permission prompt. If your organization has a security team, check with them before you turn the key on.
 
-To find the fix for your tool, see [Chromium or rootless Podman fails inside the sandbox on Linux](https://code.claude.com/docs/en/sandboxing.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux).
+To find the fix for your tool, see [Chromium or rootless Podman fails on Linux](https://code.claude.com/docs/en/sandbox-troubleshooting.md#chromium-or-rootless-podman-fails-inside-the-sandbox-on-linux).
+
+### `sandbox.allowNewRepositories`
+
+Let sandboxed commands on macOS clone or create a Git repository in a new folder up to two levels inside your working directory, such as `lib` or `vendor/lib`. A path that starts with a dot, such as `.build/lib`, stays blocked. Turning this key on weakens the sandbox. Requires Claude Code v2.1.346 or later.
+
+* **Scope**: [`User or managed`](#scopes)
+* **Type**: Boolean
+  * `true`: sandboxed commands on macOS can clone or create a repository in a new folder
+  * `false`: on macOS, a sandboxed `git clone` into a new folder in your working directory can fail with `Operation not permitted`
+* **Default**: `false`
+
+```json settings.json theme={null}
+{
+  "sandbox": {
+    "enabled": true,
+    "allowNewRepositories": true
+  }
+}
+```
 
 ### `sandbox.ripgrep`
 
@@ -1781,7 +1840,7 @@ Point the sandbox at a ripgrep binary of your own instead of the one Claude Code
 
 Point the sandbox at a bubblewrap binary installed outside `PATH`, such as a vendored copy on an air-gapped host. Claude Code uses the path both for the startup dependency check and when it wraps each sandboxed command.
 
-* **Scope**: [`Managed`](#scopes). Claude Code reads it only from managed settings so that a user, project, or local file can't point the sandbox at a different binary.
+* **Scope**: [`Managed`](#scopes)
 * **Type**: string, an absolute path; Claude Code drops a relative path and falls back to `PATH` lookup
 * **Default**: unset, so Claude Code finds `bwrap` on `PATH`
 
@@ -1817,78 +1876,115 @@ Linux and WSL2 only.
 
 ### `sandbox.credentials`
 
-Declare the credential files and environment variables to [protect from sandboxed commands](https://code.claude.com/docs/en/sandboxing.md#protect-credentials). Each entry names a file `path` or a variable `name` and a `mode`: `deny` hides the credential inside the sandbox, and `mask` shows sandboxed commands a placeholder while the [sandbox proxy](https://code.claude.com/docs/en/sandboxing.md#mask-credentials) substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list.
+Declare the credential files and environment variables to [protect from sandboxed commands](https://code.claude.com/docs/en/sandbox-setup.md#protect-credentials). Each entry names a file `path` or a variable `name`, plus a `mode`. `deny` hides a file's contents, or removes a variable from the environment Claude Code starts sandboxed commands with. `mask` replaces the value with a placeholder while the sandbox proxy substitutes the real value on outbound requests.
 
-* **Scope**: [`Any file`](#scopes). Claude Code honors `mask` entries, `allowPlaintextInject`, `awsPairs`, and `sigv4` only from user settings, managed settings, and the `--settings` flag.
-* **Type**: object with `files`, `envVars`, `allowPlaintextInject`, `awsPairs`, and `sigv4`
-* **Default**: unset, so no credentials are protected
+Claude Code also hides common credential locations by default. The [`preset`](#sandbox-credentials-preset) key controls that list.
 
-This hides your AWS credentials file and removes `GITHUB_TOKEN` from sandboxed commands:
+* **Scope**: [`Any file`](#scopes). Claude Code honors `mask` entries, `preset`, `allowPlaintextInject`, `awsPairs`, and `sigv4` only from user settings, managed settings, and the `--settings` flag.
+* **Type**: object with `preset`, `files`, `envVars`, `allowPlaintextInject`, `awsPairs`, and `sigv4`
+* **Default**: unset, so only the [locations hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default) are protected
+
+This denies your PostgreSQL password file and the `GITHUB_TOKEN` variable:
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "credentials": {
-      "files": [{ "path": "~/.aws/credentials", "mode": "deny" }],
+      "files": [{ "path": "~/.pgpass", "mode": "deny" }],
       "envVars": [{ "name": "GITHUB_TOKEN", "mode": "deny" }]
     }
   }
 }
 ```
 
-The `deny` file protection is part of the filesystem layer, so it doesn't apply when you [disable filesystem isolation](https://code.claude.com/docs/en/sandboxing.md#disable-filesystem-isolation); the environment variable protection still does.
+The `deny` file protection is part of the filesystem layer, so it doesn't apply when you [disable filesystem isolation](#sandbox-filesystem-disabled); `envVars` entries still do.
+
+If you exclude a settings source with [`--setting-sources`](https://code.claude.com/docs/en/cli-reference), some or all of its entries stop applying:
+
+* **Project or local settings**: none of the entries apply
+* **User settings**: `deny` entries still apply and file masks become read blocks, but variable masks are dropped, so commands see the real value
 
 #### Invalid credential entries in managed settings
 
 When a managed `sandbox.credentials` entry fails validation, Claude Code keeps protecting the credential where it can:
 
-* An entry in `files` or `envVars` that still has a valid `path` or `name` and a `mode` of `mask` or `deny`, such as one whose `extract` pattern has no capturing group, is degraded to `mode: "deny"` with a warning, so the credential stays blocked, not masked, until you fix the entry. A degraded `files` entry pins [`filesystem.disabled`](https://code.claude.com/docs/en/sandboxing#disable-filesystem-isolation) like an explicit `deny` entry, and the warning notes that its read block isn't enforced if managed settings turn filesystem isolation off.
+* An entry in `files` or `envVars` that still has a valid `path` or `name` and a `mode` of `mask` or `deny` is degraded to `deny` until you fix it. An `extract` pattern with no capturing group is one example. A degraded `files` entry locks [`filesystem.disabled`](#sandbox-filesystem-disabled) like an explicit `deny` entry, and isn't enforced if managed settings turn filesystem isolation off.
 * An entry with an unknown `mode` or an invalid `path` or `name` is stripped.
 * Each case warns; whether an entry is degraded or stripped, the remaining valid entries are still enforced.
 
-Applies in v2.1.191 and later; before v2.1.221, every invalid entry was stripped. For the other managed keys with per-field handling, see [Invalid entries in managed settings](https://code.claude.com/docs/en/managed-settings.md#invalid-entries-in-managed-settings).
+For the other managed keys with per-field handling, see [Invalid entries in managed settings](https://code.claude.com/docs/en/managed-settings.md#invalid-entries-in-managed-settings).
+
+### `sandbox.credentials.preset`
+
+Choose whether sandboxed commands can read common credential locations, such as `~/.ssh` and `~/.aws`. [Credentials hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default), in the Bash sandboxing reference, lists them. Requires Claude Code v2.1.341 or later.
+
+* **Scope**: [`User or managed`](#scopes)
+* **Type**: string
+  * `"standard"`: hides the locations. [`filesystem.allowRead`](#sandbox-filesystem-allowread) can open one again
+  * `"none"`: leaves them readable
+* **Default**: `"standard"`. [Some Claude Desktop sessions](https://code.claude.com/docs/en/sandbox-reference.md#hidden-credentials-in-claude-desktop) leave the locations readable even if you set `"standard"`.
+
+This example leaves the locations readable, including Claude Code's sign-in token files:
+
+```json ~/.claude/settings.json theme={null}
+{
+  "sandbox": {
+    "credentials": {
+      "preset": "none"
+    }
+  }
+}
+```
+
+When managed settings set `"standard"`, only managed settings can set [`filesystem.disabled`](#sandbox-filesystem-disabled). When the [`filesystem.allowManagedReadPathsOnly`](#sandbox-filesystem-allowmanagedreadpathsonly) setting is on, Claude Code honors `"none"` only from managed settings.
 
 ### `sandbox.credentials.files`
 
-Protect credential files or directories from sandboxed commands. With `"mode": "deny"`, Claude Code blocks reads of the path inside the sandbox, the same read block as [`sandbox.filesystem.denyRead`](#sandbox-filesystem-denyread). With `"mode": "mask"`, sandboxed commands on Linux and WSL2 read a sentinel copy of the file, and the sandbox proxy substitutes the real value on outbound requests to that entry's `injectHosts`; on macOS the file is unreadable inside the sandbox instead. `"mode": "mask"` requires Claude Code v2.1.221 or later.
+Protect credential files or directories from sandboxed commands. With `"mode": "deny"`, Claude Code blocks reads of the path inside the sandbox. With `"mode": "mask"`, sandboxed commands on Linux and WSL2 read a sentinel copy of the file. The sandbox proxy substitutes the real value on outbound requests. On macOS the file is unreadable inside the sandbox instead.
+
+On Linux and WSL2, if you mask a file in a directory that's [hidden by default](https://code.claude.com/docs/en/sandbox-reference.md#credentials-hidden-by-default), the rest of that directory can become readable.
 
 * **Scope**: [`Any file`](#scopes). Claude Code drops `mask` entries from project `.claude/settings.json` and local `.claude/settings.local.json`.
 * **Type**: array of objects, each with `path` and a `mode` of `"deny"` or `"mask"`, plus the optional [mask fields for files](#mask-fields-for-files)
-* **Default**: unset, so no credential files are protected
+* **Default**: unset
 
-This hides your AWS credentials file and masks the `gh` hosts file, substituting the real value only on requests to `api.github.com`:
+This hides your PostgreSQL password file and masks the `gh` hosts file, substituting the real value on requests to `api.github.com`:
 
 ```json settings.json theme={null}
 {
   "sandbox": {
     "credentials": {
       "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
+        { "path": "~/.pgpass", "mode": "deny" },
         { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] }
       ]
+    },
+    "network": {
+      "tlsTerminate": {},
+      "allowedDomains": ["api.github.com"]
     }
   }
 }
 ```
 
-Paths use the same [prefixes](#sandbox-path-prefixes) as the `sandbox.filesystem.*` settings, and Claude Code merges the arrays from every settings scope the session loads. [Protect credentials](https://code.claude.com/docs/en/sandboxing.md#protect-credentials) covers what still applies from sources you exclude with `--setting-sources`. `mask` entries require Claude Code v2.1.221 or later.
+Paths use the same [prefixes](#sandbox-path-prefixes) as the `sandbox.filesystem.*` settings, and Claude Code merges the arrays from every settings scope the session loads.
 
-`mask` substitution runs only through the sandbox proxy, so set [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate), or [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) for plain-HTTP test networks. `mask` applies to a single file, so list each credential file individually. Claude Code accepts but ignores the `mask` fields on a `deny` entry. [Mask credentials](https://code.claude.com/docs/en/sandboxing.md#mask-credentials) covers which settings sources are honored, and [Mask credential files](https://code.claude.com/docs/en/sandboxing.md#mask-credential-files) covers when an entry falls back to `deny`.
+`mask` substitution runs only through the sandbox proxy, so set [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate), or [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) for plain-HTTP test networks. List each credential file individually: a `mask` entry falls back to `deny` for paths such as a glob, a file over 8 MiB, or a non-UTF-8 file. Claude Code accepts but ignores the `mask` fields on a `deny` entry.
 
 #### Mask fields for files
 
-A `mask` entry accepts these optional fields. Without `extract` or `decode`, Claude Code replaces the entire file content with one sentinel. On macOS with filesystem isolation on, Claude Code applies a `mask` entry as `deny` before `extract` or `decode` runs; see [Mask credential files](https://code.claude.com/docs/en/sandboxing.md#mask-credential-files).
+A `mask` entry accepts these optional fields. Without `extract` or `decode`, Claude Code replaces the entire file content with one sentinel. On macOS with filesystem isolation on, Claude Code applies a `mask` entry as `deny` before `extract` or `decode` runs.
 
 | Field | Type | What it does |
 | :- | :- | :- |
-| `extract` | string, a regular expression with at least one capturing group | Mask only the text captured by group 1 of each match, so the rest of the file stays parseable. With `decode` also set, Claude Code checks each capture as a possible JWT instead of replacing it outright. Requires v2.1.221 or later |
-| `onExtractNoMatch` | `"warn"`, `"deny"`, or `"error"`; default `"warn"` | What happens when `extract` or `decode` finds nothing to mask. `warn` leaves the file readable as-is inside the sandbox, `deny` makes it unreadable, and `error` stops sandbox setup until you fix the configuration. Claude Code treats `deny` as `error` when the read block wouldn't be enforced, because you [disable filesystem isolation](https://code.claude.com/docs/en/sandboxing.md#disable-filesystem-isolation) or a [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) entry re-opens the path. Requires v2.1.221 or later; the `decode` case requires v2.1.224 or later |
-| `decode` | the string `"jwt"` | Find JSON Web Tokens (JWTs) in the file, with a built-in pattern or with `extract` when set, verify each candidate, and replace it with a structurally valid fake token, so code inside the sandbox that decodes the token keeps working. When no candidate verifies, `onExtractNoMatch` governs the outcome. Requires v2.1.224 or later |
-| `maskClaims` | array of strings, at least one claim name; requires `decode` | Mask only the named top-level payload claims inside each verified JWT and rebuild the token around the modified payload, so the other claims stay readable. When no named claim matches, `onExtractNoMatch` governs the outcome. Requires v2.1.224 or later |
-| `maskDuplicates` | Boolean, default `false` | Also replace verbatim copies of each masked value elsewhere in the file, such as a secret pasted into a comment. Claude Code matches raw substrings, so reserve it for long, high-entropy secrets. Consulted only when `extract` or `decode` is set. Requires v2.1.221 or later |
-| `injectHosts` | array of strings, each a host that [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) also admits | Narrow the hosts where the sandbox proxy substitutes the real value. When unset, the proxy substitutes it on requests to every host in `sandbox.network.allowedDomains`. Requires v2.1.221 or later |
+| `extract` | string, a regular expression with at least one capturing group | Mask only the text captured by group 1 of each match, so the rest of the file stays parseable. With `decode` also set, Claude Code checks each capture as a possible JWT instead of replacing it outright |
+| `onExtractNoMatch` | `"warn"`, `"deny"`, or `"error"`; default `"warn"` | What happens when `extract` or `decode` finds nothing to mask. `warn` leaves the real file readable inside the sandbox, so set `deny` if the pattern might miss. `deny` makes the file unreadable, and `error` stops sandbox setup until you fix the configuration. Claude Code treats `deny` as `error` when the read block wouldn't be enforced, because you [disable filesystem isolation](#sandbox-filesystem-disabled) or a [`sandbox.filesystem.allowRead`](#sandbox-filesystem-allowread) entry re-opens the path |
+| `decode` | the string `"jwt"` | Find JSON Web Tokens (JWTs) in the file with a built-in pattern or `extract`, and replace each verified one with a structurally valid fake token that code can still decode. When no candidate verifies, `onExtractNoMatch` governs the outcome |
+| `maskClaims` | array of strings, at least one claim name; requires `decode` | Mask only the named top-level payload claims inside each verified JWT and rebuild the token around the modified payload, so the other claims stay readable. When no named claim matches, `onExtractNoMatch` governs the outcome |
+| `maskDuplicates` | Boolean, default `false` | Also replace verbatim copies of each masked value elsewhere in the file, such as a secret pasted into a comment. Claude Code matches raw substrings, so reserve it for long, high-entropy secrets. Consulted only when `extract` or `decode` is set |
+| `injectHosts` | array of strings, each a host that [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) also allows | Narrow the hosts where the sandbox proxy substitutes the real value. Set it on each entry, because otherwise the real value can go to any allowed host. Matching ignores ports |
 
-This masks only the `oauth_token` value in the `gh` hosts file, replaces every other copy of it in the file, makes the file unreadable if the pattern matches nothing, and substitutes the real token only on requests to `api.github.com`:
+This masks the `oauth_token` value and its copies in the `gh` hosts file, and makes the file unreadable if the pattern matches nothing:
 
 ```json settings.json theme={null}
 {
@@ -1911,13 +2007,13 @@ This masks only the `oauth_token` value in the `gh` hosts file, replaces every o
 
 ### `sandbox.credentials.envVars`
 
-Protect environment variables from sandboxed commands. With `"mode": "deny"`, Claude Code removes the variable from the environment of sandboxed commands. With `"mode": "mask"`, sandboxed commands see a per-session sentinel value, and the sandbox proxy substitutes the real value on outbound requests to that entry's `injectHosts`, so tools such as `gh` and `npm` keep authenticating without ever holding the real credential.
+Deny or mask environment variables for sandboxed commands. With `"mode": "deny"`, Claude Code removes the variable from the environment it starts sandboxed commands with. With `"mode": "mask"`, it sets the variable to a per-session sentinel value there. The sandbox proxy substitutes the real value on outbound requests, so tools such as `gh` and `npm` keep authenticating.
 
 * **Scope**: [`Any file`](#scopes). Claude Code drops `mask` entries from project `.claude/settings.json` and local `.claude/settings.local.json`.
 * **Type**: array of objects, each with `name` and a `mode` of `"deny"` or `"mask"`, plus the optional [mask fields for environment variables](#mask-fields-for-environment-variables)
 * **Default**: unset, so no environment variables are protected
 
-This removes `NPM_TOKEN` from sandboxed commands and masks `GITHUB_TOKEN`, substituting the real value only on requests to `api.github.com`:
+This denies the `NPM_TOKEN` variable and masks `GITHUB_TOKEN`, substituting the real value on requests to `api.github.com`:
 
 ```json settings.json theme={null}
 {
@@ -1927,14 +2023,18 @@ This removes `NPM_TOKEN` from sandboxed commands and masks `GITHUB_TOKEN`, subst
         { "name": "NPM_TOKEN", "mode": "deny" },
         { "name": "GITHUB_TOKEN", "mode": "mask", "injectHosts": ["api.github.com"] }
       ]
+    },
+    "network": {
+      "tlsTerminate": {},
+      "allowedDomains": ["api.github.com"]
     }
   }
 }
 ```
 
-The `name` must start with a letter or underscore and contain only letters, digits, and underscores. Claude Code merges the arrays from every settings scope the session loads, and applies `deny` when the same variable appears with both modes. [Protect credentials](https://code.claude.com/docs/en/sandboxing.md#protect-credentials) covers what still applies from sources you exclude with `--setting-sources`.
+The `name` must start with a letter or underscore and contain only letters, digits, and underscores. Claude Code merges the arrays from every settings scope the session loads, and applies `deny` when the same variable appears with both modes.
 
-`mask` substitution runs only through the sandbox proxy, so set [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate), or [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) for plain-HTTP test networks; see [Mask credentials](https://code.claude.com/docs/en/sandboxing.md#mask-credentials). Claude Code accepts but ignores the `mask` fields on a `deny` entry.
+`mask` substitution runs only through the sandbox proxy, so set [`sandbox.network.tlsTerminate`](#sandbox-network-tlsterminate), or [`allowPlaintextInject`](#sandbox-credentials-allowplaintextinject) for plain-HTTP test networks. Claude Code accepts but ignores the `mask` fields on a `deny` entry.
 
 #### Mask fields for environment variables
 
@@ -1942,11 +2042,11 @@ A `mask` entry accepts these optional fields. Without `extract` or `decode`, Cla
 
 | Field | Type | What it does |
 | :- | :- | :- |
-| `extract` | string, a regular expression with at least one capturing group | Mask only the text captured by group 1 of each match, such as the password inside a `DATABASE_URL` connection string, so the rest of the value stays parseable. Requires v2.1.224 or later |
-| `onExtractNoMatch` | `"warn"`, `"deny"`, or `"error"`; default `"warn"`. On an entry with `decode`, only `"warn"` is accepted | What happens when `extract` matches nothing. `warn` passes the variable through unmasked, `deny` unsets it inside the sandbox, and `error` stops sandbox setup until you fix the configuration. Requires v2.1.224 or later |
-| `decode` | the string `"jwt"` | Verify the whole value is a JWT and replace it with a structurally valid fake token, so code inside the sandbox that decodes the token keeps working; the proxy substitutes the whole real token on egress. A value that doesn't verify passes through unmasked with a warning. Requires v2.1.224 or later |
-| `maskClaims` | array of strings, at least one claim name; requires `decode` | Mask only the named top-level payload claims inside the decoded JWT and rebuild the token around the modified payload, so the other claims stay readable. When no named claim matches, the variable passes through unmasked with a warning. Requires v2.1.224 or later |
-| `injectHosts` | array of strings, each a host that [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) also admits | Narrow the hosts where the sandbox proxy substitutes the real value. When unset, the proxy substitutes it on requests to every host in `sandbox.network.allowedDomains`. Write an IPv6 destination as the bare compressed address, such as `"::1"`, not the bracketed form; see [IPv6 destinations in `injectHosts`](https://code.claude.com/docs/en/sandboxing#ipv6-destinations-in-injecthosts) |
+| `extract` | string, a regular expression with at least one capturing group | Mask only the text captured by group 1 of each match, such as the password inside a `DATABASE_URL` connection string, so the rest of the value stays parseable |
+| `onExtractNoMatch` | `"warn"`, `"deny"`, or `"error"`; default `"warn"`. On an entry with `decode`, only `"warn"` is accepted | What happens when `extract` matches nothing. `warn` passes the variable through unmasked, `deny` removes it from the environment sandboxed commands start with, and `error` stops sandbox setup until you fix the configuration |
+| `decode` | the string `"jwt"` | Verify the whole value is a JWT and replace it with a structurally valid fake token that code can still decode. The proxy substitutes the whole real token on egress. A value that doesn't verify passes through unmasked with a warning |
+| `maskClaims` | array of strings, at least one claim name; requires `decode` | Mask only the named top-level payload claims inside the decoded JWT and rebuild the token around the modified payload, so the other claims stay readable. When no named claim matches, the variable passes through unmasked with a warning |
+| `injectHosts` | array of strings, each a host that [`sandbox.network.allowedDomains`](#sandbox-network-alloweddomains) also allows | List the hosts where the sandbox proxy substitutes the real value. For most variables with no `injectHosts`, the proxy can substitute the real value on requests to any allowed host, so set it on each entry. Matching ignores ports. Write an IPv6 destination as the bare compressed address, such as `"::1"`, without brackets |
 
 This masks only the password inside `DATABASE_URL`, unsets the variable if the pattern matches nothing, and masks a JWT in `SERVICE_JWT` while leaving every claim except `api_key` readable:
 
@@ -1995,7 +2095,7 @@ Allow `mask` substitution on plain HTTP requests as well as TLS-terminated HTTPS
 
 ### `sandbox.credentials.awsPairs`
 
-Group masked environment variables that form one AWS credential for [SigV4 re-signing](https://code.claude.com/docs/en/sandboxing.md#re-sign-aws-requests) when your credential lives in variables with non-standard names. Claude Code links the conventional `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` trio automatically when you mask their whole values, so you need this key only for other names. Requires Claude Code v2.1.224 or later.
+Group masked environment variables that form one AWS credential, so the sandbox proxy can re-sign SigV4 requests. If you mask only the secret key, requests fail at AWS. Claude Code links the conventional `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN` trio automatically when you mask their whole values, so you need this key only for other names.
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: array of objects, each with `accessKeyIdVar`, `secretAccessKeyVar`, and optionally `sessionTokenVar`, naming `sandbox.credentials.envVars` entries
@@ -2021,13 +2121,13 @@ This links three custom-named variables into one AWS credential for re-signing:
 
 Each named variable must be a whole-value `mask` entry in [`sandbox.credentials.envVars`](#sandbox-credentials-envvars), without `extract` or `decode`, and can fill only one slot across all pairs. These rules also apply:
 
-* The proxy re-signs requests on the hosts listed in the access key ID entry's `injectHosts`
+* The proxy can re-sign requests on the hosts listed in the access key ID entry's `injectHosts`
 * When `sessionTokenVar` is set, the proxy sends the real token as `x-amz-security-token` on re-signed requests
 * Naming any of the conventional variables in a pair replaces the automatic pairing
 
 ### `sandbox.credentials.sigv4`
 
-Choose what the sandbox proxy does with AWS request forms it [can't re-sign](https://code.claude.com/docs/en/sandboxing.md#re-sign-aws-requests): `streaming` for aws-chunked streaming uploads, `presigned` for presigned URLs, and `sigv4a` for SigV4A asymmetric signatures. This applies only to requests signed with a masked pair's placeholder access key ID. Requires Claude Code v2.1.224 or later.
+Choose what the sandbox proxy does with three AWS request forms it can't [re-sign](#sandbox-credentials-awspairs): `streaming` for aws-chunked streaming uploads, `presigned` for presigned URLs, and `sigv4a` for SigV4A asymmetric signatures. This applies only to requests signed with a masked pair's placeholder access key ID.
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: object with `streaming`, `presigned`, and `sigv4a`, each one of:
@@ -2049,15 +2149,13 @@ This forwards streaming uploads instead of failing them at the proxy:
 }
 ```
 
-With `deny`, the proxy fails the request. With `passthrough`, the proxy forwards the request with its signature computed from the masked placeholder, so AWS rejects it and the calling tool receives AWS's own response instead of a proxy error.
-
 ### `sandbox.network`
 
-Control which hosts, ports, and sockets sandboxed commands can reach. The sandbox routes outbound traffic through a proxy that enforces these lists; see [Network isolation](https://code.claude.com/docs/en/sandboxing.md#network-isolation) for how the proxy decides and when it prompts.
+Control which hosts, ports, and sockets sandboxed commands can reach. The sandbox routes outbound traffic through a proxy that applies these lists; see [how new hosts get approved](https://code.claude.com/docs/en/sandbox-reference.md#hosts-outside-your-allowed-domains).
 
 * **Scope**: [`Any file`](#scopes). `strictAllowlist`, `allowManagedDomainsOnly`, and `tlsTerminate` are read from fewer sources, as their entries say.
 * **Type**: object with the sub-keys below
-* **Default**: unset, so no domains are pre-allowed and your permission mode decides [what happens to each new host](https://code.claude.com/docs/en/sandboxing.md#hosts-outside-your-allowed-domains)
+* **Default**: unset, so no domains are pre-allowed and your permission mode decides [what happens to each new host](https://code.claude.com/docs/en/sandbox-reference.md#hosts-outside-your-allowed-domains)
 
 This pre-allows GitHub and npm, blocks `uploads.github.com`, and lets commands bind to localhost:
 
@@ -2073,13 +2171,13 @@ This pre-allows GitHub and npm, blocks `uploads.github.com`, and lets commands b
 }
 ```
 
-Claude Code merges the array sub-keys across settings scopes, so a project can add domains to your user list unless a [repository lock](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox) applies. `WebFetch(domain:...)` allow and deny [permission rules](https://code.claude.com/docs/en/sandboxing.md#permission-rules) feed the same allow and deny lists.
+Claude Code merges the array sub-keys across settings scopes, so a project can add domains to your user list unless Claude Code [ignores repository entries](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox). Claude Code adds `WebFetch(domain:...)` allow and deny [permission rules](https://code.claude.com/docs/en/sandbox-reference.md#permission-rules) in your settings to the domain lists.
 
 ### `sandbox.network.allowUnixSockets`
 
 List the Unix socket paths sandboxed commands can connect to on macOS. Claude Code ignores this list on Linux and WSL2, where the seccomp filter can't inspect socket paths; use [`allowAllUnixSockets`](#sandbox-network-allowallunixsockets) there instead.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: array of strings, each a socket path
 * **Default**: unset, so the macOS sandbox blocks every Unix socket
 
@@ -2087,22 +2185,22 @@ List the Unix socket paths sandboxed commands can connect to on macOS. Claude Co
 {
   "sandbox": {
     "network": {
-      "allowUnixSockets": ["~/.ssh/agent-socket"]
+      "allowUnixSockets": ["~/.ssh-agent.sock"]
     }
   }
 }
 ```
 
-A socket path can grant broad access: allowing `/var/run/docker.sock`, for example, lets a sandboxed command control the Docker daemon. See [Security limitations](https://code.claude.com/docs/en/sandboxing.md#security-limitations).
+A socket path can grant broad access: allowing `/var/run/docker.sock`, for example, lets a sandboxed command control the Docker daemon.
 
 ### `sandbox.network.allowAllUnixSockets`
 
-Let sandboxed commands connect to every Unix socket. On Linux and WSL2, the sandbox's [seccomp filter](https://code.claude.com/docs/en/sandboxing.md#set-up-linux-and-wsl2) blocks `socket(AF_UNIX, ...)` calls, so this is the only way to permit Unix sockets there. When the filter is missing, which `/sandbox` reports on its Dependencies tab, the sandbox doesn't block Unix-socket calls. See [Set up Linux and WSL2](https://code.claude.com/docs/en/sandboxing.md#set-up-linux-and-wsl2) for where the filter comes from.
+Let sandboxed commands connect to every Unix socket, including the Docker socket, which can give control of the host. On Linux and WSL2, the sandbox's seccomp filter blocks `socket(AF_UNIX, ...)` calls, so use this key to permit Unix sockets there.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
   * `true`: sandboxed commands can connect to every Unix socket. On Linux and WSL2 they can also connect to VM sockets, the `AF_VSOCK` address family
-  * `false`: the sandbox blocks Unix-socket connections: on macOS except the paths in `allowUnixSockets`, and on Linux and WSL2 through the seccomp filter when it's present
+  * `false`: the sandbox blocks Unix-socket connections: on macOS except the paths in `allowUnixSockets`, and on Linux and WSL2 through the seccomp filter
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2119,9 +2217,11 @@ On WSL2, `true` also reopens the interop socket that launches Windows binaries s
 
 ### `sandbox.network.allowLocalBinding`
 
-Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. The key has no effect on Linux and WSL2, where each sandboxed command has its own loopback interface. To reach a server on the host from Linux or WSL2, see [A command fails to reach a server on localhost](https://code.claude.com/docs/en/sandboxing.md#a-command-fails-to-reach-a-server-on-localhost).
+Let sandboxed commands on macOS listen on network ports, for example to start a dev server, and connect to any port on localhost. A command that listens on a non-loopback address accepts connections from other machines. A localhost service with no authentication, such as a debugger, can act for the command outside the sandbox.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+The key has no effect on Linux and WSL2, where each sandboxed command has its own loopback interface. To reach a server on the host from Linux or WSL2, see [A sandboxed command can't reach a server on localhost](https://code.claude.com/docs/en/sandbox-troubleshooting.md#a-command-fails-to-reach-a-server-on-localhost).
+
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: Boolean
   * `true`: sandboxed commands on macOS can listen on any local address and connect to any port on localhost
   * `false`: sandboxed commands on macOS can't listen on a port or connect directly to servers on localhost
@@ -2139,9 +2239,9 @@ Let sandboxed commands on macOS listen on network ports, for example to start a 
 
 ### `sandbox.network.allowMachLookup`
 
-List additional XPC and Mach service names the macOS sandbox may look up. Tools that communicate over XPC, such as the iOS Simulator or Playwright, need their services listed here. Sandboxed commands can reach outside the sandbox to each service that you list, and the sandbox [doesn't confine what those services do for those commands](https://code.claude.com/docs/en/sandboxing.md#security-limitations).
+List additional XPC and Mach service names the macOS sandbox may look up. Tools that communicate over XPC, such as the iOS Simulator or Playwright, need their services listed here. Sandboxed commands can reach outside the sandbox to each service that you list, and the sandbox doesn't confine what those services do for those commands.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox)
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox)
 * **Type**: array of strings, each a service name; a single trailing `*` matches a prefix, and `"*"` alone matches every service
 * **Default**: unset
 
@@ -2159,11 +2259,13 @@ This allows every service under the `com.apple.CoreSimulator.` prefix:
 
 ### `sandbox.network.allowedDomains`
 
-Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn't prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port; an entry without a port matches every port.
+Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn't prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port. An entry without a port matches every port, so a portless `localhost` or IP entry matches every service there.
 
-* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox). Only managed settings when [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) is set.
+A domain entry without a wildcard matches only the exact host it names, so `bitbucket.org` doesn't match `ssh.bitbucket.org`, Bitbucket Cloud's SSH host. To match a domain and its subdomains, list both `example.com` and `*.example.com`. A `*` inside or at the end of a name, as in `example.*`, matches nothing.
+
+* **Scope**: [`Any file`](#scopes), with [limits on project and local settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox). Only managed settings when [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) is set.
 * **Type**: array of strings, each a domain, wildcard pattern, or IP literal, with an optional `:port` suffix
-* **Default**: unset, so your permission mode decides [what happens to each new host](https://code.claude.com/docs/en/sandboxing.md#hosts-outside-your-allowed-domains)
+* **Default**: unset, so your permission mode decides [what happens to each new host](https://code.claude.com/docs/en/sandbox-reference.md#hosts-outside-your-allowed-domains)
 
 This pre-allows GitHub on every port, every npm subdomain, and one API host on port 443 only:
 
@@ -2177,11 +2279,11 @@ This pre-allows GitHub on every port, every npm subdomain, and one API host on p
 }
 ```
 
-Write IPv6 literals bracketed, with an optional port: `"[::1]"` allows every port and `"[::1]:443"` one port. The bracketed form requires Claude Code v2.1.229 or later. See [IPv6 addresses in domain lists](https://code.claude.com/docs/en/sandboxing.md#ipv6-addresses-in-domain-lists).
+Write IPv6 literals bracketed, with an optional port: `"[::1]"` allows every port and `"[::1]:443"` one port. If `claude doctor` reports `Sandbox network domain entries have unreliable spellings`, apply the fix it prints.
 
 ### `sandbox.network.deniedDomains`
 
-Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as [`allowedDomains`](#sandbox-network-alloweddomains). A denied domain stays blocked even when an `allowedDomains` entry matches it too.
+Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as [`allowedDomains`](#sandbox-network-alloweddomains). A denied domain stays blocked even when an `allowedDomains` entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so `bitbucket.org` doesn't block `ssh.bitbucket.org`, Bitbucket Cloud's SSH host. To block both and every other subdomain, list `bitbucket.org` and `*.bitbucket.org`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of strings, each a domain, wildcard pattern, or IP literal, with an optional `:port` suffix
@@ -2197,18 +2299,18 @@ Block domains for outbound traffic from sandboxed commands, using the same wildc
 }
 ```
 
-Claude Code merges this list from every settings source the session loads even when `allowManagedDomainsOnly` is set, so a developer can always tighten the deny list. For IPv6 literals, see [IPv6 addresses in domain lists](https://code.claude.com/docs/en/sandboxing.md#ipv6-addresses-in-domain-lists).
+Claude Code merges this list from every settings source the session loads even when `allowManagedDomainsOnly` is set.
 
 An entry written with the trailing dot that marks a fully qualified domain name, such as `example.com.`, blocks the same connections as `example.com`.
 
 ### `sandbox.network.strictAllowlist`
 
-Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is [`allowedDomains`](#sandbox-network-alloweddomains) plus domains from `WebFetch(domain:...)` allow rules, or only the managed settings entries when [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) is set. [Locks that apply without an admin-required sandbox](https://code.claude.com/docs/en/sandboxing.md#locks-that-apply-without-an-admin-required-sandbox) covers a repository's entries. Requires Claude Code v2.1.219 or later.
+Deny sandboxed commands access to hosts outside the allowlist instead of prompting for approval. The allowlist is [`allowedDomains`](#sandbox-network-alloweddomains) plus domains from `WebFetch(domain:...)` allow rules in your settings, or only the managed settings entries when [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) is set. With this key on, Claude Code ignores a repository's allowlist entries and auto mode's [per-command allowed domains](https://code.claude.com/docs/en/sandbox-reference.md#per-command-allowed-domains-in-auto-mode).
 
-* **Scope**: [`User or managed`](#scopes). A repository can't turn it on or off.
+* **Scope**: [`User or managed`](#scopes), and `--settings`. A repository can't turn it on or off.
 * **Type**: Boolean
   * `true`: Claude Code denies sandboxed commands access to hosts outside the allowlist
-  * `false`: unless another trusted settings file sets `true`, Claude Code decides a host outside the allowlist by permission mode instead of denying it outright: in auto mode it checks the host against the command's [per-command allowed domains](https://code.claude.com/docs/en/sandboxing.md#per-command-allowed-domains-in-auto-mode), in `dontAsk` mode it denies, in `bypassPermissions` mode and in interactive terminal plan-mode sessions where bypass is available it allows, and otherwise it asks you
+  * `false`: Claude Code allows, prompts for, or refuses a host outside the allowlist [by permission mode](https://code.claude.com/docs/en/sandbox-reference.md#hosts-outside-your-allowed-domains), unless another trusted settings file sets `true`
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -2221,7 +2323,7 @@ Deny sandboxed commands access to hosts outside the allowlist instead of prompti
 }
 ```
 
-Claude Code enforces this for sandboxed commands only; in-process tools such as `WebFetch` still follow their [permission rules](https://code.claude.com/docs/en/sandboxing.md#permission-rules). When any of the honored sources sets it to `true`, it stays on. See [Network isolation](https://code.claude.com/docs/en/sandboxing.md#network-isolation). Requires Claude Code v2.1.219 or later.
+In-process tools such as `WebFetch` still follow their [permission rules](https://code.claude.com/docs/en/sandbox-reference.md#permission-rules). When any of the honored sources sets the `strictAllowlist` key to `true`, it stays on.
 
 ### `sandbox.network.allowManagedDomainsOnly`
 
@@ -2246,15 +2348,18 @@ This locks the allowlist to GitHub and npm and ignores any domains developers ad
 }
 ```
 
-While the key is `true`, the sandbox is [admin-required](https://code.claude.com/docs/en/sandboxing.md#repository-settings-under-an-admin-required-sandbox), and only managed settings can set a [proxy port](#sandbox-network-httpproxyport).
+While the key is `true`, Claude Code ignores [some repository settings](https://code.claude.com/docs/en/sandbox-admin-config.md#repository-settings-under-an-admin-required-sandbox) and auto mode's [per-command allowed domains](https://code.claude.com/docs/en/sandbox-reference.md#per-command-allowed-domains-in-auto-mode), and only managed settings can set a [proxy port](#sandbox-network-httpproxyport).
 
-Denied domains still merge from every source the session loads. See [Keep developers from widening the policy](https://code.claude.com/docs/en/sandboxing.md#keep-developers-from-widening-the-policy).
+Denied domains still merge from every source the session loads. See [Limit which sandbox settings developers can change](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy).
 
 ### `sandbox.network.httpProxyPort`
 
 Point the sandbox at your own HTTP proxy instead of the one Claude Code runs. Organizations do this to inspect HTTPS traffic, apply their own filtering rules, or log requests. Your proxy takes over filtering, and Claude Code stops applying its domain lists and network prompts to traffic sent there. When unset, Claude Code starts its own proxy for HTTP traffic.
 
-* **Scope**: [`Any file`](#scopes), unless [other sandbox settings limit which files can set a port](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration)
+* **Scope**: [`Any file`](#scopes). Only managed settings when [`allowManagedDomainsOnly`](#sandbox-network-allowmanageddomainsonly) is set. Claude Code ignores a port in project and local settings in these cases:
+  * The [`allowUnsandboxedCommands`](https://code.claude.com/docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox) key is `false` in managed settings, or in `--settings` unless managed settings set it to `true`
+  * The [`strictAllowlist`](#sandbox-network-strictallowlist) key is on
+  * Managed settings or `--settings` deny a domain
 * **Type**: number, a local TCP port
 * **Default**: unset, so Claude Code runs its own proxy
 
@@ -2268,13 +2373,15 @@ Point the sandbox at your own HTTP proxy instead of the one Claude Code runs. Or
 }
 ```
 
-Set [`socksProxyPort`](#sandbox-network-socksproxyport) too if your proxy should carry SOCKS traffic as well; with only one of the two set, Claude Code still runs its own proxy for the other protocol. See [Custom proxy configuration](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration).
+Set [`socksProxyPort`](#sandbox-network-socksproxyport) too if your proxy should carry SOCKS traffic. Otherwise commands can use the built-in proxy for SOCKS traffic. If your network requires a corporate proxy, configure your proxy to forward to it.
+
+For a proxy on another machine, set [`HTTPS_PROXY`](https://code.claude.com/docs/en/network-config#proxy-configuration) instead.
 
 ### `sandbox.network.socksProxyPort`
 
 Point the sandbox at your own SOCKS5 proxy instead of the one Claude Code runs. Your proxy takes over filtering, and Claude Code stops applying its domain lists and network prompts to traffic sent there. When unset, Claude Code starts its own proxy for SOCKS traffic.
 
-* **Scope**: [`Any file`](#scopes), unless [other sandbox settings limit which files can set a port](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration)
+* **Scope**: [`Any file`](#scopes), with the same limits as [`httpProxyPort`](#sandbox-network-httpproxyport)
 * **Type**: number, a local TCP port
 * **Default**: unset, so Claude Code runs its own proxy
 
@@ -2288,11 +2395,9 @@ Point the sandbox at your own SOCKS5 proxy instead of the one Claude Code runs. 
 }
 ```
 
-See [Custom proxy configuration](https://code.claude.com/docs/en/sandboxing.md#custom-proxy-configuration).
-
 ### `sandbox.network.tlsTerminate`
 
-Make the sandbox proxy terminate TLS so it can read the contents of HTTPS requests. This is experimental, and `mask` [credential substitution](https://code.claude.com/docs/en/sandboxing.md#mask-credentials) requires it. Set `{}` to generate an ephemeral certificate authority for the session, or set `caCertPath` and `caKeyPath` to use your own.
+Make the sandbox proxy terminate TLS so it can read the contents of HTTPS requests. This is experimental, and `mask` [credential substitution](#sandbox-credentials) requires it. TLS termination doesn't add content filtering. Set `{}` to generate an ephemeral certificate authority for the session, or set `caCertPath` and `caKeyPath` to use your own.
 
 * **Scope**: [`User or managed`](#scopes). A repository can't switch it on or supply a certificate authority.
 * **Type**: object with optional `caCertPath` and `caKeyPath` strings, each a file path
@@ -2316,11 +2421,11 @@ Control what Claude Code loads into context, how it compacts, and where it keeps
 
 ### `autoCompactEnabled`
 
-Have Claude Code [compact the conversation automatically](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) when context approaches the limit. Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings.
+Have Claude Code [compact the conversation automatically](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) when context approaches the [auto-compact window](#autocompactwindow). Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code compacts the conversation automatically when context approaches the limit
+  * `true`: Claude Code compacts the conversation automatically when context approaches the auto-compact window
   * `false`: Claude Code doesn't compact automatically
 * **Default**: `true`
 * **Per-session overrides**: [`DISABLE_AUTO_COMPACT`](https://code.claude.com/docs/en/env-vars) turns auto-compact off for one session; whichever of the two turns it off, the other can't turn it back on
@@ -2338,8 +2443,8 @@ The manual `/compact` command keeps working while auto-compact is off. If you tu
 Set how full the context window gets before Claude Code [compacts automatically](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up).
 
 * **Scope**: [`Any file`](#scopes)
-* **Type**: number of tokens, from `100000` to `1000000`. Claude Code caps the value at your model's context window; the [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) lists each model's window
-* **Default**: unset, so Claude Code picks a window tuned for your model
+* **Type**: number of tokens, at least `100000`. Claude Code caps the value at your model's context window; the [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) lists each model's window
+* **Default**: unset, so Claude Code picks a [window tuned for your model](https://code.claude.com/docs/en/model-config.md#default-auto-compact-thresholds)
 * **Per-session overrides**: [`--autocompact`](https://code.claude.com/docs/en/cli-reference#cli-flags) takes precedence over this key for one session, and [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/env-vars) takes precedence over both unless Claude Code [ignores the variable's value](https://code.claude.com/docs/en/model-config.md#claude_code_auto_compact_window-values)
 
 ```json settings.json theme={null}
@@ -2349,6 +2454,8 @@ Set how full the context window gets before Claude Code [compacts automatically]
 ```
 
 The [`/autocompact`](https://code.claude.com/docs/en/commands#all-commands) command saves a window for the current model under [`modelSettings`](#modelsettings), which takes precedence over this key in the same file for that model. [Set the auto-compact window](https://code.claude.com/docs/en/model-config.md#set-the-auto-compact-window) covers how the command, flag, variable, and setting interact.
+
+To change the current model's window from a terminal session, you can also run `/config` and pick a size in the **Auto-compact window** row. Claude Code saves your choice for that model under [`modelSettings`](#modelsettings). The row requires Claude Code v2.1.334 or later.
 
 ### `autoMemoryDirectory`
 
@@ -2455,7 +2562,9 @@ This example turns off automatic compaction and routes API requests through a pr
 #### How `env` values interact with your shell
 
 * A value here overwrites the same variable exported in your shell, and when more than one settings file sets a variable, the [highest-precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) one applies. [Variables Claude Code ignores in `env`](#variables-claude-code-ignores-in-env) lists the exceptions.
-* When the Claude Desktop app or a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) runner starts the session, the launch environment it builds takes precedence instead. Claude Code ignores an `env` value from a settings file for a variable that environment already sets. The [debug log](https://code.claude.com/docs/en/debug-your-config.md) can name an ignored variable.
+* When the Claude Desktop app or a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) runner starts the session, the launch environment it builds takes precedence instead. Claude Code ignores an `env` value from a settings file for most variables that environment already sets. The [debug log](https://code.claude.com/docs/en/debug-your-config.md) can name an ignored variable.
+
+  Managed settings from an [admin source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) override the launch environment of local Code tab sessions for some TLS trust variables such as `CLAUDE_CODE_CERT_STORE`, `NODE_EXTRA_CA_CERTS`, and `NODE_TLS_REJECT_UNAUTHORIZED`. Requires Claude Code v2.1.314 or later.
 * To cancel a shell export, set the variable to `""`. Claude Code treats an empty value as unset for provider selection, and subprocesses inherit the empty value.
 * `NO_COLOR` and `FORCE_COLOR` set here reach only subprocesses. To change Claude Code's own interface colors, set them in your shell before launching `claude`.
 * Values here are plain text in the settings file and reach every subprocess Claude Code starts. For an OTLP bearer token that rotates, use [`otelHeadersHelper`](#otelheadershelper); for API credentials, use [`apiKeyHelper`](#apikeyhelper).
@@ -2481,6 +2590,7 @@ This example turns off automatic compaction and routes API requests through a pr
     * The content variables `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_ASSISTANT_RESPONSES`, `OTEL_LOG_TOOL_CONTENT`, and `OTEL_LOG_TOOL_DETAILS`
     * `OTEL_EXPORTER_OTLP_*` variables whose names end in `_ENDPOINT`, `_HEADERS`, `_PROTOCOL`, `_CERTIFICATE`, `_CLIENT_KEY`, or `_INSECURE`, in the generic and per-signal forms, such as `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_METRICS_HEADERS`
     * `OTEL_EXPORTER_PROMETHEUS_HOST` and `OTEL_EXPORTER_PROMETHEUS_PORT`
+    * `OTEL_RESOURCE_INCLUDE_HOST`, which [adds the machine's name and ID](https://code.claude.com/docs/en/monitoring-usage.md#identify-the-machine-a-session-ran-on)
 
     Only these values still apply from project and local settings, because they turn something off: `none` for the three exporter selectors, and an off value such as `0` for `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_CONTENT`, and `OTEL_LOG_TOOL_DETAILS`. Such a value overrides the same variable in your user settings, but not one that the environment you start Claude Code from, a `--settings` file, or managed settings sets.
 
@@ -2500,18 +2610,19 @@ This example turns off automatic compaction and routes API requests through a pr
 * [`CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code exports itself, are ignored from every file. Ignoring the socket variable requires Claude Code v2.1.224 or later, and ignoring the token requires v2.1.228 or later.
 * [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/en/sessions#name-the-project-directory-yourself), which Claude Code reads from the launch environment only, is ignored from every file; requires v2.1.234 or later.
 * [`CLAUDE_CODE_RESTRICTED`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file.
+* [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file; requires Claude Code v2.1.305 or later. To name a Project in a settings file, use [`attributionProject`](#attributionproject).
 * [`CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file. The variable requires Claude Code v2.1.283 or later.
-* [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`, `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`, and `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, are ignored from every file.
+* [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`, `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`, `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK`, and `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, are ignored from every file.
 * [`CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file.
 * [`CLAUDE_CODE_WARN_DISK_FREE_GIB` and `CLAUDE_CODE_WARN_MEMORY_FREE_GIB`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, are ignored from every file. The variables require Claude Code v2.1.304 or later.
 
 ### `fileCheckpointingEnabled`
 
-Have Claude Code snapshot files before each edit so [`/rewind`](https://code.claude.com/docs/en/checkpointing) can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.
+Have Claude Code snapshot the files Claude edits so [`/rewind`](https://code.claude.com/docs/en/checkpointing) can restore them. Appears in `/config` as **Rewind code (checkpoints)**, and toggling it there writes this key to your user settings.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code snapshots files before each edit so `/rewind` can restore them
+  * `true`: Claude Code snapshots the files Claude edits so `/rewind` can restore them
   * `false`: Claude Code doesn't snapshot files, so `/rewind` can't restore them
 * **Default**: `true`
 * **Per-session overrides**: [`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](https://code.claude.com/docs/en/env-vars) turns checkpointing off for one session; whichever of the two turns it off, the other can't turn it back on
@@ -2522,7 +2633,7 @@ Have Claude Code snapshot files before each edit so [`/rewind`](https://code.cla
 }
 ```
 
-In a `-p` run or an Agent SDK session, Claude Code ignores this key. The SDK turns checkpointing on with its `enableFileCheckpointing` option, and a bare `-p` run needs `CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true`. See [File checkpointing in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md).
+In a `-p` run or an Agent SDK session, Claude Code ignores this key unless your organization's [managed settings](https://code.claude.com/docs/en/managed-settings.md) set it to `false`, and then checkpointing stays off. That exception requires Claude Code v2.1.331 or later. Without that `false`, turn checkpointing on with the SDK's `enableFileCheckpointing` option, or with `CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true` in a bare `-p` run. See [File checkpointing in the Agent SDK](https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md).
 
 ### `idleCompaction`
 
@@ -2535,7 +2646,7 @@ Idle compaction [compacts](https://code.claude.com/docs/en/context-window.md#wha
 Idle compaction is on by default for conversations that meet all of these conditions:
 
 * **Session**: you're in an interactive terminal session, in the VS Code extension's chat panel, or in the desktop app's Code tab when the session runs on your machine or over SSH
-* **Auto-compaction**: [`autoCompactEnabled`](#autocompactenabled) is on
+* **Auto-compaction**: [`autoCompactEnabled`](#autocompactenabled) is on. In the VS Code chat panel and the desktop app, [`precomputeCompactionEnabled`](#precomputecompactionenabled) isn't set to `false`.
 * **Prompt cache**: the conversation is on the [one-hour prompt cache TTL](https://code.claude.com/docs/en/prompt-caching.md#which-ttl-each-request-gets)
 * **Size**: the conversation's context has reached the token threshold, which you can [change](#change-the-idle-compaction-threshold) from its default of 200,000
 * **Idle time**: about an hour has passed since the last request, and your computer stays awake until then
@@ -2604,6 +2715,24 @@ Claude Code stores plans in `~/.claude/plans` instead of the directory you set i
 
 * **Outside the project root**: the path resolves outside the project root, as `"../plans"` does.
 * **Backslash on macOS, Linux, and WSL**: the resolved path contains a backslash, as the Windows-style `"docs\\plans"` does. Write `"docs/plans"`, which works on Windows too.
+
+### `precomputeCompactionEnabled`
+
+With precompute compaction, Claude Code can summarize your conversation in the background before your context fills up, so that you wait less when [automatic compaction](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) runs. Precompute compaction can run on Pro, Max, Ultra, and Team plans, in interactive terminal sessions, in [background sessions](https://code.claude.com/docs/en/agent-view.md), and in the desktop app's [local, SSH, and WSL sessions](https://code.claude.com/docs/en/desktop.md#environment-configuration). It requires [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching).
+
+Each background summary counts toward your usage. To turn precompute compaction off, set `precomputeCompactionEnabled` to `false`. If you see the **Precompute compaction** row in `/config` in a terminal session, you can turn it off there.
+
+* **Scope**: [`Any file`](#scopes)
+* **Type**: Boolean
+  * `true`: Claude Code can write the summary in the background where precompute compaction is available
+  * `false`: Claude Code writes the summary when the conversation compacts. [Idle compaction](#idlecompaction) also turns off in the VS Code extension's chat panel and the desktop app.
+* **Default**: unset, so precompute compaction is on for Pro, Max, Ultra, and Team plans in the sessions where it's available. From v2.1.219 until v2.1.283, the default was `false`.
+
+```json settings.json theme={null}
+{
+  "precomputeCompactionEnabled": false
+}
+```
 
 ### `skillListingBudgetFraction`
 
@@ -2757,7 +2886,7 @@ Show your organization's announcements to users at startup. When you list more t
 
 Choose whether Bash or PowerShell runs the shell commands you type with the [`!` prefix](https://code.claude.com/docs/en/interactive-mode#shell-mode-with-prefix) in the input box, the ones Claude Code runs directly and adds to the session.
 
-`"powershell"` works only while the [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) is on. The tool is on by default on Windows without Git Bash, and on Windows with Git Bash for claude.ai and Console accounts. In Amazon Bedrock, Google Cloud's Agent Platform, and Microsoft Foundry sessions, and on macOS, Linux, and WSL, set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` to turn the tool on. Set that variable to `0` to turn the tool off.
+`"powershell"` works only while the [PowerShell tool](https://code.claude.com/docs/en/tools-reference.md#powershell-tool) is on. To turn it on, set `CLAUDE_CODE_USE_POWERSHELL_TOOL=1`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: string, one of:
@@ -2775,7 +2904,9 @@ If the shell you name isn't available, Claude Code uses the other one: `"powersh
 
 ### `dialogExpiry`
 
-Set the deadline for dialogs Claude Code [forwards to a remote client](https://code.claude.com/docs/en/remote-control.md#limitations), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages). On Claude Code v2.1.236 or later, the same deadline bounds the mid-session [Fable usage-credits consent prompt](https://code.claude.com/docs/en/model-config.md#fable-and-usage-credits) in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.
+Set the deadline for dialogs Claude Code [forwards to a remote client](https://code.claude.com/docs/en/remote-control.md#limitations), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages). Requires Claude Code v2.1.224 or later. On Claude Code v2.1.236 or later, the same deadline applies to the mid-session [Fable usage-credits consent prompt](https://code.claude.com/docs/en/model-config.md#fable-and-usage-credits) in some sessions.
+
+When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default, or ends the turn for the Fable prompt.
 
 * **Scope**: [`User or managed`](#scopes)
 * **Type**: string, one of `"60s"`, `"5m"`, `"10m"`, or `"never"`, which disables the deadline
@@ -2909,7 +3040,7 @@ Each entry's URL, label, and badge count are bounded as follows:
 
 When a turn completes, Claude Code matches each entry's `pattern` regex against the turn output on the main thread, so a slow regex blocks the UI until it finishes. Nested quantifiers such as `(a+)+$` can take exponentially long against certain inputs and freeze the session, so keep each `pattern` linear and avoid nesting `+` or `*`.
 
-Footer badges render alongside a [custom status line](https://code.claude.com/docs/en/statusline.md) when one is configured; neither replaces the other. Use a status line for a script-driven row that computes its own content from session data, and footer badges to turn IDs from the conversation into links without a script.
+Footer badges render alongside a [custom status line](https://code.claude.com/docs/en/statusline.md) when one is configured. Use a status line for a script-driven row that computes its own content from session data, and footer badges to turn IDs from the conversation into links without a script.
 
 ### `keybindingFlavor`
 
@@ -3040,7 +3171,7 @@ Show or hide the turn duration message after each response, such as "Cooked for 
 
 ### `spellcheck`
 
-Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](https://code.claude.com/docs/en/interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.
+Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](https://code.claude.com/docs/en/interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers.
 
 * **Scope**: [`User or managed`](#scopes). The block from the highest tier that sets it applies as a whole.
 * **Type**: object with `enabled` (Boolean), `checker` (`"aspell"`, `"hunspell"`, `"ispell"`, or `"auto"`), `language` (string, passed to the checker as its dictionary name), and `color` (string, a terminal color name, `#rrggbb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>`)
@@ -3072,7 +3203,7 @@ While Claude works, the spinner line rotates through short tips about Claude Cod
 
 Add your own tips to the [spinner tips](#spinnertipsenabled) that Claude Code shows while Claude works, or replace the built-in tips with yours. Claude Code puts your tips in the same rotation as the built-in ones.
 
-If you set [`spinnerTipsEnabled`](#spinnertipsenabled) to `false`, Claude Code hides all tips, yours included.
+If you set [`spinnerTipsEnabled`](#spinnertipsenabled) to `false`, Claude Code hides all tips.
 
 * **Scope**: [`Any file`](#scopes). Claude Code honors tip objects, `tipsFile`, `label`, and `excludeDefault` from user settings, the `--settings` flag, and managed settings; from project and local settings it reads plain string tips only.
 * **Type**: object with `tips`, `tipsFile`, `label`, and `excludeDefault` fields, each optional
@@ -3211,7 +3342,7 @@ Claude Code reports it only in terminals that support the indicator: ConEmu, Gho
 
 ### `terminalTitleFromRename`
 
-Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a [name](https://code.claude.com/docs/en/sessions.md#name-your-sessions) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab even after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
+Claude Code sets your terminal tab's title. By default it uses a title it generates from the conversation, and once you give the session a [name](https://code.claude.com/docs/en/sessions.md#name-your-sessions) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -3348,7 +3479,7 @@ Set the transcript view Claude Code starts in: `"default"`, `"verbose"`, or `"fo
 * **Type**: string, one of:
   * `"default"`: the normal transcript with truncated tool output
   * `"verbose"`: the transcript with full tool output
-  * `"focus"`: only your last prompt, a one-line summary of tool calls with edit diffstats, and the final response. Focus view needs the [fullscreen renderer](#tui)
+  * `"focus"`: only your last prompt, a one-line summary of tool calls with edit diffstats, and the final response. In the terminal, focus view needs the [fullscreen renderer](#tui)
 * **Default**: unset, so the `verbose` setting and your last `/focus` choice apply
 * **Per-session overrides**: [`--verbose`](https://code.claude.com/docs/en/cli-reference#cli-flags) takes precedence over this key for one session
 
@@ -3444,12 +3575,12 @@ Control the attribution Claude Code adds to commits and pull requests and how it
 Customize the attribution Claude Code adds to git commits and pull requests. Commits get a [git trailer](https://git-scm.com/docs/git-interpret-trailers) such as `Co-Authored-By` by default; pull request descriptions get plain text. Set each part separately with the sub-keys below.
 
 * **Scope**: [`Any file`](#scopes)
-* **Type**: object with `commit` and `pr` strings and a `sessionUrl` Boolean, or `false` to hide all attribution. The `false` value requires Claude Code v2.1.281 or later; earlier versions reject it and [skip the whole user, project, or local settings file](https://code.claude.com/docs/en/settings.md#fix-a-broken-settings-file) that holds it
+* **Type**: object with `commit` and `pr` strings and a `sessionUrl` Boolean, or `false` to turn off all three. The `false` value requires Claude Code v2.1.281 or later; earlier versions reject it and [skip the whole user, project, or local settings file](https://code.claude.com/docs/en/settings.md#fix-a-broken-settings-file) that holds it
 * **Default**: unset, so Claude Code uses the standard attribution shown under each sub-key
 
-To hide all attribution, set `attribution` to `false`. In a settings file that earlier versions also read, set [`commit`](#attribution-commit) and [`pr`](#attribution-pr) to empty strings and [`sessionUrl`](#attribution-sessionurl) to `false` instead.
+To turn off the commit trailer, pull request text, and session link that Claude Code adds, set `attribution` to `false`. In a settings file that earlier versions also read, set [`commit`](#attribution-commit) and [`pr`](#attribution-pr) to empty strings and [`sessionUrl`](#attribution-sessionurl) to `false` instead.
 
-This example replaces the commit attribution, removes pull request attribution, and drops the session link:
+For the text Claude Code adds, this example replaces the commit attribution, removes the pull request attribution, and drops the session link:
 
 ```json settings.json theme={null}
 {
@@ -3471,7 +3602,7 @@ Claude Code tells Claude that your own instructions about attribution, such as a
 >
 > Deprecated since v2.0.62, when [`attribution`](#attribution) replaced it. Claude Code still reads it, but new configurations should set `attribution`.
 
-Use [`attribution`](#attribution) instead, which replaces this key and lets you change or hide the commit trailer, the pull request text, and the session link separately. Claude Code still honors `includeCoAuthoredBy: false` from settings files that predate `attribution`, but ignores it once you set `attribution.commit` or `attribution.pr`.
+Claude Code still honors `includeCoAuthoredBy: false` from settings files that predate `attribution`, but ignores it once you set `attribution.commit` or `attribution.pr`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -3484,8 +3615,6 @@ Use [`attribution`](#attribution) instead, which replaces this key and lets you 
   "includeCoAuthoredBy": false
 }
 ```
-
-To hide all attribution, see [`attribution`](#attribution).
 
 ### `includeGitInstructions`
 
@@ -3549,7 +3678,7 @@ This example replaces the default trailer with a custom line and a custom `Co-Au
 
 ### `attribution.pr`
 
-Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide pull request attribution.
+Set the attribution text Claude Code adds to pull request descriptions. Set it to an empty string to hide that text.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: string
@@ -3565,11 +3694,11 @@ Set the attribution text Claude Code adds to pull request descriptions. Set it t
 
 ### `attribution.sessionUrl`
 
-Choose whether Claude Code appends the claude.ai session link when it commits or opens a pull request from a [cloud](https://code.claude.com/docs/en/claude-code-on-the-web.md) or [Remote Control](https://code.claude.com/docs/en/remote-control.md) session. Claude Code adds the link as a `Claude-Session` trailer on commits and as a link in pull request descriptions. Set it to `false` to omit the link.
+Choose whether Claude Code tells Claude to add the claude.ai session link to commits and pull requests from a [cloud](https://code.claude.com/docs/en/claude-code-on-the-web.md) or [Remote Control](https://code.claude.com/docs/en/remote-control.md) session. The setting covers a `Claude-Session` trailer on commits and a URL in pull request descriptions. Set it to `false` to omit the link.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code appends the claude.ai session link when it commits or opens a pull request from a cloud or Remote Control session
+  * `true`: Claude Code tells Claude to add the link
   * `false`: Claude Code omits the link
 * **Default**: `true`
 
@@ -3634,6 +3763,15 @@ When you set it to `true`, Claude Code changes which hooks and hook-like command
 * **Status line and file suggestion narrow to managed settings**: Claude Code reads [`statusLine`](https://code.claude.com/docs/en/statusline) and [`fileSuggestion`](#filesuggestion) from managed settings only, following the [status line and file suggestion gates](#status-line-and-file-suggestion-gates)
 
 The [`/goal`](https://code.claude.com/docs/en/goal) command can't run while this key is set, because it depends on hooks.
+
+#### Make force-enabled plugin hooks harder to edit
+
+If your managed settings force-enable a plugin, developers can edit its hooks when Claude Code runs it from [a copy in their `~/.claude/plugins` directory](https://code.claude.com/docs/en/plugins/loading#in-place-and-copied-plugins). Plugins from a remote marketplace run from that copy. To make a hook harder to edit, choose one of these setups:
+
+* **Move the hook to the managed settings where you set `allowManagedHooksOnly`**: it's then as hard to edit as those settings, which a developer with admin rights on the machine [can still change](https://code.claude.com/docs/en/managed-settings.md#what-a-developer-can-change). If the hook runs a script, put the script on each machine in a directory that only an administrator can write to, parent directories included.
+* **Keep the hook in a plugin**: on each machine, deploy the plugin's marketplace to a directory that only an administrator can write to, parent directories included. [Declare that directory](https://code.claude.com/docs/en/plugins/mods/admin.md#install-your-organizations-mods) by absolute path in the managed [`extraKnownMarketplaces`](#extraknownmarketplaces) setting, and list the plugin in the marketplace by relative path so that Claude Code runs it from there.
+
+If you keep the hook in a plugin that needs [Node.js packages](https://code.claude.com/docs/en/plugins/loading.md#when-the-dependency-install-runs), install them yourself in the plugin's folder inside the marketplace directory. If you also restrict marketplaces with [`strictKnownMarketplaces`](#strictknownmarketplaces), add the marketplace directory to that list, or Claude Code refuses to register the marketplace.
 
 ### `disableAllHooks`
 
@@ -3821,13 +3959,13 @@ Skills from plugins, `.claude/skills/`, and `.claude/commands/` are unaffected. 
 
 ### `disableSkillShellExecution`
 
-Turn off inline shell execution for `` !`...` `` and ` ```! ` blocks in [skills](https://code.claude.com/docs/en/skills.md) and custom commands from user, project, plugin, or additional-directory sources. Claude Code replaces each command with `[shell command execution disabled by policy]` instead of running it.
+Turn off inline shell execution for `` !`...` `` and ` ```! ` blocks in [skills](https://code.claude.com/docs/en/skills.md) and custom commands from user, project, plugin, synced, or additional-directory sources. Claude Code replaces each command with `[shell command execution disabled by policy]` instead of running it.
 
 * **Scope**: [`Any file`](#scopes). A `true` in managed settings can't be overridden by `false` elsewhere.
 * **Type**: Boolean
   * `true`: Claude Code replaces each inline shell command with `[shell command execution disabled by policy]` instead of running it
-  * `false`: inline shell runs
-* **Default**: unset, so inline shell runs
+  * `false`: inline shell can run
+* **Default**: unset, so inline shell can run
 
 ```json settings.json theme={null}
 {
@@ -3866,7 +4004,7 @@ In managed settings and files passed with `--settings`, a key on a bundled skill
 
 ### `syncClaudeAiSkills`
 
-Turn off the download of the [skills enabled for your claude.ai account](https://code.claude.com/docs/en/skills.md#how-synced-skills-behave). Claude Code downloads them into `~/.claude/skills/synced/` in [terminal sessions where you sign in with your claude.ai account](https://code.claude.com/docs/en/skills.md#where-synced-skills-load), interactive or non-interactive, and in Cowork and cloud sessions. Set `false` to stop that download and stop loading the skills it already synced. Claude Code honors only `false`: `true` is the same as unset and doesn't turn syncing on where it's otherwise off.
+Turn off the download of the [skills enabled for your claude.ai account](https://code.claude.com/docs/en/skills.md#how-synced-skills-behave) in [terminal sessions where you sign in with that account](https://code.claude.com/docs/en/skills.md#where-synced-skills-load).
 
 * **Scope**: [`User, local, or managed`](#scopes), and files passed with `--settings`.
 * **Type**: Boolean
@@ -3874,7 +4012,7 @@ Turn off the download of the [skills enabled for your claude.ai account](https:/
   * `true`: the same as unset
 * **Default**: unset, so sessions signed in with your claude.ai account sync your skills
 
-This example keeps a machine from downloading the account's skills in any session:
+This example stops terminal sessions from downloading the account's skills:
 
 ```json settings.json theme={null}
 {
@@ -3884,7 +4022,7 @@ This example keeps a machine from downloading the account's skills in any sessio
 
 ### `syncClaudeAiPlugins`
 
-Turn off the download of the [plugins enabled for your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins). Claude Code downloads them into `~/.claude/plugins/synced/` at the start of terminal sessions where you sign in with your claude.ai account and in Cowork sessions, and loads each one as `<name>@synced`. Set `false` to stop that download and stop loading the plugins it already synced. Claude Code honors only `false`: `true` is the same as unset and doesn't turn syncing on where it's otherwise off. Requires Claude Code v2.1.273 or later.
+Turn off the download of the [plugins enabled for your claude.ai account](https://code.claude.com/docs/en/plugins/loading.md#synced-plugins) in terminal sessions where you sign in with that account. Claude Code downloads them into `~/.claude/plugins/synced/` and loads each one as `<name>@synced`. Requires Claude Code v2.1.273 or later.
 
 * **Scope**: [`User, local, or managed`](#scopes), and files passed with `--settings`.
 * **Type**: Boolean
@@ -3894,7 +4032,7 @@ Turn off the download of the [plugins enabled for your claude.ai account](https:
 
 To turn off one synced plugin rather than all of them, set `"<name>@synced": false` in [`enabledPlugins`](#enabledplugins).
 
-This example keeps a machine from downloading the account's plugins in any session:
+This example stops terminal sessions from downloading the account's plugins:
 
 ```json settings.json theme={null}
 {
@@ -3921,7 +4059,7 @@ This example turns channels on and allows only the Telegram plugin from the offi
 }
 ```
 
-An empty array blocks every channel plugin.
+An empty array blocks every channel plugin unless a user loads it with [`--dangerously-load-development-channels`](https://code.claude.com/docs/en/channels#restrict-which-channel-plugins-can-run).
 
 This key takes effect once channels pass the [`channelsEnabled`](#channelsenabled) gate for the account: on Team and Enterprise plans, and on Console accounts with managed settings, that means `channelsEnabled: true`. See [Restrict which channel plugins can run](https://code.claude.com/docs/en/channels.md#restrict-which-channel-plugins-can-run).
 
@@ -4001,7 +4139,7 @@ A name takes effect only when the marketplace is registered on the machine and i
 
 ### `pluginTrustMessage`
 
-Add your organization's own text to the plugin trust warning Claude Code shows before installation, for example to confirm that plugins from your internal marketplace are vetted.
+Add your organization's own text to the plugin trust warning in the `/plugin` details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who [type `/plugin install`](https://code.claude.com/docs/en/plugins/install#install-a-plugin) with `name@marketplace` or a [git address](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) see your text after the install succeeds.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: string
@@ -4043,9 +4181,9 @@ Each entry below shows one allowlist entry per source type and the fields it acc
 
 | Source | Example entry | Fields |
 | :- | :- | :- |
-| `github` | `{ "source": "github", "repo": "acme-corp/plugins", "ref": "main", "path": "marketplace" }` | `repo` required; `ref` is a branch, tag, or commit SHA; `path` is a subdirectory |
+| `github` | `{ "source": "github", "repo": "acme-corp/plugins", "ref": "main", "path": ".claude-plugin/marketplace.json" }` | `repo` required; `ref` is a branch, tag, or commit SHA; `path` is the [marketplace file's path](https://code.claude.com/docs/en/plugins/marketplace-reference.md#fields-by-type) in the repository |
 | `git` | `{ "source": "git", "url": "https://gitlab.example.com/tools/plugins.git", "ref": "production" }` | `url` required; `ref` and `path` as for `github` |
-| `url` | `{ "source": "url", "url": "https://plugins.example.com/marketplace.json", "headers": { "Authorization": "Bearer ${TOKEN}" } }` | `url` required; `headers` adds HTTP headers for authenticated access |
+| `url` | `{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }` | `url` required. For authenticated access, set the `headers` field in the marketplace's `source` object under [`extraKnownMarketplaces`](#extraknownmarketplaces) |
 | `file` | `{ "source": "file", "path": "/opt/acme-corp/plugins/marketplace.json" }` | `path` required, the absolute path to a `marketplace.json` file |
 | `directory` | `{ "source": "directory", "path": "/opt/acme-corp/approved-marketplaces" }` | `path` required, the absolute path to a directory containing `.claude-plugin/marketplace.json` |
 | `hostPattern` | `{ "source": "hostPattern", "hostPattern": "^github\\.example\\.com$" }` | `hostPattern` required, a regex matched anywhere in the marketplace host; anchor it with `^` and `$` to match the whole host |
@@ -4101,7 +4239,7 @@ For every source type except owner-wildcard `github` entries and the regex-match
 For example, Claude Code treats each pair below as two different sources:
 
 * `{ "source": "github", "repo": "acme-corp/plugins" }` and `{ "source": "github", "repo": "acme-corp/plugins", "ref": "main" }`
-* `{ "source": "github", "repo": "acme-corp/plugins", "path": "marketplace" }` and `{ "source": "github", "repo": "acme-corp/plugins" }`
+* `{ "source": "github", "repo": "acme-corp/plugins", "path": ".claude-plugin/marketplace.json" }` and `{ "source": "github", "repo": "acme-corp/plugins" }`
 
 #### Allow only the official marketplace
 
@@ -4169,13 +4307,15 @@ This example locks skills and hooks and leaves agents and MCP servers unlocked:
 }
 ```
 
-If you lock any surface, Claude Code also stops loading [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings), the plugin folders that users keep under `~/.claude/skills/` or `.claude/skills/`. Users place those folders themselves rather than installing them from a marketplace, so Claude Code treats them as user customization under this setting.
+If you lock any surface, Claude Code also stops loading [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings), the plugin folders that users keep under `~/.claude/skills/` or `.claude/skills/`.
 
 The four sub-key entries below list what else each surface blocks and what still loads. Claude Code ignores surface names it doesn't recognize rather than failing the settings file, so you can add new surface names before every client has updated.
 
 ### `strictPluginOnlyCustomization.skills`
 
-Lock the `skills` surface. Claude Code stops loading skills from `~/.claude/skills/` and `.claude/skills/`, custom commands from `~/.claude/commands/` and `.claude/commands/`, skills and commands under `--add-dir` directories, and skills synced from your claude.ai account. It keeps loading bundled skills, skills in the managed policy directory, and skills from plugins other than [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings).
+Lock the `skills` surface. Claude Code stops loading skills from `~/.claude/skills/` and `.claude/skills/`, custom commands from `~/.claude/commands/` and `.claude/commands/`, and skills and commands under `--add-dir` directories. It keeps loading bundled skills, skills in the managed policy directory, and skills from plugins other than [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings).
+
+The lock also blocks [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers) that users, projects, and `--mcp-config` add. Skills from claude.ai connectors still load.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: the string `"skills"` in the [`strictPluginOnlyCustomization`](#strictpluginonlycustomization) array
@@ -4207,7 +4347,7 @@ Lock the `hooks` surface:
 
 * **Stops running**:
   * Hooks from user, project, and local `settings.json`
-  * Frontmatter hooks in skills, custom commands, and agents, from the sources that a [`skills`](#strictpluginonlycustomization-skills) or [`agents`](#strictpluginonlycustomization-agents) lock would block
+  * Frontmatter hooks in personal and project skills, custom commands, and agents, and in those under `--add-dir` directories
 * **Keeps running**: hooks in managed settings, and hooks from plugins other than [skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)
 
 Skills, custom commands, and agents whose frontmatter hooks stop running still load while their own surface isn't locked.
@@ -4240,11 +4380,13 @@ Lock the `mcp` surface. Claude Code stops loading MCP servers from `~/.claude.js
 
 ### `enabledPlugins`
 
-Turn individual [plugins](https://code.claude.com/docs/en/plugins/overview.md) on or off, keyed by `plugin-name@marketplace-name`. A plugin with no entry at any scope falls back to its [`defaultEnabled`](https://code.claude.com/docs/en/plugins/manifest-reference#fields) value. When you enable or disable a plugin with `/plugin` or `claude plugin enable`, Claude Code writes this key for you.
+Turn individual [plugins](https://code.claude.com/docs/en/plugins/overview.md) on or off, keyed by `plugin-name@marketplace-name`.
+
+A marketplace plugin with no entry at any scope stays off, and when you install one, Claude Code writes its entry from [`defaultEnabled`](https://code.claude.com/docs/en/plugins/manifest-reference#defaultenabled). For a plugin loaded another way, such as with `--plugin-dir`, see [how each plugin origin turns on or off](https://code.claude.com/docs/en/plugins/loading.md#find-where-a-plugin-came-from). When you enable or disable a plugin with `/plugin` or `claude plugin enable`, Claude Code writes this key for you.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: object mapping `plugin-name@marketplace-name` to a Boolean
-* **Default**: unset, so each plugin follows its `defaultEnabled` value
+* **Default**: unset
 
 This example enables two plugins from the `team-tools` marketplace and disables one from `personal`:
 
@@ -4475,15 +4617,13 @@ A [`deniedMcpServers`](#deniedmcpservers) entry for `claude-in-chrome` still blo
 
 ### `allowedMcpServers`
 
-Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai.
+Allowlist the MCP servers people can add. Claude Code blocks any server that doesn't match an entry wherever it's defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai. For the servers it doesn't block, see [Servers that skip the allowlist check](https://code.claude.com/docs/en/managed-mcp.md#servers-that-skip-the-allowlist-check).
 
-Built-in servers such as Claude in Chrome, the `ide` server Claude Code connects to in a running [VS Code](https://code.claude.com/docs/en/vs-code.md#the-built-in-ide-mcp-server) or [JetBrains](https://code.claude.com/docs/en/jetbrains.md#the-built-in-ide-mcp-server) IDE, and servers the CLI itself configures are exempt from the allowlist, and the denylist still applies to them. On Claude Code v2.1.268 or later, a [Claude Tag](https://code.claude.com/docs/en/claude-tag.md) session's Slack tools are also exempt from the allowlist, and the denylist still applies to them. In-process `type: "sdk"` servers are exempt from both lists; the [app that started the session](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code) registers them.
+[Some servers skip the allowlist](https://code.claude.com/docs/en/managed-mcp.md#servers-that-skip-the-allowlist-check), such as [`managedMcpServers`](#managedmcpservers) entries. A [Claude Tag](https://code.claude.com/docs/en/claude-tag.md) session's Slack tools skip it on v2.1.268 or later. A matching denylist entry in managed or user settings still blocks a `managedMcpServers` entry or those Slack tools.
 
-Servers your organization delivers are also exempt from the allowlist, and the denylist still applies to them. The exemption covers every [`managedMcpServers`](#managedmcpservers) entry, and any [`managed-mcp.json`](https://code.claude.com/docs/en/managed-mcp#exclusive-control-with-managed-mcp-json) entry whose values use [no `${VAR}` expansion outside `env`](https://code.claude.com/docs/en/managed-mcp#how-allowlists-and-denylists-apply-to-the-managed-set). See [How a server is evaluated](https://code.claude.com/docs/en/managed-mcp.md#how-a-server-is-evaluated) for the full check order. Before v2.1.259, servers from `managed-mcp.json` had to match too.
-
-* **Scope**: [`Any file`](#scopes). Entries from every file merge into one allowlist unless [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) is set. Deploy it in managed settings to enforce it.
+* **Scope**: [`Any file`](#scopes). For servers users add, entries from every file merge into one allowlist unless [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) is set. To keep users from adding entries, deploy both keys in managed settings.
 * **Type**: array of objects, each with exactly one key. Use `serverName`, a string limited to letters, numbers, hyphens, and underscores; `serverCommand`, an array of the command and its arguments matched exactly; or `serverUrl`, a URL pattern with `*` wildcards
-* **Default**: unset, so every server is allowed; an empty array blocks every server users add
+* **Default**: unset, so the [`deniedMcpServers`](#deniedmcpservers) setting and [other MCP restrictions](https://code.claude.com/docs/en/managed-mcp.md#choose-a-pattern) decide which servers are blocked; an empty merged list blocks every server users add
 
 This example allows only the stdio server that the listed `npx` command starts:
 
@@ -4495,17 +4635,17 @@ This example allows only the stdio server that the listed `npx` command starts:
 }
 ```
 
-A [`deniedMcpServers`](#deniedmcpservers) entry takes precedence, so a server on both lists is blocked. Once the list contains any `serverCommand` entry, a stdio server must match a `serverCommand` entry, and once it contains any `serverUrl` entry, a remote server must match a `serverUrl` entry: a `serverName` match no longer admits that kind of server. See [Policy-based control with allowlists and denylists](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists).
+Once the allowlist contains any `serverCommand` entry, a stdio server must match a `serverCommand` entry. Once the allowlist contains any `serverUrl` entry, a remote server must match a `serverUrl` entry. See [Policy-based control with allowlists and denylists](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists).
 
 ### `allowManagedMcpServersOnly`
 
-Make the managed allowlist the only one that applies. Claude Code then reads [`allowedMcpServers`](#allowedmcpservers) from managed settings alone and ignores allowlists in user, project, and local settings; [`deniedMcpServers`](#deniedmcpservers) still merges from every settings scope, so users can still block servers for themselves. Administrators set it so a user's own settings can't broaden what the managed allowlist permits.
+Make the managed allowlist the only one that applies. Users can still block servers with [`deniedMcpServers`](#deniedmcpservers) entries in their user settings.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean
   * `true`: Claude Code reads `allowedMcpServers` from managed settings alone and ignores allowlists in user, project, and local settings
   * `false`: allowlists from every settings scope merge
-* **Default**: `false`, so allowlists from every settings scope merge
+* **Default**: `false`
 
 This example locks the allowlist to managed settings and allows only the server named `github`:
 
@@ -4522,10 +4662,10 @@ Users can still add MCP servers of their own; only servers that match the manage
 
 ### `deniedMcpServers`
 
-Block specific MCP servers. Claude Code refuses to load a matching server wherever it's defined, including plugin servers, servers passed with `--mcp-config`, servers from `managed-mcp.json`, servers from [`managedMcpServers`](#managedmcpservers), and the claude.ai connectors [it fetches itself](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code). In-process `type: "sdk"` servers are exempt; the app that started the session registers them.
+Block specific MCP servers. An entry in managed or user settings blocks a matching server that Claude Code [loads itself](https://code.claude.com/docs/en/managed-mcp.md#how-a-server-is-evaluated). The entry can block servers from `managed-mcp.json` or [`managedMcpServers`](#managedmcpservers), and the claude.ai connectors [Claude Code fetches itself](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code).
 
-* **Scope**: [`Any file`](#scopes). Entries from every file merge into one denylist, and [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) doesn't change that. Deploy it in managed settings to enforce it.
-* **Type**: array of objects, each with exactly one key: `serverName`, a string, so a claude.ai connector's display name such as `"claude.ai Slack"` works; `serverCommand`, an array of the command and its arguments matched exactly; or `serverUrl`, a URL pattern with `*` wildcards
+* **Scope**: [`Any file`](#scopes). For servers users add, entries from every file merge into one denylist. Deploy entries in managed settings to enforce them.
+* **Type**: array of objects, each with exactly [one key](https://code.claude.com/docs/en/managed-mcp.md#match-servers-by-url-command-or-name): `serverName`, `serverCommand`, or `serverUrl`. Denylist `serverName` entries also accept a claude.ai connector's display name, such as `"claude.ai Slack"`
 * **Default**: unset, so no server is blocked; an empty array also blocks nothing
 
 ```json settings.json theme={null}
@@ -4536,15 +4676,60 @@ Block specific MCP servers. Claude Code refuses to load a matching server wherev
 }
 ```
 
-The denylist takes precedence over [`allowedMcpServers`](#allowedmcpservers), so a server on both lists is blocked. See [Policy-based control with allowlists and denylists](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists).
+A denied server stays blocked even if it matches an [`allowedMcpServers`](#allowedmcpservers) entry. See [Policy-based control with allowlists and denylists](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists).
+
+### `desktopMcpServersListScope`
+
+Choose where the desktop app checks the [MCP servers people add to it](https://code.claude.com/docs/en/managed-mcp.md#local-servers-in-claude-desktop) against your managed [`allowedMcpServers`](#allowedmcpservers) and [`deniedMcpServers`](#deniedmcpservers) lists. Requires Claude Desktop v6.28899.2 or later.
+
+* **Scope**: [`Managed`](#scopes). Set it, with the same value, in each source that holds your lists, apart from a [Claude apps gateway policy](https://code.claude.com/docs/en/claude-apps-gateway-config.md#what-goes-in-cli), and nowhere else
+* **Type**: string
+  * `"code"`: both lists, in local Code tab sessions
+  * `"all"`: both lists, in local Code tab sessions. Also in Chat and Cowork, for servers in `claude_desktop_config.json` but not desktop extensions. In Claude Desktop v7.37095.0 or later, also in SSH sessions
+  * `"off"`: the denylist only, in local Code tab sessions
+* **Default**: unset, which counts as `"code"`
+
+To use `"off"`, set it in server-managed settings or in an MDM or OS-level policy. Use a managed settings file only on a device with no MDM or OS-level policy and no [Claude Code value in the HKCU registry](https://code.claude.com/docs/en/managed-settings.md#where-each-mechanism-stores-the-policy). If you set it elsewhere, or set [`managedSourcesBehavior`](#managedsourcesbehavior) to `"merge"` in any managed source, Claude Desktop can read `"off"` as `"all"`.
+
+This example also checks `claude_desktop_config.json` servers in Chat and Cowork against your allowlist:
+
+```json managed-settings.json theme={null}
+{
+  "allowedMcpServers": [{ "serverName": "tickets" }],
+  "desktopMcpServersListScope": "all"
+}
+```
+
+### `disableDirectMcpSkills`
+
+Turn [skills from MCP servers](https://code.claude.com/docs/en/mcp.md#turn-on-skills-for-an-organization) on or off for your organization. This key covers every server except claude.ai connectors. For connectors, an Owner uses the **Skills over MCP** switch in [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) instead. Skills from MCP servers require Claude Code v2.1.331 or later.
+
+* **Scope**: [`Managed`](#scopes). If you use several [managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources), set `false` in the highest-ranked one. Claude Code ignores a `false` in the Windows HKCU registry
+* **Type**: Boolean
+  * `true`: turns off skills from these servers. The servers keep their tools, and claude.ai connectors keep their skills
+  * `false`: on Team and Enterprise plans, allows these skills. They stay off for servers you lock out with `strictPluginOnlyCustomization`, and if your organization isn't [eligible](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers). On other plans, `false` is the same as unset
+  * `false` on a cloud provider: allows these skills in Claude Code v2.1.347 or later. Read the [endpoint and compliance checks](https://code.claude.com/docs/en/mcp.md#mcp-skills-on-cloud-providers) first
+* **Default**: unset. These skills are off on cloud providers and for Team and Enterprise members who sign in to claude.ai with `/login`. For other sign-ins, see [MCP skill availability](https://code.claude.com/docs/en/mcp.md#requirements-for-skills-from-mcp-servers)
+
+This example allows these skills:
+
+```json managed-settings.json theme={null}
+{
+  "disableDirectMcpSkills": false
+}
+```
+
+If any [admin source](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source) sets `true`, the skills stay off.
+
+Anthropic doesn't scan these skills. They can contain instructions or code that cause Claude to take unintended actions, including through [prompt injection](https://code.claude.com/docs/en/security.md#protect-against-prompt-injection). Set this to `false` only if you trust the servers your members add.
 
 ### `disableClaudeAiConnectors`
 
-Turn off the [claude.ai MCP connectors](https://code.claude.com/docs/en/mcp.md#use-mcp-servers-from-claude-ai) [Claude Code fetches itself](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code), so it neither fetches nor connects them. A `true` in any settings file applies: a checked-in project `.claude/settings.json` can opt a repository out of those connectors, but a project-level `false` can't override a user- or managed-level `true`.
+Turn off the [claude.ai MCP connectors](https://code.claude.com/docs/en/mcp.md#use-mcp-servers-from-claude-ai) [Claude Code fetches itself](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code). A `true` in any settings file applies, so a project-level `false` can't override a user- or managed-level `true`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code neither fetches nor connects those connectors
+  * `true`: Claude Code turns those connectors off
   * `false`: the same as unset; Claude Code fetches your connectors unless another settings file or `ENABLE_CLAUDEAI_MCP_SERVERS` turns them off
 * **Default**: `false`, so Claude Code fetches your connectors
 * **Per-session overrides**: [`ENABLE_CLAUDEAI_MCP_SERVERS`](https://code.claude.com/docs/en/env-vars) set to `false` turns connectors off for one session; whichever of the two turns them off, the other can't turn them back on
@@ -4580,8 +4765,8 @@ Approve every MCP server defined in project `.mcp.json` files without a prompt. 
 * **Scope**: [`Any file`](#scopes). In a folder whose trust dialog you haven't accepted, Claude Code honors it from user settings, managed settings, and `--settings` and ignores it in the shared project file, both in the session and for `claude mcp list` and `claude mcp get`; [Project server approvals and workspace trust](https://code.claude.com/docs/en/mcp.md#project-server-approvals-and-workspace-trust) says when an untracked `.claude/settings.local.json` counts too.
 * **Type**: Boolean
   * `true`: Claude Code approves every MCP server defined in project `.mcp.json` files without a prompt
-  * `false`: Claude Code asks you to approve each server. In a trusted folder, a `false` in a higher-precedence file overrides a `true` in a lower one; in a folder you haven't trusted, a `true` in any honored file is enough
-* **Default**: unset, so Claude Code asks you to approve each server
+  * `false`: interactive terminal sessions ask you to approve each [pending](https://code.claude.com/docs/en/mcp.md#server-status) server. See [Project scope](https://code.claude.com/docs/en/mcp.md#project-scope) for some sessions that connect it without asking and how to keep it out. In a trusted folder, a `false` in a higher-precedence file overrides a `true` in a lower one; in a folder you haven't trusted, a `true` in any honored file is enough
+* **Default**: unset, so interactive terminal sessions ask the same way
 
 ```json settings.json theme={null}
 {
@@ -4806,13 +4991,15 @@ This example symlinks `node_modules` and `.cache` from the main repository into 
 
 ### `worktree.sparsePaths`
 
-Check out only the listed directories in each worktree through git sparse-checkout. Claude Code writes only those directories plus root-level files to disk, which is faster in large monorepos; see [Check out only the directories you need](https://code.claude.com/docs/en/large-codebases.md#check-out-only-the-directories-you-need).
+Check out the listed directories in each worktree through git sparse-checkout. Claude Code writes those directories plus root-level files to disk, which is faster in large monorepos; see [Check out only the directories you need](https://code.claude.com/docs/en/large-codebases.md#check-out-only-the-directories-you-need).
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: array of strings, directory paths relative to the repository root
 * **Default**: unset, so each worktree checks out the whole tree
 
-Include `.claude` in the list so that each worktree also has the repository's `.claude/settings.json` and `.claude/rules/`. This example checks out only `.claude`, `packages/my-app`, and `shared/utils`, plus root-level files, in each worktree:
+Include `.claude` in the list so that each worktree also has the repository's `.claude/settings.json` and `.claude/rules/`.
+
+This example checks out `.claude`, `packages/my-app`, and `shared/utils`, plus root-level files, in each worktree:
 
 ```json settings.json theme={null}
 {
@@ -4846,7 +5033,7 @@ Outside a git repository, a [`WorktreeCreate` hook](https://code.claude.com/docs
 
 ### `worktree.location`
 
-Choose the folder on a remote machine where [Desktop SSH sessions](https://code.claude.com/docs/en/desktop.md#choose-where-ssh-session-worktrees-go) create their worktrees, instead of `<project-root>/.claude/worktrees/`. Only the desktop app reads this key: `--worktree`, the `EnterWorktree` tool, isolated subagents, and background sessions ignore it. Requires Claude Desktop v1.44121.0 or later.
+Choose the folder on a remote machine where [Desktop SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md) create their worktrees, instead of `<project-root>/.claude/worktrees/`. Only the desktop app reads this key: `--worktree`, the `EnterWorktree` tool, isolated subagents, and background sessions ignore it. Requires Claude Desktop v1.44121.0 or later.
 
 * **Scope**: [`User`](#scopes), in `~/.claude/settings.json` on the remote machine
 * **Type**: string, an absolute path or one that starts with `~/`
@@ -4874,9 +5061,7 @@ Allow Claude to send a push notification to your phone when it decides one is wo
 
 * **Scope**: [`Any file`](#scopes). Claude Code also reads a value left in `~/.claude.json` by older versions.
 * **Type**: Boolean
-  * `true`: Claude can send a push notification to your phone when it decides one is worth sending
-  * `false`: Claude doesn't send those notifications
-* **Default**: `false`
+* **Default**: unset, so Claude Code uses the value saved to your account, or `false` if none is saved
 
 ```json settings.json theme={null}
 {
@@ -4949,16 +5134,16 @@ Stop Claude Code from registering the `claude-cli://` protocol handler with the 
 Turn off Code sessions that run on the device in the [desktop app](https://code.claude.com/docs/en/desktop.md#local-sessions-on-managed-devices), for deployments where developers should work on remote machines over SSH. With the key set to `true`, users see this in the Code tab:
 
 * **Environment selector**: the entry for the user's computer is grayed out and unselectable, with the tooltip **Disabled by your organization**. On Windows the WSL entry is grayed out the same way, though whether WSL sessions run on a managed device at all is [governed separately](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop).
-* **New sessions**: default to the first [SSH connection](https://code.claude.com/docs/en/desktop.md#ssh-sessions) if one is configured
+* **New sessions**: default to the first [SSH connection](https://code.claude.com/docs/en/desktop-ssh.md) if one is configured
 * **Sessions on the device**: the app refuses to start or resume a session on the device, including an SSH connection back to the same machine
 * **SSH sessions to other hosts and cloud sessions**: unaffected
 
 The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v1.37937.0 or later.
 
-* **Scope**: [`Managed`](#scopes). By default, the desktop app reads the key from [one managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
-* **Type**: Boolean; only the JSON Boolean `true` takes effect
+* **Scope**: [`Managed`](#scopes). If you deliver server-managed settings, [set it there and on each computer](https://code.claude.com/docs/en/desktop.md#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer). Otherwise, the desktop app reads the key from [one managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) by default.
+* **Type**: Boolean. Use the JSON Boolean `true`.
   * `true`: the desktop app offers no on-device Code sessions; existing local sessions stay listed but can't continue
-  * `false`: local sessions stay available
+  * `false`: local sessions stay available, though `true` in the other place can turn them off
 * **Default**: unset, so local sessions are available
 
 ```json managed-settings.json theme={null}
@@ -4967,18 +5152,18 @@ The desktop app reads this key; the terminal CLI ignores it. Requires Claude Des
 }
 ```
 
-The desktop app ignores any other value, and a value that isn't a Boolean, such as the string `"true"` or `1`, also logs a warning. Pair it with [`sshConfigs`](#sshconfigs) so users land on a working connection, and with [`sshHostAllowlist`](#sshhostallowlist) to limit which hosts they can reach. See [Local sessions on managed devices](https://code.claude.com/docs/en/desktop.md#local-sessions-on-managed-devices).
+Pair it with [`sshConfigs`](#sshconfigs) so users have a working connection, and with [`sshHostAllowlist`](#sshhostallowlist) to limit which hosts they can reach.
 
 Claude Desktop supplies Code sessions with policy derived from your desktop configuration, for example the egress allowlist, filesystem sandbox, and MCP restrictions in third-party deployments. Claude Code ignores those parent settings whenever an [admin source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) is present: server-managed settings, an MDM or OS-level policy, or a managed settings file. Deploying this key through one of those on a device that had none before, as in third-party deployments, therefore stops the desktop-derived policies from applying. [Let an embedding host add policy](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy) covers when parent settings can still merge; this holds for any key you deploy that way, not only this one.
 
 ### `disableRemoteControl`
 
-Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md): Claude Code then refuses `claude remote-control`, the `--remote-control` flag, auto-start, and the in-session toggle, and reports that your organization's policy disabled it. Place it in [managed settings](https://code.claude.com/docs/en/managed-settings.md) for per-device MDM enforcement.
+Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md): Claude Code then refuses `claude remote-control`, the `--remote-control` flag, auto-start, and the in-session toggle. Place it in [managed settings](https://code.claude.com/docs/en/managed-settings.md) for per-device MDM enforcement.
 
-* **Scope**: [`Any file`](#scopes)
+* **Scope**: [`Any file`](#scopes). A `true` from any scope applies even when a higher scope sets `false`, on Claude Code v2.1.339 or later.
 * **Type**: Boolean
   * `true`: Claude Code refuses `claude remote-control`, the `--remote-control` flag, auto-start, and the in-session toggle
-  * `false`: Remote Control stays available
+  * `false`: Remote Control stays available unless another settings source turns it off
 * **Default**: `false`
 
 ```json settings.json theme={null}
@@ -4989,13 +5174,13 @@ Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md): Cl
 
 ### `disableRemotePreviewScripts`
 
-Keep scripts from running when people [preview an HTML file](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) from an SSH or WSL session in the desktop app. External browsing in the Browser pane is unaffected.
+Keep scripts from running when people [open an HTML file](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) in an SSH or WSL session, in the desktop app's Browser pane or [**Files** pane](https://code.claude.com/docs/en/desktop.md#open-and-edit-files). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected.
 
-The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later. Earlier versions ignore the key: to stop the scripts there, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too.
+The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane's HTML previews on versions before v5.1231.0, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too. Before you set `disableBrowserExternalNavigation`, check [how it affects Cowork and chat](https://code.claude.com/docs/en/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat).
 
 * **Scope**: [`Managed`](#scopes). The desktop app doesn't read the key from the remote machine or the WSL distribution.
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
-  * `true`: HTML previews in SSH and WSL sessions don't run scripts
+  * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don't run scripts. The file pane opens those sessions' HTML files as code.
   * `false`: the key doesn't turn scripts off
 * **Default**: unset, so the key has no effect
 
@@ -5035,7 +5220,7 @@ Get a push notification on your phone when a permission prompt or question is wa
 
 * **Scope**: [`Any file`](#scopes). Claude Code also reads a value left in `~/.claude.json` by older versions.
 * **Type**: Boolean
-* **Default**: `false`
+* **Default**: unset, so Claude Code uses the value saved to your account
 
 ```json settings.json theme={null}
 {
@@ -5093,7 +5278,7 @@ Connect [Remote Control](https://code.claude.com/docs/en/remote-control.md) auto
 
 * **Scope**: [`Any file`](#scopes). Claude Code also reads a value left in `~/.claude.json` by older versions.
 * **Type**: Boolean
-  * `true`: Claude Code connects Remote Control automatically when each interactive session starts
+  * `true`: Claude Code connects Remote Control automatically when each interactive session starts, depending on [where you set the key](https://code.claude.com/docs/en/remote-control.md#enable-remote-control-for-all-sessions)
   * `false`: Claude Code waits for `/remote-control`
 * **Default**: unset, so the [auto-connect default](https://code.claude.com/docs/en/remote-control.md#enable-remote-control-for-all-sessions) applies
 * **Per-session overrides**: `--remote-control` turns Remote Control on for one session even when this key is `false`, and no flag turns it off for one session
@@ -5108,13 +5293,13 @@ Claude Code ignores a `true` from project or local settings, so a repository can
 
 ### `sshConfigs`
 
-Add SSH connections to the [Desktop](https://code.claude.com/docs/en/desktop.md#pre-configure-ssh-connections-for-your-team) environment selector. Administrators use `sshConfigs` to distribute shared connections to a team. Users can select a managed connection and [set their own **Worktree folder**](https://code.claude.com/docs/en/desktop.md#set-the-worktree-folder-on-an-existing-connection) for it. They can't edit its other fields or delete it in the app.
+Add SSH connections to the [Desktop](https://code.claude.com/docs/en/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team) environment selector. Administrators use `sshConfigs` to distribute shared connections to a team. Users can select a managed connection and [set their own **Worktree folder**](https://code.claude.com/docs/en/desktop-ssh.md#set-the-worktree-folder-on-an-existing-connection) for it. They can't edit its other fields or delete it in the app.
 
 * **Scope**: [`User or managed`](#scopes). The desktop app reads this key. By default, it reads managed connections from [one managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
 * **Type**: array of objects, each with required `id`, `name`, and `sshHost` and optional `sshPort` and `sshIdentityFile`
 * **Default**: unset
 
-This example adds one connection named `Dev VM` that connects to `user@dev.example.com`:
+This example adds one connection named `Dev VM` that connects to `dev.example.com`:
 
 ```json settings.json theme={null}
 {
@@ -5122,7 +5307,7 @@ This example adds one connection named `Dev VM` that connects to `user@dev.examp
     {
       "id": "dev-vm",
       "name": "Dev VM",
-      "sshHost": "user@dev.example.com"
+      "sshHost": "dev.example.com"
     }
   ]
 }
@@ -5130,13 +5315,13 @@ This example adds one connection named `Dev VM` that connects to `user@dev.examp
 
 ### `sshHostAllowlist`
 
-Limit the hosts a [Desktop SSH session](https://code.claude.com/docs/en/desktop.md#restrict-which-ssh-hosts-users-can-connect-to) can connect to. Only the Desktop app reads this key; the CLI doesn't. Patterns are case-insensitive: `*` matches any host, `*.example.com` matches `example.com` and every subdomain, and anything else is an exact match against the hostname after `~/.ssh/config` resolution. An empty array turns SSH sessions off.
+Limit the hosts a [Desktop SSH session](https://code.claude.com/docs/en/desktop-ssh-admin.md#restrict-which-ssh-hosts-users-can-connect-to) can connect to. Only the Desktop app reads this key; the CLI doesn't. Patterns are case-insensitive: `*` matches any host, `*.example.com` matches `example.com` and every subdomain, and anything else is an exact match against the hostname after `~/.ssh/config` resolution. An empty array turns SSH sessions off.
 
-With Claude Desktop v3.1623.0 or later, a session's [jump hosts](https://code.claude.com/docs/en/desktop.md#allow-jump-hosts) have to match a pattern too.
+With Claude Desktop v3.1623.0 or later, a session's [jump hosts](https://code.claude.com/docs/en/desktop-ssh-admin.md#allow-jump-hosts) have to match a pattern too.
 
-* **Scope**: [`Managed`](#scopes). By default, Desktop reads the key from [one managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
+* **Scope**: [`Managed`](#scopes). If you deliver server-managed settings, set the same list there and on each computer: see [Which SSH host allowlists apply](https://code.claude.com/docs/en/desktop.md#which-ssh-host-allowlists-apply). Without server-managed settings, Desktop reads the key from [one managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) by default. Desktop doesn't read this key from a policy helper, so [set it in the policy or file that names the helper](#keys-that-only-claude-desktop-uses).
 * **Type**: array of hostname patterns
-* **Default**: unset, so any host is allowed
+* **Default**: unset, so any host is allowed. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md), SSH sessions are off by default. To turn them on, see [Enable SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#enable-ssh-remote-sessions).
 
 This example allows `devboxes.example.com` and its subdomains, plus the exact host `bastion.example.com`:
 
@@ -5148,16 +5333,20 @@ This example allows `devboxes.example.com` and its subdomains, plus the exact ho
 
 A value that Desktop can't read as a list of hosts, such as `true` or an object, counts as an empty array until you correct it, except `null`, which counts as unset. Requires Claude Desktop v2.26454.0 or later.
 
-If you set [`managedSourcesBehavior`](#managedsourcesbehavior) to `"merge"` in your highest-ranked source, Desktop combines the lists from every [admin source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) and allows a host that matches any of them. If you set an empty array in one source, SSH sessions stay on for the hosts another source lists.
+If you set [`managedSourcesBehavior`](#managedsourcesbehavior) to `"merge"` in your highest-ranked source, Desktop combines the lists from every [admin source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) and can allow a host that matches only one of them. If you set an empty array in one source, SSH sessions can stay on for the hosts another source lists.
 
 ### `sshHostCommands`
 
-Add SSH connections whose host comes from a command to the [Desktop](https://code.claude.com/docs/en/desktop.md#create-an-ssh-connection-from-a-command) environment selector. When you create a connection or create another machine for it, Desktop runs the entry's command on your computer and connects to the host that the command prints.
+Add SSH connections whose host comes from a command to the [Desktop](https://code.claude.com/docs/en/desktop-ssh-admin.md#create-an-ssh-connection-from-a-command) environment selector. When you create a connection or create another machine for it, Desktop runs the entry's command on your computer and connects to the host that the command prints.
 
-Requires Claude Desktop v3.6556.0 or later on macOS or Linux, or v4.16336.0 or later on Windows, signed in with a Claude account. On Windows, Desktop also has to [connect through the OpenSSH client](https://code.claude.com/docs/en/desktop.md#use-your-ssh-configuration).
+Requires Claude Desktop v3.6556.0 or later on macOS or Linux, or v4.16336.0 or later on Windows, signed in with a Claude account. On Windows, Desktop also has to [connect through the OpenSSH client](https://code.claude.com/docs/en/desktop-ssh.md#use-your-ssh-configuration).
 
-* **Scope**: [`User or managed`](#scopes). Only the desktop app reads this key. It reads managed entries from [one managed settings file or MDM policy](https://code.claude.com/docs/en/desktop.md#distribute-commands-to-your-team) on the computer, and ignores the key in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md).
-* **Type**: array of objects, each with required `id`, `name`, and `command` and optional `sshIdentityFile` and `startDirectory`. Desktop doesn't read `command` as shell syntax, so pipes and variables don't work: [write it as a program and its arguments](https://code.claude.com/docs/en/desktop.md#write-the-command).
+* **Scope**: [`User or managed`](#scopes). Only the desktop app reads this key. It reads managed entries from [one managed settings file or MDM policy](https://code.claude.com/docs/en/desktop-ssh-admin.md#distribute-commands-to-your-team) on the computer, and ignores the key in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md).
+* **Type**: array of objects, each with required `id`, `name`, and `command` and optional `sshIdentityFile` and `startDirectory`. Desktop doesn't read `command` as shell syntax, so pipes and variables don't work: [write it as a program and its arguments](https://code.claude.com/docs/en/desktop-ssh-admin.md#write-the-command).
+  * `id`: up to 64 ASCII letters, digits, `.`, `_`, and `-`, starting with a letter or digit. Use an `id` that no other entry in `sshHostCommands` or [`sshConfigs`](#sshconfigs) has. Desktop keeps the connection's host under it, so if you change it, the connection starts over with no host, its machines keep running, and Desktop can [still connect to them](https://code.claude.com/docs/en/desktop-ssh-admin.md#remove-an-entry).
+  * `name`: the connection's name in the environment selector, up to 200 characters on one line
+  * `sshIdentityFile`: path to your private key, such as `~/.ssh/id_ed25519`. Omit it to use your SSH configuration or SSH agent.
+  * `startDirectory`: the default folder on the remote machine. Start it with `/` or `~/`, or use `~`.
 * **Default**: unset
 
 This example adds one connection named `Dev box`, where `acme-dev create` stands for your own tool:
@@ -5174,13 +5363,31 @@ This example adds one connection named `Dev box`, where `acme-dev create` stands
 }
 ```
 
-On Windows, a bare name such as `acme-dev` doesn't work, so [start the command with the program's full path](https://code.claude.com/docs/en/desktop.md#write-the-command-on-windows).
+On Windows, [start the command with the program's full path](https://code.claude.com/docs/en/desktop-ssh-admin.md#write-the-command-on-windows).
 
 Before Claude Code v2.1.307, the Edit tool refused a change that added this key to a valid settings file, with the error `Unrecognized field: sshHostCommands`. On those versions, add the key in a text editor instead; Claude Code loads a file that holds the key. In Desktop, the version that counts is the [Code tab's Claude Code version](https://code.claude.com/docs/en/desktop.md#claude-code-version-in-the-code-tab), not your terminal's.
 
 ## Authentication and providers
 
 Supply credentials through helper scripts and, for organizations, force a login method or organization. See [Authentication](https://code.claude.com/docs/en/authentication.md).
+
+### `allowedAdminConsoleOrgUUIDs`
+
+List the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) organizations whose settings a managed machine accepts when a developer signs in. Claude Code refuses a sign-in to any other Enterprise Admin Console organization. Requires Claude Code v2.1.336 or later.
+
+If developers in the listed organizations use `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, or `apiKeyHelper`, set this key and remove [`forceLoginOrgUUID`](#forceloginorguuid) and [`forceLoginMethod`](#forceloginmethod), which [block those credentials](https://code.claude.com/docs/en/authentication.md#restrict-login-to-your-organization). The `allowedAdminConsoleOrgUUIDs` key doesn't limit claude.ai or Claude Console logins. On v2.1.337 or later, also list each claude.ai or Claude Console organization whose [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) should apply in full on the machine.
+
+* **Scope**: [`Managed`](#scopes). Set it in the MDM policy if the machine has one, otherwise in a managed settings file. Claude Code ignores the key in HKCU, in server-managed settings, in `policyHelper` output, and in a source that also sets `forceLoginOrgUUID`.
+* **Type**: string, one UUID, or array of strings, several UUIDs
+* **Default**: unset
+
+This example accepts settings from one organization:
+
+```json managed-settings.json theme={null}
+{
+  "allowedAdminConsoleOrgUUIDs": ["xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]
+}
+```
 
 ### `allowedProviders`
 
@@ -5283,6 +5490,56 @@ Run your own command that prints AWS credentials as JSON, so Claude Code can cal
 
 Unlike [`awsAuthRefresh`](#awsauthrefresh), Claude Code always runs this command when it's set, without checking the ambient credentials first. See [advanced credential configuration](https://code.claude.com/docs/en/amazon-bedrock.md#advanced-credential-configuration).
 
+### `customHeadersHelper`
+
+Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as `{"X-Workspace-Token": "abc123"}`. Sessions that get their provider from [Claude Desktop's configuration](https://claude.com/docs/third-party/claude-desktop/configuration) or the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) ignore this key. Requires Claude Code v2.1.341 or later.
+
+Claude Code adds the headers to model requests, including ones that don't go to your gateway. If you set the key in a [managed settings file or MDM policy](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms), they also go on [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway#send-a-short-lived-token-in-an-extra-header) requests such as sign-in. Other traffic, such as MCP, WebFetch, plugin marketplace, and telemetry requests, doesn't carry the headers. Requests that carry them don't follow redirects.
+
+* **Scope**: [`User or managed`](#scopes). If managed settings set [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/en/env-vars), Claude Code ignores this key outside managed settings. A command you set in the same managed settings file or MDM policy as [`forceLoginGatewayUrl`](#forcelogingatewayurl) takes precedence over [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md#settings-precedence).
+* **Type**: string, an absolute executable path or a shell command line
+* **Default**: unset
+
+```json settings.json theme={null}
+{
+  "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+}
+```
+
+#### When the `customHeadersHelper` command reruns
+
+Claude Code caches the headers and reruns the command for a request in these cases:
+
+* The headers are older than five minutes, or the interval you set with the [`CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS`](https://code.claude.com/docs/en/env-vars) environment variable
+* A JSON Web Token (JWT) in the headers expires within 30 seconds, and had more than 30 seconds left when the command printed it
+* The request fails with `401` or `403`. If the new headers differ, Claude Code resends the request once.
+
+#### When the `customHeadersHelper` command fails
+
+Your command fails if, for example, it exits with a nonzero code, takes longer than 30 seconds, or sets an `Authorization`, `Host`, `x-api-key`, `If-*`, or `anthropic-*` header.
+
+What happens to requests depends on why the command ran:
+
+* **A rerun after five minutes or [the interval you set](#when-the-customheadershelper-command-reruns)**: requests keep the previous headers
+* **The first run, or a rerun for an expiring JWT, `401`, or `403`**: requests go out without the command's headers, and `/status` shows the error
+
+### `enforceAnthropicSignIn`
+
+Require a claude.ai login on Anthropic's API, or an [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) sign-in. An Enterprise Admin Console sign-in meets the requirement only when you list your organization in [`forceLoginOrgUUID`](#forceloginorguuid) or [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids) and leave [`policyHelper`](#policyhelper) unset. Requires Claude Code v2.1.329 or later.
+
+The key also stops Claude Desktop sessions that run on a cloud provider or gateway, so read [Require the sign-in with managed settings](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings) first.
+
+* **Scope**: [`Managed`](#scopes). Set it in a managed settings file, where it applies even beneath server-managed settings. If the machine also has an MDM policy, set it there. Claude Code ignores the key in server-managed settings, HKCU, and policy helper output.
+* **Type**: Boolean
+* **Default**: unset
+
+```json managed-settings.json theme={null}
+{
+  "forceLoginOrgUUID": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+  "enforceAnthropicSignIn": true
+}
+```
+
 ### `forceLoginMethod`
 
 Restrict which kind of account people can log in with: `"claudeai"` for claude.ai sign-in or `"console"` for Claude Console sign-in. Set `"gateway"` to send people to a [cloud gateway](https://code.claude.com/docs/en/claude-apps-gateway) instead of a first-party login. Administrators set it in managed settings and pair it with [`forceLoginOrgUUID`](#forceloginorguuid) to keep developers' claude.ai logins inside one organization.
@@ -5292,7 +5549,7 @@ If you set it to `"claudeai"` in any settings file, Claude Code also stops offer
 * **Scope**: [`Any file`](#scopes). Claude Code honors `"gateway"` from the same sources as [`forceLoginGatewayUrl`](#forcelogingatewayurl) and treats it as unset everywhere else.
 * **Type**: string, one of:
   * `"claudeai"`: claude.ai sign-in
-  * `"console"`: Claude Console sign-in
+  * `"console"`: Claude Console sign-in. For Claude Desktop's own sign-in, see [Restrict sign-in to Claude Console](https://code.claude.com/docs/en/desktop.md#restrict-sign-in-to-claude-console).
   * `"gateway"`: Claude Code sends people to a cloud gateway instead of a first-party login
 * **Default**: unset, so people pick a login method
 
@@ -5302,9 +5559,9 @@ If you set it to `"claudeai"` in any settings file, Claude Code also stops offer
 }
 ```
 
-Every first-party login path applies the restriction, including the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), the Agent SDK, `claude setup-token`, and `/install-github-app`, except the terminal's interactive login screen, reached by `/login` or first-run onboarding, which pre-selects the method without enforcing it. Before v2.1.212, only terminal logins applied it. See [Restrict login to your organization](https://code.claude.com/docs/en/authentication.md#restrict-login-to-your-organization) for how each login path, environment credentials, and third-party providers are handled.
+Every first-party login path applies the restriction, including the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), the Agent SDK, `claude setup-token`, and `/install-github-app`, except the terminal's interactive login screen, reached by `/login` or first-run onboarding, which can pre-select the method without enforcing it. Before v2.1.212, only terminal logins applied the restriction. See [Restrict login to your organization](https://code.claude.com/docs/en/authentication.md#restrict-login-to-your-organization) for how each login path, environment credentials, and third-party providers are handled.
 
-When a managed source on the machine sets `"gateway"`, Claude Code doesn't use a leftover login, API key, or `apiKeyHelper` credential. See [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/en/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) for the message each one produces. If you select a cloud provider through `CLAUDE_CODE_USE_BEDROCK` or a similar environment variable, the session doesn't need the gateway sign-in. Before v2.1.261, Claude Code used a leftover login on these machines.
+When a managed source on the machine sets `"gateway"`, Claude Code doesn't accept a leftover login, API key, or `apiKeyHelper` credential as a sign-in. See [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/en/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) for the message each one produces. If you select a cloud provider through `CLAUDE_CODE_USE_BEDROCK` or a similar environment variable, the session doesn't need the gateway sign-in. Before v2.1.261, Claude Code used a leftover login on these machines.
 
 ### `forceLoginGatewayUrl`
 
@@ -5326,7 +5583,9 @@ If the value isn't a valid URL, the sign-in screen reports it, and the rest of t
 
 ### `forceLoginOrgUUID`
 
-From a managed source, require claude.ai account logins to belong to one Anthropic organization, given as a single UUID, or to any of several organizations, given as an array. From any settings file, Claude Code also uses a single UUID to pre-select that organization during a claude.ai or Claude Console login, and pre-selects nothing for an array. If you set the key in any settings file, Claude Code also stops offering the [keyless Console sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key) in the sessions that file applies to and creates an API key instead.
+From a managed source, require claude.ai account logins to belong to one Anthropic organization, given as a single UUID, or to any of several organizations, given as an array. From any settings file, Claude Code also uses a single UUID to pre-select that organization during a claude.ai or Claude Console login, and pre-selects nothing for an array.
+
+If you set the key in any settings file, Claude Code stops offering the [keyless Console sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key) in the sessions that file applies to.
 
 * **Scope**: [`Any file`](#scopes). In a settings file that isn't a managed source, Claude Code doesn't check which organization a login belongs to, and a single UUID pre-selects the organization during login.
 * **Type**: string, one UUID, or array of strings, several UUIDs
@@ -5381,6 +5640,47 @@ When several Claude Code processes that use the same command and credentials, su
 ```
 
 See [advanced credential configuration](https://code.claude.com/docs/en/google-vertex-ai.md#advanced-credential-configuration).
+
+### `inferenceIdpOidc`
+
+Have developers sign in to your [LLM gateway](https://code.claude.com/docs/en/llm-gateway) with their company accounts. See [Set up sign-in with company accounts](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts). Requires Claude Code v2.1.347 or later.
+
+* **Scope**: [`Managed`](#scopes). Read only from a source on the machine: `managed-settings.json`, the macOS plist, or the Windows HKLM registry. Claude Code ignores it in a per-user registry policy, in server-managed settings, and in [policy helper](#policyhelper) output.
+* **Type**: object
+* **Default**: unset, so developers authenticate with a [gateway credential](https://code.claude.com/docs/en/llm-gateway-connect.md#set-the-credential-variable)
+
+This example sets the key together with the gateway's address, which must start with `https`:
+
+```json managed-settings.json theme={null}
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://llm-gateway.example.com"
+  },
+  "inferenceIdpOidc": {
+    "clientId": "YOUR_CLIENT_ID",
+    "issuer": "https://login.microsoftonline.com/YOUR_TENANT_ID/v2.0"
+  }
+}
+```
+
+This table lists the fields of the object.
+
+| Field | Type | Description |
+| :- | :- | :- |
+| `clientId` | string | Required. The client ID that your identity provider gave you |
+| `issuer` | string | Your identity provider's issuer URL. Required unless you set both `authorizationUrl` and `tokenUrl` |
+| `authorizationUrl` | string | Your identity provider's authorization endpoint |
+| `tokenUrl` | string | Your identity provider's token endpoint |
+| `bearerTokenType` | string | Which token Claude Code sends to the gateway: `"id_token"`, the default, whose audience is your client ID, or `"access_token"`, whose audience is your gateway |
+| `scopes` | string | The scopes to request, separated by spaces. Required when `bearerTokenType` is `"access_token"`. The default is `openid profile email offline_access` |
+| `appendOfflineAccess` | Boolean | Whether to add `offline_access` to `scopes` when `bearerTokenType` is `"access_token"`. The default is `true` |
+| `resource` | string | The gateway that the access token is for, sent as an RFC 8707 resource indicator |
+| `redirectHost` | string | The host in the [redirect address](https://code.claude.com/docs/en/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts): `"127.0.0.1"`, the default, or `"localhost"` |
+| `redirectPort` | number | The port in the redirect address. By default, Claude Code picks a free port for each sign-in |
+
+In a session that uses company sign-in, Claude Code sends the gateway only that sign-in's token, and not the developer's own API key, auth token, `apiKeyHelper` output, or claude.ai login.
+
+Claude Desktop ignores this key, and reads [one of the same name](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceidpoidc) from its own configuration. If you select a cloud provider through a variable such as `CLAUDE_CODE_USE_BEDROCK`, Claude Code ignores `inferenceIdpOidc`.
 
 ### `otelHeadersHelper`
 
@@ -5479,7 +5779,9 @@ Turn off specific tools in the [Claude Code desktop app](https://code.claude.com
 
 ### `browserExternalPageTools`
 
-Stop Claude from using its tools to read or act on external pages in the desktop app's [Browser pane](https://code.claude.com/docs/en/desktop.md#browse-external-sites). People in your organization can still open external sites themselves, and local dev server previews keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.
+Stop Claude from using its tools to read or act on external pages in the desktop app's [Browser pane](https://code.claude.com/docs/en/desktop.md#browse-external-sites). People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude's tools. The desktop app reads this key; the terminal CLI ignores it.
+
+In the desktop app's [Cowork and chat](https://code.claude.com/docs/en/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat), Claude can't use its tools on pages in the built-in browser, including localhost pages.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: string, `"disabled"`; the desktop app also accepts `"disable"`, in either case
@@ -5495,11 +5797,13 @@ Any other value leaves Claude's tools on, and a non-empty string that isn't one 
 
 ### `disableBrowserExternalNavigation`
 
-Turn off external browsing in the desktop app's [Browser pane](https://code.claude.com/docs/en/desktop.md#browse-external-sites) for people and Claude alike. Localhost dev server previews keep working. HTML previews in SSH and WSL sessions still open, but they [don't run scripts](https://code.claude.com/docs/en/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). The desktop app reads this key; the terminal CLI ignores it.
+Turn off external browsing in the desktop app's [Browser pane](https://code.claude.com/docs/en/desktop.md#browse-external-sites) for people and Claude alike. Localhost dev server previews in the Code tab keep working. In the desktop app's [Cowork and chat](https://code.claude.com/docs/en/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat), the built-in browser is off for people and Claude. The Browser pane's HTML previews in SSH and WSL sessions still open, but they [don't run scripts](https://code.claude.com/docs/en/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). The desktop app reads this key; the terminal CLI ignores it.
+
+With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](https://code.claude.com/docs/en/desktop.md#open-and-edit-files) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
-  * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews keep working
+  * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews in the Code tab keep working
   * `false`: external browsing stays on
 * **Default**: unset, so external browsing is on
 
@@ -5534,6 +5838,82 @@ The desktop app ignores any other value, and a value that isn't a Boolean, such 
 ## Privacy and telemetry
 
 Control how long Claude Code keeps session data and what it sends. The switches that turn off usage metrics and error reports are environment variables, not settings keys: set `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in the [`env`](#env) key or in the shell. [Telemetry services](https://code.claude.com/docs/en/data-usage.md#telemetry-services) says what each one stops. Two exceptions turn off from a settings file: [`feedbackDrafts`](#feedbackdrafts) below for Claude-drafted feedback, and [`feedbackSurveyRate`](#feedbacksurveyrate) below for the session survey.
+
+### `attributionProject`
+
+Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. Reporting usage by Project is available only for organizations with Project tags enabled; Project tags are the tags an organization sets on its claude.ai Projects.
+
+Claude Code sends this key's Project to Anthropic only in a session that meets all of these:
+
+* You signed in with your claude.ai account
+* Claude Code uses the Anthropic API provider itself, not an LLM gateway, a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), or a custom `ANTHROPIC_BASE_URL`. It also isn't set to use Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, or Microsoft Foundry
+* The session isn't a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md)
+* [`CLAUDE_CODE_ATTRIBUTION_HEADER`](https://code.claude.com/docs/en/env-vars#variables) isn't set to `0`
+
+For a Project whose address has a UUID after `/project/`, such as `https://claude.ai/project/<uuid>`, set the key to that UUID.
+
+For a project on the new version, use the ID that starts with `chan_` after `/project/`, stopping at any question mark. Requires Claude Code v2.1.318 or later.
+
+For a Project at `https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`, add this to `~/.claude/settings.json` to use it for your own sessions by default:
+
+```json ~/.claude/settings.json theme={null}
+{
+  "attributionProject": "4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13"
+}
+```
+
+The next time you start an interactive session, a line at startup names the Project and the file it came from:
+
+```text theme={null}
+This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for usage reports (~/.claude/settings.json)
+```
+
+Claude Code checks only the value's format, so if the line shows a UUID, compare it with the Project's address. No startup line appears in any `claude -p` or SDK run.
+
+* **Scope**: [`Any file`](#scopes)
+* **Type**: string, a Project UUID or a Project ID, or a billing group on a Claude apps gateway
+* **Default**: unset, so your usage is reported under your organization's default Project, if an administrator set one with [`attributionProjectPolicy`](#attributionprojectpolicy)
+
+To use the key from a repository's own settings files, [trust the repository's folder](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), or a folder above it whose trust covers it. `claude -p` and SDK runs read this key from a repository's files only if that trust is already in place, directly or through a folder above it.
+
+#### Usage through a Claude apps gateway
+
+Usage reports can't show Claude apps gateway usage by Project. If your administrator set `admin.billing_group_tag`, set `attributionProject` to one of your IdP groups to log your spend under that billing group. Requires v2.1.327 or later on the gateway and your machine.
+
+The gateway gets the value even when `CLAUDE_CODE_ATTRIBUTION_HEADER` is `0`, and removes it before forwarding the request. In a gateway session, Claude Code skips the Project ID check.
+
+#### Which source sets the Project
+
+When more than one place names a Project, Claude Code sends the first of these with a valid value:
+
+1. The [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/en/env-vars#variables) environment variable
+2. The highest-precedence [settings file](https://code.claude.com/docs/en/settings.md#settings-precedence) that sets `attributionProject`. If that value isn't a valid Project ID, Claude Code skips the lower files and goes to the organization default.
+3. Your organization's default from `attributionProjectPolicy`
+
+#### Fix startup line problems in an interactive session
+
+Use the following fixes when the startup line shows a warning or doesn't appear:
+
+* **The line also says `ignored the invalid`**: the value it names isn't valid, so Claude Code used the next source in [the order of sources](#which-source-sets-the-project). Correct that value.
+* **The line starts with `No claude.ai Project for usage reports`**: the value it names isn't a Project UUID or Project ID. Copy the ID from the Project's address again, the part after `/project/` and before any question mark. If the line says to ask your administrator, ask them to correct the value in managed settings or the organization default.
+* **No line appears**: the session can't send a Project, or nothing names one. Check your Claude Code version and the [requirements for sending the Project](#attributionproject), then check that one of the [sources](#which-source-sets-the-project) holds a value that isn't empty.
+
+### `attributionProjectPolicy`
+
+Set your organization's default Project for usage reports. Claude Code sends the default under the same conditions as [`attributionProject`](#attributionproject), unless an [earlier source](#which-source-sets-the-project) has a valid value. Requires Claude Code v2.1.305 or later.
+
+* **Scope**: [`Managed`](#scopes). Claude Code ignores the key in user, project, and local settings and in `--settings`, with a warning. On Windows it also ignores the key, with a warning, in the user-writable HKCU registry.
+* **Type**: object with one field:
+  * `default`: string, the Project's UUID or ID
+* **Default**: none
+
+```json managed-settings.json theme={null}
+{
+  "attributionProjectPolicy": {
+    "default": "0189c4f2-7d3a-7b1e-9c5d-2f6a8b0e1d34"
+  }
+}
+```
 
 ### `cleanupPeriodDays`
 
@@ -5630,11 +6010,11 @@ Keys an organization uses to compute, refresh, and combine managed settings. See
 
 ### `disableSideloadFlags`
 
-Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass [`strictKnownMarketplaces`](#strictknownmarketplaces) for a single run. Claude Code exits with an error naming the rejected flags. In [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), Claude Code instead starts the session and drops every server-delivered `--mcp-config` entry except in-process `type: "sdk"` entries and a [Claude Tag](https://code.claude.com/docs/en/claude-tag.md) session's Slack tools. Requires Claude Code v2.1.193 or later.
+Reject the `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` CLI flags at startup, which users could otherwise pass to bypass [`strictKnownMarketplaces`](#strictknownmarketplaces) for a single run. Claude Code exits with an error naming the rejected flags. Requires Claude Code v2.1.193 or later.
 
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code rejects `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` at startup and exits with an error naming them. In cloud sessions, it instead starts the session and drops every server-delivered `--mcp-config` entry except in-process `type: "sdk"` entries and a Claude Tag session's Slack tools
+  * `true`: Claude Code rejects `--plugin-dir`, `--plugin-url`, `--agents`, and `--mcp-config` at startup and exits with an error naming them. In [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), it instead starts the session and drops server-delivered `--mcp-config` entries, with exceptions such as in-process `type: "sdk"` entries and a [Claude Tag](https://code.claude.com/docs/en/claude-tag.md) session's Slack tools. On v2.1.301 or later, [a self-hosted runner's repository tools](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#turn-off-built-in-session-tools) stay too
   * `false`: Claude Code accepts those flags
 * **Default**: `false`
 
@@ -5651,23 +6031,43 @@ Claude Code still accepts a `--mcp-config` whose servers are all in-process `typ
 * **The [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/en/env-vars#variables) environment variable**: when the variable names a plugin folder, Claude Code exits at startup with an error that names the variable and says to unset it. Requires Claude Code v2.1.280 or later
 * **The Agent SDK [`addPlugins`](https://code.claude.com/docs/en/agent-sdk/typescript#load-more-plugin-folders-with-addplugins) option**: when an application passes plugin folders to `reloadPlugins()` in `addPlugins`, that call fails with an error. The session keeps running with the plugins it already had. Requires Claude Code v2.1.301 or later
 
-In cloud sessions, Claude Code also ignores server-delivered mid-session MCP updates, the path behind cloud session configuration and SDK `setMcpServers()` calls that reach those sessions. In-process `type: "sdk"` entries and a Claude Tag session's Slack tools stay exempt there too. Before v2.1.268, both this drop and the startup drop also removed a Claude Tag session's Slack tools. Before v2.1.239, a server-delivered `--mcp-config` blocked a cloud session from starting.
+In cloud sessions, Claude Code also ignores server-delivered mid-session MCP updates, the path behind cloud session configuration and SDK `setMcpServers()` calls that reach those sessions. The entries that stay at startup stay exempt there too. Before v2.1.268, both this drop and the startup drop also removed a Claude Tag session's Slack tools. Before v2.1.239, a server-delivered `--mcp-config` blocked a cloud session from starting.
 
 The desktop app manages some plugins itself, including plugins synced from claude.ai and plugins your organization deploys through the app. If you deploy this key to a device through MDM, OS-level policy, or a managed settings file, the desktop app doesn't pass those plugins to the following sessions on that device:
 
 * **[Code sessions on the user's machine](https://code.claude.com/docs/en/desktop.md#environment-configuration)**: they also start without the skills enabled for the user's claude.ai account. Plugins that Claude Code installs from marketplaces in your managed settings still load. In [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview), MCP servers from plugins you deploy to the device's `org-plugins` directory stay available too, because the desktop app connects to them itself. Before Claude Desktop v1.37937.0, these sessions failed at startup instead.
 * **[Cowork sessions on the user's machine](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies)**: the skills inside those plugins and the skills enabled for the user's claude.ai account stay available. In [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview), MCP servers from plugins you deploy to the device's `org-plugins` directory stay available too, because the desktop app connects to them itself. Before Claude Desktop v1.44121.0, these sessions failed at startup instead.
 
+### `disableWindowsBashCommandSplit`
+
+On Windows, stop Claude Code from splitting a long [Bash command](https://code.claude.com/docs/en/tools-reference.md#bash-tool-behavior) into multiple arguments on the Git Bash command line. Set this key to `true` if your endpoint security tools match text in process command lines. A security tool can miss text in a split command, such as text that spans two arguments. Requires Claude Code v2.1.319 or later.
+
+* **Scope**: [`Managed`](#scopes)
+* **Type**: Boolean
+  * `true`: Claude Code passes a long command as a single argument, where it can be truncated
+  * `false`: the key doesn't stop the split. When Claude Code splits a long command, Git Bash reassembles it before running it.
+* **Default**: `false`
+
+```json managed-settings.json theme={null}
+{
+  "disableWindowsBashCommandSplit": true
+}
+```
+
+Without the split, Bash commands of about 7,000 characters or more can be truncated, as can shorter commands with many quotes.
+
+A truncated command usually fails with a syntax error in the Bash tool's output, such as `unexpected EOF while looking for matching`. If a long command fails with a syntax error, have the developer ask Claude to break it into shorter commands.
+
 ### `forceRemoteSettingsRefresh`
 
 Block CLI startup until Claude Code has freshly fetched [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can't accept even a brief window in which a session runs without its managed policy.
 
-When the key is unset, Claude Code doesn't block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. [Anthropic can require the settings](https://code.claude.com/docs/en/server-managed-settings.md#fetch-and-caching-behavior), which does block a start without them. A Cloud gateway session waits, and exits if the gateway can't be reached.
+When you leave the key unset, developers might start a session before the fetch succeeds. On a saved Team or Enterprise claude.ai login, [Anthropic usually requires the settings](https://code.claude.com/docs/en/server-managed-settings.md#fetch-and-caching-behavior), and then a session with no recent cached copy can't start until the settings load. A Cloud gateway session waits, and exits if the gateway can't be reached.
 
 * **Scope**: [`Managed`](#scopes). Claude Code honors a `true` from any admin-controlled managed source, even one that isn't the highest-priority source.
 * **Type**: Boolean
   * `true`: Claude Code blocks startup until it has freshly fetched server-managed settings, and exits if the fetch fails
-  * `false`: unless Anthropic requires the settings, Claude Code doesn't block startup on the fetch, though at a sign-in startup it waits up to five seconds for the fetch
+  * `false`: developers might start a session before the fetch succeeds
 * **Default**: `false`
 
 ```json managed-settings.json theme={null}
@@ -5698,7 +6098,7 @@ Deliver the key in the highest-priority source you deploy. A machine that never 
 }
 ```
 
-Under `"merge"`, Claude Code combines each key by its kind. This table gives the rule for each kind. The restriction allowlist, values-taken-whole, and highest-source-only rows name every key they cover, and the other rows give examples:
+This table shows how Claude Code combines keys under `"merge"`. The restriction allowlist row lists every key it covers, and the other rows give examples:
 
 | Kind of key | How Claude Code combines it | Keys |
 | :- | :- | :- |
@@ -5707,9 +6107,9 @@ Under `"merge"`, Claude Code combines each key by its kind. This table gives the
 | Restriction allowlists | Takes the list whole from the highest source that sets it, without adding entries from lower sources. When the highest source doesn't set one, takes it whole from the next source down | [`availableModels`](#availablemodels), [`allowedMcpServers`](#allowedmcpservers), [`allowedProviders`](#allowedproviders), [`strictKnownMarketplaces`](#strictknownmarketplaces), [`allowedChannelPlugins`](#allowedchannelplugins), and the [`fallbackModel`](#fallbackmodel) chain |
 | Values taken whole | Takes the value whole from the highest source that sets it, without combining entries or fields from lower sources. When the highest source doesn't set it, takes it whole from the next source down | [`sandbox.credentials.awsPairs`](#sandbox-credentials-awspairs), [`sandbox.ripgrep`](#sandbox-ripgrep) |
 | Provided MCP servers | Combines the server names from every source. When two sources set the same name, applies the higher source's whole entry | [`managedMcpServers`](#managedmcpservers) |
-| Read from the highest-priority source only | Reads the key only from the highest-priority source that carries a policy key, so a lower source's value is ignored even when the highest source sets none | [`apiKeyHelper`](#apikeyhelper), [`awsAuthRefresh`](#awsauthrefresh), [`awsCredentialExport`](#awscredentialexport), [`gcpAuthRefresh`](#gcpauthrefresh), [`otelHeadersHelper`](#otelheadershelper), `proxyAuthHelper`, [`parentSettingsBehavior`](#parentsettingsbehavior), [`modelPicker`](#modelpicker), [`policyHelper`](#policyhelper), [`permissions.defaultMode`](#permissions-defaultmode) |
+| Read from the highest-priority source only | Reads the key only from the highest-priority source that carries a policy key, so a lower source's value is ignored even when the highest source sets none | [`apiKeyHelper`](#apikeyhelper), [`awsAuthRefresh`](#awsauthrefresh), [`awsCredentialExport`](#awscredentialexport), [`gcpAuthRefresh`](#gcpauthrefresh), [`otelHeadersHelper`](#otelheadershelper), `proxyAuthHelper`, [`parentSettingsBehavior`](#parentsettingsbehavior), [`modelPicker`](#modelpicker), [`policyHelper`](#policyhelper), [`permissions.defaultMode`](#permissions-defaultmode), `customHeadersHelper`. The [`customHeadersHelper` Scope note](#customheadershelper) gives an exception for a command set in the same source as `forceLoginGatewayUrl`. |
 | `env` | [Merges per variable across admin sources](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source), under both `"first-wins"` and `"merge"` | [`env`](#env) |
-| Every other key | Takes the value from the highest source that sets it | [`cleanupPeriodDays`](#cleanupperioddays), [`model`](#model) |
+| Other strings, numbers, and Booleans | Takes the value from the highest source that sets it | [`cleanupPeriodDays`](#cleanupperioddays), [`model`](#model) |
 
 Taking `sandbox.credentials.awsPairs` and `sandbox.ripgrep` whole requires Claude Code v2.1.257 or later.
 
@@ -5719,18 +6119,19 @@ A few keys add a condition that the table doesn't show:
 * **[`modelOverrides`](#modeloverrides)**: pairs with `availableModels`. Claude Code takes `modelOverrides` from the highest source that sets it, unless a higher source sets `availableModels` without `modelOverrides`. In that case it ignores `modelOverrides` from every source.
 * **[`forceLoginGatewayUrl`](#forcelogingatewayurl), [`gatewayInternalNetworks`](#gatewayinternalnetworks), and the `"gateway"` value of [`forceLoginMethod`](#forceloginmethod)**: Claude Code never reads any of them from server-managed settings, so a value there neither applies nor hides one set in an MDM policy or managed settings file. Among the admin sources on the machine, only the highest-ranked one that carries a policy key supplies them, whether or not server-managed settings are also present.
 * **[`forceLoginOrgUUID`](#forceloginorguuid) and the `"claudeai"` and `"console"` values of [`forceLoginMethod`](#forceloginmethod)**: look up which value applies in [Which managed source supplies login keys](https://code.claude.com/docs/en/managed-settings.md#which-managed-source-supplies-login-keys) rather than in the table.
+* **[`enforceAnthropicSignIn`](#enforceanthropicsignin) and [`allowedAdminConsoleOrgUUIDs`](#allowedadminconsoleorguuids)**: each entry's Scope note says which sources supply the key.
 * **[`allowedProviders`](#allowedproviders)**: after the table's rule, the machine's own list still limits the result, as its entry's Scope note states.
 
 To confirm which sources combined on a machine, run `/status` and [read the `Setting sources` line](https://code.claude.com/docs/en/managed-settings#read-the-source-in-/status).
 
 ### `parentSettingsBehavior`
 
-Choose whether Claude Code applies managed settings supplied by an embedding host process, such as the Agent SDK or an IDE extension, when an admin-deployed managed tier is also present. With `"first-wins"`, Claude Code drops the host-supplied settings; with `"merge"`, it applies them under the admin tier through a restrictive-only filter. Set `"merge"` when a host needs to pass its own restrictions to the sessions it launches, for example Claude Desktop delivering a gateway's egress allowlist.
+Choose whether Claude Code applies managed settings supplied by an embedding host process, such as the Agent SDK or an IDE extension, when an admin-deployed managed tier is also present. Set `"merge"` when a host needs to pass its own restrictions to the sessions it launches, for example Claude Desktop delivering a gateway's egress allowlist.
 
 * **Scope**: [`Managed`](#scopes). Claude Code reads it from the highest-priority admin-controlled managed source.
 * **Type**: string, one of:
   * `"first-wins"`: Claude Code drops the host-supplied settings when an admin-deployed managed tier is present
-  * `"merge"`: Claude Code applies the host-supplied settings under the admin tier through a restrictive-only filter
+  * `"merge"`: Claude Code applies the host-supplied settings under the admin tier through a filter that keeps restrictive keys. Unless you [set the `allowManaged*Only` locks](https://code.claude.com/docs/en/claude-apps-gateway#restrict-parent-settings), permission allow rules and sandbox allowlists pass too
 * **Default**: `"first-wins"`
 
 ```json managed-settings.json theme={null}
@@ -5739,7 +6140,7 @@ Choose whether Claude Code applies managed settings supplied by an embedding hos
 }
 ```
 
-This key has no effect when no admin-deployed managed tier exists: the host's settings then apply as the only managed tier, still filtered to restrictive values. For the filter's limits and how the managed sources interact, see [Parent settings from embedding hosts](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts) and [Restrict parent settings](https://code.claude.com/docs/en/claude-apps-gateway#restrict-parent-settings).
+This key has no effect when no admin-deployed managed tier exists: the host's settings then apply as the only managed tier, still filtered. For the filter's limits and how the managed sources interact, see [Parent settings from embedding hosts](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts) and [Restrict parent settings](https://code.claude.com/docs/en/claude-apps-gateway#restrict-parent-settings).
 
 ### `policyHelper`
 
@@ -5779,9 +6180,17 @@ Put the settings under a `managedSettings` key. A bare settings object with no `
 }
 ```
 
-When the helper emits `managedSettings`, that object becomes the only managed settings source for the run: Claude Code ignores the MDM, file, and HKCU sources, reads the [cross-source keys](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source) from the helper's output alone, and never merges [parent settings](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts).
+When the helper emits `managedSettings`, that object becomes the managed settings source for the run. Claude Code reads the [cross-source keys](https://code.claude.com/docs/en/managed-settings.md#keys-read-from-every-admin-source) from it and doesn't merge [parent settings](https://code.claude.com/docs/en/managed-settings.md#parent-settings-from-embedding-hosts). It ignores the MDM, file, and HKCU sources, apart from keys such as these:
 
-The startup `forceRemoteSettingsRefresh` check runs before the helper and reads any admin source. A helper that exits `0` with an envelope that omits `managedSettings` contributes no managed settings, and the other sources apply as usual.
+* **[`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh)**: the startup check runs before the helper and reads any admin source
+* **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**: Claude Code reads it from the MDM policy or managed settings file
+* **[`inferenceIdpOidc`](#inferenceidpoidc)**: Claude Code reads it, and the gateway address that goes with it, from the MDM policy or managed settings file that names the helper
+
+A helper that exits `0` with an envelope that omits `managedSettings` contributes no managed settings, and the other sources apply as usual.
+
+#### Keys that only Claude Desktop uses
+
+Claude Desktop reads the keys that only it uses, such as [`sshHostAllowlist`](#sshhostallowlist) and [`disableDesktopLocalSessions`](#disabledesktoplocalsessions), without running the helper, so it treats a key that only the helper emits as unset. Set those keys in the MDM policy or managed settings file that names the helper.
 
 #### Helper failures
 
@@ -5923,9 +6332,9 @@ Claude Code ignores this key in `settings.json`.
 
 ### `claudeInChromeDefaultEnabled`
 
-Start every interactive CLI session with [Chrome integration](https://code.claude.com/docs/en/chrome.md) on, without passing `--chrome` each time. If you run [`claude remote-control`](https://code.claude.com/docs/en/remote-control), a session it starts for one of your [project](https://code.claude.com/docs/en/claude-projects.md) threads follows this key too, except in `bypassPermissions` mode. With Claude Code v2.1.287 or later, this key also applies to sessions in the [VS Code extension](https://code.claude.com/docs/en/vs-code.md#automate-browser-tasks-with-chrome): see [Enable Chrome by default](https://code.claude.com/docs/en/chrome.md#enable-chrome-by-default).
+Start every interactive CLI session with [Chrome integration](https://code.claude.com/docs/en/chrome.md) on, without passing `--chrome` each time. If you run [`claude remote-control`](https://code.claude.com/docs/en/remote-control), a session it starts for one of your [project](https://code.claude.com/docs/en/claude-projects.md) threads follows this key too, except in `bypassPermissions` mode. With Claude Code v2.1.287 or later, this key also applies to sessions in the [VS Code extension](https://code.claude.com/docs/en/vs-code-guide.md#automate-browser-tasks-with-chrome): see [Enable Chrome by default](https://code.claude.com/docs/en/chrome.md#enable-chrome-by-default).
 
-Running `/chrome` and selecting **Enabled by default** sets this key for you, as does answering the ["Claude in Chrome extension detected" dialog](https://code.claude.com/docs/en/chrome.md#answer-the-startup-dialog). Appears in `/config` as **Claude in Chrome enabled by default**.
+You set this key when you turn Chrome on by default from `/chrome` or answer the ["Claude in Chrome extension detected" dialog](https://code.claude.com/docs/en/chrome.md#answer-the-startup-dialog). Appears in `/config` as **Claude in Chrome enabled by default**.
 
 * **Scope**: [`Global config`](#scopes)
 * **Type**: Boolean

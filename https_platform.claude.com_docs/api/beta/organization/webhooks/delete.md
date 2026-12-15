@@ -125,6 +125,20 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -179,9 +193,25 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
     default: webhook_endpoint_deleted
 
-  - `id: string`
+  - `webhook_endpoint_id: string`
 
     ID of the deleted webhook endpoint.
+
+  - `id: string`
+
+    **Deprecated**: Use `webhook_endpoint_id` instead; `id` always has the same value.
+
+    ID of the deleted webhook endpoint.
+
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 ## Example
 
@@ -198,6 +228,7 @@ curl https://api.anthropic.com/v1/organizations/webhooks/$WEBHOOK_ENDPOINT_ID \
 ```json
 {
   "id": "id",
-  "type": "webhook_endpoint_deleted"
+  "type": "webhook_endpoint_deleted",
+  "webhook_endpoint_id": "webhook_endpoint_id"
 }
 ```

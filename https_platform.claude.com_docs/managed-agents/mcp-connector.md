@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -45,6 +45,8 @@ MCP configuration is split across two steps:
 2. **Session creation** supplies authentication for those servers by referencing a preregistered vault (see [Authenticate with vaults](https://platform.claude.com/docs/en/managed-agents/vaults)).
 
 This separation keeps secrets out of reusable agent definitions while letting each session authenticate with its own credentials.
+
+On Amazon Bedrock, some of what this page describes works differently: see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
 
 ## Declare MCP servers on the agent
 
@@ -235,6 +237,24 @@ Each declared server also needs a matching `mcp_toolset` entry in the `tools` (c
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "github_assistant" {
+    name  = "GitHub Assistant"
+    model = { id = "claude-opus-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://api.githubcopilot.com/mcp/" } },
+    ]
+    tools = [
+      { agent_toolset_20260401 = {} },
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 <Tip>
@@ -245,11 +265,11 @@ Each declared server also needs a matching `mcp_toolset` entry in the `tools` (c
 
 Each entry in the `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) array defines one connection.
 
-| Field                            | Description                                                                                                                                                                                                                                                                                                                                                              |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `type` (csharp, go: `Type`)      | Required. Must be `"url"`.                                                                                                                                                                                                                                                                                                                                               |
-| `name` (csharp, go: `Name`)      | Required. A unique name for this server within the agent (1–255 characters). Used as the `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) in the `tools` (csharp, go: `Tools`) array and surfaced on MCP tool events in the [session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming). |
-| `url` (csharp: `Url`; go: `URL`) | Required. The endpoint of the remote MCP server (up to 2,048 characters). See [Supported MCP server types](https://platform.claude.com/docs/en/managed-agents/reference#supported-mcp-server-types) for transport requirements.                                                                                                                                          |
+| Field | Description |
+| ----- | ----- |
+| `type` (csharp, go: `Type`) | Required. Must be `"url"`. |
+| `name` (csharp, go: `Name`) | Required. A unique name for this server within the agent (1–255 characters). Used as the `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) in the `tools` (csharp, go: `Tools`) array and surfaced on MCP tool events in the [session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming). |
+| `url` (csharp: `Url`; go: `URL`) | Required. The endpoint of the remote MCP server (up to 2,048 characters). See [Supported MCP server types](https://platform.claude.com/docs/en/managed-agents/reference#supported-mcp-server-types) for transport requirements. |
 
 Constraints:
 
@@ -275,6 +295,24 @@ By default, all tools that the MCP server exposes are enabled. To enable only sp
 }
 ```
 
+With the Terraform provider, this entry goes in the `tools` argument of an `anthropic_beta_agent` resource:
+
+```hcl
+tools = [
+  {
+    mcp_toolset = {
+      mcp_server_name = "github"
+      default_config  = { enabled = false }
+      configs = [
+        { name = "get_issue", enabled = true },
+        { name = "list_issues", enabled = true },
+        { name = "add_issue_comment", enabled = true },
+      ]
+    }
+  },
+]
+```
+
 This pattern is useful when a server exposes many tools but the agent only needs a few, or when you want tools added by the server operator to stay off until you review them.
 
 To disable specific tools while keeping the rest enabled, omit `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) and set `enabled: false` on individual entries:
@@ -285,6 +323,21 @@ To disable specific tools while keeping the rest enabled, omit `default_config` 
   "mcp_server_name": "github",
   "configs": [{ "name": "delete_repository", "enabled": false }]
 }
+```
+
+With the Terraform provider, this entry goes in the `tools` argument of an `anthropic_beta_agent` resource:
+
+```hcl
+tools = [
+  {
+    mcp_toolset = {
+      mcp_server_name = "github"
+      configs = [
+        { name = "delete_repository", enabled = false },
+      ]
+    }
+  },
+]
 ```
 
 See [Configuring the toolset](https://platform.claude.com/docs/en/managed-agents/tools#configuring-the-toolset) for the general `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) / `configs` (csharp, go: `Configs`) pattern, and [MCP toolset permissions](https://platform.claude.com/docs/en/managed-agents/permission-policies#mcp-toolset-permissions) for setting `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) on MCP tools and handling confirmation requests.
@@ -389,9 +442,9 @@ Credentials are matched by URL, so the vault must contain a credential whose `mc
 
 Session creation does not validate MCP connectivity or credentials. It does check each declared server’s host against the environment’s networking. With `limited` networking, session creation fails with a 400 error when a host is not allowed, as described under [Provide authentication at session creation](https://platform.claude.com/docs/en/managed-agents/mcp-connector#provide-authentication-at-session-creation). If an MCP server is unreachable or rejects the supplied credential, the session still starts, and you can still interact with it. The session emits a [`session.error`](https://platform.claude.com/docs/en/managed-agents/reference#event-types) event with the `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) of the affected server and a `retry_status` (java, php: `retryStatus`; csharp, go: `RetryStatus`):
 
-| Error type                        | Meaning                                                                                                                                                                                                                 |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mcp_connection_failed_error`     | The MCP server could not be reached (network error, timeout, or non-authentication HTTP failure).                                                                                                                       |
+| Error type | Meaning |
+| ----- | ----- |
+| `mcp_connection_failed_error` | The MCP server could not be reached (network error, timeout, or non-authentication HTTP failure). |
 | `mcp_authentication_failed_error` | Authentication with the MCP server failed: the server rejected the credential from the attached vault, the server required authentication when no matching credential was configured, or an OAuth token refresh failed. |
 
 You can decide whether to block further interaction on this error, trigger a credential rotation, or let the session continue without the affected server’s tools. The connection is retried on the next `session.status_idle` to `session.status_running` transition.

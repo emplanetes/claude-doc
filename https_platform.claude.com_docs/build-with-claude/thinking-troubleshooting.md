@@ -18,27 +18,27 @@ Extended thinking (`thinking.type: "enabled"` with `budget_tokens`) is deprecate
 
 The table lists what each model supports, what it defaults to, and which `thinking.type` values it rejects with a 400 error; any value not listed as rejected is accepted. Only Claude Sonnet 5.5 accepts `"between_tools"`, and it takes that value in place of `"disabled"`.
 
-| Model                 | Thinking types                              | Default   | Rejected with 400                     |
-| --------------------- | ------------------------------------------- | --------- | ------------------------------------- |
-| Claude Fable 5.2      | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Mythos 5.2     | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Fable 5.1      | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Mythos 5.1     | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Fable 5        | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Mythos 5       | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Mythos Preview | Adaptive, extended                          | Always on | `"disabled"`                          |
-| Claude Opus 5.5       | Adaptive only                               | Always on | `"enabled"`, `"disabled"`             |
-| Claude Opus 5         | Adaptive only                               | On        | `"enabled"`, `"disabled"`<sup>2</sup> |
-| Claude Opus 4.8       | Adaptive only                               | Off       | `"enabled"`                           |
-| Claude Opus 4.7       | Adaptive only                               | Off       | `"enabled"`                           |
-| Claude Sonnet 5.5     | Adaptive, `between_tools`<sup>3</sup>       | On        | `"enabled"`, `"disabled"`             |
-| Claude Sonnet 5       | Adaptive only                               | On        | `"enabled"`                           |
-| Claude Haiku 5.5      | Adaptive only                               | On        | `"enabled"`, `"disabled"`<sup>2</sup> |
-| Claude Opus 4.6       | Adaptive, extended (deprecated)<sup>1</sup> | Off       | None                                  |
-| Claude Sonnet 4.6     | Adaptive, extended (deprecated)<sup>1</sup> | Off       | None                                  |
-| Claude Opus 4.5       | Extended only                               | Off       | `"adaptive"`                          |
-| Claude Haiku 4.5      | Extended only                               | Off       | `"adaptive"`                          |
-| Claude Sonnet 4.5     | Extended only                               | Off       | `"adaptive"`                          |
+| Model | Thinking types | Default | Rejected with 400 |
+| ----- | ----- | ----- | ----- |
+| Claude Fable 5.2 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Mythos 5.2 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Fable 5.1 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Mythos 5.1 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Fable 5 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Mythos 5 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Mythos Preview | Adaptive, extended | Always on | `"disabled"` |
+| Claude Opus 5.5 | Adaptive only | Always on | `"enabled"`, `"disabled"` |
+| Claude Opus 5 | Adaptive only | On | `"enabled"`, `"disabled"`<sup>2</sup> |
+| Claude Opus 4.8 | Adaptive only | Off | `"enabled"` |
+| Claude Opus 4.7 | Adaptive only | Off | `"enabled"` |
+| Claude Sonnet 5.5 | Adaptive, `between_tools`<sup>3</sup> | On | `"enabled"`, `"disabled"` |
+| Claude Sonnet 5 | Adaptive only | On | `"enabled"` |
+| Claude Haiku 5.5 | Adaptive only | On | `"enabled"`, `"disabled"`<sup>2</sup> |
+| Claude Opus 4.6 | Adaptive, extended (deprecated)<sup>1</sup> | Off | None |
+| Claude Sonnet 4.6 | Adaptive, extended (deprecated)<sup>1</sup> | Off | None |
+| Claude Opus 4.5 | Extended only | Off | `"adaptive"` |
+| Claude Haiku 4.5 | Extended only | Off | `"adaptive"` |
+| Claude Sonnet 4.5 | Extended only | Off | `"adaptive"` |
 
 *<sup>1</sup> `enabled` and `budget_tokens` still work on these models but are deprecated; use adaptive thinking instead.*\
 *<sup>2</sup> Claude Opus 5 and Claude Haiku 5.5 accept `"disabled"` at [effort](https://platform.claude.com/docs/en/build-with-claude/effort) `high` or below; combining it with effort `xhigh` or `max` returns a 400 error. On Claude Opus 5, this restriction is enforced on each request. On Claude Haiku 5.5, a per-message effort that differs from the level in effect also returns a 400 error.*\
@@ -46,7 +46,7 @@ The table lists what each model supports, what it defaults to, and which `thinki
 
 Models marked `Always on` cannot turn thinking off. Models marked `On` default to thinking. Claude Opus 5, Claude Sonnet 5, and Claude Haiku 5.5 accept `thinking: {type: "disabled"}`. On Claude Sonnet 5.5, send `thinking: {type: "between_tools"}` to turn off up-front thinking.
 
-Earlier Claude 4 models (Claude Opus 4.1, Claude Sonnet 4, and Claude Opus 4) support extended thinking only. See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) for their availability. Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, and Claude Mythos 5 are not available under [zero data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) unless expressly authorized by Anthropic.
+Earlier Claude 4 models (Claude Opus 4.1, Claude Sonnet 4, and Claude Opus 4) support extended thinking only. See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations) for their availability. Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, and Claude Mythos 5 are not available under [legacy zero data retention (Legacy ZDR)](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) unless expressly authorized by Anthropic.
 
 ## A 400 error says `"thinking.type.enabled"` is not supported
 
@@ -174,6 +174,9 @@ A replayed thinking block passes the prefix check only while the `system` prompt
 * A per-turn reminder that was injected and later removed
 * A rebuilt `system` prompt or `tools` array
 * Client-side compaction that kept recent turns and their thinking verbatim
+* An [async tool call](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools) running during [compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) and later edited or removed (see [Preserved thinking](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features#preserved-thinking) in Async tools with other features)
+
+For such a call, the error comes from your edit or removal and not from the compaction. After a summary, Claude still receives both a call that was running at that point and its latest result. Leave the call and that result as they are in `messages`. Send the call’s later results in new blocks.
 
 Server-side [compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) and [context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) never trigger this error. With [on-demand compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand), thinking in the turns you keep after the summary triggers it when one of the [conditions for kept thinking](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid) doesn’t hold. For requests that don’t set `thinking.block_binding.prefix_mismatch_behavior`, see [Which models run the prefix check](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#enforcement).
 

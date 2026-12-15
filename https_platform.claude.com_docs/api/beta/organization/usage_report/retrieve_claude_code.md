@@ -195,9 +195,10 @@ Enables organizations to analyze developer productivity and build custom dashboa
 ## Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/usage_report/claude_code \
+curl -G https://api.anthropic.com/v1/organizations/usage_report/claude_code \
     -H 'anthropic-version: 2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'starting_at=2026-07-01'
 ```
 
 ### Response (200)
@@ -207,7 +208,7 @@ curl https://api.anthropic.com/v1/organizations/usage_report/claude_code \
   "data": [
     {
       "actor": {
-        "email_address": "user@emaildomain.com",
+        "email_address": "user@example.com",
         "type": "user_actor"
       },
       "core_metrics": {

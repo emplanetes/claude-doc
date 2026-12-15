@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,7 +30,7 @@ matches your deployment mode before rollout.
   and requests go directly to Claude. See the
   [first-party architecture overview](https://trust.anthropic.com/resources?s=e3n7pvyjnxjyahmdmqujcx\&name=claude-for-excel,-powerpoint,-word:-architecture-overview-%28anthropic-first-party%29).
 * **Third-party platforms**: requests route through Amazon Bedrock, Google
-  Cloud Vertex AI, Azure AI Foundry, or an LLM gateway. The companion
+  Cloud Vertex AI, Microsoft Foundry, or an LLM gateway. The companion
   third-party architecture diagram is listed alongside the first-party
   one in the [Trust Center resources](https://trust.anthropic.com/resources?s=e3n7pvyjnxjyahmdmqujcx);
   filter for "Claude for Excel, PowerPoint, Word".
@@ -35,15 +43,38 @@ matches your deployment mode before rollout.
 
 Forward Claude for M365 activity to your existing observability stack with
 a custom OpenTelemetry collector endpoint. When a custom collector is
-configured, spans are exported unfiltered to that endpoint and include
-the full audit trail: session identifiers, surface, tool inputs and
-outputs, prompt content, and document references. Treat the endpoint as
-containing prompt and document content when scoping access controls
-and retention.
+configured, spans are exported to that endpoint without the allowlist
+filter that applies to Anthropic's own collector, and include the audit
+trail: session identifiers, surface, tool inputs and outputs, prompt
+content, and document references. Treat the endpoint as containing
+prompt and document content when scoping access controls and retention.
+A collector that an administrator-managed settings document delivers,
+such as the one Claude for Government delivers, receives only the
+content categories the document selects, as
+[What the collector receives](https://claude.com/docs/office-agents/opentelemetry.md#what-the-collector-receives)
+describes.
 
-Only spans sent to Anthropic's own collector are allowlist-filtered to
-strip sensitive attributes; that path is bypassed entirely when a
-custom endpoint is set.
+Connector tool names are recorded as `mcp_tool` on spans and on the
+`office_agent.*` log records. The text of Claude's chat replies is not
+included, unless a settings document selects it.
+The `tool.input` attribute on a tool span records what Claude passed to
+that tool, such as a drafted email, a script, or the words of a web
+search, up to the attribute size cap. A few kinds of tool call have no
+tool span, as the
+[span reference](https://claude.com/docs/office-agents/opentelemetry.md#span-reference) describes.
+
+Spans sent to Anthropic's own collector are always allowlist-filtered to
+strip sensitive attributes. Once the add-in has loaded a custom
+collector's settings, it sends spans only to that collector. For a
+collector set in the Claude admin console, traces and diagnostic logs
+sent before its settings have loaded, and after a read of them fails
+until a later read succeeds, take Anthropic's filtered path, as
+[Claude Enterprise organizations](https://claude.com/docs/office-agents/opentelemetry.md#claude-enterprise-organizations)
+describes.
+
+If the add-in refuses a custom collector's address, as
+[Address format](https://claude.com/docs/office-agents/opentelemetry.md#address-format) describes, it
+sends no traces or logs, to that collector or to Anthropic.
 
 The add-in exports its telemetry from each user's browser: the taskpane
 at `https://pivot.claude.ai` posts directly to the custom collector
@@ -74,7 +105,7 @@ for the configuration keys, endpoint requirements, and full span reference.
 > The usage analytics and spend tracking sections below apply when users
 > sign in with their Claude accounts directly. When connecting through a
 > third-party platform such as Amazon Bedrock, Google Cloud Vertex AI,
-> Azure AI Foundry, or an LLM gateway, usage and spend are tracked through
+> Microsoft Foundry, or an LLM gateway, usage and spend are tracked through
 > your cloud provider's billing console and your gateway's logging instead.
 
 ## Usage analytics

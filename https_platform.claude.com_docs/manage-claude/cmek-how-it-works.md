@@ -12,17 +12,45 @@ Data keys cross between Anthropic and your cloud. Your key never leaves your KMS
 
 <Frame>
   ![Your key stays in your cloud's KMS and wraps Anthropic's data keys, which encrypt your data. Your cloud can log each call.](https://platform.claude.com/docs/images/cmek/key-wrapping.svg)
+
+  * Where each part lives
+    * Your cloud
+      * In your cloud
+        * Your key in your KMS
+        * Audit log
+    * Anthropic
+      * At Anthropic
+        * Data keys
+        * Your stored data
+  * What moves between them
+    * wraps and unwraps
+      * From your key to the data keys
+    * encrypt and decrypt
+      * From the data keys to your stored data
+    * calls can be logged
+      * From your key to the audit log
 </Frame>
 
-Anthropic keeps no copy of your key, so without it, Claude [can’t read the data it protects](https://platform.claude.com/docs/en/manage-claude/cmek-key-lifecycle).
+Anthropic keeps no copy of your key. See [What each action does](https://platform.claude.com/docs/en/manage-claude/cmek-key-lifecycle#what-each-action-does).
 
 ## What one key protects
 
-On Claude Platform and Claude Platform on AWS, a key protects a workspace, and one key can serve several. On Claude Enterprise, a key protects the whole organization, which can have only one key. [Which data your key protects](https://platform.claude.com/docs/en/manage-claude/cmek#what-cmek-protects) depends on your product.
+What one key protects depends on your product:
 
-On Claude Platform and Claude Enterprise, your key carries your Anthropic organization ID, which ties the key to your organization. Depending on your KMS, the ID goes in a key policy condition, a label, or a tag. A key without the ID fails verification. A key shared between organizations carries each ID.
+* **Claude Platform, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed):** A key protects a workspace, and one key can serve several workspaces.
+* **Claude Enterprise:** A key protects the whole organization, which can have only one key.
+
+[Which data your key protects](https://platform.claude.com/docs/en/manage-claude/cmek#what-cmek-protects) also depends on your product.
 
 An AWS KMS key policy can [name workspaces](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms-workspaces) by their compartment IDs. A compartment ID is the UUID Anthropic gives each workspace for encryption, not the workspace ID that starts with `wrkspc_`.
+
+## How your key is tied to your organization
+
+Your key carries your Anthropic organization ID, which ties the key to your organization. Depending on your KMS, the ID goes in a key policy condition, a label, or a tag. [Your setup page](https://platform.claude.com/docs/en/manage-claude/cmek#set-it-up) shows where. On Claude Platform and Claude Enterprise, a key shared between organizations carries each organization’s ID.
+
+A key without the ID fails Anthropic’s check when you click **Verify** (**Add** on Claude Enterprise).
+
+On Claude Platform on AWS, the [key policy](https://platform.claude.com/docs/en/manage-claude/cmek-claude-platform-on-aws#prepare-the-key-policy) names your AWS account instead of your organization ID.
 
 ## Where your key lives
 

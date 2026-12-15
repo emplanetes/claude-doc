@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -159,7 +167,7 @@ async def main():
 
     try:
         async for message in query(
-            prompt="Analyze the auth module and suggest improvements",
+            prompt="Analyze the auth module and suggest how to refactor it to use JWT",
             options=ClaudeAgentOptions(
                 allowed_tools=["Read", "Glob", "Grep"],
             ),
@@ -188,7 +196,7 @@ let sessionId: string | undefined;
 
 try {
   for await (const message of query({
-    prompt: "Analyze the auth module and suggest improvements",
+    prompt: "Analyze the auth module and suggest how to refactor it to use JWT",
     options: { allowedTools: ["Read", "Glob", "Grep"] }
   })) {
     if (message.type === "result") {
@@ -391,7 +399,7 @@ You should see that `forkedId` differs from the original session ID. Resuming th
 
 ## Resume across hosts
 
-Session files are local to the machine that created them. To resume a session on a different host (CI workers, ephemeral containers, serverless), pick the approach that fits:
+Session files are local to the machine that created them. To resume a session on a different host (CI workers, ephemeral containers, serverless), pass a session store or move the session file. You can also pass results into a fresh session:
 
 * **Pass a session store.** Attach a [`sessionStore` / `session_store` adapter](https://code.claude.com/docs/en/agent-sdk/session-storage) so the SDK mirrors transcripts to your own backend and another host can resume them. The store lookup key derives from the working directory, so resume from a `cwd` matching the original run's.
 

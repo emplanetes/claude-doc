@@ -87,6 +87,24 @@ Update API Key
 
     format: date-time
 
+  - `key_type: BetaAPIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: string`
 
     Name of the API key.
@@ -125,13 +143,13 @@ Update API Key
 
   - `scope: BetaAPIKeyOrganizationScope or BetaAPIKeyWorkspaceScope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `BetaAPIKeyOrganizationScope object`
 
       - `type: "organization"`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -159,6 +177,28 @@ Update API Key
 
     - `"inactive"`
 
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `org_api_key_limit_exceeded` (HTTP status 400)
+
+  The organization has reached its limit of active API keys.
+
+- `workspace_api_key_limit_exceeded` (HTTP status 400)
+
+  The workspace has reached its limit of active API keys.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 ## Example
 
 ```bash
@@ -173,13 +213,14 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
 
 ```json
 {
-  "id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+  "id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
   "created_at": "2024-10-30T23:58:27.427722Z",
   "created_by": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
     "type": "user"
   },
   "expires_at": "2024-10-30T23:58:27.427722Z",
+  "key_type": "user",
   "name": "Developer Key",
   "partial_key_hint": "sk-ant-api03-R2D...igAA",
   "principal": {
@@ -188,7 +229,7 @@ curl https://api.anthropic.com/v1/organizations/api_keys/$API_KEY_ID \
   },
   "scope": {
     "type": "workspace",
-    "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+    "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
   },
   "status": "active",
   "type": "api_key"

@@ -10,7 +10,7 @@ description: Compliance API error responses by HTTP status code, with the cause 
 
 This page lists common Compliance API error responses by HTTP status code, with the cause and the fix for each.
 
-The Compliance API returns errors in the standard [Anthropic error format](https://platform.claude.com/docs/en/api/errors): a non-2xx status code, a `request-id` response header, and a JSON body with an `error` object containing `type` and `message`. Include the `request-id` header value when you escalate to support.
+The Compliance API returns errors in the standard format described in [Claude API errors](https://platform.claude.com/docs/en/api/errors): a non-2xx status code, a `request-id` response header, and a JSON body with an `error` object containing `type` and `message`. Include the `request-id` header value when you escalate to support.
 
 ```json
 {
@@ -27,20 +27,20 @@ Match on the HTTP status code and `error.type`, not on the message string. Messa
 
 The following table tells you whether to retry. Each section that follows shows the verbatim error body and the fix.
 
-| Status                                                                                                                     | Retry?                      | When                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [400 Bad Request](https://platform.claude.com/docs/en/manage-claude/compliance-errors#400-bad-request)                     | No                          | Fix the request, or enable the Compliance API if the message says it is not enabled, then resend. If `error.details.error_code` is `transcript_page_read_limit_exceeded` (the message says a page of a session’s transcript is too large to read), do not resend the same request; [Transcript page too large](https://platform.claude.com/docs/en/manage-claude/compliance-errors#transcript-page-too-large) says what to do instead.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| [401 Unauthorized](https://platform.claude.com/docs/en/manage-claude/compliance-errors#401-unauthorized)                   | No                          | The key is not recognized, has been deactivated, or has expired; re-enable or replace it, then resend.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden)                         | No                          | Add the missing scope or use the right key type, then resend.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| [404 Not Found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#404-not-found)                         | Usually no                  | A message that names a resource means it was deleted or never existed; remove it from your queue. The bare message `Not found` means the request did not authenticate (or the path does not exist), not that a resource is gone; see [Request not authenticated](https://platform.claude.com/docs/en/manage-claude/compliance-errors#request-not-authenticated). On the Security posture endpoint, a bare `Not found` does not mean that the request did not authenticate; the [Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors) lists its causes. The session endpoints add two more cases: on the local session endpoints, the message `Local sessions are not available.` (returned on every call, including the list) means the endpoints are currently unavailable to your parent organization, not that a session is gone; keep your queued IDs and see [Local session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-session-not-found). A remote session still in `pending` status 404s on its messages endpoint until it starts; see [Remote session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#remote-session-not-found). |
-| [409 Conflict](https://platform.claude.com/docs/en/manage-claude/compliance-errors#409-conflict)                           | No                          | The request conflicts with the resource’s current state; resolve the conflict (such as detaching child resources), then retry.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| [429 Too Many Requests](https://platform.claude.com/docs/en/manage-claude/compliance-errors#429-too-many-requests)         | Yes, after `retry-after`    | Wait the seconds in `retry-after`, then retry; do not advance your cursor.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| [500 Internal Server Error](https://platform.claude.com/docs/en/manage-claude/compliance-errors#500-internal-server-error) | Depends on `x-should-retry` | Check the `x-should-retry` response header before retrying.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| [502, 503, 504, 529](https://platform.claude.com/docs/en/manage-claude/compliance-errors#500-internal-server-error)        | Yes, with backoff           | Transient; retry with exponential backoff. Exception: some local session 503s are not transient. See [Local sessions temporarily unavailable](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-sessions-temporarily-unavailable). A Security posture 503 can also keep recurring for one organization. See [Errors in the Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Status | Retry? | When |
+| ----- | ----- | ----- |
+| [400 Bad Request](https://platform.claude.com/docs/en/manage-claude/compliance-errors#400-bad-request) | No | Fix the request, or enable the Compliance API if the message says it is not enabled, then resend. If `error.details.error_code` is `transcript_page_read_limit_exceeded` (the message says a page of a session’s transcript is too large to read), do not resend the same request; [Transcript page too large](https://platform.claude.com/docs/en/manage-claude/compliance-errors#transcript-page-too-large) says what to do instead. If that code is `api_key_not_restricted_to_organization`, create a new key, as [Key not restricted to the organization](https://platform.claude.com/docs/en/manage-claude/compliance-errors#key-not-restricted-to-the-organization) says. |
+| [401 Unauthorized](https://platform.claude.com/docs/en/manage-claude/compliance-errors#401-unauthorized) | No | The key is not recognized, has been deactivated, or has expired; re-enable or replace it, then resend. |
+| [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden) | No | Create a key that carries the missing scope or use the right key type, then resend. For a 403 from a project or file delete, see also [Delete refused by organization settings](https://platform.claude.com/docs/en/manage-claude/compliance-errors#delete-refused-by-organization-settings). |
+| [404 Not Found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#404-not-found) | Usually no | A message that names a resource usually means it was deleted or never existed; remove it from your queue. For the exceptions, see [404s that mean something else](https://platform.claude.com/docs/en/manage-claude/compliance-errors#404-not-found). |
+| [409 Conflict](https://platform.claude.com/docs/en/manage-claude/compliance-errors#409-conflict) | No | The request conflicts with the resource’s current state; resolve the conflict (such as detaching child resources), then retry. |
+| [429 Too Many Requests](https://platform.claude.com/docs/en/manage-claude/compliance-errors#429-too-many-requests) | Yes, after `retry-after` | Wait the seconds in `retry-after`, then retry; do not advance your cursor. |
+| [500 Internal Server Error](https://platform.claude.com/docs/en/manage-claude/compliance-errors#500-internal-server-error) | Depends on `x-should-retry` | Check the `x-should-retry` response header before retrying. |
+| [502, 503, 504, 529](https://platform.claude.com/docs/en/manage-claude/compliance-errors#500-internal-server-error) | Yes, with backoff | These errors are transient. Retry with exponential backoff, but not when `x-should-retry` is `false`. For the exceptions, see [Local sessions temporarily unavailable](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-sessions-temporarily-unavailable), [Delete not run](https://platform.claude.com/docs/en/manage-claude/compliance-errors#delete-not-run), and [Security posture errors](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors). |
 
 ## 400 Bad Request
 
-The request was syntactically valid, but the server rejected a parameter or the Compliance API is not enabled for the organization. Fix the cause named in the message and resend. One 400 is different: [Transcript page too large](https://platform.claude.com/docs/en/manage-claude/compliance-errors#transcript-page-too-large), which the local session messages endpoint can return for a page of a very large session even when every parameter is valid; its entry says what to do instead of resending.
+The request was syntactically valid, but the server rejected a parameter or a header, or the Compliance API is not enabled for the organization. Fix the cause named in the message and resend. One 400 is different: [Transcript page too large](https://platform.claude.com/docs/en/manage-claude/compliance-errors#transcript-page-too-large). The local session messages endpoint can return it for a page of a very large session, even when every parameter is valid. The entry for that error says what to do instead of resending.
 
 ### Compliance API not enabled
 
@@ -52,7 +52,39 @@ Compliance API is not enabled for this organization
 
 **Cause:** The key is valid, but the Compliance API is not enabled for the organization or parent organization the key belongs to. Every endpoint returns this response until the API is enabled, and again if an administrator turns the API off.
 
+The exception is a [linked Claude Console organization with Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#linked-organizations-with-efs). While its parent organization’s Compliance API is off, the endpoints listed there keep working for it.
+
 **Fix:** Enable the Compliance API by following [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api), then resend the request.
+
+### Key not restricted to the organization
+
+**Type:** `invalid_request_error`
+
+**Error code:** `api_key_not_restricted_to_organization`, returned in `error.details.error_code`
+
+```text wrap
+The Compliance API is on for this organization and off for its parent organization, and this key is not restricted to this organization. Create a new key restricted to this organization.
+```
+
+**Cause:** The key was created in a [linked Claude Console organization with Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#linked-organizations-with-efs) before the Compliance API turned on for that organization alone. Such a key can cover every organization under the parent.
+
+**Fix:** [Create a new Console Admin API key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#create-an-admin-api-key) in that organization, then resend the request. The new key is restricted to that organization.
+
+### Missing or invalid version header
+
+**Type:** `invalid_request_error`
+
+```text wrap
+anthropic-version: header is required
+```
+
+```text wrap
+anthropic-version: "2026-10" is not a valid version
+```
+
+**Cause:** The first message means that the request omits the `anthropic-version` header. Only some endpoints return this message, such as the [Security posture endpoint](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#request). For what the other endpoints do, see [Versioning](https://platform.claude.com/docs/en/manage-claude/compliance-api#versioning). The second message means that the value is empty or is not an available version. Every endpoint returns this message, which repeats the value sent.
+
+**Fix:** On every request, set `anthropic-version` to a version listed in [API versions](https://platform.claude.com/docs/en/api/versioning).
 
 ### Unknown query parameter
 
@@ -64,7 +96,7 @@ Unknown query parameter: 'created_at[gte]'. Did you mean 'created_at.gte'?
 
 **Cause:** The request included a query parameter that the endpoint does not define; the Compliance API rejects unrecognized parameters rather than ignoring them. The message names the parameter and, for near misses such as bracket notation in place of a dot or a missing `[]` suffix, suggests the defined name.
 
-**Fix:** Use the parameter names shown on the endpoint’s [Compliance API reference](https://platform.claude.com/docs/en/api/compliance) page. Range filters use dot notation (for example, `created_at.gte`), array filters take a `[]` suffix (for example, `activity_types[]`), and the pagination parameters are `after_id`, `before_id`, or `page`, depending on the endpoint.
+**Fix:** Use the parameter names shown on the endpoint’s [Compliance API reference](https://platform.claude.com/docs/en/api/compliance) page. Range filters use dot notation (for example, `created_at.gte`), array filters take a `[]` suffix (for example, `activity_types[]`), and the pagination parameters are `after_id`, `before_id`, or `page`, depending on the endpoint. The [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api) is the exception: its range filters use brackets (for example, `updated_at[gte]`).
 
 ### Invalid parameter value
 
@@ -132,6 +164,59 @@ The page cursor has expired. Restart the walk without a page parameter; results 
 
 For the first body, resend the unmodified `next_page` value from the previous response to the endpoint and session that issued it. For an expired cursor, restart without a `page` parameter; the new walk reflects the retention boundary in effect when it starts, so messages that aged out of the retention period in the meantime are no longer returned (see [Retrieve a local session transcript](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)).
 
+### Invalid project filter
+
+**Type:** `invalid_request_error`
+
+```text wrap
+project_ids[] holds a value that is not a valid project id.
+```
+
+```text wrap
+project_ids[] does not take this kind of project yet. Each session names its project in claude_project_id.
+```
+
+```text wrap
+project_ids[] cannot be combined with user_ids[].
+```
+
+```text wrap
+project_ids[] requires exactly one organization_ids[] value.
+```
+
+```text wrap
+The projects in project_ids[] have too many sessions to list by project. Send fewer projects, or list without project_ids[]: each session names its project in claude_project_id.
+```
+
+**Cause:** `GET /v1/compliance/apps/sessions/remote` was called with a `project_ids[]` filter that it cannot apply. The second body means that a value is the ID of a classic project. The filter takes only the IDs of projects in the new projects experience. The last body means that the named projects together hold more than 5,000 sessions. When the request names one project, the second sentence of that body starts with `List without project_ids[]`.
+
+**Fix:** Follow the rules in [List a project’s sessions](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#list-a-projects-sessions). Two of the bodies have their own fix:
+
+* For the second body, list without the filter. Match on each session’s `claude_project_id`.
+* For the last body, do the same, or send fewer projects.
+
+The list without the filter leaves out some sessions, as that section explains.
+
+### Invalid remote session order or filter
+
+**Type:** `invalid_request_error`
+
+```text wrap
+order_by=updated_at requires updated_at.gte or updated_at.gt, and allows no other filter except organization_ids[].
+```
+
+```text wrap
+With order_by=updated_at, updated_at.gte or updated_at.gt must be within the last 30 days. To read older sessions, use order_by=created_at.
+```
+
+```text wrap
+updated_at filters require order_by=updated_at, which takes updated_at.gte and updated_at.gt.
+```
+
+**Cause:** `GET /v1/compliance/apps/sessions/remote` was called with a filter that its `order_by` value does not allow. Or it was called with `order_by=updated_at` and no `updated_at.gte` or `updated_at.gt`, or with a first-page bound more than 30 days ago.
+
+**Fix:** Follow the rules in [Poll for sessions with new activity](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#poll-for-sessions-with-new-activity). To read older sessions, list in the default order. Upper bounds (`updated_at.lt` and `updated_at.lte`) are not available.
+
 ### Invalid file ID
 
 **Type:** `invalid_request_error`
@@ -144,7 +229,7 @@ Invalid claude_gen_file_id format: 'claude_file_01Qm7RzKdTgWnYbVx3HcLpE5'
 Invalid claude_file_id format: 'claude_gen_file_01TbR8wAcCeFhJkLnPqStUvX'
 ```
 
-**Cause:** The ID in the path is not in the form the endpoint accepts. The generated-file endpoints (`/v1/compliance/apps/chats/generated-files/*`) accept only `claude_gen_file_...` IDs and return the first body for any other value. The file endpoints (`/v1/compliance/apps/chats/files/*`) accept only `claude_file_...` IDs and return the second body. The `generated_files` array on a chat message can hold both kinds of ID.
+**Cause:** The ID in the path is not in the form the endpoint accepts. The generated-file endpoints (`/v1/compliance/apps/chats/generated-files/*`) accept only `claude_gen_file_...` IDs and return the first body for any other value. The file endpoints (`/v1/compliance/apps/chats/files/*`) accept only `claude_file_...` IDs and the `claude_proj_file_...` IDs of files in the new projects experience, and return the second body for any other value. The `generated_files` array on a chat message can hold both `claude_gen_file_...` and `claude_file_...` IDs.
 
 **Fix:** Choose the endpoint by the ID’s prefix, not by the array the ID came from; see [Retrieve files and artifacts](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#retrieve-files-and-artifacts). If the prefix already matches the endpoint, the ID was truncated or altered; copy it again from the response that returned it.
 
@@ -170,7 +255,7 @@ If an oldest-first request returns this error, do not retry it either. Keep the 
 
 ## 401 Unauthorized
 
-The request carried a Compliance Access Key (`sk-ant-api01-...`) or Admin API key (`sk-ant-admin01-...`) that does not authenticate. A request that carries no key, or a key of another type, returns [404 Not Found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#request-not-authenticated) instead on every endpoint except organization settings and Security posture, and a valid key with the wrong scopes returns [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden).
+The request carried a Compliance Access Key (`sk-ant-api01-...`) or Admin API key (`sk-ant-admin01-...`) that does not authenticate. A request that carries no key, or a key of another type, returns a 404 ([Request not authenticated](https://platform.claude.com/docs/en/manage-claude/compliance-errors#request-not-authenticated)) instead on every endpoint except organization settings and Security posture. A valid key with the wrong scopes returns [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden).
 
 ### Invalid, deactivated, or expired API key
 
@@ -188,13 +273,31 @@ API key has been deactivated.
 API key has expired.
 ```
 
-**Cause:** `API key is invalid.` means the value sent does not match a usable key, for example because it was truncated or altered when it was stored. `API key has been deactivated.` means the key has been disabled or deleted. `API key has expired.` means an Admin API key’s expiration date has passed; Compliance Access Keys are not created with one.
+**Cause:** `API key is invalid.` means the value sent does not match a usable key, for example because it was truncated or altered when it was stored. `API key has been deactivated.` means the key has been disabled or deleted. `API key has expired.` means a Console Admin API key’s expiration date has passed; Compliance Access Keys are not created with one.
 
-**Fix:** For `API key is invalid.`, compare the value your client sends against the secret you stored when the key was created; the full secret is displayed only once, so if your stored copy is wrong, create a new key. For `API key has been deactivated.`, re-enable the key if it was only disabled, in [claude.ai > Organization settings > API](https://claude.ai/admin-settings/api-access) for a Compliance Access Key or on the [Admin keys](https://platform.claude.com/settings/admin-keys) page (`platform.claude.com/settings/admin-keys`) in the Claude Console for an Admin API key; a deleted key cannot be restored. For a deleted or expired key, create a new key and update your integration to use it, as described in [Manage and rotate keys](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#manage-and-rotate-keys).
+**Fix:** Handle each message as follows:
+
+* For `API key is invalid.`, compare the value your client sends with the secret you stored when you created the key. The full secret is shown only once, so if your stored copy is wrong, create a new key.
+* For `API key has been deactivated.`, re-enable the key if it was only disabled. Re-enable a Compliance Access Key on the [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai (**API** under **Organization settings**). Re-enable a Console Admin API key on the [Admin keys](https://platform.claude.com/keys/admin-keys) page (`platform.claude.com/keys/admin-keys`) in the Claude Console. If your parent organization is enrolled in [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management), a parent organization owner re-enables a key that works across all organizations. The owner does this on the [API keys page of admin.claude.com](https://admin.claude.com/api-keys). A deleted key cannot be restored, so create a new key.
+* For `API key has expired.`, create a new key.
+
+To switch your integration to a new key, see [Manage and rotate keys](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#manage-and-rotate-keys).
 
 ## 403 Forbidden
 
-The key in `x-api-key` is valid but does not carry a scope the endpoint accepts. The verbatim message lists the scopes the key carries (`Got:`) and the scopes the endpoint accepts (`Needed one of:` on read endpoints, where any one listed scope is sufficient, or `Needed:` on delete endpoints), so you can confirm what the key carries without rechecking Claude Console or claude.ai. On read endpoints the accepted list also includes `read:org_audit`, a read-only audit scope that covers every Compliance API read endpoint; see [Choose scopes for a Claude Enterprise key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key). Compliance Access Key scopes are immutable after creation, so each insufficient-scope fix directs you to create a new key rather than edit the existing one. A standalone Claude Console organization (one with no parent organization) cannot create a Compliance Access Key, so fixes that require one do not apply to it; it can query the Activity Feed only.
+The key in `x-api-key` is valid but does not carry a scope the endpoint accepts. The verbatim message shows the key’s scopes and the scopes the endpoint accepts, so you can check them without opening the Claude Console or claude.ai:
+
+* **`Got:`** The key carries these scopes.
+* **`Needed one of:`** A read endpoint accepts any one of these scopes.
+* **`Needed:`** A delete endpoint requires this scope.
+
+On a read endpoint, the `Needed one of:` list also includes `read:org_audit`. This read-only audit scope covers every Compliance API read endpoint (see [Enterprise Admin API key scopes](https://platform.claude.com/docs/en/manage-claude/enterprise-admin-api-key-scopes#across-several-apis)).
+
+A Compliance Access Key’s scopes can’t change after it’s created. To add a scope, create a new key.
+
+A standalone Claude Console organization is one with no parent organization. It cannot create a Compliance Access Key, so fixes that require one do not apply to it. With a Console Admin API key created while the Compliance API was enabled, it can query the Activity Feed. A Console Admin API key that you create while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to your organization also reaches that API. Any other Console Admin API key gets a 403 error from that API. If that API is available to your organization, create another [Console Admin API key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#create-an-admin-api-key).
+
+On a project in the new projects experience, the project and file deletes can also return a 403 that is not about scope. It usually carries an error code. See [Delete refused by organization settings](https://platform.claude.com/docs/en/manage-claude/compliance-errors#delete-refused-by-organization-settings).
 
 ### Insufficient scope: Activity Feed
 
@@ -222,9 +325,9 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 **Cause:** A key without `read:compliance_org_data` was used to call an organizations, roles, groups, or effective-settings endpoint, or the Security posture endpoint. There are two common paths to this error:
 
 * A Compliance Access Key (`sk-ant-api01-...`) was created without the `read:compliance_org_data` scope.
-* A Claude Console Admin API key (`sk-ant-admin01-...`) was used. Admin API keys carry only `read:compliance_activities` and cannot read organization metadata.
+* A Console Admin API key (`sk-ant-admin01-...`) was used. A key created on the [Admin keys](https://platform.claude.com/keys/admin-keys) page in the Claude Console can’t hold `read:compliance_org_data`, so it can’t read organization metadata.
 
-**Fix:** [Create a new Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) with `read:compliance_org_data` selected. Admin API keys cannot read organization metadata; the Compliance Access Key is required.
+**Fix:** [Create a new Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) with `read:compliance_org_data` selected.
 
 ### Retired scope: organization settings
 
@@ -234,7 +337,7 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 Missing required scopes. Got: ['read:compliance_org_settings'] Needed one of: ['read:compliance_org_data', 'read:org_audit']
 ```
 
-**Cause:** The `read:compliance_org_settings` scope was retired on June 30, 2026. `GET /v1/compliance/organizations/{organization_id}/settings` now requires `read:compliance_org_data`, the same scope as the other organization endpoints, and the retired scope no longer authorizes anything. A Compliance Access Key that carries only `read:compliance_org_settings` returns this error on every call to the settings endpoint, even though the key worked before the retirement. The retired scope can no longer be selected or granted when creating a key.
+**Cause:** The `read:compliance_org_settings` scope is retired and does not authorize any request. `GET /v1/compliance/organizations/{organization_id}/settings` requires `read:compliance_org_data`, the same scope as the other organization endpoints. A Compliance Access Key that carries only `read:compliance_org_settings` returns this error on every call to the settings endpoint. You cannot select or grant the retired scope when you create a key.
 
 **Fix:** Compliance Access Key scopes are immutable after creation. [Create a new Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) with `read:compliance_org_data` selected, update your integration to use it, then delete the old key. A key that already carries `read:compliance_org_data` is unaffected by the retirement.
 
@@ -246,10 +349,10 @@ Missing required scopes. Got: ['read:compliance_org_settings'] Needed one of: ['
 Missing required scopes. Got: ['read:compliance_activities'] Needed one of: ['read:compliance_user_data', 'read:org_audit']
 ```
 
-**Cause:** A key without `read:compliance_user_data` was used to call a chats, messages, files, projects, sessions, organization users, or group-members endpoint. There are two common paths to this error:
+**Cause:** A key without `read:compliance_user_data` was used to call a chats, messages, files, artifacts, projects, sessions, organization users, user preferences, or group-members endpoint. There are two common paths to this error:
 
 * A Compliance Access Key (`sk-ant-api01-...`) was created without the `read:compliance_user_data` scope.
-* A Claude Console Admin API key (`sk-ant-admin01-...`) was used. Admin API keys carry only `read:compliance_activities` and cannot be granted `read:compliance_user_data`, so they cannot call the chat, file, project, project attachment, session, user, or group-member endpoints.
+* A Console Admin API key (`sk-ant-admin01-...`) was used. A key created on the [Admin keys](https://platform.claude.com/keys/admin-keys) page in the Claude Console can’t hold `read:compliance_user_data`.
 
 **Fix:** Use a [Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) created in claude.ai with `read:compliance_user_data` selected. If the request really should be Activity Feed only, point the Admin API key at `GET /v1/compliance/activities` instead.
 
@@ -261,13 +364,60 @@ Missing required scopes. Got: ['read:compliance_activities'] Needed one of: ['re
 Missing required scopes. Got: ['read:compliance_user_data'] Needed: ['delete:compliance_user_data']
 ```
 
-**Cause:** A Compliance Access Key without `delete:compliance_user_data` was used to call a `DELETE` endpoint on chats, files, or projects.
+**Cause:** A Compliance Access Key without `delete:compliance_user_data` was used to call a `DELETE` endpoint on chats, files, projects, or code artifacts.
 
 **Fix:** [Create a new Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) with `delete:compliance_user_data` selected. The delete scope is separate from `read:compliance_user_data` so that read-only audit keys cannot delete content.
 
+### Delete refused by organization settings
+
+**Type:** `permission_error`
+
+**Error code:** `organization_requires_own_api_key` or `organization_compliance_restricted`, returned in `error.details.error_code`
+
+```text wrap
+The project's organization has compliance settings under which only an API key created in that organization can delete this kind of project. Nothing was deleted.
+```
+
+```text wrap
+One of the organizations your API key reaches has compliance settings that do not allow this kind of project to be deleted through the Compliance API, so this request cannot tell whether the project exists. Nothing was deleted.
+```
+
+**Cause:** An organization’s compliance settings, not the key’s scopes, blocked the delete. This can happen with either of these calls:
+
+* `DELETE /v1/compliance/apps/projects/{project_id}` on a project in the new projects experience
+* `DELETE /v1/compliance/apps/chats/files/{claude_file_id}` on one of that project’s files
+
+The bodies shown are the project delete’s. The file delete words them differently, so identify each response by its error code.
+
+A 403 with no error code can have a message that begins `Your API key can delete this kind of`. It means that the key can delete only in its own organization, which does not hold the project.
+
+Where a key can delete projects in the new projects experience depends on the key:
+
+* A Compliance Access Key created in claude.ai after June 2026 deletes them only in the organization it was created in.
+* Keys [created at admin.claude.com](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#keys-under-centralized-management) and most older keys that work across all organizations can delete them in any organization under your parent organization.
+
+**Fix:** Handle each response as follows:
+
+* For `organization_requires_own_api_key`, send the request with a [Compliance Access Key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) that covers only the project’s organization.
+* For `organization_compliance_restricted`, do not retry. If you need the content deleted, contact your Anthropic representative.
+* For the 403 with no error code, send the request with a key that covers only the project’s organization.
+
+The `organization_compliance_restricted` response and the 403 with no error code can also come after an earlier call deleted the project. To check whether it is gone, see [Delete a project or file in the new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience).
+
 ## 404 Not Found
 
-A 404 whose message names a resource or a resource type means the ID in the path does not exist or has already been deleted. Compliance API deletes are immediate and permanent, so a 404 on a previously known ID usually means the content is gone: hard-deleted through a Compliance API delete call, removed by a retention policy, or, for files and artifacts, deleted along with their chat by a user in claude.ai. A 404 with the bare message `Not found` is different: the request did not authenticate (or the path does not exist), and any endpoint can return it, list endpoints included; see [Request not authenticated](https://platform.claude.com/docs/en/manage-claude/compliance-errors#request-not-authenticated). On the Security posture endpoint, a bare `Not found` does not mean that the request did not authenticate; the [Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors) lists its causes. The session endpoints add two cases. On the local session endpoints, a separate 404 message, `Local sessions are not available.`, is returned on every call (including the list) while the endpoints are unavailable to your parent organization; it does not depend on the session ID and can be temporary. See [Local session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-session-not-found). On the remote session endpoints, a session that is still being provisioned (`status` of `pending`) has no transcript yet, so its messages endpoint 404s until the session starts. See [Remote session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#remote-session-not-found). The activity-type strings cited in each Fix (for example, `claude_chat_created`) are values you can pass to the Activity Feed `activity_types[]` filter; see [Query compliance activities](https://platform.claude.com/docs/en/api/compliance/activities/list) for every supported value.
+A 404 whose message names a resource or a resource type means the ID in the path does not exist or was already deleted. Compliance API deletes are permanent, so a 404 on a previously known ID usually means the content is gone. A Compliance API delete call or a retention policy removed it. For a file or artifact, a user might instead have deleted its chat in claude.ai.
+
+These 404s mean something else:
+
+* **Bare `Not found`:** The request did not authenticate, or the path does not exist. Any endpoint can return it, list endpoints included. See [Request not authenticated](https://platform.claude.com/docs/en/manage-claude/compliance-errors#request-not-authenticated).
+* **Bare `Not found` from the Security posture endpoint:** It does not mean that the request did not authenticate. The [Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors) lists its causes.
+* **`Local sessions are not available.`:** Every local session call returns it, the list included, while the endpoints are unavailable to your parent organization. It does not depend on the session ID and can be temporary. Keep your queued IDs, and see [Local session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-session-not-found).
+* **404 from a `pending` remote session’s messages endpoint:** A session still being provisioned has no transcript yet. Its messages endpoint returns 404 until the session starts. See [Remote session not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#remote-session-not-found).
+* **A file in the new projects experience:** An ID from before the file’s last save usually returns 404 while the file remains. See [File not found](https://platform.claude.com/docs/en/manage-claude/compliance-errors#file-not-found).
+* **A project in the new projects experience:** The API doesn’t return every such project, so a 404 doesn’t prove that the project or its files are gone. See [Delete a project or file in the new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience).
+
+The activity-type strings cited in each Fix, such as `claude_chat_created`, are values you can pass to the Activity Feed `activity_types[]` filter. For every supported value, see [Query compliance activities](https://platform.claude.com/docs/en/api/compliance/activities/list).
 
 ### Request not authenticated
 
@@ -279,7 +429,13 @@ Not found
 
 **Cause:** The request did not carry a credential the Compliance API accepts: no API key was sent, or the key is not a Compliance Access Key (`sk-ant-api01-...`) or Admin API key (`sk-ant-admin01-...`), for example, a Claude API key (`sk-ant-api03-...`). The status, type, and message are the same as for a path that does not exist and do not depend on the endpoint or any resource ID, so list endpoints such as `GET /v1/compliance/activities` return this body too. The one exception apart from Security posture is `GET /v1/compliance/organizations/{organization_id}/settings`, which answers these requests with 401 `authentication_error`. The Security posture endpoint, `GET /v1/compliance/organizations/{organization_id}/security_posture`, answers them the same way. On every endpoint, a Compliance Access Key or Admin API key that does not authenticate returns [401 Unauthorized](https://platform.claude.com/docs/en/manage-claude/compliance-errors#401-unauthorized) instead.
 
-**Fix:** Send the key in the `x-api-key` header and check its prefix: the Compliance API accepts only `sk-ant-api01-...` and `sk-ant-admin01-...` keys; see [Which key do you need?](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#which-key-do-you-need). If the header and key are right and one path still returns `Not found` while others succeed, check that path against the [Compliance API reference](https://platform.claude.com/docs/en/api/compliance). For Security posture, see [Errors in the Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors) instead.
+**Fix:** Follow the step for your case:
+
+* **Missing or wrong key:** Send the key in the `x-api-key` header and check that it starts with `sk-ant-api01-` or `sk-ant-admin01-`. See [Which key do you need?](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#which-key-do-you-need) for the key types.
+* **`Not found` on one path while others succeed:** If the header and key are right, check that path against the [Compliance API reference](https://platform.claude.com/docs/en/api/compliance).
+* **Security posture endpoint:** See [Errors in the Security posture results reference](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors) instead.
+* **Transparency log endpoints:** With a valid key, a bare `Not found` can mean that there is no log this key can read. See [Errors in the transparency log guide](https://platform.claude.com/docs/en/manage-claude/access-transparency-log#errors).
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) and [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws):** Use the platform’s credentials instead of a key. See [How the Compliance API works](https://platform.claude.com/docs/en/manage-claude/compliance-api#how-the-compliance-api-works).
 
 ### Chat not found
 
@@ -301,9 +457,25 @@ Chat conversation not found: 'claude_chat_01H5CWunD7RpVJ5bHa8RCkja'
 File not found: 0d3b8f72-6c1e-4a59-b2de-7f4c9a1e5b60
 ```
 
-**Cause:** The file ID does not exist in an organization your key can read, or the file has been deleted. Deleting a chat in claude.ai also deletes the files attached to it, although the chat itself remains listed. The message identifies the file by its underlying UUID rather than by the `claude_file_...` ID sent in the request. The metadata, content, and delete endpoints return this body; it applies to both chat-attached files (`claude_file_...`) and project files.
+```text wrap
+No file is found with the provided id.
+```
 
-**Fix:** Reconcile against recent `claude_file_uploaded` or `claude_file_deleted` activities. Files deleted along with a chat have no `claude_file_deleted` activity, so check for the chat’s `claude_chat_deleted` activity as well. When your organization’s retention policy deletes a chat, the Activity Feed records no `claude_chat_deleted` activity. If the file was deleted, the binary is gone; the activity records remain in the feed for the 6-year retention window.
+**Cause:** The file ID does not exist in an organization your key can read, or the file has been deleted. Deleting a chat in claude.ai usually also deletes the files attached to it, although the chat itself remains listed. For exceptions, see [Content that remains after a delete](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#content-that-remains-after-a-delete).
+
+The metadata, content, and delete endpoints return a body that depends on the ID kind:
+
+* **`claude_file_...` ID:** The first body. It identifies the file by its underlying UUID rather than by the ID sent in the request.
+* **`claude_proj_file_...` ID:** The second body. Each save gives the file a new ID, so an ID from before the last save usually returns this body even though the file remains.
+
+**Fix:** Follow the step for the ID kind:
+
+* **`claude_proj_file_...` ID:** List the project’s attachments with `GET /v1/compliance/apps/projects/{project_id}/attachments` to find the file’s current ID.
+* **`claude_file_...` ID:** Reconcile against recent `claude_file_uploaded` or `claude_file_deleted` activities.
+
+When you reconcile, also check for the chat’s `claude_chat_deleted` activity, because files deleted along with a chat have no `claude_file_deleted` activity. When your organization’s retention policy deletes a chat, the Activity Feed records no `claude_chat_deleted` activity.
+
+If the file was deleted, its content is gone. Its activity records remain in the feed for the 6-year retention window.
 
 ### Generated file or artifact not found
 
@@ -338,6 +510,8 @@ No project found with provided id, or it has already been deleted.
 ```
 
 **Cause:** The project ID does not exist or has been deleted. The project detail, attachments, and collaborators endpoints return the first body; `DELETE /v1/compliance/apps/projects/{project_id}` returns the second.
+
+The API doesn’t return every project in the new projects experience, so these errors can also appear for one that still exists.
 
 **Fix:** Reconcile against recent `claude_project_created` or `claude_project_deleted` activities. The Activity Feed continues to expose the project’s lifecycle events even after the project itself is gone. When your organization’s retention policy deletes a project, the Activity Feed records no `claude_project_deleted` activity.
 
@@ -420,13 +594,13 @@ organization `91012d09-e48b-438e-a489-1bebfd8fa6f9` not found in this organizati
 
 **Cause:** `GET /v1/compliance/organizations/{organization_id}/settings` returns this 404 in three cases:
 
-* The `organization_id` is not one of your parent’s linked organizations.
+* The `organization_id` is not one of the organizations that your key covers.
 * The `organization_id` is not a valid UUID.
-* The settings endpoint is not yet enabled for your parent organization.
+* The settings endpoint is not enabled for your parent organization.
 
 The endpoint intentionally returns the same body in all three cases, so a 404 does not reveal whether an organization exists.
 
-**Fix:** Verify the ID against [List organizations](https://platform.claude.com/docs/en/api/compliance/organizations/list). If a known-good organization ID still returns 404, the settings endpoint is not yet enabled for your parent organization; contact your Anthropic representative.
+**Fix:** Verify the ID against [List organizations](https://platform.claude.com/docs/en/api/compliance/organizations/list). If a known-good organization ID still returns 404, the settings endpoint is not enabled for your parent organization; contact your Anthropic representative.
 
 ## 409 Conflict
 
@@ -440,17 +614,45 @@ The request is well-formed and authorized but conflicts with the resource’s cu
 The "claude_proj_01KGp4eZNug9ri4kE35RSppq" project cannot be deleted as it has chats attached to it. Delete or detach all chats, and try deleting the project again.
 ```
 
-**Cause:** `DELETE /v1/compliance/apps/projects/{project_id}` was called on a project that still has chats attached.
+**Cause:** `DELETE /v1/compliance/apps/projects/{project_id}` was called on a classic project (`is_coordinated` is `false`) that still has chats attached.
 
 **Fix:** List the project’s chats with `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` (the `project_ids[]` filter requires at least one `user_ids[]` value; enumerate IDs through [List organization users](https://platform.claude.com/docs/en/manage-claude/compliance-org-data#list-organization-users)), delete each one with `DELETE /v1/compliance/apps/chats/{claude_chat_id}`, and then retry the project delete.
 
+### Project has sessions this API cannot delete
+
+**Type:** `invalid_request_error`
+
+```text wrap
+The "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy" project was not deleted as it has sessions attached to it that this API cannot delete.
+```
+
+**Cause:** `DELETE /v1/compliance/apps/projects/{project_id}` was called on a project in the new projects experience. Any of these can cause the error:
+
+* The project holds a session that this endpoint cannot delete. Examples are a thread connected to the owner’s computer and a thread session that another user owns or started.
+* A chat is connected to the owner’s computer.
+* The project has more than 5,000 sessions.
+
+This request deleted nothing. Sessions that an earlier request for the project deleted stay deleted.
+
+**Fix:** A retry returns the same response until the cause is removed. For a thread connected to the owner’s computer, the owner can do one of these:
+
+* Disconnect the computer from the thread in Claude.
+* Resolve the thread.
+* Delete the thread.
+
+Then, send the delete again.
+
+In most cases, the owner can delete the project in Claude instead. That delete can also leave some sessions.
+
+If neither works, contact your Anthropic representative and include the `request-id` response header.
+
 ## 429 Too Many Requests
 
-Requests to the Compliance API are limited to **600 requests per minute per [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api#how-the-compliance-api-works)**. The limit is one budget shared across every key under the parent (Compliance Access Keys and the Admin API keys of all linked organizations) and across every `/v1/compliance/*` endpoint; the remote session endpoints carry a second request budget on top, and the Security posture endpoint has a lower limit of its own, counted for each parent organization. For a standalone Claude Console organization, which has no parent organization, the same budget applies to the organization itself and is shared across its Admin API keys. Contact your Anthropic representative if your integration needs a higher limit.
+Requests to the Compliance API are limited to **600 requests per minute for each [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api#how-the-compliance-api-works)**. The limit is one budget shared across every key under the parent (Compliance Access Keys and the Admin API keys of all linked organizations) and across every `/v1/compliance/*` endpoint. Some requests also count against another limit for each parent organization. The remote session endpoints carry a second request budget, and their list has a lower limit for requests with `order_by=updated_at`. The Security posture endpoint has a lower limit of its own. For a standalone Claude Console organization, which has no parent organization, the 600-request budget applies to the organization itself and is shared across its Admin API keys. Contact your Anthropic representative if your integration needs a higher limit.
 
 One 429 is different: on a very large session, the local session messages endpoint might return [Server busy reading large transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-errors#server-busy-reading-large-transcripts), which is not a rate limit and not a limit on your organization. Its entry, at the end of this section, says how to identify it and what to do.
 
-Once your API key authenticates, Compliance API responses report the shared budget (Security posture responses can report that endpoint’s own limit instead, as described later in this section) through the standard [rate-limit response headers](https://platform.claude.com/docs/en/api/rate-limits#response-headers) so your client can throttle proactively instead of waiting for a 429:
+Once your API key authenticates, Compliance API responses report the shared budget, so your client can throttle proactively instead of waiting for a 429. Responses from Security posture, and from the remote session list with `order_by=updated_at`, can report their own limit instead, as described later in this section. Each response uses the standard [rate-limit response headers](https://platform.claude.com/docs/en/api/rate-limits#response-headers):
 
 * `anthropic-ratelimit-requests-limit` is the per-minute request budget.
 * `anthropic-ratelimit-requests-remaining` is the budget left in the current window.
@@ -476,13 +678,28 @@ anthropic-ratelimit-requests-reset: 2026-04-21T14:38:25Z
 }
 ```
 
-**Cause:** Your parent organization (or standalone Claude Console organization) sent more than 600 requests to `/v1/compliance/*` in a 1-minute window, across all of the keys that share its budget, or it exhausted the remote session endpoints’ second request budget (described later in this section), or the Security posture endpoint’s own limit (also described later in this section).
+**Cause:** Your requests exhausted one of these limits:
+
+* The shared limit. Your parent organization (or standalone Claude Console organization) sent more than 600 requests to `/v1/compliance/*` in a 1-minute window. The count covers all keys that share its budget.
+* The remote session endpoints’ second request budget.
+* The remote session list’s limit for `order_by=updated_at`.
+* The Security posture endpoint’s own limit.
+* A separate delete budget for your parent organization. A project or file delete in the new projects experience can exhaust it.
+
+The rest of this section describes the limits after the first.
 
 **Fix:** Wait the number of seconds in the `retry-after` header, then retry. If the header is absent (for example, stripped by an intermediary), fall back to exponential backoff (start at 1 second, double up to 60 seconds). Do not advance your pagination cursor on a 429: the failed request returned no data, so the cursor from the last successful page is still correct.
 
 Requests that fail authentication (a missing or unrecognized key, or a Claude API key rather than a Compliance Access Key or Admin API key) are rejected before the rate limiter and do not consume quota. A valid key that lacks the endpoint’s required scope consumes one quota unit before the 403 is returned. On Security posture, the scope is checked before the rate limit, so that 403 uses no quota. That endpoint also has a lower limit of its own, keyed to your parent organization like the shared limit. A request there that the shared limit lets through also counts against the endpoint’s own limit, so a request that the endpoint’s own limit refuses has still used one request of the shared limit. The endpoint’s `anthropic-ratelimit-requests-*` headers describe the limit that refused the request, or else the one with fewer requests left. A 404 counts against both limits when Security posture isn’t available to the requested organization, when the Security posture page has been turned off for that organization, or when the endpoint doesn’t serve that organization.
 
-The [local session endpoints](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-local-sessions) count only against the shared limit. The [remote session endpoints](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-remote-sessions) also carry a second request budget, keyed to your parent organization like the shared limit, on top of it. A 429 from that budget carries a `retry-after` header that is always `1` (a minimum wait, not the actual reset time); any `anthropic-ratelimit-*` headers on that response describe the shared limit rather than this budget, so back off exponentially if the 429 repeats. One 429 comes from no request budget: [Server busy reading large transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-errors#server-busy-reading-large-transcripts), which only the local session messages endpoint returns.
+The [local session endpoints](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-local-sessions) count only against the shared limit. The [remote session endpoints](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-remote-sessions) also carry a second request budget, keyed to your parent organization like the shared limit, on top of it. A 429 from that budget carries a `retry-after` header that is always `1` (a minimum wait, not the actual reset time). Any `anthropic-ratelimit-*` headers on that response describe the shared limit rather than this budget, so back off exponentially if the 429 repeats. A remote session list request with `order_by=updated_at` that the shared limit lets through also counts against a lower limit for that order. Its `anthropic-ratelimit-requests-*` headers describe whichever of these two limits refused the request, or else the one of the two with fewer requests left. One 429 comes from no request budget: [Server busy reading large transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-errors#server-busy-reading-large-transcripts), which only the local session messages endpoint returns.
+
+These deletes in the new projects experience also count against a delete budget for your parent organization, on top of the shared limit:
+
+* The project delete (`DELETE /v1/compliance/apps/projects/{project_id}`) on a project in the new projects experience
+* The file delete (`DELETE /v1/compliance/apps/chats/files/{claude_file_id}`) on one of its files
+
+A 429 from that budget carries a `retry-after` header of `1`. That is a minimum wait, so back off exponentially if the 429 repeats. For how a project delete proceeds over several calls, see [Delete a project or file in the new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience).
 
 If you poll the [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) on a schedule, budget your aggregate request rate (across all keys, linked organizations, and concurrent workers) below the shared limit. Watch `anthropic-ratelimit-requests-remaining` to slow down before you reach it. See [Design your compliance integration](https://platform.claude.com/docs/en/manage-claude/compliance-integration-patterns#choose-a-feed-consumption-pattern) for choosing between window-polling and cursor-driven ingestion.
 
@@ -504,7 +721,16 @@ Too many large session transcripts are being read at once. This is not a limit o
 
 A 500 from the Compliance API carries an `x-should-retry: false` response header when the failure is deterministic. The Anthropic SDK honors this header automatically. If you use a generic HTTP retry library that retries on every 5xx, suppress retries when `x-should-retry` is `false`; retrying this error fails identically on every attempt.
 
-A 500 without the `x-should-retry: false` header is transient: retry with exponential backoff (start at 1 second, double up to 60 seconds). The same applies to 502, 503, 504, and 529 responses. The exception is a small set of local session 503s, described next, that depend on an organization’s settings or encryption key rather than on load. See [Claude API errors](https://platform.claude.com/docs/en/api/errors) for the platform-wide retry semantics.
+A 500 without the `x-should-retry: false` header is transient. Retry it with exponential backoff (start at 1 second, double up to 60 seconds). The same applies to 502, 503, 504, and 529 responses, except for these 503s:
+
+* A small set of [local session 503s](https://platform.claude.com/docs/en/manage-claude/compliance-errors#local-sessions-temporarily-unavailable). They depend on an organization’s settings or encryption key rather than on load.
+* A 503 whose `error.details.error_code` is `deletion_not_run` and that carries `x-should-retry: false`. See [Delete not run](https://platform.claude.com/docs/en/manage-claude/compliance-errors#delete-not-run).
+* A 503 whose code is `organization_data_location_unknown`. See [Delete not run](https://platform.claude.com/docs/en/manage-claude/compliance-errors#delete-not-run).
+* A Security posture 503, which can keep recurring for one organization. See [Security posture errors](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference#handle-errors).
+
+On the project and file deletes for the new projects experience, a 503 with no error code means that the delete might have run in part or in full. Retry it as you would after a timeout. See [Delete a project or file in the new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience).
+
+See [Claude API errors](https://platform.claude.com/docs/en/api/errors) for the platform-wide retry semantics.
 
 ### Local sessions temporarily unavailable
 
@@ -538,6 +764,36 @@ If any of these conditions recurs across runs, contact your Anthropic representa
 
 For service-wide incidents, check [status.anthropic.com](https://status.anthropic.com).
 
+### Delete not run
+
+**Type:** `overloaded_error`
+
+**Error code:** `deletion_not_run`, returned in `error.details.error_code`
+
+```text wrap
+The delete was not run, and nothing was deleted.
+```
+
+**Cause:** One of these deletes could not run:
+
+* `DELETE /v1/compliance/apps/projects/{project_id}` on a project in the [new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#the-new-projects-experience)
+* `DELETE /v1/compliance/apps/chats/files/{claude_file_id}` on one of its files
+
+This request deleted nothing. But an earlier request for the same project might have deleted some of its sessions.
+
+These endpoints can also return a 503 with the error code `organization_data_location_unknown` and this body:
+
+```text wrap
+Anthropic cannot establish where an organization's data is stored, so nothing was deleted.
+```
+
+**Fix:** Check the `x-should-retry` response header:
+
+* If it is `true`, retry with exponential backoff. The condition can last for a while.
+* If it is `false`, do not retry, because a retry returns the same response. The header is always `false` for `organization_data_location_unknown`.
+
+An earlier call might already have deleted the project. To check, see [Delete a project or file in the new projects experience](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience). If you still need the content deleted, contact your Anthropic representative and include the `request-id` response header.
+
 ## Next steps
 
 <CardGroup cols={2}>
@@ -545,7 +801,7 @@ For service-wide incidents, check [status.anthropic.com](https://status.anthropi
     Common questions about access, scopes, retention, and integration.
   </Card>
 
-  <Card title="Errors" href="https://platform.claude.com/docs/en/api/errors">
+  <Card title="Claude API errors" href="https://platform.claude.com/docs/en/api/errors">
     The platform-wide error catalog and retry semantics.
   </Card>
 </CardGroup>

@@ -140,20 +140,20 @@ In `2026-10-21`, responses from the Admin API and the [Claude Enterprise Analyti
 
 Admin API:
 
-| Endpoints                                                                                                                                                                                                                                                                                                                                              | Old name       | New name                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| [RBAC groups](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/list): create, list, retrieve, and update                                                                                                                                                                                                                          | `roles`        | `role_ids`                                                                                                                                      |
-| [RBAC group members](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/list): list and add, and the response to [removing a member](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/remove)                                                                                                  | `group_id`     | `rbac_group_id`                                                                                                                                 |
-| [RBAC roles](https://platform.claude.com/docs/en/api/beta/organization/rbac_roles/list): list and retrieve                                                                                                                                                                                                                                             | `name`         | `display_name`                                                                                                                                  |
-| [Organization](https://platform.claude.com/docs/en/api/organization/rate_limits/list) and [workspace](https://platform.claude.com/docs/en/api/organization/workspaces/rate_limits/list) rate limits: list, and the response to [setting a workspace’s rate limits](https://platform.claude.com/docs/en/api/organization/workspaces/rate_limits/update) | `group_type`   | `group.type`                                                                                                                                    |
-| [API keys](https://platform.claude.com/docs/en/api/organization/api_keys/list): list, retrieve, and update                                                                                                                                                                                                                                             | `workspace_id` | `scope` (different values; see [`workspace_id` on API keys](https://platform.claude.com/docs/en/api/migration-2026-10-21#api-key-workspace-id)) |
+| Endpoints | Old name | New name |
+| ----- | ----- | ----- |
+| [RBAC groups](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/list): create, list, retrieve, and update | `roles` | `role_ids` |
+| [RBAC group members](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/list): list and add, and the response to [removing a member](https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/remove) | `group_id` | `rbac_group_id` |
+| [RBAC roles](https://platform.claude.com/docs/en/api/beta/organization/rbac_roles/list): list and retrieve | `name` | `display_name` |
+| [Organization](https://platform.claude.com/docs/en/api/organization/rate_limits/list) and [workspace](https://platform.claude.com/docs/en/api/organization/workspaces/rate_limits/list) rate limits: list, and the response to [setting a workspace’s rate limits](https://platform.claude.com/docs/en/api/organization/workspaces/rate_limits/update) | `group_type` | `group.type` |
+| [API keys](https://platform.claude.com/docs/en/api/organization/api_keys/list): list, retrieve, and update | `workspace_id` | `scope` (different values; see [`workspace_id` on API keys](https://platform.claude.com/docs/en/api/migration-2026-10-21#api-key-workspace-id)) |
 
 Claude Enterprise Analytics API:
 
-| Endpoints                                                                                                                                                                                                                  | Old name      | New name              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | --------------------- |
+| Endpoints | Old name | New name |
+| ----- | ----- | ----- |
 | Per-user [usage](https://platform.claude.com/docs/en/api/beta/organization/analytics/user_usage_report/list) and [cost](https://platform.claude.com/docs/en/api/beta/organization/analytics/user_cost_report/list) reports | `actor.email` | `actor.email_address` |
-| [Activity summaries](https://platform.claude.com/docs/en/api/beta/organization/analytics/summaries/list)                                                                                                                   | `summaries`   | `data`                |
+| [Activity summaries](https://platform.claude.com/docs/en/api/beta/organization/analytics/summaries/list) | `summaries` | `data` |
 
 The `group_type` query parameter on the rate-limit list endpoints and the `workspace_id` filter on the API key list endpoint are unchanged.
 
@@ -161,9 +161,12 @@ The `group_type` query parameter on the rate-limit list endpoints and the `works
 
 Affects you if your code reads `workspace_id` on API keys.
 
-In `2023-06-01`, an API key’s `workspace_id` is the ID of the workspace the key is bound to, or `null` for a key bound to the Default Workspace and for a key that isn’t bound to one workspace (an all-workspaces key).
+In `2023-06-01`, an API key’s `workspace_id` is the ID of the workspace the key is scoped to. It’s `null` for a key scoped to the default workspace and for a key scoped to the organization.
 
-In `2026-10-21`, `workspace_id` is removed. Read `scope` instead: for a key bound to a workspace, including the Default Workspace, `scope.workspace_id` is that workspace’s real ID, and an all-workspaces key has a `scope` of `{"type": "organization"}`, with no `workspace_id`.
+In `2026-10-21`, `workspace_id` is removed. Read `scope` instead:
+
+* For a key scoped to a workspace, including the default workspace, `scope.workspace_id` is that workspace’s real ID.
+* A key scoped to the organization has a `scope` of `{"type": "organization"}`, with no `workspace_id`.
 
 If your code treated a `null` `workspace_id` as the Default Workspace, compare `scope.workspace_id` with your Default Workspace’s ID instead. To find that ID, call [List Workspaces](https://platform.claude.com/docs/en/api/organization/workspaces/list) with `include_default=true` and take the workspace named `"Default"`.
 
@@ -351,11 +354,11 @@ In earlier versions, `MessageParam` was one type for all roles. Each role now ha
 
     The methods that take a list of content blocks have new names on the builders of `MessageCreateParams`, `StructuredMessageCreateParams`, `MessageCountTokensParams`, and `BatchCreateParams.Request.Params`:
 
-    | v2                                 | v2 beta                                       | v3                                        |
-    | ---------------------------------- | --------------------------------------------- | ----------------------------------------- |
-    | `addUserMessageOfBlockParams`      | `addUserMessageOfBetaContentBlockParams`      | `addUserMessageOfContentBlockParams`      |
+    | v2 | v2 beta | v3 |
+    | ----- | ----- | ----- |
+    | `addUserMessageOfBlockParams` | `addUserMessageOfBetaContentBlockParams` | `addUserMessageOfContentBlockParams` |
     | `addAssistantMessageOfBlockParams` | `addAssistantMessageOfBetaContentBlockParams` | `addAssistantMessageOfContentBlockParams` |
-    | `addSystemMessageOfBlockParams`    | `addSystemMessageOfBetaContentBlockParams`    | `addSystemMessageOfBlocks`                |
+    | `addSystemMessageOfBlockParams` | `addSystemMessageOfBetaContentBlockParams` | `addSystemMessageOfBlocks` |
 
     On the content class, `BlockParams` (`BetaContentBlockParams` in beta) becomes `ContentBlockParams` in `ofBlockParams`, `blockParams()`, `isBlockParams()`, `asBlockParams()`, and the visitor’s `visitBlockParams`.
 
@@ -426,11 +429,11 @@ In earlier versions, `MessageParam` was one type for all roles. Each role now ha
 
     The `Role` enum modules stay. These constants moved. The names that start with `Beta` are under `Anthropic::Beta`, and the others are under `Anthropic`:
 
-    | Removed                     | Use instead                                                                          |
-    | --------------------------- | ------------------------------------------------------------------------------------ |
-    | `MessageParam::Content`     | `MessageContentParam`, or `SystemMessageParam::Content` for a system message         |
+    | Removed | Use instead |
+    | ----- | ----- |
+    | `MessageParam::Content` | `MessageContentParam`, or `SystemMessageParam::Content` for a system message |
     | `BetaMessageParam::Content` | `BetaMessageContentParam`, or `BetaSystemMessageParam::Content` for a system message |
-    | `BetaMessageParam::ClearAt` | `BetaSystemMessageParam::ClearAt`                                                    |
+    | `BetaMessageParam::ClearAt` | `BetaSystemMessageParam::ClearAt` |
 
     If you type-check with Sorbet, `MessageParam::OrHash` is gone, and `Anthropic::MessageParam` as a type no longer accepts an instance. Use `Anthropic::MessageParam::Variants` for the three classes, each of which has its own `OrHash`. In RBS, a value typed `Anthropic::MessageParam` has no `role` or `content`. Use the `Anthropic::Models::message_param` alias, which was the hash form of a message and is now the union of the three classes. The beta names are `BetaMessageParam::Variants` and `Anthropic::Models::Beta::beta_message_param`.
   </Tab>
@@ -450,10 +453,10 @@ This affects the C#, Go, Java, PHP, and Ruby SDKs and one CLI flag. In earlier v
 
     An optional property, such as `BetaManagedAgentsGlobToolConfigParams.Type`, keeps its enum. Two of those enums have a new name:
 
-    | v12                                         | v13                                       |
-    | ------------------------------------------- | ----------------------------------------- |
-    | `BetaManagedAgentsBashToolConfigParamsType` | `Anthropic.Models.Beta.Agents.Type`       |
-    | `BetaPackagesType`                          | `Anthropic.Models.Beta.Environments.Type` |
+    | v12 | v13 |
+    | ----- | ----- |
+    | `BetaManagedAgentsBashToolConfigParamsType` | `Anthropic.Models.Beta.Agents.Type` |
+    | `BetaPackagesType` | `Anthropic.Models.Beta.Environments.Type` |
 
     When you build an object, delete the property:
 
@@ -525,8 +528,8 @@ This affects the C#, Go, Java, PHP, and Ruby SDKs and one CLI flag. In earlier v
     * `BetaManagedAgentsEventParamsOfUserToolConfirmation`
     * `BetaManagedAgentsEventParamsOfUserDefineOutcome`
     * `BetaManagedAgentsDeploymentInitialEventParamsOfUserDefineOutcome`
-    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgents`
-    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisors`
+    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgents` (`BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgent` in the latest version)
+    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisors` (`BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisor` in the latest version)
 
     These four took no other argument, so they are gone. Set the union’s field to a pointer to the empty struct, such as `BetaManagedAgentsEventParamsUnion{OfUserInterrupt: &anthropic.BetaManagedAgentsUserInterruptEventParams{}}`:
 
@@ -534,6 +537,15 @@ This affects the C#, Go, Java, PHP, and Ruby SDKs and one CLI flag. In earlier v
     * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsMultiagentSelfs`
     * `BetaManagedAgentsCredentialNetworkingParamsOfUnrestricted`
     * `BetaOutputBehaviorParamOfCreateNew`
+
+    The [latest version of the Go SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/go#installation) drops a stray `s` from the six beta union field names below, and from the constructors named after the first two. The other four have no constructor in v2. Older v2 versions keep the `s`, so if Go reports one of these names as `undefined` or as an `unknown field`, try the other spelling.
+
+    * `OfBetaManagedAgentsAgents` becomes `OfBetaManagedAgentsAgent`.
+    * `OfBetaManagedAgentsAdvisors` becomes `OfBetaManagedAgentsAdvisor`.
+    * `OfBetaManagedAgentsMultiagentSelfs` becomes `OfBetaManagedAgentsMultiagentSelf`.
+    * `OfBetaManagedAgentsAgentWithOverridess` becomes `OfBetaManagedAgentsAgentWithOverrides`.
+    * `OfBetaManagedAgentsModelConfigsEffortBetaManagedAgentsEffortLevel` becomes `OfBetaManagedAgentsModelConfigEffortBetaManagedAgentsEffortLevel`.
+    * `OfContainers` becomes `OfContainer` in the beta unions. `MessageCreateParamsContainerUnion` keeps `OfContainers`.
   </Tab>
 
   <Tab title="Java">
@@ -874,7 +886,7 @@ Authorization: Bearer <key>
 
 <Tabs exclude="shell:cURL">
   <Tab title="CLI">
-    If `--base-url` or `ANTHROPIC_BASE_URL` points `ant` at a proxy or gateway that reads `X-Api-Key`, change it to read the key from `Authorization`. `ant` has no flag or environment variable for adding a header of your own, so it can’t send `X-Api-Key`.
+    If `--base-url` or `ANTHROPIC_BASE_URL` points `ant` at a proxy or gateway that reads `X-Api-Key`, change it to read the key from `Authorization`. If you can’t change it, see [Custom headers](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/using#custom-headers).
   </Tab>
 
   <Tab title="Python">
@@ -1207,10 +1219,10 @@ These changes each affect one SDK or the CLI.
   <Tab title="CLI">
     **`--api-key` and `--auth-token` are removed.** `ant` no longer takes an API key or authentication token as a flag value, because a value on the command line is visible in shell history and process listings. Both flags have printed a deprecation warning since v1.27.0. A command that still passes one stops with `flag provided but not defined`.
 
-    | Removed                | Use instead                                                 |
-    | ---------------------- | ----------------------------------------------------------- |
-    | `--api-key <key>`      | `ANTHROPIC_API_KEY`, `--api-key-stdin`, or `ant auth login` |
-    | `--auth-token <token>` | `ANTHROPIC_AUTH_TOKEN` or `--auth-token-stdin`              |
+    | Removed | Use instead |
+    | ----- | ----- |
+    | `--api-key <key>` | `ANTHROPIC_API_KEY`, `--api-key-stdin`, or `ant auth login` |
+    | `--auth-token <token>` | `ANTHROPIC_AUTH_TOKEN` or `--auth-token-stdin` |
 
     ```bash
     # Before

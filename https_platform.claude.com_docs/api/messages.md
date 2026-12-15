@@ -39,7 +39,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   The maximum number of tokens to generate before stopping.
 
-  Note that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.
+  Note that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.
 
   Set to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=http#pre-warming-the-cache) without generating a response.
 
@@ -660,6 +660,16 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           - `is_error: optional boolean`
 
+          - `status: optional "running" or "completed" or "failed"`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
+
           - `toolset_name: optional string or null`
 
             For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -726,7 +736,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
               - `page_age: optional string or null`
 
-            - `WebSearchToolRequestError object`
+            - `WebSearchToolRequestErrorObject object`
 
               - `type: "web_search_tool_result_error"`
 
@@ -1171,29 +1181,15 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `"claude-opus-4-5"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
 
   - `"claude-opus-4-5-20251101"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
-
-  - `"claude-mythos-preview"`
-
-    **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    New class of intelligence, strongest in coding and cybersecurity
-
-  - `"claude-sonnet-4-5"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
-
-  - `"claude-sonnet-4-5-20250929"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
 
   - `string`
 
@@ -1311,7 +1307,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-  Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
+  Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
 
   - `"standard"`
 
@@ -1870,7 +1866,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-      - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+      - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
         `javascript_exec`'s config overrides.
 
@@ -3025,7 +3021,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-  - `ToolSearchToolBm25_20251119 object`
+  - `ToolSearchToolBM25_20251119 object`
 
     - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -3096,6 +3092,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `strict: optional boolean`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `WaitTool20261101 object`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `type: "wait_20261101"`
+
+    - `name: "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `cache_control: optional CacheControlEphemeral or null`
+
+      Create a cache control breakpoint at this content block.
+
+    - `max_wait_seconds: optional number`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
 
 ### Returns
 
@@ -3472,7 +3501,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `content: WebSearchToolResultBlockContent`
 
-        - `WebSearchToolResultError object`
+        - `WebSearchToolResultErrorObject object`
 
           - `type: "web_search_tool_result_error"`
 
@@ -3624,7 +3653,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `content: CodeExecutionToolResultBlockContent`
 
-        - `CodeExecutionToolResultError object`
+        - `CodeExecutionToolResultErrorObject object`
 
           - `type: "code_execution_tool_result_error"`
 
@@ -3696,9 +3725,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: bash_code_execution_tool_result
 
-      - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+      - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-        - `BashCodeExecutionToolResultError object`
+        - `BashCodeExecutionToolResultErrorObject object`
 
           - `type: "bash_code_execution_tool_result_error"`
 
@@ -3746,9 +3775,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: text_editor_code_execution_tool_result
 
-      - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+      - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-        - `TextEditorCodeExecutionToolResultError object`
+        - `TextEditorCodeExecutionToolResultErrorObject object`
 
           - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -3824,9 +3853,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: tool_search_tool_result
 
-      - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+      - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-        - `ToolSearchToolResultError object`
+        - `ToolSearchToolResultErrorObject object`
 
           - `type: "tool_search_tool_result_error"`
 
@@ -4034,29 +4063,15 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `"claude-opus-4-5"`
 
+      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
       Powerful intelligence for long-running agents and coding
 
     - `"claude-opus-4-5-20251101"`
 
+      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
       Powerful intelligence for long-running agents and coding
-
-    - `"claude-mythos-preview"`
-
-      **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      New class of intelligence, strongest in coding and cybersecurity
-
-    - `"claude-sonnet-4-5"`
-
-      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      High-performance model for agents and coding
-
-    - `"claude-sonnet-4-5-20250929"`
-
-      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      High-performance model for agents and coding
 
     - `string`
 
@@ -4078,7 +4093,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       default: refusal
 
-    - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+    - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
       The policy category that triggered the refusal.
 
@@ -4103,6 +4118,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       - `"general_harms"`
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+      - `"cryptanalysis"`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `explanation: string or null`
 
@@ -4452,6 +4471,186 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `index: number`
 
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+On a streaming call, the errors listed below apply when the API rejects the request before the stream starts. Once the stream has started, the response status is already 200, so a later error comes through the stream, with no status of its own. To identify it, use `error.details.error_code` if the error has one, and `error.type` if not.
+
+- `available_tools_limit_exceeded` (HTTP status 400)
+
+  The tools available after a message exceed a limit on their number or their size.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `claude_code_version_too_old` (HTTP status 400)
+
+  The request comes from a Claude Code version older than the minimum that the requested model or the organization requires. Update Claude Code, then retry.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `compaction_block_ambiguous` (HTTP status 400)
+
+  `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
+
+- `compaction_block_misplaced` (HTTP status 400)
+
+  The `compaction` block is not the first block of the conversation, or is in a `system` message.
+
+- `compaction_content_mismatch` (HTTP status 400)
+
+  The `compaction` block's `content` differs from the text its `signature` recorded.
+
+- `compaction_incomplete_turn` (HTTP status 400)
+
+  The compaction request ends on an `assistant` turn that is not finished.
+
+- `compaction_nothing_to_summarize` (HTTP status 400)
+
+  `messages` holds no `user` or `assistant` content to summarize or adopt.
+
+- `compaction_signature_invalid` (HTTP status 400)
+
+  The `compaction` block's `signature` does not verify.
+
+- `compaction_too_many_tool_references` (HTTP status 400)
+
+  The conversation references more distinct tools than a `compaction` block can record.
+
+- `compaction_tool_changes_mismatch` (HTTP status 400)
+
+  The `compaction` block's `tool_changes` differs from what was returned with the block.
+
+- `image_dimensions_too_large` (HTTP status 400)
+
+  The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
+
+- `inference_geo_required` (HTTP status 400)
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+- `media_download_failed` (HTTP status 400)
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+- `media_processing_failed` (HTTP status 400)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `organization_url_fetch_disabled` (HTTP status 400)
+
+  Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
+
+- `request_body_encoding_invalid` (HTTP status 400)
+
+  The request body is not valid for its `Content-Encoding`.
+
+- `request_body_encoding_unsupported` (HTTP status 400)
+
+  The request's `Content-Encoding` is not supported.
+
+- `request_json_values_limit_exceeded` (HTTP status 400)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
+
+- `thread_already_continued` (HTTP status 400)
+
+  The response that `previous_message_id` names has already been continued, and each response can be continued only once. Continue from the Thread's most recent response `id`.
+
+- `thread_continue_in_flight` (HTTP status 400)
+
+  Another request is still continuing from the same `previous_message_id`. Wait for it to complete and continue from its response `id`, or replay the full conversation with `thread: {"type": "create"}`.
+
+- `thread_fingerprint_mismatch` (HTTP status 400)
+
+  A field that must stay the same across a Thread's turns differs from the value stored with the Thread; the message names each such field. Send the stored values, or replay the full conversation with `thread: {"type": "create"}` to change them.
+
+- `thread_unsupported_request` (HTTP status 400)
+
+  The request combines `thread` with a request field or an organization setting that Threads do not support; `unsupported`, when present, names it. Send the full conversation without `thread`, or change that field.
+
+- `tool_name_conflict` (HTTP status 400)
+
+  A tool made available in `messages` takes a name that an available tool of another kind, or of another MCP server, already holds.
+
+- `tool_reference_unresolved` (HTTP status 400)
+
+  A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `user_profile_required` (HTTP status 400)
+
+  The request sets `billing_policy.bill_to` to `"user_profile"` but names no user profile. Name the profile to bill in the `anthropic-user-profile-id` header.
+
+- `linked_organization_billing_unavailable` (HTTP status 402)
+
+  Anthropic cannot currently bill the organization linked to the request's user profile, for a reason that lies with that organization's own account. The response does not say what the reason is.
+
+- `linked_organization_spend_limit_reached` (HTTP status 402)
+
+  The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
+
+- `linked_billing_required` (HTTP status 403)
+
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
+- `user_profile_billing_not_authorized` (HTTP status 403)
+
+  The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
+
+- `user_profile_not_billable` (HTTP status 403)
+
+  The request's user profile cannot be billed. The response gives no more specific error code and does not say what the reason is.
+
+- `thread_not_found` (HTTP status 404)
+
+  No usable Thread state was found for `previous_message_id`. Replay the full conversation with `thread: {"type": "create"}` to start a new Thread.
+
+- `skill_read_blocked_undecryptable` (HTTP status 409)
+
+  A custom skill the request names is stored under an encryption key state the workspace cannot currently decrypt.
+
+- `request_body_too_large_after_decoding` (HTTP status 413)
+
+  The compressed request body exceeds the request size limit once decoded.
+
+- `contract_spend_limit_reached` (HTTP status 429)
+
+  The organization has reached the spend limit of its contract.
+
+- `enforced_spend_limit_reached` (HTTP status 429)
+
+  The organization has crossed the monthly API usage threshold of its API tier.
+
+- `ramp_limit_exceeded` (HTTP status 429)
+
+  The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `cmek_key_unreachable` (HTTP status 503)
+
+  The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support.
+
+- `storage_not_ready` (HTTP status 503)
+
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
+
+- `compaction_unavailable` (HTTP status 529)
+
+  The compaction could not be completed for a transient server reason. Retry the request.
+
 ### Example
 
 ```bash
@@ -4484,8 +4683,14 @@ curl https://api.anthropic.com/v1/messages \
               "input_schema": {
                 "type": "object",
                 "properties": {
-                  "location": "bar",
-                  "unit": "bar"
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
                 },
                 "required": [
                   "location"
@@ -4548,6 +4753,59 @@ curl https://api.anthropic.com/v1/messages \
     "speed": "standard"
   }
 }
+```
+
+### Example (Amazon Bedrock)
+
+```bash
+curl https://bedrock-mantle.$AWS_REGION.api.aws/anthropic/v1/messages \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:bedrock-mantle" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    --max-time 600 \
+    -d '{
+          "max_tokens": 1024,
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "anthropic.claude-opus-5-5",
+          "stream": false,
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
 ```
 
 ## Count tokens in a Message
@@ -5193,6 +5451,16 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
           - `is_error: optional boolean`
 
+          - `status: optional "running" or "completed" or "failed"`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
+
           - `toolset_name: optional string or null`
 
             For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -5259,7 +5527,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
               - `page_age: optional string or null`
 
-            - `WebSearchToolRequestError object`
+            - `WebSearchToolRequestErrorObject object`
 
               - `type: "web_search_tool_result_error"`
 
@@ -5704,29 +5972,15 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `"claude-opus-4-5"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
 
   - `"claude-opus-4-5-20251101"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
-
-  - `"claude-mythos-preview"`
-
-    **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    New class of intelligence, strongest in coding and cybersecurity
-
-  - `"claude-sonnet-4-5"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
-
-  - `"claude-sonnet-4-5-20250929"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
 
   - `string`
 
@@ -5768,7 +6022,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-  Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
+  Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
 
   - `"standard"`
 
@@ -6313,7 +6567,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
           Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-      - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+      - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
         `javascript_exec`'s config overrides.
 
@@ -7468,7 +7722,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-  - `ToolSearchToolBm25_20251119 object`
+  - `ToolSearchToolBM25_20251119 object`
 
     - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -7540,6 +7794,39 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
       When true, guarantees schema validation on tool names and inputs
 
+  - `WaitTool20261101 object`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `type: "wait_20261101"`
+
+    - `name: "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `cache_control: optional CacheControlEphemeral or null`
+
+      Create a cache control breakpoint at this content block.
+
+    - `max_wait_seconds: optional number`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
+
 ### Returns
 
 - `MessageTokensCount object`
@@ -7547,6 +7834,92 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
   - `input_tokens: number`
 
     The total number of tokens across the provided list of messages, system prompt, and tools.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `available_tools_limit_exceeded` (HTTP status 400)
+
+  The tools available after a message exceed a limit on their number or their size.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `compaction_block_ambiguous` (HTTP status 400)
+
+  `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
+
+- `compaction_block_misplaced` (HTTP status 400)
+
+  The `compaction` block is not the first block of the conversation, or is in a `system` message.
+
+- `compaction_content_mismatch` (HTTP status 400)
+
+  The `compaction` block's `content` differs from the text its `signature` recorded.
+
+- `compaction_nothing_to_summarize` (HTTP status 400)
+
+  `messages` holds no `user` or `assistant` content to summarize or adopt.
+
+- `compaction_signature_invalid` (HTTP status 400)
+
+  The `compaction` block's `signature` does not verify.
+
+- `compaction_tool_changes_mismatch` (HTTP status 400)
+
+  The `compaction` block's `tool_changes` differs from what was returned with the block.
+
+- `document_text_limit_exceeded` (HTTP status 400)
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `media_processing_failed` (HTTP status 400)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `organization_url_fetch_disabled` (HTTP status 400)
+
+  Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
+
+- `request_body_encoding_invalid` (HTTP status 400)
+
+  The request body is not valid for its `Content-Encoding`.
+
+- `request_body_encoding_unsupported` (HTTP status 400)
+
+  The request's `Content-Encoding` is not supported.
+
+- `request_json_values_limit_exceeded` (HTTP status 400)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
+
+- `tool_name_conflict` (HTTP status 400)
+
+  A tool made available in `messages` takes a name that an available tool of another kind, or of another MCP server, already holds.
+
+- `tool_reference_unresolved` (HTTP status 400)
+
+  A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `request_body_too_large_after_decoding` (HTTP status 413)
+
+  The compressed request body exceeds the request size limit once decoded.
+
+- `enforced_spend_limit_reached` (HTTP status 429)
+
+  The organization has crossed the monthly API usage threshold of its API tier.
+
+- `compaction_unavailable` (HTTP status 529)
+
+  The compaction could not be completed for a transient server reason. Retry the request.
 
 ### Example
 
@@ -7577,8 +7950,14 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
               "input_schema": {
                 "type": "object",
                 "properties": {
-                  "location": "bar",
-                  "unit": "bar"
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
                 },
                 "required": [
                   "location"
@@ -7596,6 +7975,56 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 {
   "input_tokens": 2095
 }
+```
+
+### Example (Amazon Bedrock)
+
+```bash
+curl https://bedrock-mantle.$AWS_REGION.api.aws/anthropic/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:bedrock-mantle" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "anthropic.claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
 ```
 
 ## Domain types
@@ -8164,6 +8593,16 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `is_error: optional boolean`
 
+        - `status: optional "running" or "completed" or "failed"`
+
+          The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+          - `"running"`
+
+          - `"completed"`
+
+          - `"failed"`
+
         - `toolset_name: optional string or null`
 
           For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -8230,7 +8669,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
             - `page_age: optional string or null`
 
-          - `WebSearchToolRequestError object`
+          - `WebSearchToolRequestErrorObject object`
 
             - `type: "web_search_tool_result_error"`
 
@@ -8579,8 +9018,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `AvailableToolsLimitExceededErrorDetails object`
 
-  The tools available after a message exceed a limit on their number or their size.
-
   - `error_code: "available_tools_limit_exceeded"`
 
 ### Base64 Image Source
@@ -8681,9 +9118,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     default: bash_code_execution_tool_result
 
-  - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+  - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-    - `BashCodeExecutionToolResultError object`
+    - `BashCodeExecutionToolResultErrorObject object`
 
       - `type: "bash_code_execution_tool_result_error"`
 
@@ -8790,9 +9227,23 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `"1h"`
 
-### Bash Code Execution Tool Result Error
+### Bash Code Execution Tool Result Error Code
 
-- `BashCodeExecutionToolResultError object`
+- `BashCodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or 2 more`
+
+  - `"invalid_tool_input"`
+
+  - `"unavailable"`
+
+  - `"too_many_requests"`
+
+  - `"execution_time_exceeded"`
+
+  - `"output_file_too_large"`
+
+### Bash Code Execution Tool Result Error Object
+
+- `BashCodeExecutionToolResultErrorObject object`
 
   - `type: "bash_code_execution_tool_result_error"`
 
@@ -8809,20 +9260,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `"execution_time_exceeded"`
 
     - `"output_file_too_large"`
-
-### Bash Code Execution Tool Result Error Code
-
-- `BashCodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or 2 more`
-
-  - `"invalid_tool_input"`
-
-  - `"unavailable"`
-
-  - `"too_many_requests"`
-
-  - `"execution_time_exceeded"`
-
-  - `"output_file_too_large"`
 
 ### Bash Code Execution Tool Result Error Param
 
@@ -9796,9 +10233,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
   - `toolset_name: "browser"`
 
-### Browser Javascript Exec Config
+### Browser JavaScript Exec Config
 
-- `BrowserJavascriptExecConfig object`
+- `BrowserJavaScriptExecConfig object`
 
   `javascript_exec`'s config overrides.
 
@@ -9810,9 +10247,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-### Browser Javascript Exec Input
+### Browser JavaScript Exec Input
 
-- `BrowserJavascriptExecInput object`
+- `BrowserJavaScriptExecInput object`
 
   Execute JavaScript in the page context and return the value of the last
   expression. The code runs with access to the DOM, `window`, and page variables.
@@ -9826,9 +10263,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     Tab to act on. Defaults to the active tab when omitted.
 
-### Browser Javascript Exec Tool Use Block
+### Browser JavaScript Exec Tool Use Block
 
-- `BrowserJavascriptExecToolUseBlock object`
+- `BrowserJavaScriptExecToolUseBlock object`
 
   - `type: "tool_use"`
 
@@ -9866,7 +10303,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         pattern: ^srvtoolu_[a-zA-Z0-9_]+$
 
-  - `input: BrowserJavascriptExecInput`
+  - `input: BrowserJavaScriptExecInput`
 
     Execute JavaScript in the page context and return the value of the last
     expression. The code runs with access to the DOM, `window`, and page variables.
@@ -13286,7 +13723,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `toolset_name: "browser"`
 
-  - `BrowserJavascriptExecToolUseBlock object`
+  - `BrowserJavaScriptExecToolUseBlock object`
 
     - `type: "tool_use"`
 
@@ -13300,7 +13737,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       Which party invoked the tool call: the model directly, or a server tool on its behalf.
 
-    - `input: BrowserJavascriptExecInput`
+    - `input: BrowserJavaScriptExecInput`
 
       Execute JavaScript in the page context and return the value of the last
       expression. The code runs with access to the DOM, `window`, and page variables.
@@ -13462,7 +13899,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-    - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+    - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
       `javascript_exec`'s config overrides.
 
@@ -13845,7 +14282,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-  - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+  - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
     `javascript_exec`'s config overrides.
 
@@ -15442,7 +15879,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
   - `content: CodeExecutionToolResultBlockContent`
 
-    - `CodeExecutionToolResultError object`
+    - `CodeExecutionToolResultErrorObject object`
 
       - `type: "code_execution_tool_result_error"`
 
@@ -15510,9 +15947,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Code Execution Tool Result Block Content
 
-- `CodeExecutionToolResultBlockContent = CodeExecutionToolResultError or CodeExecutionResultBlock or EncryptedCodeExecutionResultBlock`
+- `CodeExecutionToolResultBlockContent = CodeExecutionToolResultErrorObject or CodeExecutionResultBlock or EncryptedCodeExecutionResultBlock`
 
-  - `CodeExecutionToolResultError object`
+  - `CodeExecutionToolResultErrorObject object`
 
     - `type: "code_execution_tool_result_error"`
 
@@ -15707,9 +16144,21 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `stderr: string`
 
-### Code Execution Tool Result Error
+### Code Execution Tool Result Error Code
 
-- `CodeExecutionToolResultError object`
+- `CodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or "execution_time_exceeded"`
+
+  - `"invalid_tool_input"`
+
+  - `"unavailable"`
+
+  - `"too_many_requests"`
+
+  - `"execution_time_exceeded"`
+
+### Code Execution Tool Result Error Object
+
+- `CodeExecutionToolResultErrorObject object`
 
   - `type: "code_execution_tool_result_error"`
 
@@ -15724,18 +16173,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `"too_many_requests"`
 
     - `"execution_time_exceeded"`
-
-### Code Execution Tool Result Error Code
-
-- `CodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or "execution_time_exceeded"`
-
-  - `"invalid_tool_input"`
-
-  - `"unavailable"`
-
-  - `"too_many_requests"`
-
-  - `"execution_time_exceeded"`
 
 ### Code Execution Tool Result Error Param
 
@@ -15757,15 +16194,11 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `CompactionBlockAmbiguousErrorDetails object`
 
-  `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
-
   - `error_code: "compaction_block_ambiguous"`
 
 ### Compaction Block Misplaced Error Details
 
 - `CompactionBlockMisplacedErrorDetails object`
-
-  The `compaction` block is not the first block of the conversation, or is in a `system` message.
 
   - `error_code: "compaction_block_misplaced"`
 
@@ -15773,15 +16206,11 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `CompactionContentMismatchErrorDetails object`
 
-  The `compaction` block's `content` differs from the text its `signature` recorded.
-
   - `error_code: "compaction_content_mismatch"`
 
 ### Compaction Incomplete Turn Error Details
 
 - `CompactionIncompleteTurnErrorDetails object`
-
-  The compaction request ends on an `assistant` turn that is not finished.
 
   - `error_code: "compaction_incomplete_turn"`
 
@@ -15789,15 +16218,11 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `CompactionNothingToSummarizeErrorDetails object`
 
-  `messages` holds no `user` or `assistant` content to summarize or adopt.
-
   - `error_code: "compaction_nothing_to_summarize"`
 
 ### Compaction Signature Invalid Error Details
 
 - `CompactionSignatureInvalidErrorDetails object`
-
-  The `compaction` block's `signature` does not verify.
 
   - `error_code: "compaction_signature_invalid"`
 
@@ -15805,23 +16230,17 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `CompactionTooManyToolReferencesErrorDetails object`
 
-  The conversation references more distinct tools than a `compaction` block can record.
-
   - `error_code: "compaction_too_many_tool_references"`
 
 ### Compaction Tool Changes Mismatch Error Details
 
 - `CompactionToolChangesMismatchErrorDetails object`
 
-  The `compaction` block's `tool_changes` differs from what was returned with the block.
-
   - `error_code: "compaction_tool_changes_mismatch"`
 
 ### Compaction Unavailable Error Details
 
 - `CompactionUnavailableErrorDetails object`
-
-  The compaction could not be completed for a transient server reason. Retry the request.
 
   - `error_code: "compaction_unavailable"`
 
@@ -18730,7 +19149,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `content: WebSearchToolResultBlockContent`
 
-      - `WebSearchToolResultError object`
+      - `WebSearchToolResultErrorObject object`
 
         - `type: "web_search_tool_result_error"`
 
@@ -18882,7 +19301,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `content: CodeExecutionToolResultBlockContent`
 
-      - `CodeExecutionToolResultError object`
+      - `CodeExecutionToolResultErrorObject object`
 
         - `type: "code_execution_tool_result_error"`
 
@@ -18954,9 +19373,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       default: bash_code_execution_tool_result
 
-    - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+    - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-      - `BashCodeExecutionToolResultError object`
+      - `BashCodeExecutionToolResultErrorObject object`
 
         - `type: "bash_code_execution_tool_result_error"`
 
@@ -19004,9 +19423,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       default: text_editor_code_execution_tool_result
 
-    - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+    - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-      - `TextEditorCodeExecutionToolResultError object`
+      - `TextEditorCodeExecutionToolResultErrorObject object`
 
         - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -19082,9 +19501,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       default: tool_search_tool_result
 
-    - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+    - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-      - `ToolSearchToolResultError object`
+      - `ToolSearchToolResultErrorObject object`
 
         - `type: "tool_search_tool_result_error"`
 
@@ -19690,6 +20109,16 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `is_error: optional boolean`
 
+    - `status: optional "running" or "completed" or "failed"`
+
+      The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+      - `"running"`
+
+      - `"completed"`
+
+      - `"failed"`
+
     - `toolset_name: optional string or null`
 
       For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -19756,7 +20185,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `page_age: optional string or null`
 
-      - `WebSearchToolRequestError object`
+      - `WebSearchToolRequestErrorObject object`
 
         - `type: "web_search_tool_result_error"`
 
@@ -20940,6 +21369,12 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     minLength: 1, maxLength: 500
 
+### Document Text Limit Exceeded Error Details
+
+- `DocumentTextLimitExceededErrorDetails object`
+
+  - `error_code: "document_text_limit_exceeded"`
+
 ### Encrypted Code Execution Result Block
 
 - `EncryptedCodeExecutionResultBlock object`
@@ -21075,6 +21510,20 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `"error"`
 
+### Image Dimensions Too Large Error Details
+
+- `ImageDimensionsTooLargeErrorDetails object`
+
+  - `error_code: "image_dimensions_too_large"`
+
+  - `max_side_length_pixels: number`
+
+    The limit the images exceeded: the largest width or height, in pixels, that an image on this request may have.
+
+  - `paths: array of string`
+
+    The position of every image over the limit, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for an image in a `tool_result` block.
+
 ### Image Transformations Param
 
 - `ImageTransformationsParam object`
@@ -21108,6 +21557,26 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
   - `schema: map[unknown]`
 
     The JSON schema of the format
+
+### Media Download Failed Error Details
+
+- `MediaDownloadFailedErrorDetails object`
+
+  - `error_code: "media_download_failed"`
+
+  - `paths: array of string`
+
+    The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
+
+### Media Processing Failed Error Details
+
+- `MediaProcessingFailedErrorDetails object`
+
+  - `error_code: "media_processing_failed"`
+
+  - `paths: array of string`
+
+    The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
 
 ### Memory Tool 20250818
 
@@ -21537,7 +22006,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `content: WebSearchToolResultBlockContent`
 
-        - `WebSearchToolResultError object`
+        - `WebSearchToolResultErrorObject object`
 
           - `type: "web_search_tool_result_error"`
 
@@ -21689,7 +22158,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `content: CodeExecutionToolResultBlockContent`
 
-        - `CodeExecutionToolResultError object`
+        - `CodeExecutionToolResultErrorObject object`
 
           - `type: "code_execution_tool_result_error"`
 
@@ -21761,9 +22230,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: bash_code_execution_tool_result
 
-      - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+      - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-        - `BashCodeExecutionToolResultError object`
+        - `BashCodeExecutionToolResultErrorObject object`
 
           - `type: "bash_code_execution_tool_result_error"`
 
@@ -21811,9 +22280,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: text_editor_code_execution_tool_result
 
-      - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+      - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-        - `TextEditorCodeExecutionToolResultError object`
+        - `TextEditorCodeExecutionToolResultErrorObject object`
 
           - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -21889,9 +22358,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: tool_search_tool_result
 
-      - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+      - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-        - `ToolSearchToolResultError object`
+        - `ToolSearchToolResultErrorObject object`
 
           - `type: "tool_search_tool_result_error"`
 
@@ -22099,29 +22568,15 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `"claude-opus-4-5"`
 
+      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
       Powerful intelligence for long-running agents and coding
 
     - `"claude-opus-4-5-20251101"`
 
+      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
       Powerful intelligence for long-running agents and coding
-
-    - `"claude-mythos-preview"`
-
-      **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      New class of intelligence, strongest in coding and cybersecurity
-
-    - `"claude-sonnet-4-5"`
-
-      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      High-performance model for agents and coding
-
-    - `"claude-sonnet-4-5-20250929"`
-
-      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-      High-performance model for agents and coding
 
     - `string`
 
@@ -22143,7 +22598,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       default: refusal
 
-    - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+    - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
       The policy category that triggered the refusal.
 
@@ -22168,6 +22623,10 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
       - `"general_harms"`
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+      - `"cryptanalysis"`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `explanation: string or null`
 
@@ -22884,6 +23343,16 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `is_error: optional boolean`
 
+      - `status: optional "running" or "completed" or "failed"`
+
+        The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+        - `"running"`
+
+        - `"completed"`
+
+        - `"failed"`
+
       - `toolset_name: optional string or null`
 
         For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -22950,7 +23419,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           - `page_age: optional string or null`
 
-        - `WebSearchToolRequestError object`
+        - `WebSearchToolRequestErrorObject object`
 
           - `type: "web_search_tool_result_error"`
 
@@ -23295,7 +23764,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Message Count Tokens Tool
 
-- `MessageCountTokensTool = Tool or ToolBash20250124 or CodeExecutionTool20250522 or 18 more`
+- `MessageCountTokensTool = Tool or ToolBash20250124 or CodeExecutionTool20250522 or 19 more`
 
   - `Tool object`
 
@@ -23667,7 +24136,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-      - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+      - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
         `javascript_exec`'s config overrides.
 
@@ -24824,7 +25293,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-  - `ToolSearchToolBm25_20251119 object`
+  - `ToolSearchToolBM25_20251119 object`
 
     - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -24895,6 +25364,39 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `strict: optional boolean`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `WaitTool20261101 object`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `type: "wait_20261101"`
+
+    - `name: "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `cache_control: optional CacheControlEphemeral or null`
+
+      Create a cache control breakpoint at this content block.
+
+    - `max_wait_seconds: optional number`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
 
 ### Message Create Params Container
 
@@ -25567,6 +26069,16 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           - `is_error: optional boolean`
 
+          - `status: optional "running" or "completed" or "failed"`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
+
           - `toolset_name: optional string or null`
 
             For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -25633,7 +26145,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
               - `page_age: optional string or null`
 
-            - `WebSearchToolRequestError object`
+            - `WebSearchToolRequestErrorObject object`
 
               - `type: "web_search_tool_result_error"`
 
@@ -26028,7 +26540,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Model
 
-- `Model = "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+- `Model = "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 16 more or string`
 
   The model that will complete your prompt.
 
@@ -26100,29 +26612,15 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
   - `"claude-opus-4-5"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
 
   - `"claude-opus-4-5-20251101"`
 
+    **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
     Powerful intelligence for long-running agents and coding
-
-  - `"claude-mythos-preview"`
-
-    **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    New class of intelligence, strongest in coding and cybersecurity
-
-  - `"claude-sonnet-4-5"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
-
-  - `"claude-sonnet-4-5-20250929"`
-
-    **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-    High-performance model for agents and coding
 
   - `string`
 
@@ -26840,7 +27338,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `content: WebSearchToolResultBlockContent`
 
-        - `WebSearchToolResultError object`
+        - `WebSearchToolResultErrorObject object`
 
           - `type: "web_search_tool_result_error"`
 
@@ -26992,7 +27490,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `content: CodeExecutionToolResultBlockContent`
 
-        - `CodeExecutionToolResultError object`
+        - `CodeExecutionToolResultErrorObject object`
 
           - `type: "code_execution_tool_result_error"`
 
@@ -27064,9 +27562,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: bash_code_execution_tool_result
 
-      - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+      - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-        - `BashCodeExecutionToolResultError object`
+        - `BashCodeExecutionToolResultErrorObject object`
 
           - `type: "bash_code_execution_tool_result_error"`
 
@@ -27114,9 +27612,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: text_editor_code_execution_tool_result
 
-      - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+      - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-        - `TextEditorCodeExecutionToolResultError object`
+        - `TextEditorCodeExecutionToolResultErrorObject object`
 
           - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -27192,9 +27690,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: tool_search_tool_result
 
-      - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+      - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-        - `ToolSearchToolResultError object`
+        - `ToolSearchToolResultErrorObject object`
 
           - `type: "tool_search_tool_result_error"`
 
@@ -27314,7 +27812,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: refusal
 
-      - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+      - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
         The policy category that triggered the refusal.
 
@@ -27339,6 +27837,10 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
         - `"general_harms"`
 
           The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+        - `"cryptanalysis"`
+
+          The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
       - `explanation: string or null`
 
@@ -27816,7 +28318,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `content: WebSearchToolResultBlockContent`
 
-          - `WebSearchToolResultError object`
+          - `WebSearchToolResultErrorObject object`
 
             - `type: "web_search_tool_result_error"`
 
@@ -27968,7 +28470,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `content: CodeExecutionToolResultBlockContent`
 
-          - `CodeExecutionToolResultError object`
+          - `CodeExecutionToolResultErrorObject object`
 
             - `type: "code_execution_tool_result_error"`
 
@@ -28040,9 +28542,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           default: bash_code_execution_tool_result
 
-        - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+        - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-          - `BashCodeExecutionToolResultError object`
+          - `BashCodeExecutionToolResultErrorObject object`
 
             - `type: "bash_code_execution_tool_result_error"`
 
@@ -28090,9 +28592,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           default: text_editor_code_execution_tool_result
 
-        - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+        - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-          - `TextEditorCodeExecutionToolResultError object`
+          - `TextEditorCodeExecutionToolResultErrorObject object`
 
             - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -28168,9 +28670,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           default: tool_search_tool_result
 
-        - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+        - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-          - `ToolSearchToolResultError object`
+          - `ToolSearchToolResultErrorObject object`
 
             - `type: "tool_search_tool_result_error"`
 
@@ -28378,29 +28880,15 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `"claude-opus-4-5"`
 
+        **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
         Powerful intelligence for long-running agents and coding
 
       - `"claude-opus-4-5-20251101"`
 
+        **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
         Powerful intelligence for long-running agents and coding
-
-      - `"claude-mythos-preview"`
-
-        **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        New class of intelligence, strongest in coding and cybersecurity
-
-      - `"claude-sonnet-4-5"`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
-
-      - `"claude-sonnet-4-5-20250929"`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
 
       - `string`
 
@@ -28422,7 +28910,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         default: refusal
 
-      - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+      - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
         The policy category that triggered the refusal.
 
@@ -28447,6 +28935,10 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
         - `"general_harms"`
 
           The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+        - `"cryptanalysis"`
+
+          The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
       - `explanation: string or null`
 
@@ -28992,7 +29484,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           - `content: WebSearchToolResultBlockContent`
 
-            - `WebSearchToolResultError object`
+            - `WebSearchToolResultErrorObject object`
 
               - `type: "web_search_tool_result_error"`
 
@@ -29144,7 +29636,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           - `content: CodeExecutionToolResultBlockContent`
 
-            - `CodeExecutionToolResultError object`
+            - `CodeExecutionToolResultErrorObject object`
 
               - `type: "code_execution_tool_result_error"`
 
@@ -29216,9 +29708,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
             default: bash_code_execution_tool_result
 
-          - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+          - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-            - `BashCodeExecutionToolResultError object`
+            - `BashCodeExecutionToolResultErrorObject object`
 
               - `type: "bash_code_execution_tool_result_error"`
 
@@ -29266,9 +29758,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
             default: text_editor_code_execution_tool_result
 
-          - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+          - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-            - `TextEditorCodeExecutionToolResultError object`
+            - `TextEditorCodeExecutionToolResultErrorObject object`
 
               - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -29344,9 +29836,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
             default: tool_search_tool_result
 
-          - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+          - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-            - `ToolSearchToolResultError object`
+            - `ToolSearchToolResultErrorObject object`
 
               - `type: "tool_search_tool_result_error"`
 
@@ -29554,29 +30046,15 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `"claude-opus-4-5"`
 
+          **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
           Powerful intelligence for long-running agents and coding
 
         - `"claude-opus-4-5-20251101"`
 
+          **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
           Powerful intelligence for long-running agents and coding
-
-        - `"claude-mythos-preview"`
-
-          **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-          New class of intelligence, strongest in coding and cybersecurity
-
-        - `"claude-sonnet-4-5"`
-
-          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-          High-performance model for agents and coding
-
-        - `"claude-sonnet-4-5-20250929"`
-
-          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-          High-performance model for agents and coding
 
         - `string`
 
@@ -29598,7 +30076,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           default: refusal
 
-        - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+        - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
           The policy category that triggered the refusal.
 
@@ -29623,6 +30101,10 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
           - `"general_harms"`
 
             The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+          - `"cryptanalysis"`
+
+            The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
         - `explanation: string or null`
 
@@ -29998,7 +30480,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     default: refusal
 
-  - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+  - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
     The policy category that triggered the refusal.
 
@@ -30023,6 +30505,10 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `"general_harms"`
 
       The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+    - `"cryptanalysis"`
+
+      The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
   - `explanation: string or null`
 
@@ -31210,9 +31696,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     default: text_editor_code_execution_tool_result
 
-  - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+  - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-    - `TextEditorCodeExecutionToolResultError object`
+    - `TextEditorCodeExecutionToolResultErrorObject object`
 
       - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -31373,9 +31859,23 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `"1h"`
 
-### Text Editor Code Execution Tool Result Error
+### Text Editor Code Execution Tool Result Error Code
 
-- `TextEditorCodeExecutionToolResultError object`
+- `TextEditorCodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or 2 more`
+
+  - `"invalid_tool_input"`
+
+  - `"unavailable"`
+
+  - `"too_many_requests"`
+
+  - `"execution_time_exceeded"`
+
+  - `"file_not_found"`
+
+### Text Editor Code Execution Tool Result Error Object
+
+- `TextEditorCodeExecutionToolResultErrorObject object`
 
   - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -31394,20 +31894,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `"file_not_found"`
 
   - `error_message: string or null`
-
-### Text Editor Code Execution Tool Result Error Code
-
-- `TextEditorCodeExecutionToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or 2 more`
-
-  - `"invalid_tool_input"`
-
-  - `"unavailable"`
-
-  - `"too_many_requests"`
-
-  - `"execution_time_exceeded"`
-
-  - `"file_not_found"`
 
 ### Text Editor Code Execution Tool Result Error Param
 
@@ -31629,15 +32115,11 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `ThreadAlreadyContinuedErrorDetails object`
 
-  The response that `previous_message_id` names has already been continued, and each response can be continued only once. Continue from the Thread's most recent response `id`.
-
   - `error_code: "thread_already_continued"`
 
 ### Thread Continue In Flight Error Details
 
 - `ThreadContinueInFlightErrorDetails object`
-
-  Another request is still continuing from the same `previous_message_id`. Wait for it to complete and continue from its response `id`, or replay the full conversation with `thread: {"type": "create"}`.
 
   - `error_code: "thread_continue_in_flight"`
 
@@ -31645,15 +32127,11 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `ThreadFingerprintMismatchErrorDetails object`
 
-  A field that must stay the same across a Thread's turns differs from the value stored with the Thread; the message names each such field. Send the stored values, or replay the full conversation with `thread: {"type": "create"}` to change them.
-
   - `error_code: "thread_fingerprint_mismatch"`
 
 ### Thread Not Found Error Details
 
 - `ThreadNotFoundErrorDetails object`
-
-  No usable Thread state was found for `previous_message_id`. Replay the full conversation with `thread: {"type": "create"}` to start a new Thread.
 
   - `error_code: "thread_not_found"`
 
@@ -31676,8 +32154,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 ### Thread Unsupported Request Error Details
 
 - `ThreadUnsupportedRequestErrorDetails object`
-
-  The request combines `thread` with a request field or an organization setting that Threads do not support; `unsupported`, when present, names it. Send the full conversation without `thread`, or change that field.
 
   - `error_code: "thread_unsupported_request"`
 
@@ -31937,8 +32413,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 - `ToolNameConflictErrorDetails object`
 
-  A tool made available in `messages` takes a name that an available tool of another kind, or of another MCP server, already holds.
-
   - `error_code: "tool_name_conflict"`
 
 ### Tool Reference Block
@@ -31989,8 +32463,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 ### Tool Reference Unresolved Error Details
 
 - `ToolReferenceUnresolvedErrorDetails object`
-
-  A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
 
   - `error_code: "tool_reference_unresolved"`
 
@@ -32470,15 +32942,25 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
   - `is_error: optional boolean`
 
+  - `status: optional "running" or "completed" or "failed"`
+
+    The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+    - `"running"`
+
+    - `"completed"`
+
+    - `"failed"`
+
   - `toolset_name: optional string or null`
 
     For a toolset member tool_result, the toolset family of the paired tool_use.
 
     minLength: 1, maxLength: 64, pattern: ^[a-zA-Z0-9_-]+$
 
-### Tool Search Tool Bm25 20251119
+### Tool Search Tool BM25 20251119
 
-- `ToolSearchToolBm25_20251119 object`
+- `ToolSearchToolBM25_20251119 object`
 
   - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -32594,9 +33076,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     default: tool_search_tool_result
 
-  - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+  - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-    - `ToolSearchToolResultError object`
+    - `ToolSearchToolResultErrorObject object`
 
       - `type: "tool_search_tool_result_error"`
 
@@ -32699,9 +33181,21 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     Create a cache control breakpoint at this content block.
 
-### Tool Search Tool Result Error
+### Tool Search Tool Result Error Code
 
-- `ToolSearchToolResultError object`
+- `ToolSearchToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or "execution_time_exceeded"`
+
+  - `"invalid_tool_input"`
+
+  - `"unavailable"`
+
+  - `"too_many_requests"`
+
+  - `"execution_time_exceeded"`
+
+### Tool Search Tool Result Error Object
+
+- `ToolSearchToolResultErrorObject object`
 
   - `type: "tool_search_tool_result_error"`
 
@@ -32718,18 +33212,6 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `"execution_time_exceeded"`
 
   - `error_message: string or null`
-
-### Tool Search Tool Result Error Code
-
-- `ToolSearchToolResultErrorCode = "invalid_tool_input" or "unavailable" or "too_many_requests" or "execution_time_exceeded"`
-
-  - `"invalid_tool_input"`
-
-  - `"unavailable"`
-
-  - `"too_many_requests"`
-
-  - `"execution_time_exceeded"`
 
 ### Tool Search Tool Result Error Param
 
@@ -32969,7 +33451,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Tool Union
 
-- `ToolUnion = Tool or ToolBash20250124 or CodeExecutionTool20250522 or 18 more`
+- `ToolUnion = Tool or ToolBash20250124 or CodeExecutionTool20250522 or 19 more`
 
   - `Tool object`
 
@@ -33341,7 +33823,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
           Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-      - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+      - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
         `javascript_exec`'s config overrides.
 
@@ -34498,7 +34980,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-  - `ToolSearchToolBm25_20251119 object`
+  - `ToolSearchToolBM25_20251119 object`
 
     - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -34569,6 +35051,39 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
     - `strict: optional boolean`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `WaitTool20261101 object`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `type: "wait_20261101"`
+
+    - `name: "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `cache_control: optional CacheControlEphemeral or null`
+
+      Create a cache control breakpoint at this content block.
+
+    - `max_wait_seconds: optional number`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
 
 ### Tool Use Block
 
@@ -35766,7 +36281,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `toolset_name: "browser"`
 
-    - `BrowserJavascriptExecToolUseBlock object`
+    - `BrowserJavaScriptExecToolUseBlock object`
 
       - `type: "tool_use"`
 
@@ -35780,7 +36295,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         Which party invoked the tool call: the model directly, or a server tool on its behalf.
 
-      - `input: BrowserJavascriptExecInput`
+      - `input: BrowserJavaScriptExecInput`
 
         Execute JavaScript in the page context and return the value of the last
         expression. The code runs with access to the DOM, `window`, and page variables.
@@ -37069,6 +37584,16 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
         - `is_error: optional boolean`
 
+        - `status: optional "running" or "completed" or "failed"`
+
+          The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+          - `"running"`
+
+          - `"completed"`
+
+          - `"failed"`
+
         - `toolset_name: optional string or null`
 
           For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -37135,7 +37660,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
             - `page_age: optional string or null`
 
-          - `WebSearchToolRequestError object`
+          - `WebSearchToolRequestErrorObject object`
 
             - `type: "web_search_tool_result_error"`
 
@@ -37479,6 +38004,58 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
           Create a cache control breakpoint at this content block.
 
   - `role: "user"`
+
+### Wait Tool 20261101
+
+- `WaitTool20261101 object`
+
+  The tool that the model calls when it has nothing to do until a running
+  tool call has a result.
+
+  Declare it from the first request of a conversation, so that `tools` does not
+  change midway. A request must declare it once `messages` holds a `tool_result`
+  whose `status` is `running`, or a later result for the same call.
+
+  The API does not wait. After a `wait` call, send your next request when a
+  result is ready, or when any `timeout_seconds` in the `wait` call's input or
+  your `max_wait_seconds` has passed. In that request, answer the `wait` call
+  with a `tool_result` of its own, and send each ready result as a `tool_result`
+  with the `tool_use_id` of the call that it belongs to.
+
+  - `type: "wait_20261101"`
+
+  - `name: "wait"`
+
+    Name of the tool.
+
+    This is how the tool will be called by the model and in `tool_use` blocks.
+
+  - `cache_control: optional CacheControlEphemeral or null`
+
+    Create a cache control breakpoint at this content block.
+
+    - `type: "ephemeral"`
+
+    - `ttl: optional "5m" or "1h"`
+
+      The time-to-live for the cache control breakpoint.
+
+      This may be one the following values:
+
+      - `5m`: 5 minutes
+      - `1h`: 1 hour
+
+      Defaults to `5m`. See [prompt caching pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=http) for details.
+
+      - `"5m"`
+
+      - `"1h"`
+
+  - `max_wait_seconds: optional number`
+
+    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+    minimum: 1, maximum: 86400
 
 ### Web Fetch Block
 
@@ -39507,9 +40084,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       minLength: 1, maxLength: 255
 
-### Web Search Tool Request Error
+### Web Search Tool Request Error Object
 
-- `WebSearchToolRequestError object`
+- `WebSearchToolRequestErrorObject object`
 
   - `type: "web_search_tool_result_error"`
 
@@ -39565,7 +40142,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
   - `content: WebSearchToolResultBlockContent`
 
-    - `WebSearchToolResultError object`
+    - `WebSearchToolResultErrorObject object`
 
       - `type: "web_search_tool_result_error"`
 
@@ -39605,9 +40182,9 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Web Search Tool Result Block Content
 
-- `WebSearchToolResultBlockContent = WebSearchToolResultError or array of WebSearchResultBlock`
+- `WebSearchToolResultBlockContent = WebSearchToolResultErrorObject or array of WebSearchResultBlock`
 
-  - `WebSearchToolResultError object`
+  - `WebSearchToolResultErrorObject object`
 
     - `type: "web_search_tool_result_error"`
 
@@ -39661,7 +40238,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `page_age: optional string or null`
 
-    - `WebSearchToolRequestError object`
+    - `WebSearchToolRequestErrorObject object`
 
       - `type: "web_search_tool_result_error"`
 
@@ -39732,7 +40309,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
 ### Web Search Tool Result Block Param Content
 
-- `WebSearchToolResultBlockParamContent = array of WebSearchResultBlockParam or WebSearchToolRequestError`
+- `WebSearchToolResultBlockParamContent = array of WebSearchResultBlockParam or WebSearchToolRequestErrorObject`
 
   - `WebSearchToolResultBlockItem = array of WebSearchResultBlockParam`
 
@@ -39746,7 +40323,7 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `page_age: optional string or null`
 
-  - `WebSearchToolRequestError object`
+  - `WebSearchToolRequestErrorObject object`
 
     - `type: "web_search_tool_result_error"`
 
@@ -39764,9 +40341,25 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
       - `"request_too_large"`
 
-### Web Search Tool Result Error
+### Web Search Tool Result Error Code
 
-- `WebSearchToolResultError object`
+- `WebSearchToolResultErrorCode = "invalid_tool_input" or "unavailable" or "max_uses_exceeded" or 3 more`
+
+  - `"invalid_tool_input"`
+
+  - `"unavailable"`
+
+  - `"max_uses_exceeded"`
+
+  - `"too_many_requests"`
+
+  - `"query_too_long"`
+
+  - `"request_too_large"`
+
+### Web Search Tool Result Error Object
+
+- `WebSearchToolResultErrorObject object`
 
   - `type: "web_search_tool_result_error"`
 
@@ -39786,21 +40379,291 @@ curl https://api.anthropic.com/v1/messages/count_tokens \
 
     - `"request_too_large"`
 
-### Web Search Tool Result Error Code
+## Errors
 
-- `WebSearchToolResultErrorCode = "invalid_tool_input" or "unavailable" or "max_uses_exceeded" or 3 more`
+### available_tools_limit_exceeded
 
-  - `"invalid_tool_input"`
+HTTP status 400
 
-  - `"unavailable"`
+- `error_code: "available_tools_limit_exceeded"`
 
-  - `"max_uses_exceeded"`
+  The tools available after a message exceed a limit on their number or their size.
 
-  - `"too_many_requests"`
+  - `details: AvailableToolsLimitExceededErrorDetails`
 
-  - `"query_too_long"`
+    - `error_code: "available_tools_limit_exceeded"`
 
-  - `"request_too_large"`
+### compaction_block_ambiguous
+
+HTTP status 400
+
+- `error_code: "compaction_block_ambiguous"`
+
+  `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
+
+  - `details: CompactionBlockAmbiguousErrorDetails`
+
+    - `error_code: "compaction_block_ambiguous"`
+
+### compaction_block_misplaced
+
+HTTP status 400
+
+- `error_code: "compaction_block_misplaced"`
+
+  The `compaction` block is not the first block of the conversation, or is in a `system` message.
+
+  - `details: CompactionBlockMisplacedErrorDetails`
+
+    - `error_code: "compaction_block_misplaced"`
+
+### compaction_content_mismatch
+
+HTTP status 400
+
+- `error_code: "compaction_content_mismatch"`
+
+  The `compaction` block's `content` differs from the text its `signature` recorded.
+
+  - `details: CompactionContentMismatchErrorDetails`
+
+    - `error_code: "compaction_content_mismatch"`
+
+### compaction_incomplete_turn
+
+HTTP status 400
+
+- `error_code: "compaction_incomplete_turn"`
+
+  The compaction request ends on an `assistant` turn that is not finished.
+
+  - `details: CompactionIncompleteTurnErrorDetails`
+
+    - `error_code: "compaction_incomplete_turn"`
+
+### compaction_nothing_to_summarize
+
+HTTP status 400
+
+- `error_code: "compaction_nothing_to_summarize"`
+
+  `messages` holds no `user` or `assistant` content to summarize or adopt.
+
+  - `details: CompactionNothingToSummarizeErrorDetails`
+
+    - `error_code: "compaction_nothing_to_summarize"`
+
+### compaction_signature_invalid
+
+HTTP status 400
+
+- `error_code: "compaction_signature_invalid"`
+
+  The `compaction` block's `signature` does not verify.
+
+  - `details: CompactionSignatureInvalidErrorDetails`
+
+    - `error_code: "compaction_signature_invalid"`
+
+### compaction_too_many_tool_references
+
+HTTP status 400
+
+- `error_code: "compaction_too_many_tool_references"`
+
+  The conversation references more distinct tools than a `compaction` block can record.
+
+  - `details: CompactionTooManyToolReferencesErrorDetails`
+
+    - `error_code: "compaction_too_many_tool_references"`
+
+### compaction_tool_changes_mismatch
+
+HTTP status 400
+
+- `error_code: "compaction_tool_changes_mismatch"`
+
+  The `compaction` block's `tool_changes` differs from what was returned with the block.
+
+  - `details: CompactionToolChangesMismatchErrorDetails`
+
+    - `error_code: "compaction_tool_changes_mismatch"`
+
+### document_text_limit_exceeded
+
+HTTP status 400
+
+- `error_code: "document_text_limit_exceeded"`
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+  - `details: DocumentTextLimitExceededErrorDetails`
+
+    - `error_code: "document_text_limit_exceeded"`
+
+### image_dimensions_too_large
+
+HTTP status 400
+
+- `error_code: "image_dimensions_too_large"`
+
+  The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
+
+  - `details: ImageDimensionsTooLargeErrorDetails`
+
+    - `error_code: "image_dimensions_too_large"`
+
+    - `max_side_length_pixels: number`
+
+      The limit the images exceeded: the largest width or height, in pixels, that an image on this request may have.
+
+    - `paths: array of string`
+
+      The position of every image over the limit, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for an image in a `tool_result` block.
+
+### media_download_failed
+
+HTTP status 400
+
+- `error_code: "media_download_failed"`
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+  - `details: MediaDownloadFailedErrorDetails`
+
+    - `error_code: "media_download_failed"`
+
+    - `paths: array of string`
+
+      The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
+
+### media_processing_failed
+
+HTTP status 400
+
+- `error_code: "media_processing_failed"`
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
+  - `details: MediaProcessingFailedErrorDetails`
+
+    - `error_code: "media_processing_failed"`
+
+    - `paths: array of string`
+
+      The position of every image or document block you sent that failed with this code, in the order you sent them, nested blocks included, such as `messages.0.content.1`, or `messages.0.content.1.content.0` for a block in a `tool_result` block.
+
+### thread_already_continued
+
+HTTP status 400
+
+- `error_code: "thread_already_continued"`
+
+  The response that `previous_message_id` names has already been continued, and each response can be continued only once. Continue from the Thread's most recent response `id`.
+
+  - `details: ThreadAlreadyContinuedErrorDetails`
+
+    - `error_code: "thread_already_continued"`
+
+### thread_continue_in_flight
+
+HTTP status 400
+
+- `error_code: "thread_continue_in_flight"`
+
+  Another request is still continuing from the same `previous_message_id`. Wait for it to complete and continue from its response `id`, or replay the full conversation with `thread: {"type": "create"}`.
+
+  - `details: ThreadContinueInFlightErrorDetails`
+
+    - `error_code: "thread_continue_in_flight"`
+
+### thread_fingerprint_mismatch
+
+HTTP status 400
+
+- `error_code: "thread_fingerprint_mismatch"`
+
+  A field that must stay the same across a Thread's turns differs from the value stored with the Thread; the message names each such field. Send the stored values, or replay the full conversation with `thread: {"type": "create"}` to change them.
+
+  - `details: ThreadFingerprintMismatchErrorDetails`
+
+    - `error_code: "thread_fingerprint_mismatch"`
+
+### thread_unsupported_request
+
+HTTP status 400
+
+- `error_code: "thread_unsupported_request"`
+
+  The request combines `thread` with a request field or an organization setting that Threads do not support; `unsupported`, when present, names it. Send the full conversation without `thread`, or change that field.
+
+  - `details: ThreadUnsupportedRequestErrorDetails`
+
+    - `error_code: "thread_unsupported_request"`
+
+    - `unsupported: optional array of ThreadUnsupportedFeatureName or null`
+
+      Each entry names a request field or an organization setting that Threads do not support. On a value you do not recognize, send the full conversation without `thread`.
+
+      - `"cache_control"`
+
+      - `"context_management"`
+
+      - `"fallbacks"`
+
+      - `"hipaa"`
+
+      - `"inference_hooks"`
+
+      - `"thinking"`
+
+### tool_name_conflict
+
+HTTP status 400
+
+- `error_code: "tool_name_conflict"`
+
+  A tool made available in `messages` takes a name that an available tool of another kind, or of another MCP server, already holds.
+
+  - `details: ToolNameConflictErrorDetails`
+
+    - `error_code: "tool_name_conflict"`
+
+### tool_reference_unresolved
+
+HTTP status 400
+
+- `error_code: "tool_reference_unresolved"`
+
+  A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+  - `details: ToolReferenceUnresolvedErrorDetails`
+
+    - `error_code: "tool_reference_unresolved"`
+
+### thread_not_found
+
+HTTP status 404
+
+- `error_code: "thread_not_found"`
+
+  No usable Thread state was found for `previous_message_id`. Replay the full conversation with `thread: {"type": "create"}` to start a new Thread.
+
+  - `details: ThreadNotFoundErrorDetails`
+
+    - `error_code: "thread_not_found"`
+
+### compaction_unavailable
+
+HTTP status 529
+
+- `error_code: "compaction_unavailable"`
+
+  The compaction could not be completed for a transient server reason. Retry the request.
+
+  - `details: CompactionUnavailableErrorDetails`
+
+    - `error_code: "compaction_unavailable"`
 
 ## Messages › Batches
 
@@ -39858,7 +40721,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       The maximum number of tokens to generate before stopping.
 
-      Note that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.
+      Note that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.
 
       Set to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=http#pre-warming-the-cache) without generating a response.
 
@@ -40479,6 +41342,16 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               - `is_error: optional boolean`
 
+              - `status: optional "running" or "completed" or "failed"`
+
+                The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+                - `"running"`
+
+                - `"completed"`
+
+                - `"failed"`
+
               - `toolset_name: optional string or null`
 
                 For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -40545,7 +41418,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                   - `page_age: optional string or null`
 
-                - `WebSearchToolRequestError object`
+                - `WebSearchToolRequestErrorObject object`
 
                   - `type: "web_search_tool_result_error"`
 
@@ -40990,29 +41863,15 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       - `"claude-opus-4-5"`
 
+        **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
         Powerful intelligence for long-running agents and coding
 
       - `"claude-opus-4-5-20251101"`
 
+        **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
         Powerful intelligence for long-running agents and coding
-
-      - `"claude-mythos-preview"`
-
-        **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        New class of intelligence, strongest in coding and cybersecurity
-
-      - `"claude-sonnet-4-5"`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
-
-      - `"claude-sonnet-4-5-20250929"`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
 
       - `string`
 
@@ -41130,7 +41989,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-      Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
+      Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
 
       - `"standard"`
 
@@ -41689,7 +42548,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-          - `javascript_exec: optional BrowserJavascriptExecConfig or null`
+          - `javascript_exec: optional BrowserJavaScriptExecConfig or null`
 
             `javascript_exec`'s config overrides.
 
@@ -42844,7 +43703,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
           Whether to use cached content. Set to false to bypass the cache and fetch fresh content. Only set to false when the user explicitly requests fresh content or when fetching rapidly-changing sources.
 
-      - `ToolSearchToolBm25_20251119 object`
+      - `ToolSearchToolBM25_20251119 object`
 
         - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -42915,6 +43774,39 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
         - `strict: optional boolean`
 
           When true, guarantees schema validation on tool names and inputs
+
+      - `WaitTool20261101 object`
+
+        The tool that the model calls when it has nothing to do until a running
+        tool call has a result.
+
+        Declare it from the first request of a conversation, so that `tools` does not
+        change midway. A request must declare it once `messages` holds a `tool_result`
+        whose `status` is `running`, or a later result for the same call.
+
+        The API does not wait. After a `wait` call, send your next request when a
+        result is ready, or when any `timeout_seconds` in the `wait` call's input or
+        your `max_wait_seconds` has passed. In that request, answer the `wait` call
+        with a `tool_result` of its own, and send each ready result as a `tool_result`
+        with the `tool_use_id` of the call that it belongs to.
+
+        - `type: "wait_20261101"`
+
+        - `name: "wait"`
+
+          Name of the tool.
+
+          This is how the tool will be called by the model and in `tool_use` blocks.
+
+        - `cache_control: optional CacheControlEphemeral or null`
+
+          Create a cache control breakpoint at this content block.
+
+        - `max_wait_seconds: optional number`
+
+          The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+          minimum: 1, maximum: 86400
 
 #### Returns
 
@@ -43025,6 +43917,36 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     URL to a `.jsonl` file containing the results of the Message Batch requests. Specified only once processing ends.
 
     Results in the file are not guaranteed to be in the same order as requests. Use the `custom_id` field to match results to requests.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `workspace_human_review_disabled` (HTTP status 400)
+
+  The request's Workspace has Human Review turned off, and this operation is not available there. Use a Workspace with Human Review on.
+
+- `linked_billing_required` (HTTP status 403)
+
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
+- `enforced_spend_limit_reached` (HTTP status 429)
+
+  The organization has crossed the monthly API usage threshold of its API tier.
 
 #### Example
 
@@ -43212,6 +44134,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     URL to a `.jsonl` file containing the results of the Message Batch requests. Specified only once processing ends.
 
     Results in the file are not guaranteed to be in the same order as requests. Use the `custom_id` field to match results to requests.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 #### Example
 
@@ -43406,6 +44342,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   Last ID in the `data` list. Can be used as the `after_id` for the next page.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
 #### Example
 
 ```bash
@@ -43584,11 +44534,26 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     Results in the file are not guaranteed to be in the same order as requests. Use the `custom_id` field to match results to requests.
 
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
 #### Example
 
 ```bash
 curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/cancel \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
@@ -43658,9 +44623,29 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     default: message_batch_deleted
 
-  - `id: string`
+  - `message_batch_id: string`
 
     ID of the Message Batch.
+
+  - `id: string`
+
+    **Deprecated**: Use `message_batch_id` instead; `id` always has the same value.
+
+    ID of the Message Batch.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 #### Example
 
@@ -43676,6 +44661,7 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID \
 ```json
 {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
+  "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
 ```
@@ -44107,7 +45093,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `content: WebSearchToolResultBlockContent`
 
-              - `WebSearchToolResultError object`
+              - `WebSearchToolResultErrorObject object`
 
                 - `type: "web_search_tool_result_error"`
 
@@ -44259,7 +45245,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `content: CodeExecutionToolResultBlockContent`
 
-              - `CodeExecutionToolResultError object`
+              - `CodeExecutionToolResultErrorObject object`
 
                 - `type: "code_execution_tool_result_error"`
 
@@ -44331,9 +45317,9 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: bash_code_execution_tool_result
 
-            - `content: BashCodeExecutionToolResultError or BashCodeExecutionResultBlock`
+            - `content: BashCodeExecutionToolResultErrorObject or BashCodeExecutionResultBlock`
 
-              - `BashCodeExecutionToolResultError object`
+              - `BashCodeExecutionToolResultErrorObject object`
 
                 - `type: "bash_code_execution_tool_result_error"`
 
@@ -44381,9 +45367,9 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: text_editor_code_execution_tool_result
 
-            - `content: TextEditorCodeExecutionToolResultError or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
+            - `content: TextEditorCodeExecutionToolResultErrorObject or TextEditorCodeExecutionViewResultBlock or TextEditorCodeExecutionCreateResultBlock or TextEditorCodeExecutionStrReplaceResultBlock`
 
-              - `TextEditorCodeExecutionToolResultError object`
+              - `TextEditorCodeExecutionToolResultErrorObject object`
 
                 - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -44459,9 +45445,9 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: tool_search_tool_result
 
-            - `content: ToolSearchToolResultError or ToolSearchToolSearchResultBlock`
+            - `content: ToolSearchToolResultErrorObject or ToolSearchToolSearchResultBlock`
 
-              - `ToolSearchToolResultError object`
+              - `ToolSearchToolResultErrorObject object`
 
                 - `type: "tool_search_tool_result_error"`
 
@@ -44669,29 +45655,15 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
           - `"claude-opus-4-5"`
 
+            **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
             Powerful intelligence for long-running agents and coding
 
           - `"claude-opus-4-5-20251101"`
 
+            **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
             Powerful intelligence for long-running agents and coding
-
-          - `"claude-mythos-preview"`
-
-            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            New class of intelligence, strongest in coding and cybersecurity
-
-          - `"claude-sonnet-4-5"`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `"claude-sonnet-4-5-20250929"`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
 
           - `string`
 
@@ -44713,7 +45685,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             default: refusal
 
-          - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+          - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
             The policy category that triggered the refusal.
 
@@ -44738,6 +45710,10 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
             - `"general_harms"`
 
               The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+            - `"cryptanalysis"`
+
+              The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
           - `explanation: string or null`
 
@@ -44906,7 +45882,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `error: ErrorObject`
 
-          - `InvalidRequestError object`
+          - `InvalidRequestErrorObject object`
 
             - `type: "invalid_request_error"`
 
@@ -44920,7 +45896,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Invalid request
 
-          - `AuthenticationError object`
+          - `AuthenticationErrorObject object`
 
             - `type: "authentication_error"`
 
@@ -44934,7 +45910,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Authentication error
 
-          - `BillingError object`
+          - `BillingErrorObject object`
 
             - `type: "billing_error"`
 
@@ -44948,7 +45924,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Billing error
 
-          - `PermissionError object`
+          - `PermissionErrorObject object`
 
             - `type: "permission_error"`
 
@@ -44962,7 +45938,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Permission denied
 
-          - `NotFoundError object`
+          - `NotFoundErrorObject object`
 
             - `type: "not_found_error"`
 
@@ -44976,7 +45952,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Not found
 
-          - `RateLimitError object`
+          - `RateLimitErrorObject object`
 
             - `type: "rate_limit_error"`
 
@@ -44990,7 +45966,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Rate limited
 
-          - `GatewayTimeoutError object`
+          - `GatewayTimeoutErrorObject object`
 
             - `type: "timeout_error"`
 
@@ -45018,7 +45994,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               default: Internal server error
 
-          - `OverloadedError object`
+          - `OverloadedErrorObject object`
 
             - `type: "overloaded_error"`
 
@@ -45045,6 +46021,24 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
       - `type: "expired"`
 
         default: expired
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
 
 #### Example
 

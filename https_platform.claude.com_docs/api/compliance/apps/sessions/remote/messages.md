@@ -16,6 +16,15 @@ message, without showing them to the user, are withheld: such a `text` block
 is returned empty with `added_as_context: true`. Other added text is returned
 in full.
 
+For some products, a session is returned as the messages of the user's chat
+instead: text only, without tool calls. Text that, as far as the server can
+tell, the product did not show the user is left out, a short label can stand
+in its place, and some messages are returned without their text. See
+`truncated` and `content_unavailable`. An entry can also stand for input
+that the user gave outside the chat, such as a task or a reaction. Of a voice
+call, only what was saved to the chat is returned: normally the user's side,
+and both sides where the server hosts the call.
+
 Messages are returned oldest first by default; pass `order=desc` to
 reverse. Pagination uses the same `page`/`next_page` scheme as the
 list endpoint, with at most `limit` messages per page (default 100,
@@ -123,7 +132,7 @@ until those settings change.
 
       - `truncated: boolean`
 
-        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened.
+        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened, or is Claude Code's placeholder for content too large to store. On a session that is returned as the messages of the user's chat, also true when part of the message is left out: for example its files, the words before an edit, or wording that an app added for the assistant. In such a `user` message, a paragraph that is exactly `[…]` can stand for words left out. Not every omission has one, and a user can type one, so read this field, not the mark. False does not show that the text is all that the assistant received.
 
         default: false
 
@@ -187,13 +196,13 @@ until those settings change.
 
       - `truncated: boolean`
 
-        True when one or more text items in `content` were shortened. Pass `tool_result_max_bytes=-1` to request full content, subject to the server-side maximum.
+        True when one or more text items in `content` were shortened, or `content` is Claude Code's placeholder for content too large to store. Pass `tool_result_max_bytes=-1` to request the full content of shortened items, subject to the server-side maximum.
 
         default: false
 
   - `content_unavailable: boolean`
 
-    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'.
+    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'. Also true on an entry that is not a message and stands in for stored records this endpoint does not return, and, on a session that is returned as the messages of the user's chat, on a message whose text is withheld.
 
     default: false
 
@@ -203,9 +212,141 @@ until those settings change.
 
     format: date-time
 
+  - `delivery: PollEvent or SessionNotice or QueuedNotification or Unknown or null`
+
+    Set on a message the session received outside its own turns, except as noted below; null on every other entry. This is the attribution for a delivered message: key on these fields, not on the message's first text line, which is written for people reading the transcript. An entry that holds several events has one text block per event; `delivery` describes the first event that names a sender. A delivered message whose content is withheld for size keeps its `delivery`. If its content could not be read, a `poll_event` has `delivery` null; other types carry only `type`, with every other field null, or, if stored before 2026-08-17 UTC, may have `delivery` null. Every value was recorded by the server when it delivered the message, never taken from the message text. More types may be added; treat a `type` you do not recognize as `unknown`.
+
+    - `PollEvent object`
+
+      An event delivered to the session, with or without a Poll tool call: another
+      person's Slack message, another bot's post, a wake-up, or an event from a
+      source the session subscribed to.
+
+      - `type: "poll_event"`
+
+        default: poll_event
+
+      - `authority: "human_other" or "human_principal" or "peer_agent" or "world_event" or null`
+
+        How the session treats the event, as the server classed it. It does not say who sent the event: a Claude session's Slack post is `world_event`. The values are `human_principal` (a person the server trusts to direct the session on its user's behalf), `human_other` (a person not treated as directing the session for this event), `peer_agent` (treated as another agent) and `world_event` (treated as something the session observed rather than was sent). Null when the server recorded none, or a class this version of the API does not list.
+
+        - `"human_other"`
+
+        - `"human_principal"`
+
+        - `"peer_agent"`
+
+        - `"world_event"`
+
+      - `event_kind: string or null`
+
+        What kind of event was delivered, for example `slack_message`.
+
+      - `sender: SlackUser or SlackBot or SubscribedSource or 2 more or null`
+
+        Who sent the event. Null when the server recorded no single sender: for example a wake-up, reactions from several people, or some bot posts.
+
+        - `SlackUser object`
+
+          A Slack user account: usually a person, though an app's bot user has one too.
+          On an edit or deletion, it is the message's author.
+
+          - `type: "slack_user"`
+
+            default: slack_user
+
+          - `user_id: string`
+
+            The account's Slack user ID.
+
+        - `SlackBot object`
+
+          A bot on Slack.
+
+          - `type: "slack_bot"`
+
+            default: slack_bot
+
+          - `bot_id: string`
+
+            Its Slack ID.
+
+        - `SubscribedSource object`
+
+          A source the session subscribed to.
+
+          - `type: "subscribed_source"`
+
+            default: subscribed_source
+
+          - `name: string`
+
+            The source's name.
+
+        - `Server object`
+
+          The server itself sent the event.
+
+          - `type: "server"`
+
+            default: server
+
+        - `Unknown object`
+
+          A sender this version of the API does not describe yet.
+
+          - `type: "unknown"`
+
+            default: unknown
+
+      - `sent_at: string or null`
+
+        When the event was sent (RFC 3339, as the server recorded it): when the Slack message was posted, or when an event from a subscribed source was delivered. Null when the server recorded no time.
+
+    - `SessionNotice object`
+
+      A notice from another remote session or from the server.
+
+      - `type: "session_notice"`
+
+        default: session_notice
+
+      - `notice_class: string or null`
+
+        What kind of notice it is, for example `session_message`.
+
+      - `sender_session_id: string or null`
+
+        The sending remote session's identifier, prefixed `cse_`. Null when the server recorded no sender or the recorded sender is not a session identifier.
+
+    - `QueuedNotification object`
+
+      A notification placed in the session's notification queue, such as a
+      pull-request comment, whether or not the session has read it.
+
+      - `type: "queued_notification"`
+
+        default: queued_notification
+
+      - `origin: string or null`
+
+        Where the notification came from, for example `github_webhook`.
+
+      - `queued_at: string or null`
+
+        When the notification was queued (RFC 3339, as the server recorded it). Null when the server recorded no time.
+
+    - `Unknown object`
+
+      A message delivered in a way this version of the API does not describe yet.
+
+      - `type: "unknown"`
+
+        default: unknown
+
   - `role: "assistant" or "user"`
 
-    Message sender (`user` or `assistant`)
+    Message role (`user` or `assistant`)
 
     - `"assistant"`
 
@@ -213,7 +354,7 @@ until those settings change.
 
   - `sent_by_user_id: string or null`
 
-    Identifier of the human account that sent this turn on an agent-owned session. Null on user-owned sessions, where every user-role turn was sent by the session's `user`. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).
+    Identifier of the human account that sent this turn on an agent-owned session. Often null on user-owned sessions, and null there does not mean that the session's `user` sent the turn. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).
 
 - `next_page: string or null`
 
@@ -221,7 +362,7 @@ until those settings change.
 
 - `session: object`
 
-  Session metadata. `started_by_user`, `user.email_address`, and `claude_project_id` are always null on this endpoint; the messages endpoint resolves neither email addresses nor project bindings.
+  Session metadata. `started_by_user`, `user.email_address`, `claude_project_id`, and `slack` are always null on this endpoint.
 
   - `id: string`
 
@@ -233,7 +374,7 @@ until those settings change.
 
   - `claude_project_id: string or null`
 
-    ID of the project the session is bound to. Null when the session has no project binding.
+    ID of the project the session is bound to, as the projects endpoints return it. Null when the session has no project binding.
 
   - `created_at: string`
 
@@ -247,7 +388,27 @@ until those settings change.
 
   - `product_surface: string or null`
 
-    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, and `claude_tag`, for Claude Tag sessions started in Slack. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+
+  - `scheduled_task_id: string or null`
+
+    ID of the scheduled task whose run started the session, prefixed `trig_`. The task may no longer exist. Null when no task is recorded, even if a task started or ran in the session.
+
+  - `slack: object or null`
+
+    A Claude Tag session's Slack conversation: the thread, channel or direct message that the session serves now, or null while that is a thread with no first message yet; otherwise the most recent thread that it served; otherwise the whole channel that it was created for. A whole direct message is not named once its session stops serving it. Null for a session whose `product_surface` is not `claude_tag`, for every session while the list is not narrowed to the products that it serves, and where no conversation is recorded, so null does not show that the session served none. It can change, or become null, while the session exists, and that alone does not move `updated_at`. Always null on the messages endpoint.
+
+    - `channel_id: string`
+
+      Slack's identifier of the channel, e.g. `C0456EFGH`, or of the direct message, e.g. `D0789JKLM`.
+
+    - `thread_id: string or null`
+
+      Slack's identifier of the thread: the `ts` of its first message, e.g. `1700000000.000100`, which Slack and the Activity Feed name `thread_ts`. It is unique only within `channel_id`. Null when the conversation is a whole channel or direct message.
+
+    - `workspace_id: string or null`
+
+      Slack's identifier of the workspace, e.g. `T0123ABCD`, or of the Slack Enterprise Grid, e.g. `E0123ABCD`, where the conversation is recorded under the Grid and not one of its workspaces. Some older workspace identifiers also begin with `E`. Null when neither is recorded.
 
   - `started_by_user: object or null`
 
@@ -308,6 +469,16 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
       ],
       "content_unavailable": true,
       "created_at": "2019-12-27T18:11:19.117Z",
+      "delivery": {
+        "authority": "human_other",
+        "event_kind": "event_kind",
+        "sender": {
+          "type": "slack_user",
+          "user_id": "user_id"
+        },
+        "sent_at": "sent_at",
+        "type": "poll_event"
+      },
       "role": "assistant",
       "sent_by_user_id": "sent_by_user_id"
     }
@@ -320,6 +491,12 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
     "created_at": "2019-12-27T18:11:19.117Z",
     "organization_uuid": "organization_uuid",
     "product_surface": "product_surface",
+    "scheduled_task_id": "scheduled_task_id",
+    "slack": {
+      "channel_id": "channel_id",
+      "thread_id": "thread_id",
+      "workspace_id": "workspace_id"
+    },
     "started_by_user": {
       "id": "id",
       "email_address": "email_address"
@@ -340,7 +517,7 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
 
 - `MessageListResponse object`
 
-  A single user or assistant turn in a remote session transcript.
+  A single entry in a remote session transcript.
 
   `content` is a discriminated union of `text`, `tool_use`, and
   `tool_result` blocks.
@@ -373,7 +550,7 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
 
       - `truncated: boolean`
 
-        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened.
+        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened, or is Claude Code's placeholder for content too large to store. On a session that is returned as the messages of the user's chat, also true when part of the message is left out: for example its files, the words before an edit, or wording that an app added for the assistant. In such a `user` message, a paragraph that is exactly `[…]` can stand for words left out. Not every omission has one, and a user can type one, so read this field, not the mark. False does not show that the text is all that the assistant received.
 
         default: false
 
@@ -437,13 +614,13 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
 
       - `truncated: boolean`
 
-        True when one or more text items in `content` were shortened. Pass `tool_result_max_bytes=-1` to request full content, subject to the server-side maximum.
+        True when one or more text items in `content` were shortened, or `content` is Claude Code's placeholder for content too large to store. Pass `tool_result_max_bytes=-1` to request the full content of shortened items, subject to the server-side maximum.
 
         default: false
 
   - `content_unavailable: boolean`
 
-    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'.
+    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'. Also true on an entry that is not a message and stands in for stored records this endpoint does not return, and, on a session that is returned as the messages of the user's chat, on a message whose text is withheld.
 
     default: false
 
@@ -453,9 +630,141 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
 
     format: date-time
 
+  - `delivery: PollEvent or SessionNotice or QueuedNotification or Unknown or null`
+
+    Set on a message the session received outside its own turns, except as noted below; null on every other entry. This is the attribution for a delivered message: key on these fields, not on the message's first text line, which is written for people reading the transcript. An entry that holds several events has one text block per event; `delivery` describes the first event that names a sender. A delivered message whose content is withheld for size keeps its `delivery`. If its content could not be read, a `poll_event` has `delivery` null; other types carry only `type`, with every other field null, or, if stored before 2026-08-17 UTC, may have `delivery` null. Every value was recorded by the server when it delivered the message, never taken from the message text. More types may be added; treat a `type` you do not recognize as `unknown`.
+
+    - `PollEvent object`
+
+      An event delivered to the session, with or without a Poll tool call: another
+      person's Slack message, another bot's post, a wake-up, or an event from a
+      source the session subscribed to.
+
+      - `type: "poll_event"`
+
+        default: poll_event
+
+      - `authority: "human_other" or "human_principal" or "peer_agent" or "world_event" or null`
+
+        How the session treats the event, as the server classed it. It does not say who sent the event: a Claude session's Slack post is `world_event`. The values are `human_principal` (a person the server trusts to direct the session on its user's behalf), `human_other` (a person not treated as directing the session for this event), `peer_agent` (treated as another agent) and `world_event` (treated as something the session observed rather than was sent). Null when the server recorded none, or a class this version of the API does not list.
+
+        - `"human_other"`
+
+        - `"human_principal"`
+
+        - `"peer_agent"`
+
+        - `"world_event"`
+
+      - `event_kind: string or null`
+
+        What kind of event was delivered, for example `slack_message`.
+
+      - `sender: SlackUser or SlackBot or SubscribedSource or 2 more or null`
+
+        Who sent the event. Null when the server recorded no single sender: for example a wake-up, reactions from several people, or some bot posts.
+
+        - `SlackUser object`
+
+          A Slack user account: usually a person, though an app's bot user has one too.
+          On an edit or deletion, it is the message's author.
+
+          - `type: "slack_user"`
+
+            default: slack_user
+
+          - `user_id: string`
+
+            The account's Slack user ID.
+
+        - `SlackBot object`
+
+          A bot on Slack.
+
+          - `type: "slack_bot"`
+
+            default: slack_bot
+
+          - `bot_id: string`
+
+            Its Slack ID.
+
+        - `SubscribedSource object`
+
+          A source the session subscribed to.
+
+          - `type: "subscribed_source"`
+
+            default: subscribed_source
+
+          - `name: string`
+
+            The source's name.
+
+        - `Server object`
+
+          The server itself sent the event.
+
+          - `type: "server"`
+
+            default: server
+
+        - `Unknown object`
+
+          A sender this version of the API does not describe yet.
+
+          - `type: "unknown"`
+
+            default: unknown
+
+      - `sent_at: string or null`
+
+        When the event was sent (RFC 3339, as the server recorded it): when the Slack message was posted, or when an event from a subscribed source was delivered. Null when the server recorded no time.
+
+    - `SessionNotice object`
+
+      A notice from another remote session or from the server.
+
+      - `type: "session_notice"`
+
+        default: session_notice
+
+      - `notice_class: string or null`
+
+        What kind of notice it is, for example `session_message`.
+
+      - `sender_session_id: string or null`
+
+        The sending remote session's identifier, prefixed `cse_`. Null when the server recorded no sender or the recorded sender is not a session identifier.
+
+    - `QueuedNotification object`
+
+      A notification placed in the session's notification queue, such as a
+      pull-request comment, whether or not the session has read it.
+
+      - `type: "queued_notification"`
+
+        default: queued_notification
+
+      - `origin: string or null`
+
+        Where the notification came from, for example `github_webhook`.
+
+      - `queued_at: string or null`
+
+        When the notification was queued (RFC 3339, as the server recorded it). Null when the server recorded no time.
+
+    - `Unknown object`
+
+      A message delivered in a way this version of the API does not describe yet.
+
+      - `type: "unknown"`
+
+        default: unknown
+
   - `role: "assistant" or "user"`
 
-    Message sender (`user` or `assistant`)
+    Message role (`user` or `assistant`)
 
     - `"assistant"`
 
@@ -463,4 +772,4 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
 
   - `sent_by_user_id: string or null`
 
-    Identifier of the human account that sent this turn on an agent-owned session. Null on user-owned sessions, where every user-role turn was sent by the session's `user`. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).
+    Identifier of the human account that sent this turn on an agent-owned session. Often null on user-owned sessions, and null there does not mean that the session's `user` sent the turn. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).

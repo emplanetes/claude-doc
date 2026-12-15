@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,7 +31,7 @@ The Team and Enterprise dashboard includes:
 
 * **Usage metrics**: lines of code accepted, suggestion accept rate, daily active users and sessions
 * **Contribution metrics**: PRs and lines of code shipped with Claude Code assistance, with [GitHub integration](#enable-contribution-metrics)
-* **Leaderboard**: top contributors ranked by Claude Code usage
+* **Leaderboard**: top contributors by pull requests or lines of code
 * **Data export**: download contribution data as CSV for custom reporting
 
 For per-user token counts and cost estimates, configure [OpenTelemetry export](https://code.claude.com/docs/en/monitoring-usage.md), or export the [spend report](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) from your organization's analytics settings, which lists token usage and estimated usage-credit spend per user and per model.
@@ -58,10 +66,7 @@ On the same page, enable the "GitHub analytics" toggle.
 
 Complete the GitHub authentication flow and select which GitHub organizations to include in the analysis.
 
-Data typically appears within 24 hours after enabling, with daily updates. If no data appears, you may see one of these messages:
-
-* **"GitHub app required"**: install the GitHub app to view contribution metrics
-* **"Data processing in progress"**: check back in a few days and confirm the GitHub app is installed if data doesn't appear
+Data typically appears within 24 hours after enabling, with daily updates. If you see a "Data processing in progress" message, check back in a few days. If data still doesn't appear, ask a GitHub admin to confirm that the Claude GitHub app is installed.
 
 Contribution metrics cover repositories hosted on github.com. For repositories on [GitHub Enterprise Server](https://code.claude.com/docs/en/github-enterprise-server.md), the analytics dashboard shows usage metrics only.
 
@@ -118,8 +123,6 @@ When a pull request is merged:
 
 Before comparison, lines are normalized: whitespace is trimmed, multiple spaces are collapsed, quotes are standardized, and text is converted to lowercase.
 
-Merged pull requests containing Claude Code-assisted lines are labeled as `claude-code-assisted` in GitHub.
-
 #### Time window
 
 Sessions from 21 days before to 2 days after the PR merge date are considered for attribution matching.
@@ -173,8 +176,6 @@ The Leaderboard helps you find team members with high Claude Code adoption who c
 #### Access data programmatically
 
 On the Enterprise plan, the [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) returns per-user engagement, usage, and cost reports for your organization across Claude surfaces, including Claude Code. A Primary Owner creates a key with the `read:analytics` scope at [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys). The API is not available on the Teams plan.
-
-To query contribution data through GitHub instead, search for PRs labeled with `claude-code-assisted`.
 
 ## Access analytics for API customers
 

@@ -1,16 +1,28 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Compute providers
+# Compute providers in the Claude Science desktop app
 
-> Claude Science can run jobs on an external cloud provider you control, and connect to model servers that serve scientific models over HTTP.
+> How the Claude Science desktop app uses Modal and model servers you connect: billing, tokens, and workspace limits.
 
-Claude Science can run jobs on Modal using a Modal account you own and control. You connect your account, jobs run on it, and Modal bills you directly. Anthropic doesn't provide or bill compute and never sees a payment method.
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+
+The Claude Science desktop app can run jobs on Modal using a Modal account you own and control. You connect your account, jobs run on it, and Modal bills you directly. Anthropic doesn't provide or bill compute and never sees a payment method.
 
 ## Connecting Modal
 
-In Settings > Compute > **Cloud providers**, click Connect on the Modal card. If you've signed in with the Modal CLI (`modal token new`), the app reads `~/.modal.toml` automatically; click Check again after the file exists. Alternatively, paste a **Token ID** and **Token secret** in Settings > Credentials, under Modal. Tokens are stored encrypted on your computer and never shown to Claude.
+In Settings > Compute > **Cloud providers**, click Connect on the Modal card. If you've signed in with the Modal CLI (`modal token new`), the app reads `~/.modal.toml` automatically; click Check again after the file exists. Alternatively, paste a **Token ID** and **Token secret** in Settings > Credentials, under Modal. Tokens you paste are stored encrypted on your computer. With your approval, code that Claude writes can receive your Modal token itself.
 
 ### Workspace restrictions set by your organization
 
@@ -20,32 +32,20 @@ If your organization manages the network allowlist, set **Network restrictions**
 
 ## Running cloud jobs
 
-When work needs a GPU or more memory than your machine has, Claude proposes a job and a **Start a Modal job?** card appears. The card shows the Modal profile, exact machine spec (for example, H100, 8 CPUs, 32 GiB), a note that billing is per-second, and the maximum billable time. It links to Modal's pricing page. Approve per job, or for the conversation or project.
-
-A separate card asks before Claude opens a Modal setup shell (capped at 30 minutes, no GPU).
-
-Input files are limited to 1 GiB per submit. For larger inputs, Claude can stage data to a Modal Volume and mount it into the job. Outputs written to `./out/` (up to 5 GiB) are returned with logs.
+Input files are limited to 1 GiB per submit. For larger inputs that are online, Claude can download them to a Modal Volume and mount it into the job. Outputs written to `./out/` (up to 5 GiB) are returned with logs.
 
 > [!NOTE]
 >
-> Closing the app doesn't cancel a running Modal job; it continues billing until it finishes or times out.
+> Closing the app doesn't cancel a running Modal job; it continues billing until it finishes or times out. Let running Modal jobs finish before you update. The first start after an update can rebuild the environment Claude Science uses for Modal, and a job ending meanwhile can lose its results if you close the app then or the rebuild exceeds about 10 minutes. Keep the app open until "Setting up environments…" disappears.
 
-Cost controls: there's no spend ceiling. Each job is approved individually with its machine and time limit visible. **Concurrent jobs** (default 10, set on the Modal page under Settings > Compute) caps simultaneous containers that Claude Science on this machine can run. **Default container timeout** is 12 hours (maximum 23), enforced by Modal. Track spend on Modal's dashboard.
+Keep the app open, and your computer awake and online, until Modal jobs finish and Claude has saved the results you need as artifacts. If you pasted your Modal token in **Settings > Credentials**, don't restart the app while a job runs, because that can lose its results. A job's container shuts down within about 15 minutes after the job ends, and results the app hasn't copied by then are lost unless they're in a Modal Volume. The app's copy is temporary (see [A file that Claude made is gone](https://claude.com/docs/claude-science/troubleshooting.md#a-file-that-claude-made-is-gone)).
 
-On the Modal page under Settings > Compute you can set the Modal environment and the default application name used for containers.
+Let jobs finish before your access to the app ends. If a job might still be running then, or its results are more than about 100 MB, have Claude write them to a Modal Volume when starting it. You can get them from your Modal account afterward.
 
-## Container images
-
-Claude derives a container image from the environment a job needs and builds it once on Modal's build servers, then reuses that image for later jobs until the environment changes. Claude tracks built images in the Details document on the Modal page under Settings > Compute.
+Cost controls: there's no spend ceiling. When Claude proposes a Modal job, a **Start a Modal job?** card asks you to approve it. With **Once**, a card asks about each job. After you approve a job with a wider scope (**This conversation**, **This project**, or **Global**), later Modal jobs in that scope can start without a card, on any machine and with any time limit. **Concurrent jobs** (default 10, set on the Modal page under Settings > Compute) caps simultaneous containers that Claude Science on this machine can run. **Default container timeout** is 12 hours (maximum 23), enforced by Modal. Track spend on Modal's dashboard.
 
 ## Scientific model endpoints
 
 Claude Science can connect to a model server (hosted, or a container you run) that serves a scientific model over HTTP, and call it directly from analyses.
 
 On Team and Enterprise plans, your organization's admin can turn off scientific model endpoints for the organization. When your admin turns them off, you can't connect these providers or use endpoints you set up earlier, and the settings you entered are kept. Turning them off doesn't change which Claude models you can use (see [Scientific model endpoints](https://claude.com/docs/claude-science/admin-controls.md#scientific-model-endpoints)). If your organization manages the network allowlist, an endpoint at a public or internal host name works only while that list includes the host.
-
-### NVIDIA BioNeMo NIM
-
-Model endpoints are available in Claude Science on macOS and Linux. In Settings > Compute, under Model endpoints, click Connect on NVIDIA BioNeMo NIM. Import the skills from the BioNeMo Agent Toolkit, add your NVIDIA NGC API credential, and connect to NVIDIA-hosted API endpoint, or choose to run the model as a local container (On a machine with an NVIDIA GPU). Once connected, ask Claude to start a local Docker NIM container or set up a remote connection for a specific NIM skill from the BioNeMo Agent Toolkit.
-
-To run a local container, install Docker for the whole computer. If Docker is installed only in your home folder, ask Claude to call it by its full path in the endpoint's start and stop scripts.

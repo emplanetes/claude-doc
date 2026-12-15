@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,90 +14,27 @@
 
 > Set up Google Cloud, choose an authentication path for your organization, and configure Claude Desktop on 3P to use Claude models on Google Cloud's Agent Platform
 
-This page walks an IT administrator through a complete deployment on Google Cloud's Agent Platform (formerly Vertex AI): enabling Claude in your Google Cloud project, choosing the authentication path that fits your organization, preparing devices, and pushing the managed configuration. If you only need the list of configuration keys, skip to [Configure the app](#configure-the-app).
+This page is for IT administrators who deploy Claude Desktop on 3P with Google Cloud's Agent Platform (formerly Vertex AI). If you only need the list of configuration keys, skip to [Configure the app](#configure-the-app).
 
 ## Choose an authentication approach
 
-Google Cloud's Agent Platform authenticates with Google Cloud Application Default Credentials, which can be supplied several ways. The right one depends on whether your users have Google identities and whether you need per-user attribution in Cloud Audit Logs.
+Claude Desktop authenticates to Google Cloud's Agent Platform with Google Cloud Application Default Credentials, which you can supply in several ways. The right way depends on whether your users have Google identities and whether you need per-user attribution in Cloud Audit Logs.
 
 | Scenario | Use | Per-device prerequisite | Per-user Cloud Audit Logs identity | Notes |
 | - | - | - | - | - |
 | Proof of concept, single team | [Service-account key](#credentials-file) (`inferenceVertexCredentialsFile`) | The key file on each device | No (shared service account) | A long-lived secret distributed to every device. Simplest to start; not recommended for broad rollout. |
 | Users have Google Workspace or Cloud Identity accounts | [In-app Google sign-in](#in-app-google-sign-in) (`inferenceVertexOAuth*`) | None | Yes | Users sign in with their Google account inside the app. |
 | Users authenticate with a third-party IdP (Entra ID, Okta, Ping, …) and you don't want to provision Google identities | [In-app Workforce Identity sign-in](#in-app-workforce-identity-sign-in) (`inferenceVertexWorkforce*`) | None | Yes (workforce-pool principal) | Users sign in with their corporate identity inside the app. The app runs PKCE against your IdP and exchanges the ID token at Google STS. |
-| Your organization already has tooling that obtains a bearer token accepted by Google Cloud's Agent Platform | [Credential helper](https://claude.com/docs/third-party/claude-desktop/configuration.md#inferencecredentialhelper) (`inferenceCredentialHelper`) | The helper executable on each device | Depends on what the helper obtains | The app sends the token the helper prints as the bearer on each inference request. |
+| Your organization already has tooling that obtains a bearer token accepted by Google Cloud's Agent Platform | [Credential helper](https://claude.com/docs/third-party/claude-desktop/configuration.md#inferencecredentialhelper) (`inferenceCredentialHelper`) | The helper executable on each device | Depends on what the helper obtains | The helper prints a token, and the app sends that token as the bearer token on each inference request. |
 | You already operate an LLM proxy | [Gateway provider](https://claude.com/docs/third-party/claude-desktop/gateway.md) instead of Google Cloud's Agent Platform | None | At your gateway | The proxy holds the Google Cloud credentials; the app authenticates only to the proxy. |
 
 > [!WARNING]
 >
-> If your Google Workspace or Cloud Identity organization enforces a **Google Cloud session length** of a few hours or less (Admin console → Security → Google Cloud session control), the in-app Google sign-in stores a refresh token that is subject to that policy, and users will be prompted to sign in again each time it expires. For short session policies, either mark your OAuth client as a [trusted app exempt from reauthentication](https://support.google.com/a/answer/9368756), or use a service-account key, Workforce Identity sign-in, or the gateway provider instead.
-
-## How the two sign-in flows compare
-
-The [in-app Google sign-in](#in-app-google-sign-in) and [in-app Workforce Identity sign-in](#in-app-workforce-identity-sign-in) approaches both open the system browser for a one-time consent and then renew in the background (or, for Workforce Identity, re-prompt in the browser when your IdP does not issue a refresh token). They differ in which party issues the refresh token and whether Google's Security Token Service is involved.
-
-### Workforce Identity sign-in
-
-Claude Desktop runs authorization code with PKCE directly against **your** IdP. The IdP's ID token is then exchanged at Google's Security Token Service for a short-lived Google Cloud access token. Google STS is stateless and never issues a refresh token, so every renewal starts at your IdP.
-
-```mermaid theme={null}
-sequenceDiagram
-    autonumber
-    participant App as Claude Desktop
-    participant Browser as System browser
-    participant IdP as Your IdP<br/>(Entra ID, Okta, Ping, ...)
-    participant GCP as Google Cloud<br/>(STS and Vertex AI)
-
-    App->>App: Generate PKCE verifier and challenge,<br/>listen on http://127.0.0.1:PORT/callback
-    App->>Browser: Open IdP /authorize<br/>(client_id, redirect_uri, code_challenge, scope)
-    Browser->>IdP: Authorization request
-    IdP-->>Browser: Sign-in page (password, PIV/CAC, MFA)
-    Browser->>IdP: User authenticates
-    IdP-->>Browser: 302 to http://127.0.0.1:PORT/callback?code=...
-    Browser->>App: Deliver authorization code on loopback
-    App->>IdP: POST /token<br/>(code, code_verifier, client_id, no client secret)
-    rect rgba(235, 219, 188, 0.4)
-        IdP-->>App: id_token (+ refresh_token if the<br/>Refresh Token grant is enabled)
-        Note over App,IdP: IdP-issued tokens.<br/>The refresh_token, when present, belongs to your IdP.
-    end
-    App->>GCP: POST sts.googleapis.com/v1/token<br/>(grant_type=token-exchange,<br/>subject_token=id_token, subject_token_type=...:id_token,<br/>audience=//iam.googleapis.com/.../workforcePools/POOL/providers/PROVIDER)
-    rect rgba(191, 219, 254, 0.4)
-        GCP-->>App: Google Cloud access_token<br/>(the pool's session duration, 1 hour by default,<br/>capped at the id_token's remaining lifetime, no refresh_token)
-        Note over App,GCP: Google-issued token. STS is stateless and never returns a refresh_token.
-    end
-    App->>GCP: Vertex AI request (Authorization: Bearer access_token)
-    GCP-->>App: Model response
-
-    Note over App,GCP: No ADC file is written. The IdP tokens are stored encrypted with the<br/>operating system's secure storage (Keychain on macOS, DPAPI on Windows).
-
-    alt Silent renewal (IdP issued a refresh_token)
-        App->>IdP: POST /token (grant_type=refresh_token)
-        IdP-->>App: Fresh id_token
-        App->>GCP: Repeat STS exchange for a fresh access_token
-    else No IdP refresh_token
-        App->>Browser: Repeat the full browser flow when the id_token expires
-    end
-```
-
-### Google sign-in (OAuth)
-
-Claude Desktop runs authorization code with PKCE against **Google's** OAuth endpoints. Google issues the refresh token, and only the app holds it. The app exchanges it at Google for short-lived access tokens and gives each session an access token. Your corporate IdP may appear inside Google's sign-in page (if Cloud Identity is federated via SAML), but the app never talks to it directly.
-
-### Side by side
-
-| | Workforce Identity sign-in | Google sign-in (OAuth) |
-| - | - | - |
-| OAuth peer the app talks to | Your IdP's OIDC endpoints | Google's OAuth 2.0 endpoints |
-| Where your corporate IdP appears | Directly (the app opens it) | Inside Google's sign-in page, via Cloud Identity SAML federation (optional) |
-| Refresh token issued by | Your IdP (when the Refresh Token grant is enabled on the client) | Google |
-| Google STS (`sts.googleapis.com`) involved | Yes, on every access-token renewal | No |
-| Registered on the Google side | Workforce pool and OIDC provider (IAM & Admin) | Desktop-app OAuth 2.0 client (APIs & Services → Credentials) |
-| Per-user prerequisite | An account at your IdP | A Google Workspace or Cloud Identity account |
-| Client registered at your IdP | Public (native) OAuth client, PKCE required, loopback redirect URI | None (your IdP is federated to Cloud Identity, not to the app) |
+> If your Google Workspace or Cloud Identity organization enforces a **Google Cloud session length** of a few hours or less (Admin console → Security → Google Cloud session control), the in-app Google sign-in stores a refresh token that is subject to that policy, and users will be prompted to sign in again each time the refresh token expires. For short session policies, either mark your OAuth client as a [trusted app exempt from reauthentication](https://support.google.com/a/answer/9368756), or use a service-account key, Workforce Identity sign-in, or the gateway provider instead.
 
 ## Set up Google Cloud
 
-These steps are performed once per Google Cloud project, regardless of which authentication approach you chose. You need a project with Owner or Editor access.
+Complete these steps once per Google Cloud project, regardless of which authentication approach you chose. You need a project with Owner or Editor access.
 
 **1. Enable the Vertex AI API**
 
@@ -108,16 +53,9 @@ Each authenticated principal needs permission to call the model. On the project'
 
 If your organization uses a narrower custom role, it must include at minimum `aiplatform.endpoints.predict`.
 
-**4. Create an OAuth client (in-app Google sign-in only)**
+**4. Federate to your IdP (optional)**
 
-If you chose in-app Google sign-in, create a Desktop-app OAuth client in your project. See [In-app Google sign-in](#in-app-google-sign-in) below for the full procedure, including consent-screen setup.
-
-**5. Federate to your IdP (optional)**
-
-If your users authenticate with Microsoft Entra ID, Okta, or another identity provider and do not already have Google accounts, you have two options:
-
-* **Workforce Identity Federation** (recommended). Create a workforce pool with an OIDC provider, and use the [in-app Workforce Identity sign-in](#in-app-workforce-identity-sign-in) approach. Users sign in directly with their corporate identity; no Google identity is provisioned.
-* **Cloud Identity with SAML SSO.** Provision a free Cloud Identity tenant and configure SAML single sign-on to your IdP. Users then sign in through the in-app Google sign-in approach with a Google identity that is backed by your IdP. See [Set up SSO with a third-party IdP](https://support.google.com/cloudidentity/answer/12032922) in the Cloud Identity documentation.
+If your users sign in with Microsoft Entra ID, Okta, or another identity provider and don't have Google accounts, use [in-app Workforce Identity sign-in](#in-app-workforce-identity-sign-in) (recommended). Or give them Google identities that your identity provider backs, as [Federate to a third-party identity provider](#federate-to-a-third-party-identity-provider) describes, and use in-app Google sign-in.
 
 ## Prepare devices
 
@@ -125,7 +63,14 @@ If your users authenticate with Microsoft Entra ID, Okta, or another identity pr
 
 Create a service account in your project, grant it the **Vertex AI User** role, and download its JSON key. Distribute the key file to a fixed path on each device through your device-management tooling and set `inferenceVertexCredentialsFile` to that path.
 
-`inferenceVertexCredentialsFile` accepts any Application Default Credentials JSON format, so if your environment already produces an `authorized_user` file (from `gcloud auth application-default login`) or an `external_account` Workforce Identity Federation configuration, you can point at that file instead. For `external_account` files, the `credential_source` must be of type `file` or `url` (`executable` sources are not supported), and separate tooling on the device must obtain the IdP token and write it to the configured location; Claude Desktop does not perform that step.
+`inferenceVertexCredentialsFile` accepts any Application Default Credentials JSON format, so if your environment already produces an `authorized_user` file (from `gcloud auth application-default login`) or an `external_account` Workforce Identity Federation configuration, you can set the key to that file's path instead. For `external_account` files, the `credential_source` must be of type `file` or `url` (`executable` sources are not supported), and separate tooling on the device must obtain the IdP token and write it to the configured location; Claude Desktop does not perform that step.
+
+Claude Desktop 18.57950.2 and later check a credentials file before using it. Claude refuses a file whose `token_url` or `service_account_impersonation_url` is outside Google's own services, or whose `universe_domain` isn't `googleapis.com`. Requests then fail, and the error's details include `This Google credential was refused`. Claude accepts the files that Google's own tools write, and the address in `credential_source.url` can be your identity provider's. On macOS and Linux, Claude doesn't check a file that only root can change, in folders that only root can write.
+
+If your file's `token_url` or `service_account_impersonation_url` names your organization's own host, do one of the following:
+
+* **List the host**: add the host to `CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS`, in the `env` of the [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings) on the device. Separate several hosts with commas, and write a port other than 443 as `host:port`. For another `universe_domain`, add `sts.` followed by the domain. If these are the device's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"` in them.
+* **Use a credential helper**: set [`inferenceCredentialHelper`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecredentialhelper) in place of the file. Where [`inferenceCredentialKind`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecredentialkind) is set, change it to `helper-script`.
 
 ### In-app Google sign-in
 
@@ -133,7 +78,7 @@ No per-device preparation is required. The sign-in experience uses a Google OAut
 
 #### How it works
 
-When `inferenceVertexOAuthClientId` and `inferenceVertexOAuthClientSecret` are both set, the app shows a **Sign in with Google Cloud** page at first launch. Clicking the button opens the system browser for a standard Google consent flow, and the app listens on a loopback address for the redirect. By default, the app requests the `openid`, `email`, `profile`, and `https://www.googleapis.com/auth/cloud-platform` scopes. On success, the app stores the user's Google refresh token encrypted with the operating system's secure storage (Keychain on macOS, DPAPI on Windows) and returns to Cowork.
+When `inferenceVertexOAuthClientId` and `inferenceVertexOAuthClientSecret` are both set, the app shows a **Sign in with Google Cloud** page at first launch. Clicking the button opens the system browser for a standard Google consent flow, and the app listens on a loopback address for the redirect. By default, the app requests the `openid`, `email`, `profile`, and `https://www.googleapis.com/auth/cloud-platform` scopes. On success, the app stores the user's Google refresh token encrypted with the operating system's secure storage (Keychain on macOS, DPAPI on Windows) and closes the sign-in page.
 
 The refresh token stays in the app. For each session, the app exchanges it at Google for a short-lived access token, gives the session that token, and renews it in the background. The app writes no credentials file and doesn't set `GOOGLE_APPLICATION_CREDENTIALS`. Hooks and MCP servers that run on the device, and commands in Code sessions, use the user's own `gcloud` credentials, if there are any, and not this sign-in. Before Claude Desktop 5.1231.0, the app wrote the refresh token to a `.gcp-credentials.json` file in each session's folder, and from that version on it deletes those files at launch.
 
@@ -157,10 +102,6 @@ Record the generated **Client ID** (ending in `.apps.googleusercontent.com`) and
 
 You do not need to add redirect URIs. Desktop-app clients permit loopback (`http://127.0.0.1:<port>`) redirects automatically.
 
-**3. Allow network egress**
-
-The sign-in flow and subsequent token refreshes reach `accounts.google.com` and `oauth2.googleapis.com` from the user's device. These hosts are already included in the standard egress requirements for Google Cloud's Agent Platform, so if you allowed egress based on the **Egress** section of the configuration window, no additional firewall changes are needed.
-
 #### Federate to a third-party identity provider
 
 The in-app sign-in always opens Google's authorization endpoint, because Google Cloud's Agent Platform only accepts Google-issued access tokens. To have users authenticate with your organization's own identity provider (Microsoft Entra ID, Okta, Ping, or an in-house SAML IdP) instead of a Google password, configure Cloud Identity as a broker:
@@ -168,8 +109,6 @@ The in-app sign-in always opens Google's authorization endpoint, because Google 
 1. In the Google Admin console, set up [SSO with a third-party IdP](https://support.google.com/cloudidentity/answer/12032922) and assign the SSO profile to your Claude Desktop users' organizational unit.
 2. Provision those users into Cloud Identity (via SCIM from your IdP, or Google Cloud Directory Sync) so IAM grants resolve.
 3. Optionally set `inferenceVertexOAuthLoginHint` so Google skips its own account chooser and routes straight to your IdP with the user's identity pre-filled.
-
-With this in place, clicking **Sign in with Google Cloud** opens the browser, Google immediately redirects to your IdP, the user authenticates there (including smart-card or PIV authentication if your IdP supports it), and Google issues the tokens on return. Claude Desktop is unchanged; the federation is configured entirely in Google Admin and your IdP.
 
 #### Notes and limitations
 
@@ -187,7 +126,11 @@ In your IdP, register a native OAuth client for the app. The app does not send a
 
 Register the redirect URI with `127.0.0.1` rather than `localhost`, because the app uses `127.0.0.1` by default and most IdPs do not treat the two as interchangeable. If your IdP accepts only `localhost` in a registered redirect URI, set the `redirectHost` field of [`inferenceVertexWorkforceOidc`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencevertexworkforceoidc) to `localhost` and register `http://localhost/callback` instead, or `http://localhost:<port>/callback` when you set `redirectPort`.
 
-Distribute the workforce-pool provider audience and the IdP OIDC client in the managed configuration; the app shows a **Sign in with Google Cloud** page on first launch, runs an authorization-code-with-PKCE flow against your IdP in the system browser, exchanges the returned ID token for a Google Cloud access token at `sts.googleapis.com`, and stores the IdP refresh token encrypted with the operating system's secure storage. No `gcloud` CLI, helper script, or Google identity is required.
+> [!NOTE]
+>
+> If you manage this configuration from the Enterprise Admin Console, and developers sign in to your organization from Claude Code in the terminal, add a second redirect URI before they use Claude Code 2.1.345 or later. See [Register the redirect URI for the terminal](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#register-the-redirect-uri-for-the-terminal). If `inferenceVertexWorkforceAuthFlow` is `broker`, developers keep using their own Google Cloud credentials in the terminal, and you need the second URI only if you [allow browser sign-in](https://claude.com/docs/third-party/claude-desktop/entra-broker.md#allow-browser-sign-in-where-your-gateway-uses-the-entra-broker).
+
+Distribute the workforce-pool provider audience (`inferenceVertexWorkforceAudience`, in the form `//iam.googleapis.com/locations/global/workforcePools/POOL/providers/PROVIDER`) and the IdP OIDC client (`inferenceVertexWorkforceOidc`) in the managed configuration. The app then shows a **Sign in with Google Cloud** page on first launch. For the sign-in, the app runs an authorization-code-with-PKCE flow against your IdP in the system browser, exchanges the returned ID token for a Google Cloud access token at `sts.googleapis.com`, and stores the IdP refresh token encrypted with the operating system's secure storage. No `gcloud` CLI, helper script, or Google identity is required.
 
 The app always requests the `offline_access` scope so that the IdP returns a refresh token for silent renewal. If your IdP rejects `offline_access` on this client (for example, a PingFederate public client without the Refresh Token grant type enabled), set the `omitOfflineAccess` field of `inferenceVertexWorkforceOidc` to `true`. Without a refresh token the app cannot refresh silently, so users will be prompted to sign in again each time the IdP's ID token expires, typically about once an hour.
 
@@ -199,17 +142,39 @@ With Google Cloud set up and devices prepared, open the [in-app configuration wi
 
 | Field | Service-account key | In-app Google sign-in |
 | - | - | - |
+| Credential kind | **Cloud vendor profile** | **Interactive sign-in** |
 | GCP project ID | `your-gcp-project` | `your-gcp-project` |
-| GCP region | e.g. `us-east5` | e.g. `us-east5` |
-| GCP credentials file path | `/path/to/sa-key.json` | *leave empty* |
-| Vertex OAuth client ID | *leave empty* | `1234567890-abc123.apps.googleusercontent.com` |
-| Vertex OAuth client secret | *leave empty* | `GOCSPX-xxxxxxxxxxxxxxxxxxxx` |
-| Vertex OAuth scopes | *leave empty* | *leave empty for the default* |
+| GCP region | for example, `us-east5` | for example, `us-east5` |
+| GCP credentials file path | `/path/to/sa-key.json` | *field hidden* |
+| Vertex OAuth client ID | *field hidden* | `1234567890-abc123.apps.googleusercontent.com` |
+| Vertex OAuth client secret | *field hidden* | `GOCSPX-xxxxxxxxxxxxxxxxxxxx` |
+| Vertex OAuth scopes | *field hidden* | *leave empty for the default* |
 | Vertex AI base URL | *optional* | *optional* |
+
+For the other authentication approaches, select a different **Credential kind**:
+
+* **[In-app Workforce Identity sign-in](#in-app-workforce-identity-sign-in)**: select **Workforce Identity**
+* **[Credential helper](https://claude.com/docs/third-party/claude-desktop/configuration.md#inferencecredentialhelper)**: select **Helper script**
 
 Under **Models**, add at least one **Model list** entry using the publisher model ID, for example `claude-sonnet-5`.
 
 Then click **Export** to produce a `.mobileconfig` (macOS) or `.reg` (Windows) file for your MDM. See [Deploy with MDM](https://claude.com/docs/third-party/claude-desktop/mdm.md) for the export and deployment workflow.
+
+### Check the connection to Google Cloud
+
+With the **Vertex AI** provider selected in the [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md#open-the-configuration-window), what the **Test connection** button does depends on **Credential kind**:
+
+* **Cloud vendor profile**: the button sends a short test request to a model from your **Model list** through the app's Claude Code runtime.
+* **Any other credential kind**: the button doesn't send a test request to Google Cloud. If your credential helper fails, the result names the error. Otherwise, the result says that the app can't send a test request with this credential kind.
+
+In earlier releases, the button sends no test request with any credential kind, and the result reads `Vertex auth cannot be probed from the main process.`
+
+To check the connection with any credential kind, send a message through it:
+
+1. In the in-app configuration window, click **Apply Changes**.
+2. Click **Save & Restart**. If your changes are already saved, click **Relaunch now** instead.
+3. If **Credential kind** is **Interactive sign-in** or **Workforce Identity**, click **Sign in with Google Cloud** after the app relaunches, and complete the sign-in.
+4. Send a message. A reply from Claude confirms the connection.
 
 ### Configuration keys
 
@@ -324,9 +289,9 @@ One of: `browser`, `broker`
 > [accordion] More detail
 >
 > * **`browser`:** register the redirect URI `http://127.0.0.1:<port>/callback` with your identity provider (for Entra, `http://127.0.0.1/callback`).
-> * **`broker`:** uses Web Account Manager on Windows or Company Portal on macOS, and does not work on Linux. It can satisfy Conditional Access policies that require a compliant or managed device, or token protection.
+> * **`broker`:** uses Web Account Manager on Windows or Company Portal on macOS, and does not work on Linux. It can satisfy Conditional Access device and token-protection policies.
 >
-> `broker` needs Microsoft Entra ID, with the `issuer` in `inferenceVertexWorkforceOidc` set to `https://login.microsoftonline.com/{tenant-id}/v2.0`. Add the redirect URIs listed under [Register the Entra ID application](https://claude.com/docs/third-party/claude-desktop/entra-broker.md#register-the-entra-id-application).
+> `broker` needs Microsoft Entra ID, with the `issuer` in `inferenceVertexWorkforceOidc` set to `https://login.microsoftonline.com/{tenant-id}/v2.0`. Add the redirect URIs from [Register the Entra ID application](https://claude.com/docs/third-party/claude-desktop/entra-broker.md#register-the-entra-id-application).
 
 ***
 
@@ -350,6 +315,10 @@ Since 1.10628.0
 >
 > HTTPS issuer with OIDC discovery. Set this, or set the authorization and token URLs instead.
 >
+> > [accordion] More detail
+> >
+> > Enter your identity provider's discovery URL without `/.well-known/openid-configuration`. End it with a slash if the `issuer` value in the discovery document ends with a slash.
+>
 > **authorizationUrl** `string`
 >
 > HTTPS authorization endpoint. Used with the token URL when no issuer is set.
@@ -365,6 +334,10 @@ Since 1.10628.0
 > **redirectPort** `integer`
 >
 > Fixed loopback port for the sign-in redirect. Leave unset to use a free port each time.
+>
+> > [accordion] More detail
+> >
+> > Leave unset for Entra ID, which accepts any loopback port. Set it for an identity provider that requires an exact port match, such as Okta. Register `http://127.0.0.1:<port>/callback` there, or `http://localhost:<port>/callback` if `redirectHost` is `localhost`.
 >
 > **redirectHost** `enum`
 >
@@ -382,7 +355,7 @@ Since 1.10628.0
 >
 > > [accordion] More detail
 > >
-> > If a callback is rejected for a referrer mismatch, the app log names the rejected host. Add that hostname here.
+> > If the app rejects the sign-in callback because of its referrer, the app log names the rejected host. Add that hostname here.
 
 ***
 
@@ -404,13 +377,8 @@ You must also set `inferenceModels` to a list of publisher model IDs, for exampl
 
 ## What users experience
 
-| Approach | First launch | Re-authentication |
-| - | - | - |
-| Credentials file (service-account key) | The app opens directly; no user action. | Never, until you rotate the key file. |
-| In-app Google sign-in | The app shows a **Sign in with Google Cloud** page. Clicking it opens Google's consent flow in the default browser. After approval, the app returns to Cowork. | When the refresh token is revoked, when you deploy a new OAuth client ID, or when your Google Cloud session-control policy expires it. |
-
-For in-app Google sign-in, the browser flow runs on the host (outside the Cowork sandbox), so it can use the user's existing Google session and any security keys or passkeys configured on the device. Users can sign out by revoking the app from their Google Account's [third-party connections page](https://myaccount.google.com/connections); the app detects the revoked token and shows a **Sign in again** prompt.
+With in-app Google sign-in, users can sign out by revoking the app from their Google Account's [third-party connections page](https://myaccount.google.com/connections); the app detects the revoked token and shows a **Sign in again** prompt.
 
 ## Troubleshoot
 
-To check each key's value and whether the provider settings are valid, or to find out why the app doesn't enter 3P mode, see [Verifying the deployment](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). Application log locations are listed in [User identity and local data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives).
+To check each key's value and whether the provider settings are valid, see [Verifying the deployment](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). To find out why the app doesn't enter 3P mode, see [Troubleshoot installation and setup](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#the-app-shows-the-claude-ai-sign-in-screen). Application log locations are listed in [User identity and local data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives).

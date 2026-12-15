@@ -24,7 +24,7 @@ featureMetadata:
 
 Each request that sends thinking blocks back to a [model with preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes) gets a prefix check. A prefix check fails if `system`, `tools`, or an earlier message changed after Claude produced a block. It also fails if a thinking block between others was left out or moved.
 
-Failing the prefix check might or might not result in a 400 error, [depending on the model](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes), so [handle both cases](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome).
+Failing the prefix check might or might not result in a 400 error, [depending on the model](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes). The defensive approach is to [handle both cases](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome).
 
 ## Who the prefix check affects
 
@@ -53,17 +53,60 @@ Take an app that puts today’s date in its system prompt. At midnight the date 
 
 <Frame>
   ![An update at the end keeps all thinking valid; a change to turn 2, or to system, invalidates the thinking after it](https://platform.claude.com/docs/images/preserved-thinking-add-or-change.svg)
+
+  * Three versions of the conversation
+    * Add an update at the end
+      * Add an update at the end
+        * system
+          * tools
+        * message 1
+          * thinking 1, valid
+        * message 2
+          * thinking 2, valid
+        * message 3
+          * thinking 3, valid
+        * message 4, added
+          * thinking 4, valid
+    * Change turn 2’s message
+      * Change turn 2’s message
+        * system
+          * tools
+        * message 1
+          * thinking 1, valid
+        * message 2, changed
+          * thinking 2, invalid
+        * message 3
+          * thinking 3, invalid
+        * message 4
+          * thinking 4, valid
+    * Change system or tools
+      * Change system or tools
+        * system
+          * tools
+        * message 1
+          * thinking 1, invalid
+        * message 2
+          * thinking 2, invalid
+        * message 3
+          * thinking 3, invalid
+        * message 4
+          * thinking 4, valid
+  * Key
+    * your message
+    * thinking, valid
+    * changed or added
+    * thinking, invalid
 </Frame>
 
 A change makes only the thinking that already follows it invalid. The thinking before it and the thinking Claude produces afterward stay valid.
 
 ## If your code changes the system prompt, tools, or history
 
-| If your code…                                                                    | What to do                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Rebuilds the system prompt with the date, a mode, or instruction files           | Stop changing `system`. [Append your own instructions as a system message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#new-instructions), a `role: "system"` entry in `messages`, and [state new values in the newest turn](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#changing-context). For text that other people can edit, see [Text that other people can edit](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#untrusted-text) instead. |
-| Adds, removes, or rewords a tool, or gains tools when an MCP server connects     | Stop changing `tools`, and [add or remove tools in a system message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#tool-changes).                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Trims, collapses, or summarizes older turns, and keeps the latest ones unchanged | [Let the API write the summary, or remove the kept turns’ thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#server-side-trimming).                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| If your code… | What to do |
+| ----- | ----- |
+| Rebuilds the system prompt with the date, a mode, or instruction files | Stop changing `system`. [Append your own instructions as a system message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#new-instructions), a `role: "system"` entry in `messages`, and [state new values in the newest turn](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#changing-context). For text that other people can edit, see [Text that other people can edit](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#untrusted-text) instead. |
+| Adds, removes, or rewords a tool, or gains tools when an MCP server connects | Stop changing `tools`, and [add or remove tools in a system message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#tool-changes). |
+| Trims, collapses, or summarizes older turns, and keeps the latest ones unchanged | [Let the API write the summary, or remove the kept turns’ thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#server-side-trimming). |
 
 Other causes, such as skipping thinking blocks whose text is empty or rebuilding a saved conversation, have fixes of their own: see [Change tools or instructions without failing the prefix check](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions). To find yours, [have an agent check your code](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking#hand-to-an-agent).
 
@@ -71,19 +114,26 @@ Other causes, such as skipping thinking blocks whose text is empty or rebuilding
 
 On the Claude API and [some cloud platforms](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking#feature-availability), the result of failing the prefix check with [`prefix_mismatch_behavior`](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) unset depends on the model:
 
-| Model with preserved thinking | Result                                                                                                                          |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Fable 5.2              | 400 error                                                                                                                       |
-| Claude Mythos 5.2             | 400 error                                                                                                                       |
-| Claude Mythos 5.1             | 400 error                                                                                                                       |
-| Claude Fable 5.1              | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
-| Claude Opus 5.5               | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
-| Claude Sonnet 5.5             | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
-| Claude Haiku 5.5              | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
+| Model with preserved thinking | Result |
+| ----- | ----- |
+| Claude Fable 5.2 | 400 error |
+| Claude Mythos 5.2 | 400 error |
+| Claude Mythos 5.1 | 400 error |
+| Claude Fable 5.1 | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
+| Claude Opus 5.5 | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
+| Claude Sonnet 5.5 | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
+| Claude Haiku 5.5 | [Possible 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
 
 Where the table says “Possible 400 error,” there are two cases: a request that fails the prefix check might get a 400 error or no error. When no error is returned, the failing blocks reach the model. Claude reads them like any other input, you’re billed for them, and Claude works from reasoning about content that has since changed.
 
 On those models, you can [check which case a request gets](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#check-which-case), but [handle both cases](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome).
+
+On two platforms, the 400 error on those models depends on when the account or project first used any Claude model on that platform:
+
+* **Amazon Bedrock:** applies to AWS accounts that first used Claude on Bedrock on or after August 31, 2026
+* **Claude Models on Google Cloud (Google managed):** applies to Google Cloud projects that first used Claude there on or after August 31, 2026
+
+On those models, accounts and projects that first used Claude on those platforms before that date can get either case.
 
 <Tip>
   Code that follows [the three habits of an append-only integration](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#prefix-check) doesn’t cause prefix check failures.
@@ -114,29 +164,29 @@ The prefix check runs on the Claude API and on [some cloud platforms](https://pl
 ### What counts as a change
 
 * **Each block is checked against its own record.** The API compares what’s before a block in this request with what its signature recorded when Claude produced it. Your last request plays no part. The prefix check looks only at content, not at sessions, IDs, or users. The same content in a new request or a fork passes it.
-* **The prefix check compares what you sent, not what Claude read.** [Compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) and context editing change only what Claude reads, so they never count. After a threshold compaction block, the API compares only the messages from that block on, plus `system` and `tools`. On-demand compaction has its own conditions: see [Conditions for kept thinking to stay valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid). For a file sent by URL and, on the Claude API, [an MCP tool list](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#pin-mcp-tool-list), the API compares what it fetched instead.
+* **The prefix check compares what you sent, not what Claude read.** [Compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) and context editing change only what Claude reads, so they never count. After a threshold compaction block, the API compares only the messages from that block on, plus `system` and `tools`. With [async tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features#preserved-thinking), it also compares each tool call that was still running at that block and the call’s last result before it. On-demand compaction has its own conditions: see [Conditions for kept thinking to stay valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid). For a file sent by URL and, on the Claude API, [an MCP tool list](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#pin-mcp-tool-list), the API compares what it fetched instead.
 * **The thinking you send must be an unbroken run.** Thinking blocks aren’t compared as content. But each one you send, apart from the first, must have the same previous thinking block as when Claude produced it. So you can [leave out the oldest, the newest, or all of them](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions#leave-out-thinking), but not one in between.
 
 A change can be as small as one word of a tool description. Changing, inserting, moving, or deleting an earlier message counts, whatever its role. So does changing text before a thinking block in its own message.
 
 ### What doesn’t count
 
-| This doesn’t count                                                                                   | Because                                                       |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `model`, `effort`, `max_tokens`, `tool_choice`, `metadata`, `thinking.display`, and other parameters | Only `system`, `tools`, and messages are compared             |
-| JSON formatting or key order                                                                         | The API compares parsed JSON, not its text                    |
-| `cache_control` markers                                                                              | They say where to cache, and aren’t content that Claude reads |
-| A tool with `defer_loading: true` that nothing has referred to                                       | It isn’t in Claude’s context until something refers to it     |
+| This doesn’t count | Because |
+| ----- | ----- |
+| `model`, `effort`, `max_tokens`, `tool_choice`, `metadata`, `thinking.display`, and other parameters | Only `system`, `tools`, and messages are compared |
+| JSON formatting or key order | The API compares parsed JSON, not its text |
+| `cache_control` markers | They say where to cache, and aren’t content that Claude reads |
+| A tool with `defer_loading: true` that nothing has referred to | It isn’t in Claude’s context until something refers to it |
 
 ### Set `prefix_mismatch_behavior`
 
 The [beta header](https://platform.claude.com/docs/en/api/beta-headers#beta-features-on-other-platforms) `thinking-binding-controls-2026-08-01` adds the setting `thinking.block_binding.prefix_mismatch_behavior` and the response’s `input_transformations` array.
 
-| Value              | If a block fails the prefix check                                                                                                                                                                                                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `"error"`          | The API rejects the request with a 400 error that names the first invalid block                                                                                                                                                                                   |
-| `"drop_block"`     | The API drops the invalid blocks, and the request succeeds. You aren’t billed for those blocks, but [dropping them can cost more](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost) |
-| Not set, or `null` | [Depends on the model](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes)                                                                                                                                           |
+| Value | If a block fails the prefix check |
+| ----- | ----- |
+| `"error"` | The API rejects the request with a 400 error that names the first invalid block |
+| `"drop_block"` | The API drops the invalid blocks, and the request succeeds. You aren’t billed for those blocks, but [dropping them can cost more](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost) |
+| Not set or `null` | [Depends on the model](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes) |
 
 Blocks that fail the prefix check stay invalid on every later request that sends them, while the change is in place. The setting acts on the one request that carries it. With thinking off (`"disabled"` or `"between_tools"`), sending it is a 400 error on every model.
 

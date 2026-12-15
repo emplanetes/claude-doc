@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -30,20 +38,22 @@ Comment commands, drafts, and pull requests from forks adjust those counts:
 * **`@claude review`**: runs a single review without subscribing to future pushes
 * **Drafts and pull requests from forks**: [automatic reviews skip both](https://code.claude.com/docs/en/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks), so pushes to them don't add reviews
 
+In a repository with a [Claude Approvals](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs) policy file, reviews can start that the **Review runs** setting wouldn't start, and [automatic ones can stop](https://code.claude.com/docs/en/approvals-policy.md#advisory).
+
 ## Estimate your spend
 
 Before a wide rollout, run a small pilot to estimate monthly spend from your own pull requests.
 
 1. Set a [monthly spend limit](#limit-your-spend) for the pilot.
 2. Turn on Code Review for a few representative repositories with **Review runs** set to **Once after PR creation** or **Manual (@claude review)**.
-3. After several reviews have run, read each repository's average cost per review in the **Average cost** column of the **Repositories** table, in the **Code review** section of [**Admin settings > Claude Code**](https://claude.ai/admin-settings/claude-code#code-review).
+3. After several reviews have run, go to [claude.ai/analytics/code-review](https://claude.ai/analytics/code-review) and select the week or month when most of the pilot's reviews ran. In the [**Repository breakdown**](#view-usage) table, read each repository's **Avg \$/run** value, the estimated average cost, before credits, of the reviews that Claude posted.
 4. Multiply that average by the number of pull requests the repository opens in a month. For **After every push**, multiply again by the typical number of pushes per pull request.
 
 A repository's average moves with the size of its pull requests and with the review level you choose.
 
 ## Limit your spend
 
-To set a monthly spend limit for Code Review, go to [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage) and configure the limit for the Claude Code Review service. The limit applies to the whole organization.
+Code Review has no monthly spend limit of its own, including on a trial of your plan, until one is set. To set a monthly spend limit for Code Review, go to [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage) and configure the limit for the Claude Code Review service. The limit applies to the whole organization.
 
 Code Review skips reviews when any of these runs out:
 

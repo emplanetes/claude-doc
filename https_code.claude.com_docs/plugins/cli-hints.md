@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -120,5 +128,5 @@ The dialog names the first word of the shell command Claude ran, so users can sp
 
 ## Next steps
 
-* [Publish and distribute a plugin](https://code.claude.com/docs/en/plugins/publish.md): the routes for distributing a plugin, including the official marketplace, which the hint requires
+* [Publish and distribute a plugin](https://code.claude.com/docs/en/plugins/publish.md): share a plugin through your own marketplace or Anthropic's directory
 * [Plugin commands reference](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-install): the shell command that installs the same plugin outside a session

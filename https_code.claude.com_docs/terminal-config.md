@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,7 +14,7 @@
 
 > Fix Shift+Enter for newlines, get a terminal bell when Claude finishes, configure tmux, match the color theme, and enable Vim mode in the Claude Code CLI.
 
-Claude Code works in any terminal without configuration. This page is for when something specific is not behaving the way you expect. Find your symptom below. If everything already feels right, you do not need this page.
+Claude Code works in any terminal without configuration. This page is for when something specific isn't behaving the way you expect. Find your symptom below.
 
 * [Shift+Enter submits instead of inserting a newline](#enter-multiline-prompts)
 * [Option-key shortcuts do nothing on macOS](#enable-option-key-shortcuts-on-macos)
@@ -39,8 +47,9 @@ In Zed, `/terminal-setup` updates your `keymap.json` in place:
 
 * If the keymap already has bindings and none of them is a Terminal `shift-enter`, Claude Code first backs it up to a copy in the same directory, such as `keymap.json.1a2b3c4d.bak`, then merges the Shift+Enter binding into your keymap, keeping your other keybindings and comments
 * If Claude Code can't read or parse the keymap, can't back it up, or can't verify the merged result, it [leaves the file unchanged and prints the keybinding block to add yourself](https://code.claude.com/docs/en/errors.md#terminal-setup-left-your-zed-keymap-unchanged)
+* If the keymap is a symlink, [add the keybinding yourself](https://code.claude.com/docs/en/errors.md#terminal-setup-left-your-zed-keymap-unchanged)
 
-If you are running inside tmux, Shift+Enter also requires the [tmux configuration below](#configure-tmux) even when the outer terminal supports it.
+If you are running inside tmux, Shift+Enter also requires the [tmux configuration below](#configure-tmux).
 
 To bind newline to a different key, or to swap behavior so Enter inserts a newline and Shift+Enter submits, map the `chat:newline` and `chat:submit` actions in your [keybindings file](https://code.claude.com/docs/en/keybindings.md).
 
@@ -52,7 +61,7 @@ Some Claude Code shortcuts use the Option key, such as Option+Enter for a newlin
 >
 > Open Settings → Profiles → Keyboard and check "Use Option as Meta Key".
 >
-> If you accepted Claude Code's first-run terminal setup prompt, this is already done. That prompt runs `/terminal-setup` for you, which enables Option as Meta and turns off the audible bell in your Apple Terminal profile.
+> `/terminal-setup` and the first-run terminal setup prompt enable this setting only on macOS 26 and earlier. Both also turn off your profile's audible bell.
 >
 > In [screen reader mode](https://code.claude.com/docs/en/accessibility.md), `/terminal-setup` leaves the bell setting unchanged so the terminal bell stays audible. If an earlier run turned the bell off, turn it back on under Settings → Profiles → Advanced → "Audible bell".
 
@@ -124,7 +133,7 @@ If it does and you see no status for a session, check for each of these causes:
 
 * **Claude Code version**: status reporting requires Claude Code v2.1.295 or later. Run `claude --version` in your shell to check.
 * **tmux**: inside tmux, Claude Code checks tmux for support instead of your terminal, and [`allow-passthrough`](#configure-tmux) has no effect on that. Start the session outside tmux.
-* **Background session**: a [background session](https://code.claude.com/docs/en/agent-view.md) doesn't report its status to your terminal, even while you're attached to it. Agent view shows its status instead.
+* **Background session**: [attach to the session](https://code.claude.com/docs/en/agent-view.md#attach-to-a-session) to see its status in your terminal, or check its row in [agent view](https://code.claude.com/docs/en/agent-view.md). Status reporting while you're attached requires Claude Code v2.1.326 or later. If the session still runs an earlier version after you update, run [`claude respawn <id>`](https://code.claude.com/docs/en/agent-view#manage-sessions-from-the-shell) in your shell to restart it.
 * **[`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/en/env-vars#variables)**: if you set this variable to `1`, Claude Code doesn't check for support or report status. Unset it.
 
 The tab title doesn't start with a status glyph in a terminal that reports support for the protocol. The terminal shows the session's state itself, so Claude Code leaves out the glyph it puts in front of the title in other terminals.
@@ -142,7 +151,7 @@ set -as terminal-features 'xterm*:extkeys'
 
 To use Shift+Enter, keep the last two lines, then detach from tmux, attach again, and restart Claude Code. To send notifications from a visible pane to Ghostty, Kitty, or iTerm2, keep the `allow-passthrough` line and restart Claude Code. With this sample, a pane in a window you aren't viewing sends none. Before v2.1.326 or inside tmux older than 3.3, which has no `allow-passthrough`, set [`preferredNotifChannel`](https://code.claude.com/docs/en/settings-reference#preferrednotifchannel) to `"iterm2"`, `"kitty"`, or `"ghostty"`.
 
-A [mod's `Image`](https://code.claude.com/docs/en/plugins/mods/reference#elements) needs the `allow-passthrough` and `focus-events` lines, along with the other [requirements for drawing inside tmux](https://code.claude.com/docs/en/plugins/mods/gallery.md#draw-an-image-inside-tmux). After you add the lines, also detach from tmux, attach again, and restart Claude Code.
+A [mod's `Image`](https://code.claude.com/docs/en/plugins/mods/gallery#image-and-client) needs the `allow-passthrough` and `focus-events` lines, along with the other [requirements for drawing inside tmux](https://code.claude.com/docs/en/plugins/mods/gallery.md#draw-an-image-inside-tmux). After you add the lines, also detach from tmux, attach again, and restart Claude Code.
 
 ## Fix Backspace deleting a whole word on Windows
 
@@ -168,7 +177,7 @@ Each custom theme is a JSON file in `~/.claude/themes/`. The filename without th
 | `base` | string | Built-in preset the theme starts from: `dark`, `light`, `dark-daltonized`, `light-daltonized`, `dark-ansi`, or `light-ansi`. Defaults to `dark` |
 | `overrides` | object | Map of color token names to color values. Tokens not listed here fall through to the base preset |
 
-Color values accept `#rrggbb`, `#rgb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>` where `<name>` is one of the 16 standard ANSI color names such as `red` or `cyanBright`. Unknown tokens and invalid color values are ignored, so a typo cannot break rendering.
+Color values accept `#rrggbb`, `#rgb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>` where `<name>` is one of the 16 standard ANSI color names such as `red` or `cyanBright`. Unknown tokens and invalid color values are ignored.
 
 The following example defines a theme that keeps the dark preset but recolors the prompt accent, error text, and success text:
 
@@ -184,7 +193,7 @@ The following example defines a theme that keeps the dark preset but recolors th
 }
 ```
 
-Claude Code watches `~/.claude/themes/` and reloads when a file is added or changed, so edits made in your editor apply to a running session without a restart. If the `~/.claude/themes/` folder itself didn't exist when Claude Code started, restart once after creating your first theme file. After that, changes apply without a restart.
+Claude Code watches `~/.claude/themes/` and reloads when a file is added or changed, so edits made in your editor apply to a running session without a restart. If the `~/.claude/themes/` folder itself didn't exist when Claude Code started, restart once after creating your first theme file.
 
 The reference below covers the tokens you can set in `overrides`. The interactive editor in `/theme` shows the same tokens with a live preview, plus a few single-purpose accents such as onboarding screen colors that are omitted here.
 
@@ -218,7 +227,7 @@ The reference below covers the tokens you can set in `overrides`. The interactiv
 > | `inactive` | Secondary text such as hints, timestamps, and disabled items |
 > | `subtle` | Faint borders, dividers, and symbols |
 > | `suggestion` | Autocomplete suggestions and selection highlight in pickers |
-> | `permission` | Dialog borders, including permission prompts and pickers |
+> | `permission` | Permission prompt borders |
 > | `remember` | Memory and `CLAUDE.md` indicators |
 >
 > #### Status colors
@@ -239,7 +248,7 @@ The reference below covers the tokens you can set in `overrides`. The interactiv
 > | Token | Controls |
 > | :- | :- |
 > | `promptBorder` | Input box border |
-> | `planMode` | Plan mode accent, plan messages, and plan-mode dialogs |
+> | `planMode` | Plan mode accent and plan messages |
 > | `autoAccept` | Accept-edits mode accent |
 > | `bashBorder` | Input box border when entering a `!` shell command |
 > | `ide` | IDE connection indicator |
@@ -336,7 +345,7 @@ If the paste carries [invisible Unicode characters](https://code.claude.com/docs
 
 ### How Claude treats pasted text
 
-When you submit, Claude sees the content behind each `[Pasted text #N]` placeholder marked as text you pasted from somewhere else rather than typed. Claude is told that a paste can contain instructions you didn't write, and to follow instructions inside it only where the message you typed asks it to. In sessions that don't [fetch feature flags](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching), pastes aren't marked.
+When you submit, Claude sees the content behind each `[Pasted text #N]` placeholder marked as text you pasted from somewhere else rather than typed. Pastes can reach Claude unmarked, such as in your [first session after an install](https://code.claude.com/docs/en/env-vars.md#first-session-after-an-install-or-upgrade).
 
 ### Delete and restore a collapsed paste
 
@@ -364,7 +373,7 @@ Pressing Enter still submits your prompt in INSERT mode, unlike standard Vim. Us
 ## Related resources
 
 * [Interactive mode](https://code.claude.com/docs/en/interactive-mode.md): full keyboard shortcut reference and the Vim key table
-* [Keybindings](https://code.claude.com/docs/en/keybindings.md): remap any Claude Code shortcut, including Enter and Shift+Enter
+* [Keybindings](https://code.claude.com/docs/en/keybindings.md): remap Claude Code shortcuts, including Enter and Shift+Enter
 * [Fullscreen rendering](https://code.claude.com/docs/en/fullscreen.md): details on scrolling, search, and copy in fullscreen mode
 * [Hooks guide](https://code.claude.com/docs/en/hooks-guide.md): more Notification hook examples for Linux and Windows
 * [Troubleshooting](https://code.claude.com/docs/en/troubleshooting.md): fixes for issues outside terminal configuration

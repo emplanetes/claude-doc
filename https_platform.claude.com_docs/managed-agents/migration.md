@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -45,12 +45,12 @@ If you built an agent by calling `client.messages.create()` (csharp: `client.Mes
 
 ### What you stop managing
 
-| Before                                                                                           | After                                                                                                                     |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| You maintain the conversation history array and pass it back on every turn.                      | The session stores history server-side. You send events and receive events.                                               |
+| Before | After |
+| ----- | ----- |
+| You maintain the conversation history array and pass it back on every turn. | The session stores history server-side. You send events and receive events. |
 | You iterate `tool_use` content blocks, run each tool, and loop back with `tool_result` messages. | Built-in tools run inside the sandbox automatically. You only handle custom tools through `agent.custom_tool_use` events. |
-| You provision your own sandbox for running agent-generated code.                                 | The session sandbox handles code execution, file operations, and bash.                                                    |
-| You decide when the loop is done.                                                                | The session emits `session.status_idle` when the agent has nothing more to do.                                            |
+| You provision your own sandbox for running agent-generated code. | The session sandbox handles code execution, file operations, and bash. |
+| You decide when the loop is done. | The session emits `session.status_idle` when the agent has nothing more to do. |
 
 ### Code comparison
 
@@ -393,7 +393,7 @@ If you built an agent by calling `client.messages.create()` (csharp: `client.Mes
 
   	session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   		Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  			OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  			OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   				ID:      agent.ID,
   				Version: anthropic.Int(agent.Version),
   			},
@@ -543,16 +543,16 @@ If you built with the [Claude Agent SDK](https://code.claude.com/docs/en/agent-s
 
 ### What changes
 
-| Agent SDK                                                                                   | Managed Agents                                                                                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ClaudeAgentOptions(...)` (typescript: `options`) constructed for each run                  | `client.beta.agents.create(...)` (csharp: `client.Beta.Agents.Create(...)`; go: `client.Beta.Agents.New(...)`; java: `client.beta().agents().create(...)`; php: `$client->beta->agents->create(...)`; cli: `ant beta:agents create`; curl: `POST /v1/agents`) once. The server persists and versions the agent. See [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup). |
-| `async with ClaudeSDKClient(...)` or `query(...)`                                           | `client.beta.sessions.create(...)` (csharp: `client.Beta.Sessions.Create(...)`; go: `client.Beta.Sessions.New(...)`; java: `client.beta().sessions().create(...)`; php: `$client->beta->sessions->create(...)`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`) then send and receive [events](https://platform.claude.com/docs/en/managed-agents/events-and-streaming).                     |
-| Functions defined with `@tool` (typescript: `tool()`), dispatched automatically by the SDK  | Declare as `{"type": "custom", ...}` on the agent; your client handles `agent.custom_tool_use` events and replies with `user.custom_tool_result`. See [Tools](https://platform.claude.com/docs/en/managed-agents/tools).                                                                                                                                                                                 |
-| Built-in tools run in your process against your filesystem                                  | `{"type": "agent_toolset_20260401"}` runs the same tools inside the session sandbox against `/workspace`.                                                                                                                                                                                                                                                                                                |
-| `cwd`, `add_dirs` (typescript: `additionalDirectories`) point at local paths                | Upload or mount [files](https://platform.claude.com/docs/en/managed-agents/files) as session resources.                                                                                                                                                                                                                                                                                                  |
-| `system_prompt` (typescript: `systemPrompt`) and the `CLAUDE.md` hierarchy                  | A single `system` (csharp, go: `System`; ruby: `system_`) string on the agent. Each update that changes the agent produces a new server-side version; pin sessions to a specific version to promote or roll back without a deploy. See [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup).                                                                              |
-| `mcp_servers` (typescript: `mcpServers`) configured and authenticated in one place          | Declare servers on the agent; provide credentials through a [vault](https://platform.claude.com/docs/en/managed-agents/vaults) on the session.                                                                                                                                                                                                                                                           |
-| `permission_mode` (typescript: `permissionMode`), `can_use_tool` (typescript: `canUseTool`) | Per-tool [`permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)](https://platform.claude.com/docs/en/managed-agents/permission-policies) (`always_allow`, `always_ask`, or `auto`). Send `user.tool_confirmation` events for calls that pause for your approval.                                                                                                           |
+| Agent SDK | Managed Agents |
+| ----- | ----- |
+| `ClaudeAgentOptions(...)` (typescript: `options`) constructed for each run | `client.beta.agents.create(...)` (csharp: `client.Beta.Agents.Create(...)`; go: `client.Beta.Agents.New(...)`; java: `client.beta().agents().create(...)`; php: `$client->beta->agents->create(...)`; cli: `ant beta:agents create`; curl: `POST /v1/agents`) once. The server persists and versions the agent. See [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup). |
+| `async with ClaudeSDKClient(...)` or `query(...)` | `client.beta.sessions.create(...)` (csharp: `client.Beta.Sessions.Create(...)`; go: `client.Beta.Sessions.New(...)`; java: `client.beta().sessions().create(...)`; php: `$client->beta->sessions->create(...)`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`) then send and receive [events](https://platform.claude.com/docs/en/managed-agents/events-and-streaming). |
+| Functions defined with `@tool` (typescript: `tool()`), dispatched automatically by the SDK | Declare as `{"type": "custom", ...}` on the agent; your client handles `agent.custom_tool_use` events and replies with `user.custom_tool_result`. See [Tools](https://platform.claude.com/docs/en/managed-agents/tools). |
+| Built-in tools run in your process against your filesystem | `{"type": "agent_toolset_20260401"}` runs the same tools inside the session sandbox against `/workspace`. |
+| `cwd`, `add_dirs` (typescript: `additionalDirectories`) point at local paths | Upload or mount [files](https://platform.claude.com/docs/en/managed-agents/files) as session resources. |
+| `system_prompt` (typescript: `systemPrompt`) and the `CLAUDE.md` hierarchy | A single `system` (csharp, go: `System`; ruby: `system_`) string on the agent. Each update that changes the agent produces a new server-side version; pin sessions to a specific version to promote or roll back without a deploy. See [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup). |
+| `mcp_servers` (typescript: `mcpServers`) configured and authenticated in one place | Declare servers on the agent; provide credentials through a [vault](https://platform.claude.com/docs/en/managed-agents/vaults) on the session. |
+| `permission_mode` (typescript: `permissionMode`), `can_use_tool` (typescript: `canUseTool`) | Per-tool [`permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)](https://platform.claude.com/docs/en/managed-agents/permission-policies) (`always_allow`, `always_ask`, or `auto`). Send `user.tool_confirmation` events for calls that pause for your approval. |
 
 ### Code comparison
 
@@ -923,7 +923,7 @@ If you built with the [Claude Agent SDK](https://code.claude.com/docs/en/agent-s
 
   session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   	Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  		OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  		OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   			ID:      agent.ID,
   			Version: anthropic.Int(agent.Version),
   		},
@@ -1254,12 +1254,12 @@ You create the agent and environment once and reuse them across sessions. The to
 
 The tradeoff for Anthropic running the agent loop is that a few things the SDK handled automatically become your client’s responsibility.
 
-| SDK feature                          | Managed Agents approach                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plan mode                            | Run a planning-only session first, then a second session to run the plan.                                                                                                                                                                                                                                                                                                                                                                     |
-| Output styles, slash commands        | Apply in your client before sending `user.message` or after receiving `agent.message`.                                                                                                                                                                                                                                                                                                                                                        |
-| `PreToolUse` / `PostToolUse` hooks   | Your client already sees every `agent.custom_tool_use` event before responding; put the logic there. For built-in tools, use `permission_policy: always_ask` to review every call. [`auto`](https://platform.claude.com/docs/en/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto) lets the server evaluate each call instead, but if the server evaluates a call as safe, it runs without reaching your client. |
-| `max_turns` (typescript: `maxTurns`) | Count turns client-side.                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| SDK feature | Managed Agents approach |
+| ----- | ----- |
+| Plan mode | Run a planning-only session first, then a second session to run the plan. |
+| Output styles, slash commands | Apply in your client before sending `user.message` or after receiving `agent.message`. |
+| `PreToolUse` / `PostToolUse` hooks | Your client already sees every `agent.custom_tool_use` event before responding; put the logic there. For built-in tools, use `permission_policy: always_ask` to review every call. [`auto`](https://platform.claude.com/docs/en/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto) lets the server evaluate each call instead, but if the server evaluates a call as safe, it runs without reaching your client. |
+| `max_turns` (typescript: `maxTurns`) | Count turns client-side. |
 
 ## Migration checklist
 
@@ -1366,6 +1366,17 @@ When a new Claude model is released, migrating a Claude Managed Agents integrati
     model: "claude-opus-5-5"
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "task_runner" {
+    name  = "Task Runner"
+    model = { id = "claude-opus-5-5" } # change this, then terraform apply
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    system = "You are a task automation agent. Complete the task you are given end to end."
+  }
+  ```
 </CodeGroup>
 
 Most model-level behavior changes documented in the [Migration guides](https://platform.claude.com/docs/en/about-claude/models/migration-guide) do not require action on your side:
@@ -1375,3 +1386,16 @@ Most model-level behavior changes documented in the [Migration guides](https://p
 * **Tool argument JSON escaping** needs no action: the runtime parses the arguments before you receive `agent.custom_tool_use` events. You see structured data, not raw strings.
 
 The behavior descriptions in those guides (what the model does differently) still apply. The migration steps (how to change your request code) do not.
+
+### When a model is retired
+
+Claude Managed Agents doesn’t move your agents to a newer model. Make the following changes before the retirement date on [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).
+
+| What uses the model | After the model is retired | What to do |
+| ----- | ----- | ----- |
+| An agent, as its model or its [advisor model](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor) | Creating a session with that agent version returns a 400 error. | Update the agent, and [resend the model settings](https://platform.claude.com/docs/en/managed-agents/agent-setup#update-semantics) that you want to keep. If you pin a version when you create sessions, pin the new one. |
+| An agent that another agent lists | Creating a session with the agent that lists it returns a 400 error. | Update the listed agent. Then, update the agent that lists it so that [its list references the new version](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#list-the-subagents). |
+| An existing session, as its agent’s model | Each new turn fails with a `session.error` event of type `model_request_failed_error`. | Create a new session with the updated agent. An existing session [can’t change its model](https://platform.claude.com/docs/en/managed-agents/session-operations#updating-the-agent-configuration). |
+| A scheduled deployment | The next scheduled run fails, and the deployment stops starting sessions. | [Move the deployment](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments#failure-behavior) to the new agent version. |
+
+A request that sets a retired model on an agent or in a [session override](https://platform.claude.com/docs/en/managed-agents/sessions#override-agent-configuration-for-a-session) also returns a 400 error. An override with a supported model replaces the agent’s retired model for that session.

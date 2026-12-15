@@ -32,7 +32,7 @@ This endpoint is part of the legacy Usage and Cost API. For new integrations, us
 
   format: date-time
 
-- `group_by: optional array of "description" or "workspace_id"`
+- `"group_by[]": optional array of "description" or "workspace_id"`
 
   Group by any subset of the available options.
 
@@ -155,6 +155,20 @@ This endpoint is part of the legacy Usage and Cost API. For new integrations, us
   - `"analytics-usage-cost-2026-08-24"`
 
   - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -311,12 +325,27 @@ This endpoint is part of the legacy Usage and Cost API. For new integrations, us
 
     Opaque cursor for the next page, or `null` when `has_more` is false. Pass it as the `page` parameter in the next request.
 
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `report_page_too_large` (HTTP status 400)
+
+  The requested page of the report has more usage than one page can hold. Send a lower `limit` and page through the rest.
+
+- `too_many_report_groups` (HTTP status 400)
+
+  A day in the report has usage in more groups than the report can return. The error message names the endpoint to use instead.
+
 ## Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/cost_report \
+curl -G https://api.anthropic.com/v1/organizations/cost_report \
     -H 'anthropic-version: 2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'starting_at=2024-10-30T23:58:27.427722Z'
 ```
 
 ### Response (200)
@@ -338,7 +367,7 @@ curl https://api.anthropic.com/v1/organizations/cost_report \
           "service_tier": "standard",
           "speed": "standard",
           "token_type": "cache_creation.ephemeral_1h_input_tokens",
-          "workspace_id": "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
+          "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
         }
       ],
       "starting_at": "2025-08-01T00:00:00Z"

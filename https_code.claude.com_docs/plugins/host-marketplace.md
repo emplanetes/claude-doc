@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -15,7 +23,7 @@ This page is for the person who operates a marketplace.
 > These cases are covered on other pages:
 >
 > * **You haven't written the catalog file yet**: start with [Create a marketplace](https://code.claude.com/docs/en/plugins/create-marketplace.md)
-> * **You're an admin requiring, restricting, or pre-installing marketplaces across your organization's machines**: read [Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md)
+> * **You want to require, restrict, or pre-install marketplaces across an organization's machines**: read [Manage plugins for your organization](https://code.claude.com/docs/en/plugins/org.md)
 
 Start with [Host your marketplace](#host-your-marketplace) to pick a host and the command your users run. Read [Keep users up to date](#keep-users-up-to-date) before your first release. Read [Rename or remove a plugin](#rename-or-remove-a-plugin) before you change a plugin's `name`.
 
@@ -32,9 +40,7 @@ You can host the marketplace on GitHub, on another git host, as a hosted `market
 
 To pin a branch or tag of a GitHub or git-URL marketplace, tell users to append `#<ref>`, as in `your-org/your-marketplace#stable`. The [plugin commands reference](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-marketplace-add) lists every form the command accepts.
 
-A successful add prints `Successfully added marketplace: your-marketplace`. Claude Code takes that name from the `name` field in your `marketplace.json`, not from the repository name.
-
-Users then install a plugin by its entry's `name` and the marketplace's `name`, as in `/plugin install code-formatter@your-marketplace`.
+Users install a plugin by its entry's `name` and the top-level `name` in your `marketplace.json`, as in `/plugin install code-formatter@your-marketplace`.
 
 ### Register the marketplace for everyone in a repository
 
@@ -88,7 +94,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ## Distribute through organization settings
 
-On a Team or Enterprise plan, you can also distribute the marketplace through [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) on claude.ai instead of hosting it somewhere users add it themselves. Organization sync reads the repository through your organization's GitHub or GitLab connection on claude.ai, so your users' git credentials aren't involved.
+On a Team or Enterprise plan, you can also distribute the marketplace through the [**Marketplaces** tab or page in **Organization settings**](https://claude.ai/admin-settings/skills?tab=marketplaces). Organization sync reads the repository through your organization's GitHub or GitLab connection on claude.ai, so your users' git credentials aren't involved.
 
 Organization sync is stricter about the repository than `/plugin marketplace add` is:
 
@@ -115,7 +121,7 @@ Tell users what each protocol needs on their machine:
 
 For a GitHub Enterprise Server host, users need git access to that host from their machine. See [Plugin marketplaces on GHES](https://code.claude.com/docs/en/github-enterprise-server.md#plugin-marketplaces-on-ghes) for what each Claude Code surface needs to reach a GHES-hosted marketplace.
 
-If you distribute through **Organization settings > Plugins & skills** on claude.ai instead, your users' git credentials aren't involved. See [Distribute through organization settings](#distribute-through-organization-settings).
+If you [distribute through organization settings](#distribute-through-organization-settings) on claude.ai instead, your users' git credentials aren't involved.
 
 ### Serve users who have no git-host account
 
@@ -126,7 +132,7 @@ These entry sources need no git account:
 * **`archive`**: a zip downloaded over HTTPS. Users need neither `git` nor an account, only network access to the URL. Pin each archive with `sha256` so Claude Code refuses a changed download. To send credentials with the download, see [Authenticate archive downloads](#authenticate-archive-downloads).
 * **A public git repository**: Claude Code clones a public `url` or `git-subdir` source over HTTPS without credentials when the entry gives an `https://` URL. For a `github` source, or a `git-subdir` source written as `owner/repo`, tell users without a GitHub SSH key to set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`.
 
-Keep `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` in your instructions even if `claude plugin install` succeeds without it from the shell on a machine with no SSH key. For a `github` source, that command can fall back to HTTPS on its own, printing `SSH not configured, cloning via HTTPS`. Installs from `/plugin` inside a session and plugin updates don't fall back, so without the variable they fail for users who have no GitHub SSH key.
+Keep `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` in your instructions even if `claude plugin install` succeeds without it from the shell on a machine with no SSH key. For a `github` source, that command can fall back to HTTPS on its own, printing `SSH not configured, cloning via HTTPS`. Installs and updates from `/plugin` inside a session don't fall back, so without the variable they fail for users who have no GitHub SSH key.
 
 For a team on one network, a `directory` marketplace on a shared filesystem also works without git accounts. Users need only read access to the path.
 
@@ -176,7 +182,7 @@ Your changes reach users through background auto-update, once it's turned on for
 
 Background auto-update is off for your marketplace by default, and `marketplace.json` has no field to turn it on. A user or an admin turns it on:
 
-* **Tell users to turn it on**: each user goes to **Marketplaces** in `/plugin`, selects your marketplace, and selects **Enable auto-update**.
+* **Tell users to turn it on**: each user goes to **Marketplaces** in `/plugin`, selects your marketplace, and turns on auto-update.
 * **Ask an admin to set it**: if an admin sets `"autoUpdate": true` on your marketplace's `extraKnownMarketplaces` entry in managed settings, it's on for everyone who receives those settings. See [Set update policy](https://code.claude.com/docs/en/plugins/org.md#set-update-policy).
 
 Without auto-update, users receive your changes when they run `/plugin marketplace update <name>` in a session or `claude plugin update <plugin>@<name>` in the shell.
@@ -208,7 +214,7 @@ To hold users on a version, choose which ref, commit, or tag they get:
 
 ### Change the command of a command source
 
-If you change the `command` of a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source), or switch its `mode`, each user has to accept the new command before Claude Code runs it. Claude Code runs only the exact command a user accepted when they installed or last updated the plugin.
+If you change the `command` of a [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source), or switch its `mode`, Claude Code runs the new command only after a user installs or updates the plugin again.
 
 After a user's copy of your marketplace picks up the change, that user sees the following:
 
@@ -281,7 +287,7 @@ After you push, a user who still has the old name enabled sees one of these resu
 * **`null` entry**: the old key is dropped from those scopes and the user sees `Removed from the "your-marketplace" marketplace`.
 * **Enabled in managed settings**: the plugin still loads under its new name, but Claude Code can't rewrite managed settings, so the notice recurs until an admin updates `enabledPlugins` there.
 
-For a marketplace users added from a git repository or URL, a renamed plugin reports [`Plugin "<name>" not cached at <path>`](https://code.claude.com/docs/en/plugins/troubleshooting#plugin-not-cached-at) until the user runs `/plugin install code-formatter@your-marketplace` once in a session.
+If users see [`Plugin "<name>" not cached at <path>`](https://code.claude.com/docs/en/plugins/troubleshooting#plugin-not-cached-at) for a renamed plugin, have them run `/reload-plugins` in a Claude Code session.
 
 Treat `renames` as append-only history. Keep old entries after everyone has migrated. When you rename again, add a second entry rather than editing the first, because Claude Code follows the chain from the oldest name.
 
@@ -289,11 +295,11 @@ In your shell, run `claude plugin validate .` after editing the map. It rejects 
 
 ### Uninstall removed plugins from users' machines
 
-To uninstall a removed plugin from users' machines rather than leave a copy behind, set `"forceRemoveDeletedPlugins": true` at the top level of `marketplace.json`. Without the field, a removed plugin stays installed and reports `Plugin "<name>" not found in marketplace` when a session loads it. With it, Claude Code does the following at each session start:
+To uninstall a removed plugin from users' machines rather than leave a copy behind, set `"forceRemoveDeletedPlugins": true` at the top level of `marketplace.json`. After a user's copy of your marketplace [picks up your changes](#turn-on-auto-update), Claude Code does the following when it starts a session on that user's machine:
 
 1. Compares what users installed from your marketplace against the entries and the `renames` map, and treats any plugin that is neither listed nor renamed as removed.
 2. Uninstalls each removed plugin from the user, project, and local scopes. Plugins that only managed settings installed stay in place.
-3. Lists each removed plugin under a **Flagged** heading in `/plugin` with the status `Removed from marketplace`.
+3. Lists each uninstalled plugin under **Needs attention** on the **Installed** tab in `/plugin`.
 
 ## Authenticate archive downloads
 
@@ -311,7 +317,7 @@ The place you choose decides which downloads get the headers and when Claude Cod
 | Place | Downloads that get the headers | When Claude Code runs a `headersHelper` set there |
 | :- | :- | :- |
 | Marketplace `url` source | Archive downloads on the marketplace URL's origin, meaning the same scheme, host, and port | Before each fetch of the marketplace's `marketplace.json` and before each archive download on that origin. Claude Code reuses one run's output for up to 60 seconds |
-| Plugin entry | That entry's download only | Only when a user installs or updates that one plugin by itself and [accepts the command](#how-users-accept-a-headershelper-command) |
+| Plugin entry | That entry's download only | Only when a user [installs or updates that one plugin by itself](#how-users-accept-a-headershelper-command) |
 
 Where both places set a header of the same name, Claude Code sends the entry's value. Within one place, a header the command prints overrides a header of the same name listed in `headers`.
 
@@ -363,17 +369,20 @@ A `headersHelper` command doesn't run, or headers from `headers` or from the com
 
 ### How users accept a headersHelper command
 
-A user accepts a plugin entry's command each time they install or update that one plugin by itself. Claude Code shows the command and the archive URL, and runs the command only after the user accepts.
-
-Users can install or update the plugin inside a Claude Code session in a terminal, in their shell with no session running, or in the VS Code extension:
+Each time a user installs or updates a single plugin in these places, they see the entry's `headersHelper` command and archive URL, and the command runs only after they accept:
 
 * **Terminal session**: from the plugin's own view in `/plugin`.
 * **Shell**: with `claude plugin install` or `claude plugin update`.
-* **VS Code extension**: from the [**Manage plugins** dialog](https://code.claude.com/docs/en/vs-code.md#manage-plugins), with version 2.1.290 or later of the extension.
+* **VS Code extension**: from the [**Manage plugins** dialog](https://code.claude.com/docs/en/vs-code-guide.md#manage-plugins), with version 2.1.290 or later of the extension.
 
 In a non-interactive shell, pass [`--yes`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-install) to accept the command. To accept only the command that a previous `--json` run displayed, pass [`--accept-command`](https://code.claude.com/docs/en/plugins/cli-reference#plugin-install) with the `sha256` the run reported.
 
-Claude Code runs only the command it showed, for the archive URL it showed. If the entry's command or archive URL changed in between, Claude Code refuses the install or update. A change in the query string alone doesn't count, except in the VS Code extension or with `--accept-command`.
+In these places, Claude Code runs only the command it showed, for the archive URL it showed. If the entry's command or archive URL changed in between, Claude Code refuses the install or update. A change in the query string alone doesn't count, except in the VS Code extension or with `--accept-command`.
+
+If a user on v2.1.339 or later [types `/plugin install`](https://code.claude.com/docs/en/plugins/install#install-a-plugin) in these forms, the `headersHelper` command or [`command` source](https://code.claude.com/docs/en/plugins/marketplace-reference#command-plugin-source) runs without a prompt, and they see it afterward:
+
+* `<plugin>@<marketplace>`, typed or picked from the command's suggestion list, for the official marketplace or one [declared in user settings](https://code.claude.com/docs/en/plugins/loading.md#check-which-stage-a-plugin-reached), a `--settings` file, or managed settings
+* A [git address](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) such as `owner/repo`, alone or after [`--marketplace`](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command)
 
 ### Installs and updates that refuse a command instead of asking
 
@@ -390,18 +399,13 @@ You declare a marketplace `url` source's `headersHelper` in a settings file, suc
 | :- | :- |
 | User settings, a `--settings` file, or a managed settings file on the machine | Without asking, including during a background marketplace refresh |
 | A project's `.claude/settings.json` or `.claude/settings.local.json` | Only after the user accepts the [workspace trust dialog](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder) for that folder itself. A `-p` or SDK session doesn't count as accepting it, and neither does trust granted to a parent folder |
-| Server-managed settings | In an interactive session, only after the user approves the delivered settings in the [security approval dialog](https://code.claude.com/docs/en/server-managed-settings.md#security-approval-dialogs) |
+| Server-managed settings | In an interactive session where Claude Code [asks for approval](https://code.claude.com/docs/en/server-managed-settings.md#security-approval-dialogs), only after the user approves the delivered settings. In one where Claude Code skips the dialog, without asking |
 
-For an [inline plugin entry](https://code.claude.com/docs/en/settings-reference.md#extraknownmarketplaces) in one of these files, Claude Code requires the same folder trust or settings approval as for a marketplace-level command in that file, and the user also accepts the entry's command on each install or update.
+For an [inline plugin entry](https://code.claude.com/docs/en/settings-reference.md#extraknownmarketplaces) in one of these files, Claude Code requires the same folder trust or settings approval as for a marketplace-level command in that file. Each install or update also follows [How users accept a headersHelper command](#how-users-accept-a-headershelper-command).
 
 ## Depend on and recommend other plugins
 
-An entry can declare dependencies on other plugins.
-
-* **Version ranges**: a dependency can carry a semver range.
-* **Cross-marketplace dependencies**: a dependency from another marketplace installs only when your marketplace lists that marketplace in `allowCrossMarketplaceDependenciesOn`.
-
-For version ranges, the `<plugin>--v<version>` git-tag convention they resolve against, and cross-marketplace trust, see [Plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md).
+An entry can declare dependencies on other plugins. For version ranges, the `<plugin>--v<version>` git-tag convention they resolve against, and dependencies on another marketplace's plugins, see [Plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies.md).
 
 To have Claude Code suggest a plugin when a project matches it, add a `relevance` block to the entry with the signals that identify the project. Users see these suggestions only when an admin lists your marketplace in `pluginSuggestionMarketplaces`. For the signals and the enablement step, see [Plugin relevance](https://code.claude.com/docs/en/plugins/relevance.md).
 

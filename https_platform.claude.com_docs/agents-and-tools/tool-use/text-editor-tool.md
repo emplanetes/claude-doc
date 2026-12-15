@@ -26,12 +26,12 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
     Amazon Bedrock (bedrock-runtime): stable
     Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
     Microsoft Foundry: stable
 ---
@@ -730,6 +730,8 @@ Your application should then read the file and return its contents to Claude:
   ```
 
   ```python Python
+  client = anthropic.Anthropic()
+
   response = client.messages.create(
       model="claude-opus-5-5",
       max_tokens=1024,
@@ -1160,6 +1162,8 @@ Your application should then make the edit and return the result:
   ```
 
   ```python Python
+  client = anthropic.Anthropic()
+
   response = client.messages.create(
       model="claude-opus-5-5",
       max_tokens=1024,
@@ -1203,6 +1207,8 @@ Your application should then make the edit and return the result:
   ```
 
   ```typescript TypeScript
+  const client = new Anthropic();
+
   const response = await client.messages.create({
     model: "claude-opus-5-5",
     max_tokens: 1024,
@@ -1901,75 +1907,93 @@ When using the text editor tool, various errors might occur. Here is guidance on
 
     <CodeGroup exclude="shell">
       ```python Python
-      def backup_file(file_path):
+      def backup_file(file_path, backup_dir):
           """Create a backup of a file before editing."""
-          backup_path = f"{file_path}.backup"
+          # Keep backup_dir outside the directories that Claude can edit
+          backup_name = f"{uuid.uuid4()}-{os.path.basename(file_path)}"
           if os.path.exists(file_path):
-              with open(file_path, "r") as src, open(backup_path, "w") as dst:
-                  dst.write(src.read())
+              return shutil.copy(file_path, os.path.join(backup_dir, backup_name))
+          return None
       ```
 
       ```typescript TypeScript
-      async function backupFile(filePath: string): Promise<void> {
-        const backupPath = `${filePath}.backup`;
+      async function backupFile(filePath: string, backupDir: string): Promise<string | null> {
+        // Keep backupDir outside the directories that Claude can edit
+        const backupPath = join(backupDir, `${crypto.randomUUID()}-${basename(filePath)}`);
         try {
           await access(filePath);
-          await copyFile(filePath, backupPath);
         } catch {
-          // File does not exist; nothing to back up
+          return null; // File does not exist; nothing to back up
         }
+        await copyFile(filePath, backupPath);
+        return backupPath;
       }
       ```
 
       ```csharp C#
-      static void BackupFile(string filePath)
+      static string? BackupFile(string filePath, string backupDir)
       {
-          var backupPath = $"{filePath}.backup";
+          // Keep backupDir outside the directories that Claude can edit
+          var backupPath = Path.Combine(backupDir, $"{Guid.NewGuid()}-{Path.GetFileName(filePath)}");
           if (File.Exists(filePath))
           {
-              File.Copy(filePath, backupPath, overwrite: true);
+              File.Copy(filePath, backupPath);
+              return backupPath;
           }
+          return null;
       }
       ```
 
       ```go Go
-      func backupFile(filePath string) error {
-      	backupPath := filePath + ".backup"
+      func backupFile(filePath, backupDir string) (string, error) {
+      	// Keep backupDir outside the directories that Claude can edit
+      	backupPath := filepath.Join(backupDir, rand.Text()+"-"+filepath.Base(filePath))
       	data, err := os.ReadFile(filePath)
       	if err != nil {
       		if os.IsNotExist(err) {
-      			return nil
+      			return "", nil
       		}
-      		return err
+      		return "", err
       	}
-      	return os.WriteFile(backupPath, data, 0o644)
+      	return backupPath, os.WriteFile(backupPath, data, 0o600)
       }
       ```
 
       ```java Java
-      static void backupFile(String filePath) throws IOException {
+      static Optional<Path> backupFile(String filePath, String backupDir) throws IOException {
           Path source = Path.of(filePath);
-          Path backupPath = Path.of(filePath + ".backup");
+          // Keep backupDir outside the directories that Claude can edit
+          Path backupPath = Path.of(backupDir, UUID.randomUUID() + "-" + source.getFileName());
           if (Files.exists(source)) {
-              Files.copy(source, backupPath, StandardCopyOption.REPLACE_EXISTING);
+              return Optional.of(Files.copy(source, backupPath));
           }
+          return Optional.empty();
       }
       ```
 
       ```php PHP
-      function backup_file(string $filePath): void
+      function backup_file(string $filePath, string $backupDir): ?string
       {
-          $backupPath = $filePath . '.backup';
-          if (file_exists($filePath)) {
-              copy($filePath, $backupPath);
+          // Keep $backupDir outside the directories that Claude can edit
+          $backupPath = $backupDir . '/' . bin2hex(random_bytes(16)) . '-' . basename($filePath);
+          if (!file_exists($filePath)) {
+              return null;
           }
+          if (!copy($filePath, $backupPath) || !chmod($backupPath, 0600)) {
+              throw new \RuntimeException('Could not back up ' . $filePath);
+          }
+          return $backupPath;
       }
       ```
 
       ```ruby Ruby
-      def backup_file(file_path)
-        backup_path = "#{file_path}.backup"
-        FileUtils.cp(file_path, backup_path) if File.exist?(file_path)
+      def backup_file(file_path, backup_dir)
+        # Keep backup_dir outside the directories that Claude can edit
+        backup_path = File.join(backup_dir, "#{SecureRandom.uuid}-#{File.basename(file_path)}")
+        return unless File.exist?(file_path)
+
+        FileUtils.cp(file_path, backup_path)
+        backup_path
       end
       ```
     </CodeGroup>
@@ -1982,7 +2006,7 @@ When using the text editor tool, various errors might occur. Here is guidance on
       ```python Python
       def safe_replace(file_path, old_text, new_text):
           """Replace text only if there's exactly one match."""
-          with open(file_path, "r") as f:
+          with open(file_path, "r", encoding="utf-8") as f:
               content = f.read()
 
           count = content.count(old_text)
@@ -1992,7 +2016,8 @@ When using the text editor tool, various errors might occur. Here is guidance on
               return f"Error: Found {count} matches"
           else:
               new_content = content.replace(old_text, new_text)
-              with open(file_path, "w") as f:
+              # Write ? for invalid Unicode, since an error here would leave the file empty
+              with open(file_path, "w", encoding="utf-8", errors="replace") as f:
                   f.write(new_content)
               return "Successfully replaced text"
       ```
@@ -2011,7 +2036,8 @@ When using the text editor tool, various errors might occur. Here is guidance on
         } else if (count > 1) {
           return `Error: Found ${count} matches`;
         } else {
-          const newContent = content.replace(oldText, newText);
+          // Passing a function keeps $ patterns, such as $&, in newText as written
+          const newContent = content.replace(oldText, () => newText);
           await writeFile(filePath, newContent, "utf8");
           return "Successfully replaced text";
         }
@@ -2093,7 +2119,9 @@ When using the text editor tool, various errors might occur. Here is guidance on
               return "Error: Found {$count} matches";
           } else {
               $newContent = str_replace($oldText, $newText, $content);
-              file_put_contents($filePath, $newContent);
+              if (file_put_contents($filePath, $newContent) === false) {
+                  return "Error: Can't write {$filePath}";
+              }
               return 'Successfully replaced text';
           }
       }
@@ -2128,21 +2156,21 @@ When using the text editor tool, various errors might occur. Here is guidance on
           try:
               # For Python files, check for syntax errors
               if file_path.endswith(".py"):
-                  import ast
-
-                  with open(file_path, "r") as f:
-                      ast.parse(f.read())
+                  with open(file_path, "rb") as f:
+                      ast.parse(f.read(), file_path)
                   return "Syntax check passed"
-          except Exception as e:
-              return f"Verification failed: {str(e)}"
+              return "No checks defined for this file type"
+          except (OSError, SyntaxError, ValueError) as e:
+              return f"Verification failed: {e}"
       ```
 
       ```typescript TypeScript
-      function verifyChanges(filePath: string): string {
+      async function verifyChanges(filePath: string): Promise<string> {
         try {
           // For Python files, check for syntax errors
           if (filePath.endsWith(".py")) {
-            execFileSync("python3", ["-m", "py_compile", filePath]);
+            // -I stops Python from importing files in the working directory
+            await promisify(execFile)("python3", ["-I", "-m", "py_compile", filePath]);
             return "Syntax check passed";
           }
           return "No checks defined for this file type";
@@ -2160,18 +2188,17 @@ When using the text editor tool, various errors might occur. Here is guidance on
               // For Python files, check for syntax errors
               if (filePath.EndsWith(".py"))
               {
-                  var psi = new ProcessStartInfo("python3")
+                  // -I stops Python from importing files in the working directory
+                  var psi = new ProcessStartInfo("python3", ["-I", "-m", "py_compile", filePath])
                   {
                       RedirectStandardError = true,
                   };
-                  psi.ArgumentList.Add("-m");
-                  psi.ArgumentList.Add("py_compile");
-                  psi.ArgumentList.Add(filePath);
                   using var proc = Process.Start(psi)!;
+                  var output = proc.StandardError.ReadToEnd();
                   proc.WaitForExit();
                   if (proc.ExitCode != 0)
                   {
-                      return $"Verification failed: {proc.StandardError.ReadToEnd()}";
+                      return $"Verification failed: {output}";
                   }
                   return "Syntax check passed";
               }
@@ -2188,7 +2215,8 @@ When using the text editor tool, various errors might occur. Here is guidance on
       func verifyChanges(filePath string) string {
       	// For Python files, check for syntax errors
       	if strings.HasSuffix(filePath, ".py") {
-      		cmd := exec.Command("python3", "-m", "py_compile", filePath)
+      		// -I stops Python from importing files in the working directory
+      		cmd := exec.Command("python3", "-I", "-m", "py_compile", filePath)
       		if out, err := cmd.CombinedOutput(); err != nil {
       			return fmt.Sprintf("Verification failed: %v: %s", err, out)
       		}
@@ -2203,11 +2231,13 @@ When using the text editor tool, various errors might occur. Here is guidance on
           try {
               // For Python files, check for syntax errors
               if (filePath.endsWith(".py")) {
-                  Process proc = new ProcessBuilder("python3", "-m", "py_compile", filePath)
+                  // -I stops Python from importing files in the working directory
+                  Process proc = new ProcessBuilder("python3", "-I", "-m", "py_compile", filePath)
                       .redirectErrorStream(true)
                       .start();
+                  String output = new String(proc.getInputStream().readAllBytes());
                   if (proc.waitFor() != 0) {
-                      return "Verification failed: " + new String(proc.getInputStream().readAllBytes());
+                      return "Verification failed: " + output;
                   }
                   return "Syntax check passed";
               }
@@ -2223,7 +2253,8 @@ When using the text editor tool, various errors might occur. Here is guidance on
       {
           // For Python files, check for syntax errors
           if (str_ends_with($filePath, '.py')) {
-              exec('python3 -m py_compile ' . escapeshellarg($filePath) . ' 2>&1', $output, $exitCode);
+              // -I stops Python from importing files in the working directory
+              exec('python3 -I -m py_compile ' . escapeshellarg($filePath) . ' 2>&1', $output, $exitCode);
               if ($exitCode !== 0) {
                   return 'Verification failed: ' . implode("\n", $output);
               }
@@ -2237,14 +2268,18 @@ When using the text editor tool, various errors might occur. Here is guidance on
       def verify_changes(file_path)
         # For Python files, check for syntax errors
         if file_path.end_with?(".py")
-          if system("python3", "-m", "py_compile", file_path)
+          # -I stops Python from importing files in the working directory
+          output, status = Open3.capture2e("python3", "-I", "-m", "py_compile", file_path)
+          if status.success?
             "Syntax check passed"
           else
-            "Verification failed: syntax error in #{file_path}"
+            "Verification failed: #{output}"
           end
         else
           "No checks defined for this file type"
         end
+      rescue SystemCallError => e
+        "Verification failed: #{e.message}"
       end
       ```
     </CodeGroup>
@@ -2259,10 +2294,10 @@ The text editor tool uses the same pricing structure as other tools used with Cl
 
 In addition to the base tokens, the following additional input tokens are needed for the text editor tool:
 
-| Tool                                                                           | Additional input tokens |
-| ------------------------------------------------------------------------------ | ----------------------- |
-| `text_editor_20250728` (Claude 4.7 and later models and Claude Mythos Preview) | 974 tokens              |
-| `text_editor_20250728` (Claude 4.6 and earlier models)                         | 745 tokens              |
+| Tool | Additional input tokens |
+| ----- | ----- |
+| `text_editor_20250728` (Claude 4.7 and later models and Claude Mythos Preview) | 974 tokens |
+| `text_editor_20250728` (Claude 4.6 and earlier models) | 745 tokens |
 
 For more detailed information about tool pricing, see [Tool use pricing](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#pricing).
 
@@ -2275,11 +2310,11 @@ You can use the text editor tool alongside other Claude tools. When combining to
 
 ## Change log
 
-| Date             | Version                | Changes                                                                                                                                                                                                                                                                                                                  |
-| ---------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| July 28, 2025    | `text_editor_20250728` | Release of an updated text editor tool that fixes some issues and adds an optional `max_characters` parameter. It is otherwise identical to `text_editor_20250429`.                                                                                                                                                      |
-| April 29, 2025   | `text_editor_20250429` | Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities. The tool name has been updated to reflect its `str_replace`-based architecture.                                                                                                         |
-| March 13, 2025   | `text_editor_20250124` | Introduction of standalone text editor tool documentation. This version is optimized for Claude Sonnet 3.7 but has identical capabilities to the previous version.                                                                                                                                                       |
+| Date | Version | Changes |
+| ----- | ----- | ----- |
+| July 28, 2025 | `text_editor_20250728` | Release of an updated text editor tool that fixes some issues and adds an optional `max_characters` parameter. It is otherwise identical to `text_editor_20250429`. |
+| April 29, 2025 | `text_editor_20250429` | Release of the text editor tool for Claude 4. This version removes the `undo_edit` command but maintains all other capabilities. The tool name has been updated to reflect its `str_replace`-based architecture. |
+| March 13, 2025 | `text_editor_20250124` | Introduction of standalone text editor tool documentation. This version is optimized for Claude Sonnet 3.7 but has identical capabilities to the previous version. |
 | October 22, 2024 | `text_editor_20241022` | Initial release of the text editor tool with Claude Sonnet 3.5 (retired; see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations)). Provides capabilities for viewing, creating, and editing files through the `view`, `create`, `str_replace`, `insert`, and `undo_edit` commands. |
 
 ## Next steps
@@ -2314,18 +2349,18 @@ Text editor tool is available on every model and eligible for zero data retentio
 
 * Availability: Available
 
-| Status    | Cloud platforms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | All supported platforms |
 
 ### Data handling
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                       | HIPAA    |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Status  | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
-| Details | Client-side tool run in your environment.                                                                                                                 | —        |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Details | Client-side tool run in your environment. | — |
 
 Applicable endpoints:
 

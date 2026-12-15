@@ -121,6 +121,20 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -309,7 +323,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -596,7 +610,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   Leave it out to get the first page.
 
-- `statuses: optional array of BetaDreamStatus`
+- `"statuses[]": optional array of BetaDreamStatus`
 
   Return only dreams that have one of these statuses.
 
@@ -736,6 +750,20 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -816,7 +844,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -1186,6 +1214,20 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -1272,7 +1314,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -1631,6 +1673,20 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -1717,7 +1773,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -1906,6 +1962,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 ```bash
 curl https://api.anthropic.com/v1/dreams/$DREAM_ID/cancel \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H 'anthropic-beta: dreaming-2026-04-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
@@ -2077,6 +2134,20 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -2163,7 +2234,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -2352,6 +2423,7 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 ```bash
 curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
     -X POST \
+    -H 'Content-Length: 0' \
     -H 'anthropic-version: 2026-10-21' \
     -H 'anthropic-beta: dreaming-2026-04-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
@@ -2441,7 +2513,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
     format: date-time
 
-  - `error: BetaDreamError or null`
+  - `error: BetaDreamErrorObject or null`
 
     Why the dream failed, or `null` if `status` isn't `failed`.
 
@@ -2625,9 +2697,9 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       format: int32
 
-### Beta Dream Error
+### Beta Dream Error Object
 
-- `BetaDreamError object`
+- `BetaDreamErrorObject object`
 
   Failure detail for a Dream whose `status` is `failed`.
 
@@ -2855,11 +2927,11 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
     format: int32
 
-### Beta Dreaming Error
+### Beta Dreaming Error Object
 
-- `BetaDreamingError = BetaInvalidRequestError or BetaAuthenticationError or BetaBillingError or 7 more`
+- `BetaDreamingErrorObject = BetaInvalidRequestErrorObject or BetaAuthenticationErrorObject or BetaBillingErrorObject or 7 more`
 
-  - `BetaInvalidRequestError object`
+  - `BetaInvalidRequestErrorObject object`
 
     - `type: "invalid_request_error"`
 
@@ -2873,7 +2945,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Invalid request
 
-  - `BetaAuthenticationError object`
+  - `BetaAuthenticationErrorObject object`
 
     - `type: "authentication_error"`
 
@@ -2887,7 +2959,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Authentication error
 
-  - `BetaBillingError object`
+  - `BetaBillingErrorObject object`
 
     - `type: "billing_error"`
 
@@ -2901,7 +2973,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Billing error
 
-  - `BetaPermissionError object`
+  - `BetaPermissionErrorObject object`
 
     - `type: "permission_error"`
 
@@ -2915,7 +2987,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Permission denied
 
-  - `BetaNotFoundError object`
+  - `BetaNotFoundErrorObject object`
 
     - `type: "not_found_error"`
 
@@ -2929,7 +3001,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Not found
 
-  - `BetaRateLimitError object`
+  - `BetaRateLimitErrorObject object`
 
     - `type: "rate_limit_error"`
 
@@ -2943,7 +3015,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Rate limited
 
-  - `BetaGatewayTimeoutError object`
+  - `BetaGatewayTimeoutErrorObject object`
 
     - `type: "timeout_error"`
 
@@ -2957,7 +3029,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Request timeout
 
-  - `BetaAPIError object`
+  - `BetaAPIErrorObject object`
 
     - `type: "api_error"`
 
@@ -2971,7 +3043,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Internal server error
 
-  - `BetaOverloadedError object`
+  - `BetaOverloadedErrorObject object`
 
     - `type: "overloaded_error"`
 
@@ -2985,7 +3057,7 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
       default: Overloaded
 
-  - `BetaTargetStoreHeldError object`
+  - `BetaTargetStoreHeldErrorObject object`
 
     Returned with status 409 when a request to create a dream sets `output_behavior` to `update_existing` and another dream that writes into the same memory store hasn't fully stopped.
 
@@ -3049,9 +3121,9 @@ curl https://api.anthropic.com/v1/dreams/$DREAM_ID/archive \
 
     minLength: 1
 
-### Beta Target Store Held Error
+### Beta Target Store Held Error Object
 
-- `BetaTargetStoreHeldError object`
+- `BetaTargetStoreHeldErrorObject object`
 
   Returned with status 409 when a request to create a dream sets `output_behavior` to `update_existing` and another dream that writes into the same memory store hasn't fully stopped.
 

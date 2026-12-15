@@ -18,6 +18,8 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
   <Step title="Choose how to authenticate">
     Signing in with the CLI is recommended for local development.
 
+    For code that runs in CI or on a server with an identity provider, set up [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) instead. For other ways to authenticate, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication).
+
     Follow the steps for one of the following options.
   </Step>
 </Steps>
@@ -37,7 +39,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
         For Linux environments, download the release binary directly.
 
         ```bash
-        VERSION=2.11.0
+        VERSION=2.20.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -51,7 +53,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
       </Tab>
 
       <Tab title="go install">
-        You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+        You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
         ```bash
         go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -64,14 +66,18 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
         ```
       </Tab>
     </Tabs>
+
+    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
   </Step>
 
   <Step title="Sign in" stepNumber={4}>
-    ```bash
+    ```bash CLI
     ant auth login
     ```
 
-    Once login is completed, the SDKs and CLI will pick up your credentials automatically.
+    Your browser opens. The first time you sign in, select an organization if you belong to more than one, and then a workspace.
+
+    After you sign in, the SDK and the CLI use your credentials automatically unless `ANTHROPIC_API_KEY` is set (see [Which credential is used](https://platform.claude.com/docs/en/manage-claude/authentication#which-credential-is-used)).
   </Step>
 </Steps>
 
@@ -79,15 +85,17 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
 
 <Steps continued>
   <Step title="Create an API key" stepNumber={3}>
-    Create an [API key](https://platform.claude.com/settings/keys) in the Claude Console.
+    Create an API key by following the steps in [Get your Claude API key](https://platform.claude.com/docs/en/get-api-key#create-an-api-key).
   </Step>
 
   <Step title="Set the environment variable" stepNumber={4}>
-    The SDKs and CLI read your key from `ANTHROPIC_API_KEY`:
+    Set the key as an environment variable for your current shell session:
 
     ```bash
-    export ANTHROPIC_API_KEY="your-api-key-here"
+    export ANTHROPIC_API_KEY="sk-ant-..."
     ```
+
+    The SDK and the CLI read `ANTHROPIC_API_KEY` automatically. To set it for every new shell or on Windows, see [API key](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key) on the CLI authentication options page.
   </Step>
 </Steps>
 
@@ -106,7 +114,7 @@ To run the CLI examples, install the CLI:
     For Linux environments, download the release binary directly.
 
     ```bash
-    VERSION=2.11.0
+    VERSION=2.20.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -120,7 +128,7 @@ To run the CLI examples, install the CLI:
   </Tab>
 
   <Tab title="go install">
-    You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+    You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -133,6 +141,8 @@ To run the CLI examples, install the CLI:
     ```
   </Tab>
 </Tabs>
+
+On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
 
 ## Agent Skills overview
 
@@ -518,7 +528,7 @@ The presentation was created in the code execution container and saved as a file
   **CLI sign-in**
 
   ```bash cURL
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '
@@ -543,7 +553,7 @@ The presentation was created in the code execution container and saved as a file
   **API key**
 
   ```bash cURL
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '
@@ -566,7 +576,7 @@ The presentation was created in the code execution container and saved as a file
   ```
 
   ```bash CLI
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '

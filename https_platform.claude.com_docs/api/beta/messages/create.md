@@ -119,6 +119,20 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -177,7 +191,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   The maximum number of tokens to generate before stopping.
 
-  Note that our models may stop _before_ reaching this maximum. This parameter only specifies the absolute maximum number of tokens to generate.
+  Note that our models may stop _before_ reaching this maximum. The limit applies to each call to the requested model. A request that uses server tools can call the model more than once, so `usage.output_tokens` can exceed `max_tokens`.
 
   Set to `0` to populate the [prompt cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=http#pre-warming-the-cache) without generating a response.
 
@@ -798,6 +812,16 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           - `is_error: optional boolean`
 
+          - `status: optional "running" or "completed" or "failed"`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
+
           - `toolset_name: optional string or null`
 
             For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -866,7 +890,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
               - `page_age: optional string or null`
 
-            - `BetaWebSearchToolRequestError object`
+            - `BetaWebSearchToolRequestErrorObject object`
 
               - `type: "web_search_tool_result_error"`
 
@@ -1791,7 +1815,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                             Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-                        - `javascript_exec: optional BetaBrowserJavascriptExecConfig or null`
+                        - `javascript_exec: optional BetaBrowserJavaScriptExecConfig or null`
 
                           `javascript_exec`'s config overrides.
 
@@ -3216,29 +3240,15 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                         - `"claude-opus-4-5"`
 
+                          **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
                           Powerful intelligence for long-running agents and coding
 
                         - `"claude-opus-4-5-20251101"`
 
+                          **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
                           Powerful intelligence for long-running agents and coding
-
-                        - `"claude-mythos-preview"`
-
-                          **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          New class of intelligence, strongest in coding and cybersecurity
-
-                        - `"claude-sonnet-4-5"`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
-
-                        - `"claude-sonnet-4-5-20250929"`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
 
                         - `string`
 
@@ -3286,7 +3296,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                         When true, guarantees schema validation on tool names and inputs
 
-                    - `BetaToolSearchToolBm25_20251119 object`
+                    - `BetaToolSearchToolBM25_20251119 object`
 
                       - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -3410,6 +3420,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
                         - `description: optional string or null`
 
                           The tool's description as the MCP server lists it.
+
+                    - `BetaWaitTool20261101 object`
+
+                      The tool that the model calls when it has nothing to do until a running
+                      tool call has a result.
+
+                      Declare it from the first request of a conversation, so that `tools` does not
+                      change midway. A request must declare it once `messages` holds a `tool_result`
+                      whose `status` is `running`, or a later result for the same call.
+
+                      The API does not wait. After a `wait` call, send your next request when a
+                      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                      with a `tool_result` of its own, and send each ready result as a `tool_result`
+                      with the `tool_use_id` of the call that it belongs to.
+
+                      - `type: "wait_20261101"`
+
+                      - `name: "wait"`
+
+                        Name of the tool.
+
+                        This is how the tool will be called by the model and in `tool_use` blocks.
+
+                      - `cache_control: optional BetaCacheControlEphemeral or null`
+
+                        Create a cache control breakpoint at this content block.
+
+                      - `max_wait_seconds: optional number`
+
+                        The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                        minimum: 1, maximum: 86400
 
               - `cache_control: optional BetaCacheControlEphemeral or null`
 
@@ -3624,6 +3667,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 - `billing_policy: optional BetaBillingPolicy or null`
 
   Declares which organization is billed for this request. `{"type": "billing_policy", "bill_to": "user_profile"}` bills the customer behind the user profile named in the `anthropic-user-profile-id` header, instead of your organization. If that customer has not linked an Anthropic organization to the profile, or has not allowed your organization to bill it, the request is rejected rather than billed to you. Omit the field, or send `"bill_to": "self"` (the default), to be billed as usual.
+
+  Message Batches does not currently support billing the customer behind a user profile. In a batch, omit the field or send `"bill_to": "self"`. A request in a batch that sets `"bill_to": "user_profile"` gets an `errored` result with an `invalid_request_error`, nobody is billed for it, and the batch's other requests run as usual.
 
   - `type: "billing_policy"`
 
@@ -4072,7 +4117,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-  Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
+  Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=http) for which models.
 
   - `"standard"`
 
@@ -4338,7 +4383,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `BetaAdvisorTool20260301 object`
 
-  - `BetaToolSearchToolBm25_20251119 object`
+  - `BetaToolSearchToolBM25_20251119 object`
 
   - `BetaToolSearchToolRegex20251119 object`
 
@@ -4349,13 +4394,26 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     Allows configuring enabled status and defer_loading for all tools
     from an MCP server, with optional per-tool overrides.
 
+  - `BetaWaitTool20261101 object`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
 - `output_format: optional BetaJSONOutputFormat or null`
 
-  **Deprecated**
+  **Deprecated**: Use `output_config.format` instead. This parameter will be removed in a future release.
 
-  Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=http)
-
-  A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+  A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=http)
 
 ## Returns
 
@@ -4716,7 +4774,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `content: BetaWebSearchToolResultBlockContent`
 
-        - `BetaWebSearchToolResultError object`
+        - `BetaWebSearchToolResultErrorObject object`
 
           - `type: "web_search_tool_result_error"`
 
@@ -4876,9 +4934,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: advisor_tool_result
 
-      - `content: BetaAdvisorToolResultError or BetaAdvisorResultBlock or BetaAdvisorRedactedResultBlock`
+      - `content: BetaAdvisorToolResultErrorObject or BetaAdvisorResultBlock or BetaAdvisorRedactedResultBlock`
 
-        - `BetaAdvisorToolResultError object`
+        - `BetaAdvisorToolResultErrorObject object`
 
           - `type: "advisor_tool_result_error"`
 
@@ -4938,7 +4996,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `content: BetaCodeExecutionToolResultBlockContent`
 
-        - `BetaCodeExecutionToolResultError object`
+        - `BetaCodeExecutionToolResultErrorObject object`
 
           - `type: "code_execution_tool_result_error"`
 
@@ -5010,9 +5068,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: bash_code_execution_tool_result
 
-      - `content: BetaBashCodeExecutionToolResultError or BetaBashCodeExecutionResultBlock`
+      - `content: BetaBashCodeExecutionToolResultErrorObject or BetaBashCodeExecutionResultBlock`
 
-        - `BetaBashCodeExecutionToolResultError object`
+        - `BetaBashCodeExecutionToolResultErrorObject object`
 
           - `type: "bash_code_execution_tool_result_error"`
 
@@ -5060,9 +5118,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: text_editor_code_execution_tool_result
 
-      - `content: BetaTextEditorCodeExecutionToolResultError or BetaTextEditorCodeExecutionViewResultBlock or BetaTextEditorCodeExecutionCreateResultBlock or BetaTextEditorCodeExecutionStrReplaceResultBlock`
+      - `content: BetaTextEditorCodeExecutionToolResultErrorObject or BetaTextEditorCodeExecutionViewResultBlock or BetaTextEditorCodeExecutionCreateResultBlock or BetaTextEditorCodeExecutionStrReplaceResultBlock`
 
-        - `BetaTextEditorCodeExecutionToolResultError object`
+        - `BetaTextEditorCodeExecutionToolResultErrorObject object`
 
           - `type: "text_editor_code_execution_tool_result_error"`
 
@@ -5138,9 +5196,9 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: tool_search_tool_result
 
-      - `content: BetaToolSearchToolResultError or BetaToolSearchToolSearchResultBlock`
+      - `content: BetaToolSearchToolResultErrorObject or BetaToolSearchToolSearchResultBlock`
 
-        - `BetaToolSearchToolResultError object`
+        - `BetaToolSearchToolResultErrorObject object`
 
           - `type: "tool_search_tool_result_error"`
 
@@ -5737,7 +5795,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                         Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-                    - `javascript_exec: optional BetaBrowserJavascriptExecConfig or null`
+                    - `javascript_exec: optional BetaBrowserJavaScriptExecConfig or null`
 
                       `javascript_exec`'s config overrides.
 
@@ -7164,29 +7222,15 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     - `"claude-opus-4-5"`
 
+                      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
                       Powerful intelligence for long-running agents and coding
 
                     - `"claude-opus-4-5-20251101"`
 
+                      **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
+
                       Powerful intelligence for long-running agents and coding
-
-                    - `"claude-mythos-preview"`
-
-                      **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                      New class of intelligence, strongest in coding and cybersecurity
-
-                    - `"claude-sonnet-4-5"`
-
-                      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                      High-performance model for agents and coding
-
-                    - `"claude-sonnet-4-5-20250929"`
-
-                      **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                      High-performance model for agents and coding
 
                     - `string`
 
@@ -7234,7 +7278,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     When true, guarantees schema validation on tool names and inputs
 
-                - `BetaToolSearchToolBm25_20251119 object`
+                - `BetaToolSearchToolBM25_20251119 object`
 
                   - `type: "tool_search_tool_bm25_20251119" or "tool_search_tool_bm25"`
 
@@ -7359,6 +7403,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                       The tool's description as the MCP server lists it.
 
+                - `BetaWaitTool20261101 object`
+
+                  The tool that the model calls when it has nothing to do until a running
+                  tool call has a result.
+
+                  Declare it from the first request of a conversation, so that `tools` does not
+                  change midway. A request must declare it once `messages` holds a `tool_result`
+                  whose `status` is `running`, or a later result for the same call.
+
+                  The API does not wait. After a `wait` call, send your next request when a
+                  result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                  your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                  with a `tool_result` of its own, and send each ready result as a `tool_result`
+                  with the `tool_use_id` of the call that it belongs to.
+
+                  - `type: "wait_20261101"`
+
+                  - `name: "wait"`
+
+                    Name of the tool.
+
+                    This is how the tool will be called by the model and in `tool_use` blocks.
+
+                  - `cache_control: optional BetaCacheControlEphemeral or null`
+
+                    Create a cache control breakpoint at this content block.
+
+                  - `max_wait_seconds: optional number`
+
+                    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                    minimum: 1, maximum: 86400
+
         - `BetaResponseToolRemovalBlock object`
 
           An entry of a `compaction` block's `tool_changes`: a tool of the
@@ -7432,7 +7509,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           default: refusal
 
-        - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+        - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
           The policy category that triggered the `from` model's refusal at this hop. `null` when the refusal doesn't map to a named category. Same vocabulary as `stop_details.category`.
 
@@ -7455,6 +7532,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"general_harms"`
 
             The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+          - `"cryptanalysis"`
+
+            The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `BetaMCPToolListingBlock object`
 
@@ -7639,7 +7720,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       default: refusal
 
-    - `category: "cyber" or "bio" or "frontier_llm" or 2 more or null`
+    - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
       The policy category that triggered the refusal.
 
@@ -7664,6 +7745,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       - `"general_harms"`
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+      - `"cryptanalysis"`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `explanation: string or null`
 
@@ -8488,7 +8573,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         - `estimated_tokens: number or null`
 
-          Per-frame increment of a coarse, running estimate of the tokens this thinking block has produced so far. Present whenever the `thinking-token-count-2026-05-13` beta is set; `null` unless `thinking.display` resolves to `"omitted"` and a count is due this frame. Sum the increments across `thinking_delta` frames on this block for a progress indicator. Each increment is a non-negative multiple of a fixed quantum and the cadence is rate-limited, so this is a deliberately lossy display hint, not a billable count; `usage.output_tokens` remains authoritative.
+          Estimated number of thinking tokens generated since the previous count in this response. Sum the values across the response's `thinking_delta` events for a progress indicator. Present whenever the `thinking-token-count-2026-05-13` beta is set; `null` unless thinking text is being withheld (for example, when `thinking.display` is `"omitted"`) and a count is due. Each count is a non-negative multiple of a fixed quantum and the cadence is rate-limited, so this is a deliberately lossy display hint, not a billable count; `usage.output_tokens` remains authoritative.
 
         - `thinking: string`
 
@@ -8526,6 +8611,190 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `index: number`
 
+## Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+On a streaming call, the errors listed below apply when the API rejects the request before the stream starts. Once the stream has started, the response status is already 200, so a later error comes through the stream, with no status of its own. To identify it, use `error.details.error_code` if the error has one, and `error.type` if not.
+
+- `available_tools_limit_exceeded` (HTTP status 400)
+
+  The tools available after a message exceed a limit on their number or their size.
+
+- `claude_code_key_creator_not_member` (HTTP status 400)
+
+  The API key belongs to the Claude Code workspace, and the user who created it is no longer a member of the organization or of that workspace.
+
+- `claude_code_version_too_old` (HTTP status 400)
+
+  The request comes from a Claude Code version older than the minimum that the requested model or the organization requires. Update Claude Code, then retry.
+
+- `cmek_key_disabled` (HTTP status 400)
+
+  The workspace's customer-managed encryption key is disabled or revoked. Re-enable the key, then retry.
+
+- `cmek_key_network_blocked` (HTTP status 400)
+
+  The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `compaction_block_ambiguous` (HTTP status 400)
+
+  `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
+
+- `compaction_block_misplaced` (HTTP status 400)
+
+  The `compaction` block is not the first block of the conversation, or is in a `system` message.
+
+- `compaction_content_mismatch` (HTTP status 400)
+
+  The `compaction` block's `content` differs from the text its `signature` recorded.
+
+- `compaction_incomplete_turn` (HTTP status 400)
+
+  The compaction request ends on an `assistant` turn that is not finished.
+
+- `compaction_nothing_to_summarize` (HTTP status 400)
+
+  `messages` holds no `user` or `assistant` content to summarize or adopt.
+
+- `compaction_signature_invalid` (HTTP status 400)
+
+  The `compaction` block's `signature` does not verify.
+
+- `compaction_too_many_tool_references` (HTTP status 400)
+
+  The conversation references more distinct tools than a `compaction` block can record.
+
+- `compaction_tool_changes_mismatch` (HTTP status 400)
+
+  The `compaction` block's `tool_changes` differs from what was returned with the block.
+
+- `image_dimensions_too_large` (HTTP status 400)
+
+  The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
+
+- `inference_geo_required` (HTTP status 400)
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+- `mcp_server_name_invalid` (HTTP status 400)
+
+  The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+
+- `media_download_failed` (HTTP status 400)
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+- `media_processing_failed` (HTTP status 400)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
+- `organization_on_hold` (HTTP status 400)
+
+  Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `organization_url_fetch_disabled` (HTTP status 400)
+
+  Anthropic has turned off URL image and document sources, the `web_fetch` tool and `mcp_servers` for the organization, so the request cannot use them.
+
+- `request_body_encoding_invalid` (HTTP status 400)
+
+  The request body is not valid for its `Content-Encoding`.
+
+- `request_body_encoding_unsupported` (HTTP status 400)
+
+  The request's `Content-Encoding` is not supported.
+
+- `request_json_values_limit_exceeded` (HTTP status 400)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
+
+- `thread_already_continued` (HTTP status 400)
+
+  The response that `previous_message_id` names has already been continued, and each response can be continued only once. Continue from the Thread's most recent response `id`.
+
+- `thread_continue_in_flight` (HTTP status 400)
+
+  Another request is still continuing from the same `previous_message_id`. Wait for it to complete and continue from its response `id`, or replay the full conversation with `thread: {"type": "create"}`.
+
+- `thread_fingerprint_mismatch` (HTTP status 400)
+
+  A field that must stay the same across a Thread's turns differs from the value stored with the Thread; the message names each such field. Send the stored values, or replay the full conversation with `thread: {"type": "create"}` to change them.
+
+- `thread_unsupported_request` (HTTP status 400)
+
+  The request combines `thread` with a request field or an organization setting that Threads do not support; `unsupported`, when present, names it. Send the full conversation without `thread`, or change that field.
+
+- `tool_name_conflict` (HTTP status 400)
+
+  A tool made available in `messages` takes a name that an available tool of another kind, or of another MCP server, already holds.
+
+- `tool_reference_unresolved` (HTTP status 400)
+
+  A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `user_profile_required` (HTTP status 400)
+
+  The request sets `billing_policy.bill_to` to `"user_profile"` but names no user profile. Name the profile to bill in the `anthropic-user-profile-id` header.
+
+- `linked_organization_billing_unavailable` (HTTP status 402)
+
+  Anthropic cannot currently bill the organization linked to the request's user profile, for a reason that lies with that organization's own account. The response does not say what the reason is.
+
+- `linked_organization_spend_limit_reached` (HTTP status 402)
+
+  The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
+
+- `linked_billing_required` (HTTP status 403)
+
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
+- `user_profile_billing_not_authorized` (HTTP status 403)
+
+  The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
+
+- `user_profile_not_billable` (HTTP status 403)
+
+  The request's user profile cannot be billed. The response gives no more specific error code and does not say what the reason is.
+
+- `thread_not_found` (HTTP status 404)
+
+  No usable Thread state was found for `previous_message_id`. Replay the full conversation with `thread: {"type": "create"}` to start a new Thread.
+
+- `skill_read_blocked_undecryptable` (HTTP status 409)
+
+  A custom skill the request names is stored under an encryption key state the workspace cannot currently decrypt.
+
+- `request_body_too_large_after_decoding` (HTTP status 413)
+
+  The compressed request body exceeds the request size limit once decoded.
+
+- `contract_spend_limit_reached` (HTTP status 429)
+
+  The organization has reached the spend limit of its contract.
+
+- `enforced_spend_limit_reached` (HTTP status 429)
+
+  The organization has crossed the monthly API usage threshold of its API tier.
+
+- `ramp_limit_exceeded` (HTTP status 429)
+
+  The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `cmek_key_unreachable` (HTTP status 503)
+
+  The workspace's customer-managed encryption key could not be reached. Retry the request; if this continues, check that the key is available in your key management service, or contact Anthropic support.
+
+- `storage_not_ready` (HTTP status 503)
+
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
+
+- `compaction_unavailable` (HTTP status 529)
+
+  The compaction could not be completed for a transient server reason. Retry the request.
+
 ## Example
 
 ```bash
@@ -8558,8 +8827,14 @@ curl https://api.anthropic.com/v1/messages \
               "input_schema": {
                 "type": "object",
                 "properties": {
-                  "location": "bar",
-                  "unit": "bar"
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
                 },
                 "required": [
                   "location"
@@ -8649,12 +8924,59 @@ curl https://api.anthropic.com/v1/messages \
     "service_tier": "standard",
     "speed": "standard"
   },
-  "input_transformations": [
-    {
-      "path": "path",
-      "reason": "model_binding_mismatch",
-      "type": "thinking_dropped"
-    }
-  ]
+  "input_transformations": []
 }
+```
+
+## Example (Amazon Bedrock)
+
+```bash
+curl https://bedrock-mantle.$AWS_REGION.api.aws/anthropic/v1/messages \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:bedrock-mantle" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    --max-time 600 \
+    -d '{
+          "max_tokens": 1024,
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "anthropic.claude-opus-5-5",
+          "stream": false,
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
 ```

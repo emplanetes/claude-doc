@@ -40,9 +40,9 @@ metadata:
   name: hello-mcp-src
 data:
   hello_server.py: |
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server import MCPServer
 
-    mcp = FastMCP("hello-server", host="0.0.0.0", port=9000)
+    mcp = MCPServer("hello-server")
 
 
     @mcp.tool()
@@ -52,7 +52,7 @@ data:
 
 
     if __name__ == "__main__":
-        mcp.run(transport="streamable-http")
+        mcp.run(transport="streamable-http", host="0.0.0.0", port=9000, stateless_http=True)
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -101,11 +101,11 @@ The Install steps that follow note where to add the corresponding route.
       <Step title="Set up Workload Identity Federation for the cluster">
         Follow [Use WIF with Kubernetes](https://platform.claude.com/docs/en/manage-claude/wif-providers/kubernetes) to register your cluster’s OIDC issuer and create a federation rule. The setup component runs under its own ServiceAccount in the release namespace; the exact name follows Helm’s `fullname` convention, so for any release name other than `mcp-tunnel`, run `helm template <release> ... | grep -A2 'kind: ServiceAccount'` to confirm it before creating the rule. The rest of this guide assumes release name `mcp-tunnel` in namespace `mcp-tunnel`, where the ServiceAccount is `mcp-tunnel-setup`.
 
-        | Field    | Value                                                |
-        | -------- | ---------------------------------------------------- |
-        | Subject  | `system:serviceaccount:mcp-tunnel:mcp-tunnel-setup`  |
+        | Field | Value |
+        | ----- | ----- |
+        | Subject | `system:serviceaccount:mcp-tunnel:mcp-tunnel-setup` |
         | Audience | `api.anthropic.com` (the chart’s default; no scheme) |
-        | Scope    | `workspace:manage_tunnels`                           |
+        | Scope | `workspace:manage_tunnels` |
 
         <Note>
           The chart’s default audience is `api.anthropic.com` with no scheme, but the Console’s federation-rule form suggests `https://api.anthropic.com`. The two must match byte-for-byte or authentication fails. Either set the rule’s audience to `api.anthropic.com`, or set `api.wif.audience` in `values.yaml` to `https://api.anthropic.com`.
@@ -185,7 +185,7 @@ The Install steps that follow note where to add the corresponding route.
 
         The setup component runs as a Helm pre-install hook Job, so `helm install` blocks until it completes. On success Helm deletes the Job automatically. If `helm install` fails with a hook error, see [Setup component authentication failures](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/troubleshooting#setup-component-authentication-failures).
 
-        When `tunnel.id` is empty, the setup component creates the tunnel in the workspace your federation rule targets (the organization’s default workspace unless you set `api.wif.workspaceId`) and stores its ID and domain in the `mcp-tunnel` Secret. Find the domain you’ll need for [verification](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-helm#verify-the-deployment) on the tunnel’s detail page, which you open from the [MCP tunnels](https://platform.claude.com/settings/workspaces/default/mcp-tunnels) page (`platform.claude.com/settings/workspaces/default/mcp-tunnels`) in the Console. In the workspace picker in the sidebar, select the workspace that holds the tunnel. You can also read the domain from the Secret:
+        When `tunnel.id` is empty, the setup component creates the tunnel in the workspace your federation rule targets (the organization’s default workspace unless you set `api.wif.workspaceId`) and stores its ID and domain in the `mcp-tunnel` Secret. Find the domain you’ll need for [verification](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-helm#verify-the-deployment) on the tunnel’s detail page, which you open from the [MCP tunnels](https://platform.claude.com/workspaces/default/resources/mcp-tunnels) page (`platform.claude.com/workspaces/default/resources/mcp-tunnels`) in the Console. In the workspace picker in the sidebar, select the workspace that holds the tunnel. You can also read the domain from the Secret:
 
         ```bash
         kubectl -n mcp-tunnel get secret mcp-tunnel \

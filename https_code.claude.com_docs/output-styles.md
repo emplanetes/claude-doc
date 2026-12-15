@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -50,7 +58,7 @@ Switching to the Proactive style doesn't change your [permission mode](https://c
 
 ### Concise
 
-In the Concise style, the first sentence of a response states what happened or what the answer is. Claude leaves out the lead-in, the step-by-step narration, and the closing recap, and answers a simple question in one to three sentences. It does the engineering work as thoroughly as in the Default style. Requires Claude Code v2.1.237 or later.
+In the Concise style, the first sentence of a response states what happened or what the answer is. Claude leaves out the lead-in, the step-by-step narration, and the closing recap, and answers a simple question in one to three sentences. It does the engineering work as thoroughly as in the Default style.
 
 Claude still writes at full length in these cases:
 
@@ -59,7 +67,7 @@ Claude still writes at full length in these cases:
 
 ### Explanatory
 
-In the Explanatory style, Claude does the task the way it does in the Default style and adds short explanations of why it made the choices it made. Each explanation appears in the conversation, before or after the code it's about, in a block labeled `Insight`. The explanations aren't written into your files as comments.
+In the Explanatory style, Claude does the task the way it does in the Default style and adds short explanations of why it made the choices it made. Each explanation appears in the conversation, before or after the code it's about, in a block labeled `Insight`.
 
 An `Insight` block carries two or three points about your codebase or the code Claude wrote, such as this one after adding an API endpoint:
 
@@ -96,7 +104,7 @@ Pick a style with the command, a menu, or a settings file. The command and both 
 
   The command also works in [non-interactive mode](https://code.claude.com/docs/en/headless.md) and Agent SDK sessions, and from the mobile app or web via [Remote Control](https://code.claude.com/docs/en/remote-control.md#limitations), where you can list and select only [built-in styles](#built-in-output-styles). Requires Claude Code v2.1.269 or later.
 * **Terminal menu**: run `/config` and select **Output style** to pick a style from a menu.
-* **VS Code extension**: open the [command menu](https://code.claude.com/docs/en/vs-code.md#use-the-prompt-box) with `/` and select **Output styles** to pick a style, including your custom styles. Requires Claude Code v2.1.257 or later.
+* **VS Code extension**: open the [command menu](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) with `/` and select **Output styles** to pick a style, including your custom styles. Requires Claude Code v2.1.257 or later.
 * **Desktop app**: set the `outputStyle` field in a settings file, for example `.claude/settings.local.json`, the file the terminal menu writes. When you run `/config` there, Claude Code [opens **Settings > Code** or **Settings > Claude Code**](https://code.claude.com/docs/en/desktop.md#what’s-not-available-in-desktop) rather than a menu.
 
 To set a style without the menu, edit the `outputStyle` field directly in a settings file:
@@ -107,7 +115,7 @@ To set a style without the menu, edit the `outputStyle` field directly in a sett
 }
 ```
 
-The value is case-sensitive, so write the built-in names as `Proactive`, `Concise`, `Explanatory`, and `Learning`. A value that doesn't match a style name exactly, such as `explanatory`, gives you the Default style. The `/output-style` command ignores case.
+In the `outputStyle` field, match the letter case of the style's name, such as `Proactive`, `Concise`, `Explanatory`, or `Learning`. The `/output-style` command ignores case.
 
 To make a style your default across projects, set `outputStyle` in `~/.claude/settings.json`. A project's own settings files [take precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) over that value.
 
@@ -117,7 +125,7 @@ When you switch styles mid-session, Claude uses the new style starting with your
 
 A custom output style is a Markdown file: frontmatter for metadata, then the instructions for Claude.
 
-In the VS Code extension, you can also create the file from the [**Output styles** menu](https://code.claude.com/docs/en/vs-code.md#use-the-prompt-box) rather than writing it by hand. This requires Claude Code v2.1.261 or later.
+In the VS Code extension, you can also create the file from the [**Output styles** menu](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) rather than writing it yourself. This requires Claude Code v2.1.261 or later.
 
 **1. Create a Markdown file**
 
@@ -164,7 +172,7 @@ Configure an output style with YAML [frontmatter](https://code.claude.com/docs/e
 | `name` | No | Name of the output style, shown in the `/config` picker. Default: the file name |
 | `description` | No | Description of the output style, shown in the `/config` picker |
 | `keep-coding-instructions` | No | Set to `true` to keep Claude Code's section of built-in software engineering instructions, which only the full system prompt includes, alongside your style. See [How output styles work](#how-output-styles-work). Default: `false` |
-| `force-for-plugin` | No | Plugin output styles only. Set to `true` to apply this style automatically whenever the plugin is enabled, without requiring users to select it. Overrides the user's `outputStyle` setting. If multiple enabled plugins set this, Claude Code uses the first one loaded. Default: `false` |
+| `force-for-plugin` | No | Plugin output styles only. Set to `true` to apply this style automatically whenever the plugin is enabled. Overrides the user's `outputStyle` setting. If multiple enabled plugins set this, Claude Code uses the first one loaded. Default: `false` |
 
 ## Choose between an output style and other features
 

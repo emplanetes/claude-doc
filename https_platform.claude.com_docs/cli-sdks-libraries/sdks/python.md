@@ -7,7 +7,7 @@ description: Install and configure the Anthropic Python SDK with sync and async 
 The Anthropic Python SDK provides convenient access to the Claude API from Python applications. It supports both synchronous and asynchronous operations, streaming, and integrations with Amazon Bedrock, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Claude Models on Google Cloud (Google managed), and Microsoft Foundry.
 
 <Info>
-  For API feature documentation with code examples, see the [API reference](https://platform.claude.com/docs/en/api/overview). This page covers Python-specific SDK features and configuration.
+  This page covers what’s specific to the Python SDK. To use Claude’s features, such as tools and structured outputs, see the guides in the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview). For every API method and parameter, see the [Python API Reference](https://platform.claude.com/docs/en/api/python).
 </Info>
 
 ## Installation
@@ -71,7 +71,7 @@ for block in message.content:
   Consider using [python-dotenv](https://pypi.org/project/python-dotenv/) to add `ANTHROPIC_API_KEY="my-anthropic-api-key"` to your `.env` file so that your API key isn’t stored in source control.
 </Tip>
 
-For authentication options including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/authentication#key-types) that isn’t scoped to a workspace, set the workspace ID in the `anthropic-workspace-id` request header; [Select a workspace](https://platform.claude.com/docs/en/manage-claude/authentication#select-a-workspace) shows the per-request option for this SDK.
+For authentication options, including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to the organization, set the workspace ID in the `anthropic-workspace-id` request header. For this SDK’s per-request option, see [Select a workspace](https://platform.claude.com/docs/en/manage-claude/api-keys#select-a-workspace) on the Developer API keys page.
 
 ## Async usage
 
@@ -349,52 +349,18 @@ The async client uses the exact same interface. If you pass a `PathLike` instanc
 
 ## Handling errors
 
-The SDK raises a subclass of `APIError` when it can’t connect to the API or when the API returns a 4xx or 5xx status code:
+The SDK raises a subclass of `anthropic.APIError` when it can’t connect to the API or when the API returns an error response (4xx or 5xx). [SDK error types](https://platform.claude.com/docs/en/api/errors#sdk-error-types) lists the classes, and [Handle errors](https://platform.claude.com/docs/en/api/handle-errors) shows how to catch them.
 
-```python
-import anthropic
-# ...
-try:
-    message = client.messages.create(
-        max_tokens=1024,
-        messages=[
-            {
-                "role": "user",
-                "content": "Hello, Claude",
-            }
-        ],
-        model="claude-opus-5-5",
-    )
-except anthropic.APIConnectionError as e:
-    print("The server could not be reached")
-    print(e.__cause__)  # an underlying Exception, likely raised within httpx2
-except anthropic.RateLimitError as e:
-    print("A 429 status code was received; wait before retrying.")
-except anthropic.APIStatusError as e:
-    print("Another non-200-range status code was received")
-    print(e.status_code)
-    print(e.response)
-```
+Two of the classes hold more detail on a failure:
 
-Error codes are as follows:
-
-| Status code | Error type                 |
-| ----------- | -------------------------- |
-| 400         | `BadRequestError`          |
-| 401         | `AuthenticationError`      |
-| 403         | `PermissionDeniedError`    |
-| 404         | `NotFoundError`            |
-| 409         | `ConflictError`            |
-| 422         | `UnprocessableEntityError` |
-| 429         | `RateLimitError`           |
-| >=500       | `InternalServerError`      |
-| N/A         | `APIConnectionError`       |
+| Class | Raised when | Where the detail is |
+| ----- | ----- | ----- |
+| `APIConnectionError` | The SDK can’t reach the API, or the request times out (the subclass `APITimeoutError`) | `__cause__` holds the underlying exception |
+| `APIStatusError` | The API returns an error response | `status_code` holds the status, and `response` holds the raw `httpx2.Response` with its headers |
 
 ## Request IDs
 
-> For more information on debugging requests, see [Request ID](https://platform.claude.com/docs/en/api/errors#request-id).
-
-All object responses in the SDK provide a `_request_id` property, which is added from the `request-id` response header so that you can log failing requests and report them back to Anthropic.
+Most methods, such as `client.messages.create()`, return an object with a `_request_id` property. The SDK sets it from the `request-id` response header. Include it when you report a request to Anthropic.
 
 ```python
 message = client.messages.create(
@@ -405,15 +371,17 @@ message = client.messages.create(
 print(message._request_id)  # for example, req_018EeWyXxfu5pfWkrYcMdjWG
 ```
 
-<Note>
-  Unlike other properties that use an `_` prefix, the `_request_id` property is public. Unless documented otherwise, all other `_` prefix properties, methods, and modules are private.
-</Note>
+Despite the `_` prefix, `_request_id` is public. Unless documented otherwise, other properties, methods, and modules with an `_` prefix are private.
+
+Read `_request_id` on the top-level object. On a nested object or a message built from a stream, reading it raises `AttributeError`. In a `with client.messages.stream(...) as stream` block, read `stream.request_id` instead. For `stream=True`, errors, and other results, see the [Request ID](https://platform.claude.com/docs/en/api/errors#request-id) section of the API errors page.
 
 ## Retries
 
-By default, the SDK retries certain errors twice, with a short exponential backoff. It retries connection errors (for example, a network problem), 408 Request Timeout, 409 Conflict, 429 Rate Limit, and >=500 Internal errors.
+By default, the SDK retries certain errors up to two times (three attempts in all). It retries connection errors, timeouts, 408 Request Timeout, 409 Conflict, 429 Too Many Requests, and 5xx server errors.
 
-You can use the `max_retries` option to configure or disable this:
+If a response has an `x-should-retry` header (`true` or `false`), the SDK follows it instead of the status. Between attempts, the SDK waits as long as the `retry-after` header says, or it uses a short exponential backoff.
+
+Use the `max_retries` option to configure or disable retries:
 
 ```python
 # Configure the default for all requests:
@@ -431,7 +399,7 @@ client.with_options(max_retries=5).messages.create(
 
 ## Timeouts
 
-By default requests time out after 10 minutes. You can configure this with a `timeout` option, which accepts a float or an `httpx2.Timeout` object:
+By default, non-streaming requests time out after 10 minutes. You can configure this with a `timeout` option, which accepts a float or an `httpx2.Timeout` object:
 
 ```python
 import httpx2
@@ -458,6 +426,8 @@ client.with_options(timeout=5.0).messages.create(
 On timeout, the SDK raises an `APITimeoutError`.
 
 Note that requests that time out are [retried twice by default](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#retries).
+
+By default, a stream that has started fails after 5 minutes with no data. To change that limit, pass `timeout` to `with_options()` for the streaming request (`None` for no limit). A `timeout` set on the client also changes the limit for non-streaming requests.
 
 ## Long requests
 
@@ -576,16 +546,18 @@ data = message.to_dict()
 
 ### Handling null versus missing fields
 
-In responses, you can distinguish between fields that are explicitly `null` versus fields that were not returned (missing):
+A documented response field is `None` when it’s `null` and when the API didn’t return it (missing). To tell the two apart, check `model_fields_set`:
 
 ```python
+client = Anthropic()
+
 response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Hello"}],
 )
-if response.my_field is None:
-    if "my_field" not in response.model_fields_set:
+if response.stop_sequence is None:
+    if "stop_sequence" not in response.model_fields_set:
         print("field was not in the response")
     else:
         print("field was null")
@@ -617,7 +589,7 @@ These methods return an `APIResponse` object, whose `.http_response` attribute h
 
 ### Streaming response body
 
-The `.with_raw_response` approach eagerly reads the full response body when you make the request. To stream the response body instead, use `.with_streaming_response`, which requires a context manager and only reads the response body once you call `.read()`, `.text()`, `.json()`, `.iter_bytes()`, `.iter_text()`, `.iter_lines()`, or `.parse()`. In the async client, these are async methods.
+To stream the response body yourself, use `.with_streaming_response` as a context manager:
 
 ```python
 with client.messages.with_streaming_response.create(
@@ -633,11 +605,23 @@ with client.messages.with_streaming_response.create(
 
 The context manager is required so that the response is reliably closed.
 
+`.with_streaming_response` reads the body only when you call a method such as one of these:
+
+* **All at once:** `.read()`, `.text()`, or `.json()`
+* **In pieces:** `.iter_bytes()`, `.iter_text()`, or `.iter_lines()`
+* **As the object that the method returns:** `.parse()`
+
+In the async client, use `async with`, loop over the `iter_` methods with `async for`, and await the others.
+
+By contrast, `.with_raw_response` reads the full body when you make the request, unless the method streams its result, as with `stream=True`. To stream Claude’s output as events, see the [Streaming responses](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python#streaming-responses) section.
+
 ### Logging
 
 The SDK uses the standard library `logging` module.
 
-You can enable logging by setting the environment variable `ANTHROPIC_LOG` to `debug` or `info`:
+You can enable logging by setting the environment variable `ANTHROPIC_LOG` to `debug` or `info`. At `info`, the SDK logs a line for each request. At `debug`, it also logs request bodies, so your prompts appear in your logs. Debug logs can include credentials, so keep those logs private.
+
+The following command sets the level to `debug`:
 
 ```bash
 export ANTHROPIC_LOG=debug
@@ -684,7 +668,6 @@ To access undocumented response properties, you can access the extra fields such
 The SDK sends requests with [httpx2](https://httpx2.pydantic.dev), an API-compatible fork of `httpx`. To customize the HTTP client, including proxies and transports, pass your own [httpx2 client](https://httpx2.pydantic.dev/api/#client) as `http_client`:
 
 ```python
-import httpx2
 from anthropic import Anthropic, DefaultHttpxClient
 
 client = Anthropic(
@@ -692,10 +675,11 @@ client = Anthropic(
     base_url="http://my.test.server.example.com:8083",
     http_client=DefaultHttpxClient(
         proxy="http://my.test.proxy.example.com",
-        transport=httpx2.HTTPTransport(local_address="0.0.0.0"),
     ),
 )
 ```
+
+If you pass both `proxy` and `transport` to `DefaultHttpxClient`, requests go through the proxy and don’t use the transport.
 
 You can also customize the client on a per-request basis by using `with_options()`:
 
@@ -708,6 +692,8 @@ client.with_options(http_client=DefaultHttpxClient(...))
 </Note>
 
 Tracing and mocking tools that patch `httpx` itself, such as OpenTelemetry’s `HTTPXClientInstrumentor`, Sentry’s `httpx` integration, `respx`, or `pytest-httpx`, do not see the SDK’s requests by default. To use them, call `httpx2.alias_httpx()` once at startup, before anything imports `httpx`. This makes `import httpx` resolve to `httpx2` for the whole process.
+
+In `pytest`, a call in `conftest.py` runs too late for `respx` and `pytest-httpx` because their plugins import `httpx` first. Call `httpx2.alias_httpx()` in a module of your own, and run `python -m pytest -p <module>` to load that module first.
 
 ### Managing HTTP resources
 
@@ -755,14 +741,14 @@ response = client.beta.messages.create(
 
 All six client classes are included in the base `anthropic` package:
 
-| Provider                                          | Client                                         | Extra dependencies                      |
-| ------------------------------------------------- | ---------------------------------------------- | --------------------------------------- |
-| Claude Models on Google Cloud (Google managed)    | `from anthropic import AnthropicVertex`        | `pip install "anthropic[vertex]"`       |
-| Bedrock                                           | `from anthropic import AnthropicBedrockMantle` | `pip install "anthropic[bedrock]"`      |
-| Bedrock (`bedrock-runtime` path)                  | `from anthropic import AnthropicBedrock`       | `pip install "anthropic[bedrock]"`      |
-| Claude Platform on AWS                            | `from anthropic import AnthropicAWS`           | `pip install "anthropic[aws]"`          |
-| Claude Models on Google Cloud (Anthropic managed) | `from anthropic import AnthropicGoogleCloud`   | `pip install "anthropic[google_cloud]"` |
-| Foundry                                           | `from anthropic import AnthropicFoundry`       | None                                    |
+| Provider | Client | Extra dependencies |
+| ----- | ----- | ----- |
+| Claude Models on Google Cloud (Google managed) | `from anthropic import AnthropicVertex` | `pip install "anthropic[vertex]"` |
+| Bedrock | `from anthropic import AnthropicBedrockMantle` | `pip install "anthropic[bedrock]"` |
+| Bedrock (`bedrock-runtime` path) | `from anthropic import AnthropicBedrock` | `pip install "anthropic[bedrock]"` |
+| Claude Platform on AWS | `from anthropic import AnthropicAWS` | `pip install "anthropic[aws]"` |
+| Claude Models on Google Cloud (Anthropic managed) | `from anthropic import AnthropicGoogleCloud` | `pip install "anthropic[google_cloud]"` |
+| Foundry | `from anthropic import AnthropicFoundry` | None |
 
 The `AnthropicAWS` client is in beta. Pass `workspace_id` to the constructor or set the `ANTHROPIC_AWS_WORKSPACE_ID` environment variable. The `AnthropicGoogleCloud` client is also in beta. Pass `workspace_id` to the constructor or set the `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` environment variable. See [Project, location, and workspace resolution](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#project-location-and-workspace-resolution) for how the client resolves the workspace ID.
 
@@ -789,6 +775,6 @@ print(anthropic.__version__)
 ## Additional resources
 
 * [GitHub repository](https://github.com/anthropics/anthropic-sdk-python)
-* [API reference](https://platform.claude.com/docs/en/api/overview)
+* [Python API Reference](https://platform.claude.com/docs/en/api/python)
 * [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming)
 * [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)

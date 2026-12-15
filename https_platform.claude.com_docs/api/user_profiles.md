@@ -5,11 +5,15 @@ url: https://platform.claude.com/docs/en/api/user_profiles
 
 # User Profiles
 
+Register the end customers that your platform serves, so each request can name who it's for. To get started, see the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http).
+
 ## Create User Profile
 
 **POST** `/v1/user_profiles`
 
-Create User Profile
+Register one of your end customers and get the ID to send on the requests you make for them.
+
+See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http#create-a-profile-for-each-end-customer) for what to send.
 
 ### Headers
 
@@ -436,11 +440,13 @@ curl https://api.anthropic.com/v1/user_profiles \
 
 **GET** `/v1/user_profiles`
 
-List User Profiles
+List the user profiles in your organization, newest first by default.
+
+See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http) for how to set up and manage profiles.
 
 ### Query parameters
 
-- `enforcement_status: optional array of UserProfileEnforcementStatus`
+- `"enforcement_status[]": optional array of UserProfileEnforcementStatus`
 
   Return only the user profiles whose `enforcement_status` is one of these values: `unrestricted`, `pending`, `restricted` or `banned`. Repeat the parameter to match any of several. With it set, a page may hold fewer than `limit` profiles, or none, and still carry a `next_page`: the service examines a bounded number of profiles per request, and only a null `next_page` means the listing is complete. Rejected with `invalid_request_error` under the `user-profiles-2026-09-04` and earlier beta headers. Fails with `overloaded_error` when a profile's enforcement actions cannot be read for the moment.
 
@@ -812,7 +818,9 @@ curl https://api.anthropic.com/v1/user_profiles \
 
 **GET** `/v1/user_profiles/{user_profile_id}`
 
-Get User Profile
+Get a user profile by ID to check the details stored for it.
+
+See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http) for how to set up and manage profiles.
 
 ### Path parameters
 
@@ -1147,7 +1155,9 @@ curl https://api.anthropic.com/v1/user_profiles/$USER_PROFILE_ID \
 
 **POST** `/v1/user_profiles/{user_profile_id}`
 
-Update User Profile
+Change the details of a user profile, leaving the fields that you don't send as they are.
+
+See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http#update-a-profile) for how each field is updated.
 
 ### Path parameters
 
@@ -1574,7 +1584,9 @@ curl https://api.anthropic.com/v1/user_profiles/$USER_PROFILE_ID \
 
 **DELETE** `/v1/user_profiles/{user_profile_id}`
 
-Delete User Profile
+Delete a user profile, for example when the end customer closes their account.
+
+Stop sending the profile's ID first. See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/user-profiles?sdk_languages=http#delete-a-profile) for what happens after a delete.
 
 ### Path parameters
 
@@ -1911,6 +1923,12 @@ curl https://api.anthropic.com/v1/user_profiles/$USER_PROFILE_ID \
   - `"passthrough"`
 
     The user profile represents a company that the platform resells Claude access to.
+
+### User Profile Billing Not Authorized Error Details
+
+- `UserProfileBillingNotAuthorizedErrorDetails object`
+
+  - `error_code: "user_profile_billing_not_authorized"`
 
 ### User Profile Cyber Program
 
@@ -2416,11 +2434,15 @@ curl https://api.anthropic.com/v1/user_profiles/$USER_PROFILE_ID \
 
     Sort by `name`, ignoring the case of ASCII letters. Profiles without a name come last in either direction.
 
+### User Profile Not Billable Error Details
+
+- `UserProfileNotBillableErrorDetails object`
+
+  - `error_code: "user_profile_not_billable"`
+
 ### User Profile Not Found Error Details
 
 - `UserProfileNotFoundErrorDetails object`
-
-  The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
 
   - `error_code: "user_profile_not_found"`
 
@@ -2512,13 +2534,71 @@ curl https://api.anthropic.com/v1/user_profiles/$USER_PROFILE_ID \
 
       Anthropic's decision on the entity the profile represents: `pending` while it is awaited, `active` once Anthropic has approved the entity for the program, or `rejected` once Anthropic has declined or has removed the entity from the program. `active` does not mean that any one feature is approved: read the feature you need in `features`.
 
+### User Profile Required Error Details
+
+- `UserProfileRequiredErrorDetails object`
+
+  - `error_code: "user_profile_required"`
+
+## Errors
+
+### user_profile_not_found
+
+HTTP status 400
+
+- `error_code: "user_profile_not_found"`
+
+  The request depends on a user profile that does not exist in the organization or is no longer active. The request either names this user profile by ID, or names a resource, such as an External Key, that is bound to it.
+
+  - `details: UserProfileNotFoundErrorDetails`
+
+    - `error_code: "user_profile_not_found"`
+
+### user_profile_required
+
+HTTP status 400
+
+- `error_code: "user_profile_required"`
+
+  The request sets `billing_policy.bill_to` to `"user_profile"` but names no user profile. Name the profile to bill in the `anthropic-user-profile-id` header.
+
+  - `details: UserProfileRequiredErrorDetails`
+
+    - `error_code: "user_profile_required"`
+
+### user_profile_billing_not_authorized
+
+HTTP status 403
+
+- `error_code: "user_profile_billing_not_authorized"`
+
+  The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
+
+  - `details: UserProfileBillingNotAuthorizedErrorDetails`
+
+    - `error_code: "user_profile_billing_not_authorized"`
+
+### user_profile_not_billable
+
+HTTP status 403
+
+- `error_code: "user_profile_not_billable"`
+
+  The request's user profile cannot be billed. The response gives no more specific error code and does not say what the reason is.
+
+  - `details: UserProfileNotBillableErrorDetails`
+
+    - `error_code: "user_profile_not_billable"`
+
 ## User Profiles › Action URLs
 
 ### Create Action URL
 
 **POST** `/v1/user_profiles/{user_profile_id}/action_urls`
 
-Create Action URL
+Create a link that sends the profile's end customer to the Verification Portal.
+
+See [Send an end customer a link to the Verification Portal](https://platform.claude.com/docs/en/manage-claude/user-profiles-verification-portal?sdk_languages=http) for when to create the link and what the end customer sees.
 
 #### Path parameters
 

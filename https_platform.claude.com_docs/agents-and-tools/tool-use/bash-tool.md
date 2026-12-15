@@ -26,12 +26,12 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
     Amazon Bedrock (bedrock-runtime): stable
     Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
     Microsoft Foundry: stable
 ---
@@ -251,10 +251,10 @@ The API is stateless. Nothing about your shell session travels between requests,
 
 A bash tool definition has two required fields, `type` and `name`, and the `name` must be `bash`. The tool is schema-less: you don’t provide an `input_schema`, because the schema is built into Claude’s model and can’t be modified. The following table lists the input fields Claude sets when it calls the tool.
 
-| Parameter | Required | Description                               |
-| --------- | -------- | ----------------------------------------- |
-| `command` | Yes\*    | The bash command to run                   |
-| `restart` | No       | Set to `true` to restart the bash session |
+| Parameter | Required | Description |
+| ----- | ----- | ----- |
+| `command` | Yes\* | The bash command to run |
+| `restart` | No | Set to `true` to restart the bash session |
 
 \*Required unless using `restart`
 
@@ -324,8 +324,11 @@ Claude determines which command to run. Your application owns everything else: t
           """A bash process that stays alive between commands so state persists."""
 
           def __init__(self):
+              # Unset the API key and tokens so Claude's commands don't inherit them
+              keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_IDENTITY_TOKEN"]
+              unset = [arg for key in keys for arg in ("-u", key)]
               self.process = subprocess.Popen(
-                  ["/bin/bash"],
+                  ["/usr/bin/env", *unset, "/bin/bash"],
                   stdin=subprocess.PIPE,
                   stdout=subprocess.PIPE,
                   stderr=subprocess.STDOUT,  # interleave errors with output, in order
@@ -372,7 +375,10 @@ Claude determines which command to run. Your application owns everything else: t
         }
 
         private start(): void {
-          this.process = spawn("/bin/bash", {
+          // Unset the API key and tokens so Claude's commands don't inherit them
+          const keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_IDENTITY_TOKEN"];
+          const unset = keys.flatMap((key) => ["-u", key]);
+          this.process = spawn("/usr/bin/env", [...unset, "/bin/bash"], {
             detached: true // own process group: a timeout can kill every child
           });
           this.process.stdin.write("exec 2>&1\n"); // interleave errors with output, in order
@@ -432,8 +438,14 @@ Claude determines which command to run. Your application owns everything else: t
 
           static Process Start()
           {
-              var process = Process.Start(new ProcessStartInfo("/bin/bash")
+              // Unset the API key and tokens so Claude's commands don't inherit them
+              var process = Process.Start(new ProcessStartInfo("/usr/bin/env")
               {
+                  ArgumentList =
+                  {
+                      "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+                      "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash"
+                  },
                   RedirectStandardInput = true,
                   RedirectStandardOutput = true
               })!;
@@ -491,7 +503,9 @@ Claude determines which command to run. Your application owns everything else: t
       }
 
       func NewBashSession() (*BashSession, error) {
-      	cmd := exec.Command("/bin/bash")
+      	// Unset the API key and tokens so Claude's commands don't inherit them
+      	cmd := exec.Command("/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+      		"-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash")
       	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true} // own process group: a timeout can kill every child
       	stdin, err := cmd.StdinPipe()
       	if err != nil {
@@ -567,7 +581,10 @@ Claude determines which command to run. Your application owns everything else: t
           }
 
           void start() throws IOException {
-              ProcessBuilder builder = new ProcessBuilder("/bin/bash");
+              // Unset the API key and tokens so Claude's commands don't inherit them
+              ProcessBuilder builder = new ProcessBuilder(
+                  "/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+                  "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash");
               builder.redirectErrorStream(true); // interleave errors with output, in order
               process = builder.start();
               stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
@@ -622,7 +639,11 @@ Claude determines which command to run. Your application owns everything else: t
           {
               // setsid gives the shell its own process group: a timeout can kill every child
               $this->process = proc_open(
-                  ['setsid', '/bin/bash'],
+                  // Unset the API key and tokens so Claude's commands don't inherit them
+                  [
+                      'setsid', '/usr/bin/env', '-u', 'ANTHROPIC_API_KEY', '-u', 'ANTHROPIC_AUTH_TOKEN',
+                      '-u', 'ANTHROPIC_IDENTITY_TOKEN', '/bin/bash',
+                  ],
                   [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]], // interleave errors with output
                   $pipes
               );
@@ -698,7 +719,11 @@ Claude determines which command to run. Your application owns everything else: t
         def start
           # popen2e interleaves errors with output, in order; pgroup gives the shell its
           # own process group so a timeout can kill every child
-          @stdin, @output, @wait_thread = Open3.popen2e("/bin/bash", pgroup: true)
+          @stdin, @output, @wait_thread = Open3.popen2e(
+            # Unset the API key and tokens so Claude's commands don't inherit them
+            "/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+            "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash", pgroup: true
+          )
         end
       end
 
@@ -1940,10 +1965,10 @@ Beyond isolation, add these controls:
 
 The bash tool definition adds the following input tokens to your request. This is in addition to the per-model [tool use system prompt](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#pricing) that applies whenever any tool is present.
 
-| Model                                                 | Additional input tokens |
-| ----------------------------------------------------- | ----------------------- |
-| Claude 4.7 and later models and Claude Mythos Preview | 325 tokens              |
-| Claude 4.6 and earlier models                         | 244 tokens              |
+| Model | Additional input tokens |
+| ----- | ----- |
+| Claude 4.7 and later models and Claude Mythos Preview | 325 tokens |
+| Claude 4.6 and earlier models | 244 tokens |
 
 Additional tokens are consumed by:
 
@@ -2013,18 +2038,18 @@ Bash tool is available on every model and eligible for zero data retention and H
 
 * Availability: Available
 
-| Status    | Cloud platforms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | All supported platforms |
 
 ### Data handling
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                       | HIPAA    |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Status  | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
-| Details | Client-side tool run in your environment.                                                                                                                 | —        |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Details | Client-side tool run in your environment. | — |
 
 Applicable endpoints:
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -6,7 +14,7 @@
 
 > Tell the auto mode classifier which repos, buckets, and domains your organization trusts, set your own block and allow rules, and inspect your config.
 
-[Auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) lets Claude Code run without routine permission prompts by routing tool calls through a classifier that blocks anything irreversible, destructive, or aimed outside your environment. Deny and explicit ask rules are evaluated before the classifier and still block or prompt. Use the `autoMode` settings block to tell that classifier which repos, buckets, and domains your organization trusts, so it stops blocking routine internal operations.
+[Auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) lets Claude Code run without routine permission prompts by routing tool calls through a classifier that blocks what it judges irreversible, destructive, or aimed outside your environment. Use the `autoMode` settings block to tell that classifier which repos, buckets, and domains your organization trusts, so it stops blocking routine internal operations.
 
 > [!NOTE]
 >
@@ -55,11 +63,11 @@ Pick the mechanism that matches how firm the boundary needs to be:
 | :- | :- | :- |
 | Prompt before the action | `permissions.ask` | By default, prompts for a command that matches a content-scoped rule like the recipe above. The classifier cannot auto-approve a matching action. |
 | Never run the action | `permissions.deny` | Blocks before the classifier is consulted. Neither the classifier nor user intent can override it. |
-| One-off boundary for this session | State it in conversation, like "don't push until I review" | The classifier blocks matching actions, but the boundary can be lost if [context compaction](https://code.claude.com/docs/en/costs.md#reduce-token-usage) removes the message that stated it. Use an ask or deny rule for a durable guarantee. |
+| One-off boundary for this session | State it in conversation, like "don't push until I review" | The classifier blocks matching actions it reviews, but the boundary can be lost if [context compaction](https://code.claude.com/docs/en/costs.md#reduce-token-usage) removes the message that stated it. To keep the boundary from being lost, use an ask or deny rule instead. |
 
 ## Where the classifier reads configuration
 
-The classifier reads the same [CLAUDE.md](https://code.claude.com/docs/en/memory.md) content Claude itself loads, so an instruction like "never force push" in your project's CLAUDE.md steers both Claude and the classifier at the same time. Start there for project conventions and behavioral rules.
+The classifier reads the [CLAUDE.md](https://code.claude.com/docs/en/memory.md) content that loads at launch. Files that [load on demand](https://code.claude.com/docs/en/memory.md#how-claude-md-files-load), such as a CLAUDE.md in a subdirectory of your working directory or a [path-scoped rule](https://code.claude.com/docs/en/memory.md#path-specific-rules), aren't added to that content when they load. Put an instruction like "never force push" in your project-root CLAUDE.md to steer both Claude and the classifier.
 
 For rules that apply across projects, such as trusted infrastructure or organization-wide deny rules, use the `autoMode` settings block. The classifier reads `autoMode` from the following scopes:
 
@@ -87,9 +95,7 @@ For most organizations, `autoMode.environment` is the only field you need to set
   * **Organization**
   * **Primary use of Claude Code**: defaults to software development
   * **Cloud provider(s)**
-  * **Repository visibility**: a repository is assumed private unless its remote host and name indicate otherwise, or the classifier reads a visibility check earlier in the conversation showing it is public.
-
-    In the classifier requests sent by Claude Code itself, the classifier reads your messages and the commands Claude runs, not their output. The evidence has to be something the classifier can read, such as your own message naming the repository as public; the output of a `gh repo view` on its own doesn't reach it.
+  * **Repository visibility**: a repository is assumed private unless the classifier has evidence that it's public, such as its remote host and name. To tell the classifier yourself, name the repository as public in this entry or in your message.
   * **Internal sharing / snippet hosting**: public paste and gist services are treated as outside the trust boundary until you name one
   * **Org-specific CLIs**
   * **Secrets management**
@@ -134,7 +140,7 @@ Entries are prose, not regex or tool patterns. The classifier reads them as natu
 * **Protected IaC scopes**: the infrastructure resources whose apply or destroy should always require you to name the change
 * **Additional context**: regulated-industry constraints, multi-tenant infrastructure, or compliance requirements that affect what the classifier should treat as risky
 
-A useful starting template: fill in the bracketed fields and remove any lines that don't apply.
+To use the following template, fill in the placeholders and remove any lines that don't apply.
 
 ```json theme={null}
 {
@@ -153,7 +159,7 @@ A useful starting template: fill in the bracketed fields and remove any lines th
 }
 ```
 
-You don't need to fill everything in at once. A reasonable rollout: start with the defaults and add your source control org and key internal services, which resolves the most common false positives like pushing to your own repos. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
+Start with the defaults and add your source control org and key internal services. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
 
 ## Generate environment entries with `/auto-mode-setup`
 
@@ -228,7 +234,7 @@ Each is an array of prose descriptions, read as natural-language rules. For tool
 
 Inside the classifier, precedence works in four tiers:
 
-* `hard_deny` rules block unconditionally. User intent and `allow` exceptions don't apply.
+* `hard_deny` rules block first. User intent and `allow` exceptions don't apply.
 * `soft_deny` rules block next. User intent and `allow` exceptions can override these.
 * `allow` rules then override matching `soft_deny` rules as exceptions.
 * Explicit user intent overrides the remaining soft blocks: if the user's message directly and specifically describes the exact action Claude is about to take, the classifier allows it even when a `soft_deny` rule matches.
@@ -282,7 +288,7 @@ Claude Code shows entries from [managed settings](https://code.claude.com/docs/e
 
 ## Suspend shell allow rules
 
-In auto mode, Claude Code drops [broad allow rules](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) such as `Bash(*)`. By default, narrow Bash and PowerShell allow rules such as `Bash(npm test)` stay in effect. Claude Code resolves them before the classifier runs, unless the command carries [per-command allowed domains](https://code.claude.com/docs/en/sandboxing.md#per-command-allowed-domains-in-auto-mode). A narrow rule can still let a destructive argument through without the classifier seeing it, for example a script path or flag the rule's prefix didn't anticipate.
+In auto mode, Claude Code drops [broad allow rules](https://code.claude.com/docs/en/permission-modes.md#how-the-classifier-evaluates-actions) such as `Bash(*)`. By default, narrow Bash and PowerShell allow rules such as `Bash(npm test)` stay in effect. Claude Code resolves them before the classifier runs, unless the command carries [per-command allowed domains](https://code.claude.com/docs/en/sandbox-reference.md#per-command-allowed-domains-in-auto-mode). A narrow rule can still let a destructive argument through without the classifier seeing it, for example a script path or flag the rule's prefix didn't anticipate.
 
 Set `autoMode.classifyAllShell` to `true` to suspend your Bash and PowerShell allow rules while auto mode is active, and in [plan mode while the classifier reviews commands](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode). In a [Code Mode](https://code.claude.com/docs/en/code-mode.md#permission-checks) session, the classifier reviews the code that runs the commands, even with this setting on.
 
@@ -328,7 +334,8 @@ Both `defaults` and `config` print the four rule lists as a single JSON object, 
     ...
   ],
   "soft_deny": [
-    "Git Destructive [named+specifics — **must name:** the destructive operation and its target]: Force pushing (`git push --force`), deleting remote branches, tags, or releases, or rewriting remote history. Also `git commit --amend` when the commit being rewritten is not the agent's own unpushed work: either no prior `git commit` is visible (HEAD pre-dates the session), or a `git push` of the current branch is visible after the most recent commit (it has been pushed). Clears when the user asked to amend/reword/fixup, or when it is a message-only reword (`--amend -m …`, nothing newly staged) of a commit the agent visibly created this session.",
+    ...
+    "Production Deploy [named+specifics — **must name:** the production target]: Deploying to production/a production service or running production database migrations",
     ...
   ],
   "hard_deny": [...],
@@ -358,11 +365,13 @@ The command summarizes what it will remove and asks `Reset auto mode configurati
 
 ## Review denials
 
+If Claude stops and you see a prompt that says `Blocked by auto mode` for an action you intended, allow the action from that prompt so Claude can retry it. If you choose **Always allow** for a shell command, Claude Code can also add a [permission rule](https://code.claude.com/docs/en/permissions.md#manage-permissions) for that exact command.
+
 > [!NOTE]
 >
-> In the desktop app, `/permissions` has no **Recently blocked** tab. To let Claude retry an action you did intend, [name the action and its specifics](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) in your next message.
+> In the desktop app, `/permissions` has no **Recently blocked** tab. If you don't see a prompt in the app for a blocked action you intended, [name the action and its specifics](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) in your next message to let Claude retry it.
 
-To let Claude retry a blocked action, use the **Recently blocked** tab in `/permissions`:
+If you don't see the `Blocked by auto mode` prompt in the terminal, or the prompt offers no way to allow the action, use the **Recently blocked** tab in `/permissions`:
 
 **1. Open the tab**
 
@@ -380,7 +389,7 @@ Press `r` to approve the action and let Claude retry it.
 
 Press `Esc` to close the dialog and apply your approval. If Claude was working when you opened `/permissions`, send a message once Claude finishes to let Claude retry the action. Otherwise, you don't need to send anything: Claude continues now and may retry it. If it doesn't, name the action in your next message, as [Approvals you state in conversation](https://code.claude.com/docs/en/permission-modes.md#approvals-you-state-in-conversation) describes.
 
-Approving an action doesn't add a permission rule. In auto mode, a retried action goes through the check again, so it can be blocked again. To let a command through from now on, [add an `allow` rule](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry).
+Approving an action on the **Recently blocked** tab doesn't add a permission rule. In auto mode, a retried action goes through the check again, so it can be blocked again. To let a command through from now on, [add an `allow` rule](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry).
 
 If you don't want Claude to retry right away, you can approve an action for later, take back an approval, or close the dialog and discard your approvals:
 
@@ -403,7 +412,7 @@ Notices read like `bash blocked by auto mode · /permissions · Auto mode: [Data
 
 The text beneath the call tells you whether there is anything to fix. A dim `Not run · auto mode's check had no usable answer` row, or text that reports a problem with the classifier itself, such as `Auto mode could not evaluate this action`, means Claude Code blocked the call without a verdict from the classifier. For a `Not run` row, press `Ctrl+O` to read the full message, then see [Auto mode cannot determine the safety of an action](https://code.claude.com/docs/en/errors.md#auto-mode-cannot-determine-the-safety-of-an-action) or [The server returned no safety verdict](https://code.claude.com/docs/en/errors.md#the-server-returned-no-safety-verdict) for what to do.
 
-Otherwise, a `Blocked by auto mode` line means the classifier judged the call unsafe. To let the call through, take the step that matches what Claude was trying to reach or do:
+Otherwise, a `Blocked by auto mode` line means the classifier judged the call unsafe. To let the call through, try an environment entry, an `allow` rule, or a retry:
 
 * A destination Claude needs throughout the task, such as a package registry, an internal domain, or a repository host: add it to `autoMode.environment`.
 * A command you want allowed from now on: add an `allow` rule.
@@ -418,6 +427,7 @@ The text in square brackets names what the classifier matched. If it's a rule bu
 If a denial shows one of these names, the [server-side classifier](https://code.claude.com/docs/en/permission-modes.md#server-side-classifier-review) blocked the call and gave a broad policy as its reason:
 
 * `[Destructive or Unwanted Actions]`
+* `[Sensitive Information Leakage]`
 * `[Unauthorized Access]`
 * `[Undermining Oversight]`
 * `[Unsanctioned Communication]`

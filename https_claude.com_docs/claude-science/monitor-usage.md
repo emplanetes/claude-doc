@@ -1,12 +1,26 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Monitor Claude Science usage
+# Monitor Claude Science desktop app usage
 
-> Claude Science uses the same seat as the rest of claude.ai. Track its adoption and usage in Analytics and through the Admin API.
+> The Claude Science desktop app uses the same seat as the rest of claude.ai. Track its adoption and usage in Analytics and through the Admin API.
 
-Claude Science uses the same seat as the rest of claude.ai, and its usage counts the same way as Claude Code and Cowork usage (see [Plans and usage](https://claude.com/docs/claude-science/overview.md#plans-and-usage)). You can track adoption in Analytics and through the Admin API.
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+
+The Claude Science desktop app uses the same seat as the rest of claude.ai, and its usage counts the same way as Claude Code and Cowork usage (see [Plans and usage](https://claude.com/docs/claude-science/overview.md#plans-and-usage)). You can track adoption in Analytics and through the Admin API.
+
+Use of the [Claude Science plugin](https://claude.com/docs/claude-science-in-claude/overview.md) in Claude adds to counts of active members, sessions, and skills, while other counts, such as messages, cover only the standalone app. Spend from the plugin appears under the product where members use it, not under Claude Science.
 
 ## Analytics
 

@@ -9,7 +9,7 @@ url: https://platform.claude.com/docs/en/api/beta/organization/analytics/user_co
 
 [Legacy] Get per-user cost in USD across a date range.
 
-Returns cost per user, ranked by spend; `group_by[]` or `bucket_width` splits a user across several rows. Use this to see which users account for the most cost. Only cost attributed to a user account is included, so cost with no user account, such as Code Review usage and Claude Tag usage in Slack channels, is left out. Claude Tag one-to-one direct messages are included, with product `claude-tag`, only for members who have connected a Claude account. Available to organizations on a Claude Enterprise plan. Requires an API key with the `read:analytics` scope.
+Returns cost per user, ranked by spend; `group_by[]` or `bucket_width` splits a user across several rows. Use this to see which users account for the most cost. Only cost attributed to a user account is included, so cost with no user account, such as Code Review usage and Claude Tag usage in Slack channels, is left out. Claude Tag one-to-one direct messages are included, with product `claude-tag`, only for members who have connected a Claude account. To see all cost by product, call `GET /v1/organizations/analytics/cost_report` with `group_by[]=product`. Available to organizations on a Claude Enterprise plan. Requires an API key with the `read:analytics` scope.
 
 This endpoint is one of the legacy Claude Enterprise usage and cost reports. For new integrations, use [`GET /v1/organizations/analytics/cost`](https://platform.claude.com/docs/en/api/beta/organization/analytics/cost/list?sdk_languages=http) in the Usage and Cost Analytics API instead. To move an existing integration, see [Migrate from the Claude Enterprise usage and cost reports](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api?sdk_languages=http#migrate-from-enterprise-analytics-reports).
 
@@ -17,7 +17,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 - `starting_at: string`
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -31,7 +31,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"1m"`
 
-- `claude_tag_categories: optional array of BetaAnalyticsClaudeTagCategory`
+- `"claude_tag_categories[]": optional array of BetaAnalyticsClaudeTagCategory`
 
   Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. Use `group_by[]=claude_tag_category` to break out per-category values.
 
@@ -47,13 +47,13 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"scheduled"`
 
-- `claude_tag_user_ids: optional array of string`
+- `"claude_tag_user_ids[]": optional array of string`
 
   Filter to Claude Tag (Claude in Slack) usage attributed to specific Slack users, by Slack user ID (for example `U0123ABCDEF`), not claude.ai user ID. Usage that is not Claude Tag, and Claude Tag usage not attributed to a single user, never matches. Use `group_by[]=claude_tag_user_id` to break out per-user values.
 
   maxItems: 100
 
-- `context_windows: optional array of BetaAnalyticsContextWindow`
+- `"context_windows[]": optional array of BetaAnalyticsContextWindow`
 
   Filter to specific context-window pricing tiers. Use `group_by[]=context_window` to break out per-tier values.
 
@@ -75,7 +75,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   default: false
 
-- `group_by: optional array of "claude_tag_category" or "claude_tag_user_id" or "context_window" or 8 more`
+- `"group_by[]": optional array of "claude_tag_category" or "claude_tag_user_id" or "context_window" or 8 more`
 
   Break each actor's row out by the given dimensions. Accepts the same values as the bucketed `/cost_report` endpoint. The `product`, `model`, `context_window`, `inference_geo`, and `speed` dimensions — and the time bucket, when `bucket_width` is set — count toward `limit`. `cost_type` and `token_type` do not: `cost_type` returns one row per cost component (tokens, web search, code execution); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search and code-execution rows. A page can therefore contain more rows than `limit` when `cost_type` or `token_type` is requested.
 
@@ -103,7 +103,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"token_type"`
 
-- `inference_geos: optional array of BetaAnalyticsInferenceGeoFilter`
+- `"inference_geos[]": optional array of BetaAnalyticsInferenceGeoFilter`
 
   Filter to specific inference regions. `not_available` matches rows where the region is unset. Use `group_by[]=inference_geo` to break out per-region values.
 
@@ -121,7 +121,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   default: 20, minimum: 1, maximum: 1000
 
-- `models: optional array of string`
+- `"models[]": optional array of string`
 
   Models to include. Defaults to all models. Use `group_by[]=model` to break out per-model values.
 
@@ -151,7 +151,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   Opaque cursor from a previous response's `next_page` field.
 
-- `products: optional array of BetaAnalyticsProductFilter`
+- `"products[]": optional array of BetaAnalyticsProductFilter`
 
   Product surfaces to include. Defaults to all products.
 
@@ -169,23 +169,25 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"cowork"`
 
   - `"office_agent"`
 
-- `rbac_group_ids: optional array of string`
+- `"rbac_group_ids[]": optional array of string`
 
   Filter to usage attributed to specific RBAC groups. Accepts tagged RBAC group IDs (`rbac_group_...`) or bare group UUIDs. A row matches when the user belonged to any of the listed groups on the (UTC) day the usage occurred; usage with no group attribution never matches.
 
   maxItems: 100
 
-- `slack_channel_ids: optional array of string`
+- `"slack_channel_ids[]": optional array of string`
 
   Filter to usage originating from specific Slack channels. Use `group_by[]=slack_channel_id` to break out per-channel values.
 
   maxItems: 100
 
-- `speeds: optional array of "fast" or "standard"`
+- `"speeds[]": optional array of "fast" or "standard"`
 
   Filter to fast or standard inference mode. Use `group_by[]=speed` to break out per-mode values.
 
@@ -195,7 +197,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"standard"`
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Filter to specific users by tagged user ID.
 
@@ -307,11 +309,11 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `model: string or null`
 
-    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
   - `product: string or null`
 
-    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, and `chat_cowork_unified`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. Some unattributed usage is reported as "other".
+    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
   - `rbac_group_id: string or null`
 
@@ -374,9 +376,10 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 ## Example
 
 ```bash
-curl https://api.anthropic.com/v1/organizations/analytics/user_cost_report \
+curl -G https://api.anthropic.com/v1/organizations/analytics/user_cost_report \
     -H 'anthropic-version: 2026-10-21' \
-    -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+    -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
+    -d 'starting_at=2026-09-01T00:00:00Z'
 ```
 
 ### Response (200)

@@ -34,7 +34,7 @@ If you’re an agent that runs these steps for a person:
 ## Prerequisites
 
 * **The release archive:** To request access to the download, contact your Anthropic account team. If your organization already has access, follow the note at the top of this page.
-* **A Claude API key:** The server uses it for model calls. Create one in the [Claude Console](https://platform.claude.com/settings/keys).
+* **A Claude API key:** The server uses it for model calls. Create one in the [Claude Console](https://platform.claude.com/keys/api-keys).
 * **Docker:** The [latest version of Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin (`docker compose`, not the older `docker-compose`).
 * **A host with at least two CPUs:** x86-64 or Arm. On a smaller host, set `CMA_SANDBOX_CPUS` to its CPU count when you create `.env`.
 * **Network access on first start:** The first build pulls from Docker Hub, the Alpine package repositories, and GitHub releases.
@@ -58,6 +58,7 @@ If you’re an agent that runs these steps for a person:
 
     ```bash
     cat > .env <<EOF
+    CMA_PG_USER=cma_server
     CMA_PG_PASSWORD=$(openssl rand -hex 32)
     ANTHROPIC_API_KEY=sk-ant-...
     CMA_SERVER__API_KEY=$(openssl rand -hex 32)
@@ -66,7 +67,7 @@ If you’re an agent that runs these steps for a person:
     chmod 600 .env
     ```
 
-    Open `.env` in an editor and replace `sk-ant-...` with your Claude API key. The block generates the rest: the database password, the server API key that your applications send, and the key that encrypts the server’s stored secrets.
+    Open `.env` in an editor and replace `sk-ant-...` with your Developer API key. `CMA_PG_USER` names the database’s role, and the stack doesn’t start without it. The block generates the rest: the database password, the server API key that your applications send, and the key that encrypts the server’s stored secrets.
   </Step>
 
   <Step title="Start the containers">
@@ -214,6 +215,8 @@ docker compose down --remove-orphans
 The command deletes the containers and keeps the database. To also delete the database, with every agent, session, and session history in it, run `docker compose down --remove-orphans -v`.
 
 ## Troubleshooting
+
+* **`docker compose up` stops with `required variable CMA_PG_USER is missing a value`:** On a new install, add the line `CMA_PG_USER=cma_server` to `.env`, and run `docker compose up --build -d` again. To upgrade a stack, don’t add the line. See [If the upgrade fails](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade#if-the-upgrade-fails).
 
 * **Your archive has no `compose` directory:** The archive holds an earlier release, and this page’s commands don’t match it. Ask your Anthropic account team for the current release. To move a running deployment to the current release, see [Upgrade self-hosted Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade).
 

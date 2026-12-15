@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -89,6 +97,8 @@ Every listing is subject to the [Anthropic Software Directory Terms](https://sup
 There's no separate application for the **Verified** label or for where in the directory a listing is placed. Anthropic decides both during review, and [Connector verification](https://claude.com/docs/connectors/verification.md#list-your-own-connector) explains how a listing becomes Verified and what each label means to people installing it.
 
 Review time isn't fixed. Your submission's current state shows in the portal, and [Track your directory submission](https://claude.com/docs/directory/submission-status.md) explains what each status in the portal means and who acts next.
+
+You can ask for Verified status for your organization, which is separate from the label on a connector listing. Select **Help and appeals** on the **Submissions** page of the [developer portal](https://claude.ai/directory/manage), then select **Request verified**. A request needs a paid plan and a proven domain, and a person at Anthropic decides it.
 
 ## Move an earlier submission to the developer portal
 

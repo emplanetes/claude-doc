@@ -7,7 +7,7 @@ description: Install and configure the Anthropic Ruby SDK with Sorbet types, str
 The Anthropic Ruby library provides convenient access to the Claude API from any Ruby 3.2.0+ application. It ships with comprehensive types and docstrings in YARD, RBS, and RBI. The standard library’s `net/http` is used as the HTTP transport, with connection pooling through the `connection_pool` gem.
 
 <Info>
-  For API feature documentation with code examples, see the [API reference](https://platform.claude.com/docs/en/api/overview). This page covers Ruby-specific SDK features and configuration.
+  This page covers what’s specific to the Ruby SDK. To use Claude’s features, such as tools and structured outputs, see the guides in the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview). For every API method and parameter, see the [Ruby API Reference](https://platform.claude.com/docs/en/api/ruby).
 </Info>
 
 ## Installation
@@ -40,7 +40,11 @@ message.content.each do |block|
 end
 ```
 
-For authentication options including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/authentication#key-types) that isn’t scoped to a workspace, set the workspace ID in the `anthropic-workspace-id` request header; [Select a workspace](https://platform.claude.com/docs/en/manage-claude/authentication#select-a-workspace) shows the per-request option for this SDK.
+For authentication options, including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to the organization, set the workspace ID in the `anthropic-workspace-id` request header. For this SDK’s per-request option, see [Select a workspace](https://platform.claude.com/docs/en/manage-claude/api-keys#select-a-workspace) on the Developer API keys page.
+
+If you sign in with `ant auth login`, the SDK doesn’t renew the access token that the sign-in stores. After the token expires, requests fail with an authentication error.
+
+To renew the token, run `ant auth print-credentials --access-token > /dev/null`. If the token has expired or expires within 2 minutes, the command renews it and saves the new one. The redirect keeps the token out of your terminal and logs. The SDK reads the new token on its next request, so you don’t need to restart your application. If the command warns that it couldn’t renew the token, sign in again with `ant auth login`.
 
 ## Streaming
 
@@ -94,7 +98,13 @@ class Calculator < Anthropic::BaseTool
   input_schema CalculatorInput
 
   def call(expr)
-    expr.lhs.public_send(expr.operator, expr.rhs)
+    case expr.operator
+    when :+ then expr.lhs + expr.rhs
+    when :- then expr.lhs - expr.rhs
+    when :* then expr.lhs * expr.rhs
+    when :/ then expr.lhs / expr.rhs
+    else raise ArgumentError, "Unsupported operator: #{expr.operator}"
+    end
   end
 end
 
@@ -113,50 +123,17 @@ For complete structured outputs documentation including Ruby examples, see [Stru
 
 ## Handling errors
 
-When the library is unable to connect to the API, or if the API returns a non-success status code (that is, a 4xx or 5xx response), a subclass of `Anthropic::Errors::APIError` is raised:
+The SDK raises a subclass of `Anthropic::Errors::APIError` when it can’t connect to the API or when the API returns an error response (4xx or 5xx). [SDK error types](https://platform.claude.com/docs/en/api/errors#sdk-error-types) lists the classes, and [Handle errors](https://platform.claude.com/docs/en/api/handle-errors) shows how to rescue them.
 
-```ruby
-anthropic = Anthropic::Client.new
-begin
-  message = anthropic.messages.create(
-    max_tokens: 1024,
-    messages: [{role: "user", content: "Hello, Claude"}],
-    model: Anthropic::Model::CLAUDE_OPUS_5_5
-  )
-rescue Anthropic::Errors::APIConnectionError => e
-  puts("The server could not be reached")
-  puts(e.cause)  # an underlying Exception, likely raised within `net/http`
-rescue Anthropic::Errors::RateLimitError => e
-  puts("A 429 status code was received; we should back off a bit.")
-rescue Anthropic::Errors::APIStatusError => e
-  puts("Another non-200-range status code was received")
-  puts(e.status)
-end
-```
-
-Error codes are as follows:
-
-| Cause            | Error type                 |
-| ---------------- | -------------------------- |
-| HTTP 400         | `BadRequestError`          |
-| HTTP 401         | `AuthenticationError`      |
-| HTTP 403         | `PermissionDeniedError`    |
-| HTTP 404         | `NotFoundError`            |
-| HTTP 409         | `ConflictError`            |
-| HTTP 422         | `UnprocessableEntityError` |
-| HTTP 429         | `RateLimitError`           |
-| HTTP >= 500      | `InternalServerError`      |
-| Other HTTP error | `APIStatusError`           |
-| Timeout          | `APITimeoutError`          |
-| Network error    | `APIConnectionError`       |
+To see why a connection failed or timed out, read `cause` on the `Anthropic::Errors::APIConnectionError` or its subclass `APITimeoutError`. `cause` holds the underlying exception.
 
 ## Retries
 
-Certain errors are automatically retried 2 times by default, with a short exponential backoff.
+By default, the SDK retries certain errors up to two times (three attempts in all). It retries connection errors, timeouts, 408 Request Timeout, 409 Conflict, 429 Too Many Requests, and 5xx server errors.
 
-Connection errors (for example, because of a network connectivity problem), 408 Request Timeout, 409 Conflict, 429 Rate Limit, >=500 Internal errors, and timeouts are all retried by default.
+If a response has an `x-should-retry` header (`true` or `false`), the SDK follows it instead of the status. Between attempts, the SDK waits as long as the `retry-after` header says, or it uses a short exponential backoff.
 
-You can use the `max_retries` option to configure or disable this:
+Use the `max_retries` option to configure or disable retries:
 
 ```ruby
 # Configure the default for all requests:
@@ -175,7 +152,7 @@ anthropic.messages.create(
 
 ## Timeouts
 
-By default, requests time out after 10 minutes. You can use the `timeout` option to configure this:
+By default, non-streaming requests time out after 10 minutes. You can use the `timeout` option to configure this:
 
 ```ruby
 # Configure the default for all requests:
@@ -195,6 +172,8 @@ anthropic.messages.create(
 On timeout, `Anthropic::Errors::APITimeoutError` is raised.
 
 Note that requests that time out are retried by default.
+
+By default, a stream that has started fails after 5 minutes with no data. To change that limit, set `stream_idle_timeout` (in seconds, or `nil` for no limit) on the client or in `request_options`. A `timeout` set either way also ends any stream that runs longer than that.
 
 ## Pagination
 
@@ -323,11 +302,11 @@ anthropic.messages.create(
 
 All parameter and response objects inherit from `Anthropic::Internal::Type::BaseModel`, which provides several conveniences, including:
 
-1. All fields, including unknown ones, are accessible with `obj[:prop]` syntax, and can be destructured with `obj => {prop: prop}` or pattern-matching syntax.
+1. Access to all fields, including unknown ones, with `obj[:prop]` syntax. Pattern matching, such as `obj => {prop: prop}`, can destructure known fields.
 
-2. Structural equivalence for equality. If two API calls return the same values, comparing the responses with == will return true.
+2. Structural equivalence for equality. If two API calls return the same values, comparing the responses with `==` returns true.
 
-3. Both instances and the classes themselves can be pretty-printed.
+3. Pretty-printing of both instances and the classes themselves.
 
 4. Helpers such as `#to_h`, `#deep_to_h`, `#to_json`, and `#to_yaml`.
 
@@ -428,5 +407,5 @@ Every request to the Claude API uses an API version. With this SDK, your request
 
 * [GitHub repository](https://github.com/anthropics/anthropic-sdk-ruby)
 * [YARD documentation](https://gemdocs.org/gems/anthropic)
-* [API reference](https://platform.claude.com/docs/en/api/overview)
+* [Ruby API Reference](https://platform.claude.com/docs/en/api/ruby)
 * [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming)

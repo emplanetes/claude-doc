@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -35,8 +43,6 @@ Claude Code uses GitLab CI/CD to run AI tasks in isolated jobs and commit result
    * Claude API (SaaS)
    * Amazon Bedrock (IAM-based access, cross-region options)
    * Google Cloud's Agent Platform (GCP-native, Workload Identity Federation)
-
-3. **Sandboxed execution**: Each interaction runs in a container with strict network and filesystem rules. Claude Code enforces workspace-scoped permissions to constrain writes. Every change flows through an MR so reviewers see the diff and approvals still apply.
 
 Pick regional endpoints to reduce latency and meet data-sovereignty requirements while using existing cloud agreements.
 
@@ -91,7 +97,7 @@ claude:
     - echo "$AI_FLOW_INPUT for $AI_FLOW_CONTEXT on $AI_FLOW_EVENT"
     - >
       claude
-      -p "${AI_FLOW_INPUT:-'Review this MR and implement the requested changes'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Review this MR and implement the requested changes'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug
@@ -264,7 +270,7 @@ claude-bedrock:
     - /bin/gitlab-mcp-server || true
     - >
       claude
-      -p "${AI_FLOW_INPUT:-'Implement the requested changes and open an MR'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Implement the requested changes and open an MR'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug
@@ -337,7 +343,7 @@ claude-vertex:
     - >
       CLOUD_ML_REGION="${CLOUD_ML_REGION:-us-east5}"
       claude
-      -p "${AI_FLOW_INPUT:-'Review and update code as requested'}"
+      -p "Task: ${AI_FLOW_INPUT:-'Review and update code as requested'}"
       --permission-mode acceptEdits
       --allowedTools "Bash Read Edit Write mcp__gitlab"
       --debug

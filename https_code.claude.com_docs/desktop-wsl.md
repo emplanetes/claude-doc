@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -45,10 +53,10 @@ If a Desktop feature is unavailable or limited in a WSL session, check whether i
 
 ### If the terminal or connectors are unavailable
 
-You can't turn on the integrated terminal or connectors for a WSL session yourself:
+You can't turn on the integrated terminal or connectors for a WSL session in settings:
 
 * **Claude account**: the two features are rolling out separately. Select **Help > Check for Updates…**, and if a feature is still missing after you update, there's nothing to do.
-* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: WSL sessions don't get the terminal or connectors, and updating Desktop doesn't change that
+* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: before Claude Desktop v7.37095.0, the **Connectors** entry in the **+** menu is grayed out in WSL sessions, and from that version on you can use it. If [your version](https://code.claude.com/docs/en/desktop.md#check-your-version) is earlier, select **Help > Check for Updates…**, or ask your administrator to update Desktop if you don't see that item. The terminal stays unavailable after you update.
 
 ## Managed devices
 

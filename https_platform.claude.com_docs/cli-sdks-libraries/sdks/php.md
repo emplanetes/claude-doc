@@ -7,7 +7,7 @@ description: Install and configure the Anthropic PHP SDK with value objects and 
 The Anthropic PHP library provides convenient access to the Claude API from any PHP 8.1.0+ application.
 
 <Info>
-  For API feature documentation with code examples, see the [API reference](https://platform.claude.com/docs/en/api/overview). This page covers PHP-specific SDK features and configuration.
+  This page covers what’s specific to the PHP SDK. To use Claude’s features, such as tools and structured outputs, see the guides in the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview). For every API method and parameter, see the [PHP API Reference](https://platform.claude.com/docs/en/api/php).
 </Info>
 
 ## Installation
@@ -39,7 +39,7 @@ $textBlock = array_find($message->content, static fn ($block): bool => $block->t
 echo $textBlock->text;
 ```
 
-For authentication options including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/authentication#key-types) that isn’t scoped to a workspace, set the workspace ID in the `anthropic-workspace-id` request header; [Select a workspace](https://platform.claude.com/docs/en/manage-claude/authentication#select-a-workspace) shows the per-request option for this SDK.
+For authentication options, including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to the organization, set the workspace ID in the `anthropic-workspace-id` request header. For this SDK’s per-request option, see [Select a workspace](https://platform.claude.com/docs/en/manage-claude/api-keys#select-a-workspace) on the Developer API keys page.
 
 ## Value objects
 
@@ -68,6 +68,10 @@ foreach ($stream as $event) {
 Streaming requires an HTTP client that returns the response body incrementally. When Guzzle is the discovered PSR-18 client, the SDK configures it for streaming automatically. With a buffering client, the `foreach` loop yields every event at once when the response completes instead of incrementally; if you observe that symptom, install Guzzle or supply a streaming-capable PSR-18 client through the `streamingTransporter` request option:
 
 ```php
+use Anthropic\RequestOptions;
+use GuzzleHttp\Client as GuzzleClient;
+
+$myStreamingClient = new GuzzleClient(['stream' => true]);
 $client = new Client(
     requestOptions: RequestOptions::with(streamingTransporter: $myStreamingClient),
 );
@@ -75,61 +79,22 @@ $client = new Client(
 
 ## Error handling
 
-When the library is unable to connect to the API, or if the API returns a non-success status code (that is, a 4xx or 5xx response), a subclass of `Anthropic\Core\Exceptions\APIException` is thrown:
+The SDK throws a subclass of `Anthropic\Core\Exceptions\APIException` when it can’t connect to the API or when the API returns an error response (4xx or 5xx). [SDK error types](https://platform.claude.com/docs/en/api/errors#sdk-error-types) lists the classes, and [Handle errors](https://platform.claude.com/docs/en/api/handle-errors) shows how to catch them.
 
-```php
-<?php
-// ...
-use Anthropic\Core\Exceptions\APIConnectionException;
-use Anthropic\Core\Exceptions\APIStatusException;
-use Anthropic\Core\Exceptions\RateLimitException;
-use Anthropic\Messages\Model;
-// ...
-try {
-    $message = $client->messages->create(
-        maxTokens: 1024,
-        messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-        model: Model::CLAUDE_OPUS_5_5,
-    );
-} catch (APIConnectionException $e) {
-    echo 'The server could not be reached', PHP_EOL;
-    echo $e->getPrevious()?->getMessage(), PHP_EOL;
-} catch (RateLimitException $_) {
-    echo 'A 429 status code was received; we should back off a bit.', PHP_EOL;
-} catch (APIStatusException $e) {
-    echo 'Another non-200-range status code was received', PHP_EOL;
-    echo $e->getMessage();
-}
-```
-
-Error codes are as follows:
-
-| Cause            | Error type                     |
-| ---------------- | ------------------------------ |
-| HTTP 400         | `BadRequestException`          |
-| HTTP 401         | `AuthenticationException`      |
-| HTTP 403         | `PermissionDeniedException`    |
-| HTTP 404         | `NotFoundException`            |
-| HTTP 409         | `ConflictException`            |
-| HTTP 422         | `UnprocessableEntityException` |
-| HTTP 429         | `RateLimitException`           |
-| HTTP >= 500      | `InternalServerException`      |
-| Other HTTP error | `APIStatusException`           |
-| Timeout          | `APITimeoutException`          |
-| Network error    | `APIConnectionException`       |
+To see why a connection failed or timed out, call `getPrevious()` on the `Anthropic\Core\Exceptions\APIConnectionException`. The method returns the underlying exception or `null` if there isn’t one.
 
 ## Retries
 
-Certain errors are automatically retried two times by default, with a short exponential backoff.
+By default, the SDK retries certain errors up to two times (three attempts in all). It retries connection errors, timeouts, 408 Request Timeout, 409 Conflict, 429 Too Many Requests, and 5xx server errors.
 
-Connection errors (for example, because of a network connectivity problem), 408 Request Timeout, 409 Conflict, 429 Rate Limit, >=500 Internal errors, and timeouts are all retried by default.
+If a response has an `x-should-retry` header (`true` or `false`), the SDK follows it instead of the status. Between attempts, the SDK waits as long as the `retry-after` header says, or it uses a short exponential backoff.
 
-You can use the `maxRetries` option to configure or disable this:
+Use the `maxRetries` request option to configure or disable retries:
 
 ```php
 use Anthropic\Messages\Model;
 use Anthropic\RequestOptions;
-// ...
+
 // Configure the default for all requests:
 $client = new Client(requestOptions: RequestOptions::with(maxRetries: 0));
 
@@ -141,6 +106,28 @@ $result = $client->messages->create(
     requestOptions: RequestOptions::with(maxRetries: 5),
 );
 ```
+
+## Timeouts
+
+By default, non-streaming requests time out after 10 minutes. Use the `timeout` request option (in seconds) to configure this:
+
+```php
+use Anthropic\Messages\Model;
+use Anthropic\RequestOptions;
+
+// Configure the default for all requests:
+$client = new Client(requestOptions: RequestOptions::with(timeout: 20));
+
+// Or, configure per-request:
+$result = $client->messages->create(
+    maxTokens: 1024,
+    messages: [['role' => 'user', 'content' => 'Hello, Claude']],
+    model: Model::CLAUDE_OPUS_5_5,
+    requestOptions: RequestOptions::with(timeout: 60),
+);
+```
+
+By default, a stream that has started fails after 5 minutes with no data. To change that limit, set the `streamIdleTimeout` request option (in seconds) in the same way.
 
 ## Pagination
 
@@ -175,10 +162,6 @@ When your application registers an OpenTelemetry tracer provider, the SDK emits 
 
 You can send undocumented parameters to any endpoint, and read undocumented response properties, as follows:
 
-<Note>
-  The `extra*` parameters of the same name override the documented parameters.
-</Note>
-
 ```php
 <?php
 // ...
@@ -195,6 +178,15 @@ $message = $client->messages->create(
     ),
 );
 ```
+
+Write keys as the API spells them, such as `max_tokens`. If a body key or header matches a documented parameter, the result depends on the option:
+
+* **`extraBodyParams`:** The extra value replaces the whole parameter, including any nested values.
+* **`extraHeaders`:** The extra value replaces the header, even one that the SDK sets by default.
+
+Some headers are exceptions. For example, if the client gets its token from a CLI sign-in or Workload Identity Federation, the SDK sets `Authorization` itself. To send betas, use a beta method’s `betas` parameter instead of an `anthropic-beta` header (see [Beta headers](https://platform.claude.com/docs/en/api/beta-headers)).
+
+Set each query parameter in one place: as a documented parameter or in `extraQueryParams`.
 
 ### Undocumented request parameters
 
@@ -286,5 +278,5 @@ Every request to the Claude API uses an API version. With this SDK, your request
 
 * [GitHub repository](https://github.com/anthropics/anthropic-sdk-php)
 * [Packagist](https://packagist.org/packages/anthropic-ai/sdk)
-* [API reference](https://platform.claude.com/docs/en/api/overview)
+* [PHP API Reference](https://platform.claude.com/docs/en/api/php)
 * [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming)

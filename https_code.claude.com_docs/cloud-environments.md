@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,9 +16,9 @@
 
 > [!NOTE]
 >
-> Cloud environments apply to [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), which are available on Pro, Max, Ultra, and Team plans, and for Enterprise users with [premium seats or Chat + Claude Code seats](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan).
+> Cloud environments apply to [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), which are available on Pro, Max, Ultra, and Team plans, and for Enterprise users with [a seat that includes Claude Code](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan).
 
-Each [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) runs in a cloud environment. You can configure an environment to allow or deny [network access](#access-levels), [set environment variables](#set-environment-variables) for the session, store [network secrets](#add-network-secrets) that sessions use without seeing them, and run a [setup script](#setup-scripts) before Claude starts working.
+Each [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) runs in a cloud environment. You can configure an environment to allow or deny [network access](#access-levels), [set environment variables](#set-environment-variables) for the session, store [network secrets](#add-network-secrets), and run a [setup script](#setup-scripts) before Claude starts working.
 
 The same environments apply wherever you start a cloud session:
 
@@ -29,11 +37,11 @@ Each of these surfaces can also route to a [self-hosted environment](https://cod
 
 ## The Default environment
 
-If you don't have an environment yet, onboarding sets up the **Default** environment. How depends on where you onboard:
+If you don't have an environment yet, onboarding sets up the **Default** environment, unless your organization has [turned off personal environments](#if-your-organization-turned-off-personal-environments). How depends on where you onboard:
 
 * **CLI flows such as `/web-setup`**: create **Default** for you
 * **Web onboarding on Pro, Max, and Ultra**: you get **Default** automatically
-* **Web onboarding on Team and Enterprise**: shows a **Create your first cloud environment** form unless an Owner has turned on [Quick setup](https://code.claude.com/docs/en/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise); keep the form's defaults and click **Create & finish** to get the same **Default** environment
+* **Web onboarding on Team and Enterprise**: in some organizations, claude.ai/code creates **Default** for you. If you see a **Create your first cloud environment** form instead, keep the form's defaults and click the **Create & finish** button to create the same **Default** environment
 
 **Default** carries no configuration of its own:
 
@@ -51,7 +59,7 @@ Configure an environment when the default isn't enough: when Claude needs to rea
 
 Add, edit, and archive environments from the environment selector under the message box on the screen where you start a new session at [claude.ai/code](https://claude.ai/code). To reach that screen, complete [web onboarding](https://code.claude.com/docs/en/web-quickstart.md). For the Desktop app, see [Cloud sessions](https://code.claude.com/docs/en/desktop.md#cloud-sessions). Environments you create are personal to your account; [shared environments](#organization-shared-environments) created by an Owner appear in the selector alongside them. See [Installed tools](#installed-tools) for what's available without any configuration.
 
-The selector appears only until you send a new session's first message. To edit the environment of a running cloud session of your own, select the caret after the session title at the top, then select **Edit cloud environment**.
+The selector appears only until you send a new session's first message. To edit the environment of a running cloud session of your own, open the **⋯** menu after the session title at the top, then select **Edit environment**.
 
 **1. Open the environment selector**
 
@@ -62,7 +70,7 @@ On the new-session screen, select the first control in the row under the message
 * **Add an environment**: select **New environment** at the bottom of the menu to open the **New environment** dialog. Fill in the form and select **Add environment**. Your new session then uses the environment you added.
 * **Edit an environment**: find its row under **Cloud**. If **Cloud** is a single row, select it to open the list. If your environment isn't listed under **Cloud**, select the **More** row under that heading. Hover over the environment's row and select the settings icon that appears on its right to open its dialog.
 
-When you add an environment or edit one of your own, select the dialog's [**Network access**](#network-access), [**Setup script**](#add-a-setup-script), or [**Environment variables**](#set-environment-variables) row to open that setting. After your last change, save with **Add environment** for a new environment or **Save changes** for an existing one. To store a key that sessions use without seeing it, see [Add network secrets](#add-network-secrets).
+When you add an environment or edit one of your own, select the dialog's [**Network access**](#network-access), [**Setup script**](#add-a-setup-script), or [**Environment variables**](#set-environment-variables) row to open that setting. After your last change, save with **Add environment** for a new environment or **Save changes** for an existing one. To store an API key outside the session, see [Add network secrets](#add-network-secrets).
 
 ### Set environment variables
 
@@ -85,13 +93,13 @@ In an Anthropic-hosted environment, a session reads the environment's values whe
 
 After you edit, add, or remove a variable, an existing session in an Anthropic-hosted environment keeps the values it last read until its VM is next restored or rebuilt, and uses your change from then on. Its VM pauses on its own once the session is idle, and you can't pause it yourself. To use a new value right away, ask Claude to set it on the command it runs, for example `LOG_LEVEL=trace npm test`, or start a new session.
 
-A cloud session also sets some variables itself when it starts. For [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/en/claude-code-on-the-web#manage-context), the value the session sets overrides one you add here, so adding that key here has no effect.
+A cloud session also sets some variables itself when it starts. For [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/en/env-vars), the value the session sets overrides one you add here, so adding that key here has no effect.
 
 Anyone who uses the environment can read the values. In an Anthropic-hosted environment, use a [network secret](#add-network-secrets) instead for a key the agent proxy can attach to a request. The [requests that never get a secret](#requests-that-never-get-the-credential) are listed there.
 
 ### Add network secrets
 
-A network secret is an API key or token you store on a cloud environment so Claude can call that API from any session in the environment without seeing the key. Anthropic's agent proxy adds the key to requests for the hosts you list, after each request leaves the session's VM, so the key itself stays outside the VM.
+A network secret is an API key or token you store on a cloud environment so Claude can call that API. The key is stored outside the session's VM, and Anthropic's agent proxy adds it to requests for the hosts you list, after each request leaves the VM.
 
 Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans. To check whether you can add one yourself, see [Requirements](#requirements).
 
@@ -99,9 +107,9 @@ Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans. To
 
 These requirements decide whether you can add a secret and whether the agent proxy can use it once added:
 
-* **Role**: on every plan, you can add and delete secrets on your own environments whatever your role. On Team and Enterprise, Owners hold an organization admin role in your claude.ai organization and Admins don't, which changes what you see in these cases:
-  * **Your own environment**: without an organization admin role, **Add secret** opens a [shorter form](#add-a-secret-without-the-role)
-  * **A shared environment**: Owners [add and delete its secrets](#add-a-credential) from admin settings. Without an organization admin role, ask an Owner to add the secret, because the environment's dialog has no **Network secrets** section
+* **Role**: on Team and Enterprise plans, these limits apply if you have the Admin or User role in your claude.ai organization:
+  * **Your own environment**: the **Add secret** button opens a [shorter form](#add-a-secret-without-the-role)
+  * **A shared environment**: ask an Owner to add the secret. Owners [add and delete its secrets](#add-a-credential) from admin settings
 * **Environment type**: an Anthropic-hosted cloud environment. A [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) doesn't have network secrets
 * **API reachability**: the API accepts connections from the internet, because requests leave from Anthropic's network
 * **Encryption keys**: if your organization uses customer-managed encryption keys, you can't save network secrets
@@ -110,7 +118,7 @@ These requirements decide whether you can add a secret and whether the agent pro
 
 You add secrets one at a time. To change a secret's hosts or value, delete it and add it again.
 
-To add a secret to a [shared environment](#organization-shared-environments), open it for editing from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings), select its **Network secrets** row, then continue from step 2. If you're on a Team or Enterprise plan and don't hold an [organization admin role](#requirements), follow step 1 on your own environment, then [fill in the shorter form](#add-a-secret-without-the-role).
+To add a secret to a [shared environment](#organization-shared-environments), open it for editing from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings), select its **Network secrets** row, then continue from step 2. If you have the [Admin or User role](#requirements) on a Team or Enterprise plan, follow step 1 on your own environment, then [fill in the shorter form](#add-a-secret-without-the-role).
 
 **1. Open the environment's network secrets**
 
@@ -129,25 +137,29 @@ For an API that authenticates another way, pick a different **Secret type**. The
 
 Select **Add**. The secret appears in the list with its hosts, saved without the dialog's **Save changes** button. You can't view the value again after saving.
 
-To confirm the secret works, start a session in the environment and ask Claude to call the API, for example with `curl`. The API answers as if the key were in the request, and the key doesn't appear in the session's environment variables or in any file. If the list marks a secret **Not sent** instead, the note under it says why and what to do. Two secrets whose hosts overlap without matching exactly get no marker, and the agent proxy sends only one of them.
+To confirm the secret works, start a session in the environment and ask Claude to call the API, for example with `curl`. The API answers as if the key were in the request, and the key doesn't appear in the session's environment variables.
 
-#### Add a secret without an organization admin role
+If the secrets list marks a secret **Not sent**, the note under it says why and what to do. For a host two secrets share, the agent proxy sends only one of them.
 
-If you're on a Team or Enterprise plan and don't hold an [organization admin role](#requirements), the **Add secret** form takes one secret for one host. Select your environment's [**Network secrets** row](#add-a-credential) and then **Add secret**. Fill in these fields and select the form's **Add secret** button:
+#### Add a secret with the Admin or User role
+
+If you have the [Admin or User role](#requirements) on a Team or Enterprise plan, the **Add secret** form takes one secret for one host. Select your environment's [**Network secrets** row](#add-a-credential) and then **Add secret**. Fill in these fields and select the form's **Add secret** button:
 
 * **Host**: the one host that gets the secret, such as `api.example.com`. The form doesn't accept a `*.` wildcard
 * **Secret type**: **Token** for a key that travels in a request header, or **Username and password**. For a token, paste the key in the **Token** field. For a header other than `Authorization`, such as `X-Api-Key`, change **Header** to its name
 
 #### Which requests get the secret
 
-The agent proxy attaches a secret to a request when the request's host matches one you listed on that secret. Sessions can reach those hosts even when the environment's [network access level](#access-levels) wouldn't otherwise allow them, except the [hosts that never get the secret](#requests-that-never-get-the-credential). The secret applies in every session that runs in the environment, whoever started it, until you delete it.
+The agent proxy attaches a secret to a request when the request's host matches one you listed on that secret. Sessions can reach those hosts even when the environment's [network access level](#access-levels) wouldn't otherwise allow them, except the [hosts that don't get the secret](#requests-that-never-get-the-credential). The secret applies to the environment's sessions, whoever started them.
+
+With the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) applied, an Owner has to allow the host first.
 
 #### Requests that never get the secret
 
 The agent proxy never attaches a secret you add to these requests:
 
 * **GitHub**: the [GitHub proxy](#github-proxy) authenticates requests to GitHub instead, so you don't need a network secret for it
-* **The Anthropic API and public package registries**: `api.anthropic.com`, `registry.npmjs.org`, `jsr.io`, `npm.jsr.io`, `pypi.org`, `files.pythonhosted.org`, `index.crates.io`, and `proxy.golang.org`
+* **The Anthropic API and public package registries**: `api.anthropic.com`, `registry.npmjs.org`, `jsr.io`, `npm.jsr.io`, `pypi.org`, `files.pythonhosted.org`, `index.crates.io`, and `proxy.golang.org`. If your program calls the Claude API with a Console API key, see [Fix blocked Claude API calls](#call-the-claude-api)
 * **Setup script requests**: Claude Code connects to the agent proxy when it launches, after the [setup script](#setup-scripts) has run
 * **Claude Code's telemetry export**: Claude Code sends its [telemetry export](https://code.claude.com/docs/en/monitoring-usage.md#telemetry-from-cloud-sessions-and-claude-tag) itself rather than through a command it runs, and that request doesn't go through the agent proxy
 
@@ -161,18 +173,15 @@ A [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environm
 
 ### Archive an environment
 
-To archive one of your own environments, open it for editing, then select **Archive environment** and confirm. If the environment is [shared with your organization](#organization-shared-environments), an Owner archives it from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings) instead, so ask an Owner unless you are one.
+Before you archive an environment, update what uses it, including:
 
-Archiving affects new sessions, not running ones:
+* **Scheduled tasks**: point [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks) that use the environment at another one, because archiving turns them off.
+* **Network secrets**: let running sessions that use the environment's secrets finish, because archiving can end their access. Delete secrets you no longer want, because they can stay stored afterward.
+* **CLI default**: if you saved the environment with `/remote-env`, run that command again to pick another one. After you archive it, CLI cloud sessions start in the [fallback environment](#the-default-environment) until you do.
 
-* Sessions already running in the environment continue to work.
-* The environment disappears from the selector and from `/remote-env`, so you can't pick it for new sessions.
-* Network secrets on the environment stay attached in its running sessions. Delete any you no longer want before you archive.
-* No new session can start in an archived environment, on any surface:
-  * **Saved CLI default**: if the environment was your saved [CLI default](#select-an-environment-from-the-cli), Claude Code starts CLI cloud sessions in the Anthropic-hosted environment when your list has one. Otherwise, it starts them in the first environment in your list that isn't a [Remote Control bridge environment](#the-default-environment).
-  * **Configured explicitly**: anything configured with the environment explicitly, such as a [cloud scheduled task](https://code.claude.com/docs/en/routines.md#environments-and-network-access), can't start new sessions in it. Point it at another environment.
+To archive an environment you created, open it for editing, then select **Archive environment** and confirm. An Owner archives a [shared environment](#organization-shared-environments) from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings). Sessions already running in the environment continue after you archive it.
 
-When you no longer need an Anthropic-hosted environment, archive it. Neither the environment dialog nor the **Cloud environments** admin page has an option to delete an Anthropic-hosted environment. If the environment is [self-hosted](https://code.claude.com/docs/en/self-hosted-environments), an Owner can delete it from the **Cloud environments** page in admin settings. If you aren't an Owner, ask one to delete it.
+The environment dialog and the **Cloud environments** page have no option to delete an Anthropic-hosted environment. An Owner can delete a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) from that page.
 
 ### Organization-shared environments
 
@@ -183,11 +192,35 @@ Shared environments appear in each member's [environment selector](#configure-yo
 An Owner makes an environment available to the organization in one of two ways:
 
 * **Create a shared environment**: use the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings), which is also where Owners edit and archive shared environments. Each one has a name, a [network access level](#access-levels), [environment variables](#set-environment-variables) in `.env` format, and a [setup script](#setup-scripts).
-* **Share a personal environment**: open one of your own environments for editing in the environment selector, then share it from the **Who can use it** row. The environment keeps its ID, so sessions and scheduled tasks that already use it aren't affected, and every member can then see it and start sessions in it.
+* **Share a personal environment**: in the environment selector, open one of your own environments other than **Default** for editing, then share it from the **Who can use it** row. The environment keeps its ID, so sessions and scheduled tasks that already use it aren't affected, and every member can then see it and start sessions in it.
 
 Owners choose the organization's [default environment](#the-default-environment) separately, at [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code).
 
-To give a shared environment's sessions a key they can't read, add a [network secret](#add-network-secrets) when you edit the environment on the **Cloud environments** page. Don't include secrets in its variables, because every member's sessions read them.
+To let a shared environment's sessions use an API key, add a [network secret](#add-network-secrets) when you edit the environment on the **Cloud environments** page. Don't include secrets in its variables, because every member's sessions read them.
+
+### Turn off personal environments
+
+To limit what members can do in cloud sessions, such as which domains their sessions can reach, set those limits on your [shared environments](#organization-shared-environments), then turn off personal environments. A personal environment is an Anthropic-hosted environment that belongs to one person, such as their [**Default** environment](#the-default-environment). Turning them off requires a Team or Enterprise plan and an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
+
+While they're off, new sessions, runs of [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), and [project](https://code.claude.com/docs/en/claude-projects.md) threads can't start in a personal environment, including an Owner's. A session already running in one can keep going until it's [idle](#time-limits), then can't run commands or reach its files, so ask everyone to push their work first.
+
+**1. Set up an environment for members**
+
+At [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments), add or edit a shared environment. To limit its domains, [select **Limited** and list the domains you allow](#allow-specific-domains). You can use a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) instead.
+
+**2. Make it your organization's default**
+
+At [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code), select it in the **Default environment** list. You can't turn off personal environments without a default.
+
+**3. Turn off personal environments**
+
+At [**Organization settings > Cloud environments**](https://claude.ai/admin-settings/cloud-environments), turn off the **Allow members to create personal environments** toggle. It can take a few minutes to apply.
+
+[Code Review](https://code.claude.com/docs/en/code-review.md), [Cowork](https://claude.com/docs/cowork/overview), and projects with no environment selected can still run in built-in environments that Anthropic manages, instead of your shared ones.
+
+#### If your organization turned off personal environments
+
+If you see "Environments are managed by your organization" or "Your organization doesn't allow sessions in this environment", an Owner may have turned off personal environments. Select a [shared](#organization-shared-environments) or [self-hosted](https://code.claude.com/docs/en/self-hosted-environments) environment for your new sessions, [scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks), and [projects](https://code.claude.com/docs/en/claude-projects.md#choose-an-environment-for-threads). In the CLI, use [`/remote-env`](#select-an-environment-from-the-cli). Your personal environments are still saved in [**Settings > Code**](https://claude.ai/settings/claude-code#cloud-environments).
 
 ### Set the environment a Claude Tag channel uses
 
@@ -198,15 +231,17 @@ In [Claude Tag](https://claude.com/docs/claude-tag/overview) channels, Claude wo
 
 ## Network access
 
-Each environment sets one network access level, which controls the outbound connections its sessions can make. A new environment starts at **Limited** with **Allow package managers** checked, so its sessions reach package registries and other [allowlisted domains](#default-allowed-domains).
+Each environment sets one network access level, which controls the outbound connections its sessions can make. A new environment starts at **Limited** with **Allow package managers** checked, so its sessions reach package registries and other [allowlisted domains](#default-allowed-domains). If your organization has the unified HIPAA configuration applied, read [Network access with the unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) first.
 
 To change an environment's network access, [open it for editing](#configure-your-environment) and use the **Network access** selector in the dialog. A [shared environment](#organization-shared-environments) opens read-only there, so an Owner changes its network access from the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings) instead. The control that opens the selector appears on the app surfaces listed under [The Default environment](#the-default-environment) and in the [cloud scheduled task editor](https://code.claude.com/docs/en/routines.md#environments-and-network-access).
 
-When you change an Anthropic-hosted environment's network access, its existing sessions follow the new setting within about a minute, for requests that go through the session's [network allowlist](#access-levels). You don't need to start a new session.
-
 > [!NOTE]
 >
-> MCP connectors you enable on a session or scheduled task work without adding their hosts to **Allowed domains**, because connector traffic travels through Anthropic's servers rather than the session's network. This relies on the same Anthropic-bound channel noted under [Security and isolation](https://code.claude.com/docs/en/claude-code-on-the-web.md#security-and-isolation). Turn off any connector you don't need to limit which tools Claude can reach.
+> In your own environments, the MCP connectors you enable work without adding their hosts to the **Allowed domains** field, because connector traffic travels through Anthropic's servers. Turn off any connector you don't need to limit which tools Claude can reach.
+>
+> In a [shared environment](#organization-shared-environments) set to **None**, or ever saved at **Limited** with the **Allow package managers** checkbox cleared, sessions can start without the connectors whose hosts aren't listed. To keep a connector that a member enables on a session or scheduled task, an Owner selects **Limited** and adds its server URL's host to the **Allowed domains** field. Sessions that start afterward get the connector.
+
+When you change an Anthropic-hosted environment's network access, existing sessions follow the new setting within about a minute for requests that commands such as `curl` send through the [agent proxy](#add-network-secrets). If a request is still blocked after that, start a new session.
 
 ### Access levels
 
@@ -221,9 +256,11 @@ The **Network access** field in the [environment dialog](#configure-your-environ
 Whichever level you pick, sessions can still reach these, because each one takes a path that doesn't go through the session's network allowlist:
 
 * GitHub, through its [separate proxy](#github-proxy)
-* [MCP connectors](#network-access) you enable, whose traffic travels through Anthropic's servers
+* [MCP connectors](#network-access) you enable in your own environments, through Anthropic's servers
 * The hosts you listed on the environment's [network secrets](#add-network-secrets), except the [hosts that never get the secret](#requests-that-never-get-the-credential)
+  * With the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) applied, an Owner has to allow the host first
 * The Anthropic API, for Claude Code's own requests, even at **None**, as noted under [Security and isolation](https://code.claude.com/docs/en/claude-code-on-the-web.md#security-and-isolation)
+* The Anthropic API, for calls your code makes, except the [blocked calls](#call-the-claude-api)
 
 An environment saved as **Trusted** or **Custom** keeps reaching the same hosts and opens this way:
 
@@ -231,6 +268,8 @@ An environment saved as **Trusted** or **Custom** keeps reaching the same hosts 
 * **Saved as Custom**: opens as **Limited** with its **Allowed domains** list and **Allow package managers** as you set them, or as **Full** if the list contained a bare `*`
 
 ### Allow specific domains
+
+With the unified HIPAA configuration applied, follow [Network access with the unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) instead.
 
 To allow domains that aren't in the [default allowlist](#default-allowed-domains), select **Limited** in the environment's **Network access** selector, then list one domain per line in the **Allowed domains** field. A leading `*.` matches every subdomain. This example allows three hosts an internal project might need.
 
@@ -240,14 +279,84 @@ api.example.com
 registry.example.com
 ```
 
-While **Allow package managers** is checked, sessions in this environment reach the [default allowlist](#default-allowed-domains) as well as the domains you list. Clear the checkbox to leave the default allowlist out. [GitHub traffic](#github-proxy), [MCP connector traffic](#network-access), and requests to the hosts of the environment's [network secrets](#add-network-secrets), other than the [hosts that never get the secret](#requests-that-never-get-the-credential), don't go through this allowlist.
+While the **Allow package managers** checkbox is checked, sessions in this environment reach the [default allowlist](#default-allowed-domains) as well as the domains you list. Clear the checkbox to exclude the default allowlist. In a shared environment, clearing it [can also drop connectors](#network-access). Checking it again may not bring them back. See [Access levels](#access-levels) for the traffic that doesn't go through this allowlist.
 
 If your organization uses [artifacts](https://code.claude.com/docs/en/artifacts.md#availability), you don't need `*.frame.claudeusercontent.com` in the list for sessions to read them. When the list leaves that host out, Claude Code reads artifact content through the session's connection to Anthropic instead. Keep the host in an allowlist in two situations:
 
 * **Sessions in this environment open another organization's public artifacts**: Claude Code fetches those from the host directly, so add it to this list.
 * **You're configuring the local CLI or a self-hosted runner**: keep the host in that allowlist. See [network access requirements](https://code.claude.com/docs/en/network-config.md#network-access-requirements) and the self-hosted [network requirements](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#network-requirements).
 
-Each environment has its own allowed-domains list; there's no organization-level allowlist that admins can push to every member's environments. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to an environment's network allowlist either. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list.
+Outside the [unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration), each environment has its own allowed-domains list, and there's no organization-level allowlist that admins can push to every member's environments. No [server-managed setting](https://code.claude.com/docs/en/server-managed-settings.md) adds domains to an environment's network allowlist either. To give a team one standard list, an Owner can create an [organization-shared environment](#organization-shared-environments) with **Limited** network access and that list.
+
+To stop members from using their own lists, an Owner can [turn off personal environments](#turn-off-personal-environments).
+
+### Network access with the unified HIPAA configuration
+
+If your organization has the [unified HIPAA configuration](https://code.claude.com/docs/en/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration) applied and a cloud session [can't reach a domain](https://code.claude.com/docs/en/errors.md#host-not-allowed-in-a-cloud-session), such as a package registry, ask an Owner to allow it. Send the Owner the domain, the environment your sessions run in, and the procedure below that matches it.
+
+To check whether the configuration is applied, open the [environment dialog](#configure-your-environment) for **Default** or another personal environment and select **Network access**. It's applied if the dialog shows "Your organization's policy sets which domains cloud sessions can reach."
+
+#### Allow a domain for personal environments
+
+With the unified HIPAA configuration applied, an Owner does the first two steps and the developer does the third, for sessions in **Default** and in members' other personal environments:
+
+**1. Turn on network egress**
+
+Go to [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), turn on the **Allow network egress** toggle, and accept the notice if one appears. Code execution in chat and Cowork can also reach the domains you allow under it.
+
+Values saved earlier apply again as soon as the toggle is on, so check the rows in the next step right away, and change any values you no longer want.
+
+**2. Allow the domains**
+
+Set the rows that appear under the **Allow network egress** toggle:
+
+* **Domain allowlist**: select **Package managers only** to allow the npm, Yarn, PyPI, and crates.io registries and a few other hosts, such as Ubuntu's package archives and `raw.githubusercontent.com`. Sessions don't get the whole [default allowlist](#default-allowed-domains). Select **None** to allow only the hosts listed under **Additional allowed domains**.
+* **Additional allowed domains**: add each other host by its exact name, such as `registry.example.com`. Cloud sessions skip wildcard entries such as `*.example.com` and internal names such as those that end in `.internal` or `.local`.
+
+While **Domain allowlist** is set to **All domains**, cloud sessions can't reach any domain you allow here, so select **Package managers only** or **None**. Accept the notice if one appears after a change.
+
+**3. Select Limited and start a new session**
+
+In your environment's dialog, select **Limited** in the **Network access** selector, which stays active. Then save and start a new session. **Full** can't be saved, and an Owner still has to allow the host of a [network secret](#add-network-secrets) before sessions can reach it.
+
+#### Allow a domain in a shared environment
+
+Sessions in a [shared environment](#organization-shared-environments) don't get the domains allowed for personal environments. To allow a domain for sessions in one shared environment with the unified HIPAA configuration applied, an Owner follows these steps:
+
+**1. Select Limited in the shared environment**
+
+Go to the **Cloud environments** page in [admin settings](https://claude.ai/admin-settings) and open the environment for editing. Select **Limited** under **Network access**. Leave **Allow network egress** at **Organization settings > Capabilities** as it is.
+
+**2. Allow the domains**
+
+Use either or both of the fields that appear under **Limited**:
+
+* **Allow package managers**: check it to allow the npm, Yarn, PyPI, and crates.io registries and a few other hosts, such as Ubuntu's package archives and `raw.githubusercontent.com`. Sessions don't get the whole [default allowlist](#default-allowed-domains).
+* **Allowed domains**: add each other host by its exact name.
+
+**3. Save the environment**
+
+Save the environment and accept the notice if one appears. If everything was already set, save anyway, because sessions get none of its domains until an Owner saves it with the unified HIPAA configuration applied.
+
+After the Owner saves, the developer starts a new session in the shared environment.
+
+### Fix blocked Claude API calls
+
+Starting December 14, 2026, some Claude API calls your code makes with another organization's credential fail in Anthropic-hosted sessions with **None** or **Limited** [network access](#access-levels). Your Claude Console API keys count as another organization's, because sessions run in your claude.ai organization. Blocked calls include Messages, Files, and [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) requests, and [scheduled task triggers](https://code.claude.com/docs/en/routines.md#trigger-a-scheduled-task).
+
+With an API key, most blocked calls return HTTP 403 with this message:
+
+```text theme={null}
+Access restricted by network policy. Contact IT Administrator.
+```
+
+File uploads and downloads return HTTP 404. Some Managed Agents errors start with `Requests sent from a sandbox with restricted network access` or `The organization that sent this request is not allowed from this sandbox`.
+
+To keep using a Console API key, run your program on your machine, in CI, or on your servers. Then remove the key from these places so sessions stop using it:
+
+* The environment's [variables](#set-environment-variables) and [setup script](#setup-scripts). For a [shared environment](#organization-shared-environments), ask an Owner.
+* The prompts of your [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md)
+* The `.env` files and repositories that sessions use
 
 ### GitHub proxy
 
@@ -263,10 +372,12 @@ Committed files from public repositories arrive through `raw.githubusercontent.c
 
 ### Security proxy
 
-Cloud sessions in Anthropic-hosted environments run behind an HTTP/HTTPS network proxy for security and abuse prevention purposes; in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#default-deny-egress), outbound traffic leaves through your own network boundary instead. All outbound internet traffic from an Anthropic-hosted session passes through this proxy, which provides:
+Cloud sessions in Anthropic-hosted environments run behind an HTTP/HTTPS network proxy for security and abuse prevention purposes. In a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#default-deny-egress), outbound traffic leaves through your own network boundary instead. Outbound internet traffic from an Anthropic-hosted session's VM passes through this proxy, which provides:
 
 * Protection against malicious requests
 * Rate limiting and abuse prevention
+
+In an Anthropic-hosted session, if `curl` reports `CONNECT tunnel failed, response 403` or Chrome reports `net::ERR_TUNNEL_CONNECTION_FAILED`, check that [network access](#network-access) allows the host.
 
 ## What's available in cloud sessions
 
@@ -280,22 +391,25 @@ In Anthropic-hosted environments, each session gets a fresh virtual machine (VM)
 
 > [!NOTE]
 >
-> Of the repository configuration in this table, a cloud thread in a [project](https://code.claude.com/docs/en/claude-projects.md) loads only the repository root's `CLAUDE.md`, `.claude/CLAUDE.md`, and `.claude/rules/` files that aren't [path-specific](https://code.claude.com/docs/en/memory.md#path-specific-rules). See [What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories).
+> A cloud thread in a [project](https://code.claude.com/docs/en/claude-projects.md) loads less of the repository configuration in this table. It starts without `.mcp.json` servers or `.claude/settings.json` hooks and permission rules, and it can skip skills, agents, and commands. See [What threads pick up from your repositories](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories).
+>
+> [PR Steward](https://code.claude.com/docs/en/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) sessions and [Approvals classifier runs](https://code.claude.com/docs/en/approvals-classifiers.md#what-a-classifier-run-can-read-and-change) load less of it too.
 
-Cloud sessions start from a fresh clone of your repository. Anything you commit to the repo is available. Anything you've installed or configured only on your own machine isn't available in the session. Your organization's policy arrives separately through [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md).
+Cloud sessions start from a fresh clone of your repository. Your organization's policy arrives separately through [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md).
 
 | | Available in cloud sessions | Why |
 | :- | :- | :- |
 | Your repo's `CLAUDE.md` | Yes | Part of the clone |
-| Your repo's `.claude/settings.json` hooks and permission rules | Yes, in a session with one repository | Part of the clone. For a session with several repositories, see [which settings it reads](https://code.claude.com/docs/en/settings.md#settings-in-cloud-sessions) |
+| Your repo's `.claude/settings.json` hooks, plus `deny` and `ask` permission rules | Yes, in a session with one repository | Part of the clone. For a session with several repositories, see [which settings it reads](https://code.claude.com/docs/en/settings.md#settings-in-cloud-sessions) |
+| Your repo's `.claude/settings.json` `allow` rules and [`additionalDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories) | No, in an Anthropic-hosted environment | These need [workspace trust](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), which the session starts without |
 | Your repo's `.mcp.json` MCP servers | Yes, in a session with one repository | Part of the clone, found from the session's working directory. For a self-hosted environment, see [which repository's settings apply](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
 | Your repo's `.claude/rules/` | Yes | Part of the clone |
 | Your repo's `.claude/skills/`, `.claude/agents/`, `.claude/commands/` | Yes | Part of the clone |
-| Plugins and marketplaces declared in your repo's `.claude/settings.json` | No | A cloud session doesn't install the plugins a repository turns on under [`enabledPlugins`](https://code.claude.com/docs/en/settings-reference#enabledplugins), including ones from the marketplaces it lists under [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces) |
-| Your organization's [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) | Yes, except in [Claude Tag](https://claude.com/docs/claude-tag/overview) sessions | Fetched from Anthropic's servers when the session starts. See [Surface coverage](https://code.claude.com/docs/en/model-config.md#surface-coverage) for how `availableModels` is enforced in cloud sessions. Settings deployed to your device through MDM or managed settings files don't apply, because the session runs on an Anthropic-managed VM; in a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments), sessions also read the managed settings file in the runner image, per [how Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) |
+| Marketplaces declared in your repo's `.claude/settings.json` | No, in an Anthropic-hosted environment | The session doesn't add the marketplaces a repository lists under [`extraKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#extraknownmarketplaces). For a self-hosted environment, see [which repository's settings apply](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) |
+| Your organization's [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) | Yes, except in [Claude Tag](https://claude.com/docs/claude-tag/overview) sessions and on a self-hosted runner that [uses Amazon Bedrock or Google Cloud's Agent Platform](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api) | Fetched from Anthropic's servers when the session starts. See [Surface coverage](https://code.claude.com/docs/en/model-config.md#surface-coverage) for how `availableModels` is enforced in cloud sessions. Settings deployed to your device through MDM or managed settings files don't reach the cloud environment. In a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments), sessions also read the managed settings file in the runner image, per [how Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) |
 | Your user `~/.claude/CLAUDE.md` | No | Lives on your machine, not in the repo. See [Add personal preferences without committing to the repo](#add-personal-preferences-without-committing-to-the-repo) |
 | Your user `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/commands/` | No | Live on your machine, not in the repo. Commit them to the repo's `.claude/` directory instead. Cloud sessions automatically load [skills you enable on claude.ai](https://code.claude.com/docs/en/skills.md#skills-in-cowork-and-cloud-sessions) |
-| Plugins enabled only in your user settings | No | User-scoped `enabledPlugins` lives in `~/.claude/settings.json` on your machine |
+| Plugins enabled only in your user settings | No | User-scoped `enabledPlugins` lives in `~/.claude/settings.json` on your machine. To use one, see the **Cloud session** tab under [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin) |
 | MCP servers you added with `claude mcp add` at the default local scope or the user scope | No | At those scopes, the command writes to `~/.claude.json` on your machine. Run `claude mcp add --scope project` from the repository root to write the repo's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope), and commit that file. A session with one repository loads it |
 | Transport variables in your repo's `.claude/settings.json` `env` block, such as `NODE_EXTRA_CA_CERTS` and the [mTLS client certificate variables](https://code.claude.com/docs/en/network-config.md#mtls-authentication) | No | The hosting environment manages the session's API connection, so Claude Code ignores these keys and notes each ignored key in the session's debug log |
 | API keys and tokens for services Claude calls | In an Anthropic-hosted environment, as [network secrets](#add-network-secrets) | You add the key once on the environment and the agent proxy attaches it to requests for the hosts you list. A key the agent proxy [can't attach](#requests-that-never-get-the-credential) stays in an environment variable |
@@ -328,7 +442,7 @@ Cloud sessions come with common language runtimes, build tools, and databases pr
 | Category | Included |
 | :- | :- |
 | **Python** | Python 3.x with pip, poetry, uv, black, mypy, pytest, ruff |
-| **Node.js** | 20, 21, and 22, with npm, yarn, pnpm, bun¹, eslint, prettier, chromedriver |
+| **Node.js** | 22 (default) and 24, with npm, yarn, pnpm, bun¹, eslint, prettier, chromedriver. To use 24, put `/opt/node24/bin` first on `PATH` in the same command as `node` |
 | **Ruby** | 3.1, 3.2, 3.3 with gem, bundler, rbenv |
 | **PHP** | 8.3 with Composer |
 | **Java** | OpenJDK 21 with Maven and Gradle |
@@ -343,8 +457,6 @@ Cloud sessions come with common language runtimes, build tools, and databases pr
 ¹ Bun is installed but has known [proxy compatibility issues](#install-dependencies-with-a-sessionstart-hook) for package fetching.
 
 To get the versions of most of the tools in this table, ask Claude to run `check-tools` in a cloud session. It's a shell command installed on the session VM, not a command you type with `/`; you ask Claude because [Claude runs all VM commands for you](#run-tests-start-services-and-add-packages). For a tool it doesn't report, such as Ruby, PHP, bun, PostgreSQL, or Redis, ask Claude to run the tool's own version command, for example `psql --version`.
-
-Node.js versions are installed at `/opt/node20`, `/opt/node21`, and `/opt/node22`, with 22 on `PATH` by default. To work with a different version, ask Claude to prepend that version's `bin` directory, such as `/opt/node20/bin`, to `PATH`.
 
 Toolchains outside this list, such as the .NET SDK, aren't pre-installed even when their package registries are on the [default allowlist](#default-allowed-domains). Install them with a [setup script](#setup-scripts).
 
@@ -367,7 +479,7 @@ GitHub's [`gh` CLI](https://cli.github.com) is pre-installed. If you need a GitH
 
 Each cloud session has a transcript URL on claude.ai, and the session can read its own ID from the `CLAUDE_CODE_REMOTE_SESSION_ID` environment variable. Use this to put a traceable link in PR bodies, commit messages, Slack posts, or generated reports so a reviewer can open the run that produced them.
 
-Commits that Claude creates in a cloud session include a `Claude-Session: <url>` git trailer, and PR bodies include the session URL on its own line. To omit the trailer and the PR-body link, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false`.
+Claude Code instructs Claude to add a `Claude-Session: <url>` git trailer to commits in a cloud session. To turn off that trailer instruction, set [`attribution.sessionUrl`](https://code.claude.com/docs/en/settings-reference#attribution-sessionurl) to `false` in a [settings file the session reads](https://code.claude.com/docs/en/settings.md#settings-in-cloud-sessions).
 
 To include the session link in something other than a commit or PR, such as a Slack message Claude posts or a report file it writes, have Claude run the following command and use its output. The command converts the `cse_` prefix in the environment variable's value to the `session_` prefix that the transcript URL expects:
 
@@ -419,10 +531,10 @@ In Anthropic-hosted environments, these time limits apply to long-running work i
 
 * **Commands Claude runs**: a cloud environment doesn't set its own command timeout, so the Bash tool's defaults apply. Claude waits 2 minutes for a foreground command by default and can ask for up to 10 minutes.
 
-  When a command reaches its [timeout](https://code.claude.com/docs/en/tools-reference.md#timeout-and-output-limits), Claude Code [moves it to the background](https://code.claude.com/docs/en/tools-reference.md#foreground-commands-that-move-to-the-background) instead of stopping it, unless the command starts with `sleep`. A command moved this way can keep running for up to 30 more minutes before Claude Code stops it at its [background time limit](https://code.claude.com/docs/en/tools-reference.md#time-limit-for-background-commands). Setting `BASH_DEFAULT_TIMEOUT_MS` above `1800000` milliseconds lengthens that limit as well as the foreground default.
+  When a command reaches its [timeout](https://code.claude.com/docs/en/tools-reference.md#timeout-and-output-limits), Claude Code can [move it to the background](https://code.claude.com/docs/en/tools-reference.md#foreground-commands-that-move-to-the-background). A command moved this way can keep running until Claude Code stops it at its [background time limit](https://code.claude.com/docs/en/tools-reference.md#time-limit-for-background-commands). Setting `BASH_DEFAULT_TIMEOUT_MS` above `1800000` milliseconds lengthens that limit as well as the foreground default.
 * **SessionStart hooks**: Claude Code cancels a `command` hook after 600 seconds unless you set [`timeout`](https://code.claude.com/docs/en/hooks#common-fields), in seconds, on the hook entry. Claude Code doesn't enforce the timeout on a hook you run with [`async: true`](https://code.claude.com/docs/en/hooks#run-hooks-in-the-background).
 * **Setup script**: a script that takes longer than roughly five minutes isn't cached. [Script requirements](#script-requirements) covers how to stay under that.
-* **Idle sessions**: after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed. [Set environment variables](#set-environment-variables) describes what a session picks up in each case, and [Environment expired](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) covers how to reopen a session whose VM was reclaimed.
+* **Idle sessions**: after a few minutes without activity, a session's VM pauses with its files saved, and a paused VM can later be reclaimed. [Set environment variables](#set-environment-variables) describes what a session picks up in each case, and [Environment expired](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) covers how to reopen a session whose VM was reclaimed. A paused VM in a personal environment can't restart if your organization [turned off personal environments](#turn-off-personal-environments).
 
 To raise the command timeouts for an environment's sessions, add [`BASH_DEFAULT_TIMEOUT_MS` and `BASH_MAX_TIMEOUT_MS`](https://code.claude.com/docs/en/env-vars#variables) to its [environment variables](#set-environment-variables). Both take milliseconds. For example, `BASH_DEFAULT_TIMEOUT_MS=600000` makes 10 minutes the default.
 
@@ -458,7 +570,12 @@ The setup script runs the first time you start a session in an environment. When
 
 The cache is a filesystem snapshot, so it keeps what the setup script writes to disk and loses anything that was only running. Packages you install, Docker images you pull, and files you write all carry over. A database the script started, a `docker compose up` stack, or any other background process doesn't; start those per session by asking Claude or with a [SessionStart hook](#setup-scripts-vs-sessionstart-hooks).
 
-The setup script runs again to rebuild the cache when you change the environment's setup script or allowed network hosts, and when the cache reaches its expiry after roughly seven days. In an Anthropic-hosted environment, the setup script doesn't run when a session's VM is [restored after being idle](#set-environment-variables), so a change to the script reaches an existing session only when its VM was [reclaimed](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) and is rebuilt. To apply a change right away, run the commands in the session or start a new session.
+The setup script runs again to rebuild the cache, for example when:
+
+* You change the environment's setup script or allowed network hosts
+* The cache expires, after roughly two days
+
+In an Anthropic-hosted environment, the setup script doesn't run when a session's VM is [restored after being idle](#set-environment-variables). A change to the script reaches an existing hosted session only when its VM was [reclaimed](https://code.claude.com/docs/en/claude-code-on-the-web.md#environment-expired) and is rebuilt. To apply a change right away, run the commands in the session or start a new session.
 
 You don't need to enable caching or manage snapshots yourself.
 
@@ -546,12 +663,14 @@ SessionStart hooks behave the same in the cloud as locally, with these caveats:
 * **Not in a project's cloud threads**: a cloud thread in a [project](https://code.claude.com/docs/en/claude-projects.md#what-threads-pick-up-from-your-repositories) doesn't run hooks from a repository's `.claude/settings.json`, whatever the number of repositories. In an Anthropic-hosted environment, install dependencies for threads with a [setup script](#setup-scripts). In a self-hosted environment, use a hook in the [runner host's settings](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories) instead.
 * **No cloud-only scoping**: hooks run in both local and cloud sessions. To skip local execution, exit early unless the `CLAUDE_CODE_REMOTE` environment variable is `true`, the way the [dependency install script](#install-dependencies-with-a-sessionstart-hook) does.
 * **Requires network access**: install commands need to reach package registries. If your environment uses **None** network access, these hooks fail. Under the default **Limited** level with **Allow package managers** checked, the [default allowlist](#default-allowed-domains) covers npm, PyPI, RubyGems, and crates.io.
-* **Proxy compatibility**: in Anthropic-hosted environments, all outbound traffic passes through a [security proxy](#security-proxy), and some package managers don't work correctly with it; Bun is a known example. In a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#default-deny-egress), outbound traffic goes through your own network boundary instead.
+* **Proxy compatibility**: in Anthropic-hosted environments, outbound traffic from the session's VM passes through a [security proxy](#security-proxy), and some package managers don't work correctly with it; Bun is a known example. In a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#default-deny-egress), outbound traffic goes through your own network boundary instead.
 * **Adds startup latency**: hooks run each time a session starts or resumes, unlike setup scripts which benefit from [environment caching](#environment-caching). Keep install scripts fast by skipping work that's already done, the way the [dependency install script](#install-dependencies-with-a-sessionstart-hook) does.
 
 To customize the base image, use a setup script to install what you need on top of the [provided image](#installed-tools), or run your own image as a container alongside Claude with `docker compose`. Replacing the base image entirely isn't supported yet.
 
 ## Default allowed domains
+
+If your organization has the unified HIPAA configuration applied, see [Network access with the unified HIPAA configuration](#network-access-with-the-unified-hipaa-configuration) for the domains that sessions can reach.
 
 When **Allow package managers** is checked under **Limited** network access, as it is in a new environment, sessions can reach the following domains. Domains marked with `*` indicate wildcard subdomain matching, so `*.gcr.io` allows any subdomain of `gcr.io`.
 

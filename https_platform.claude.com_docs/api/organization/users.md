@@ -35,7 +35,7 @@ List the organization's members.
 
   default: 20, minimum: 1, maximum: 1000
 
-- `roles: optional array of string`
+- `"roles[]": optional array of string`
 
   Filter to items whose `role` equals one of the supplied values. Repeatable; values are OR'ed together.
 
@@ -129,7 +129,7 @@ curl https://api.anthropic.com/v1/organizations/users \
     {
       "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
       "added_at": "2024-10-30T23:58:27.427722Z",
-      "email": "user@emaildomain.com",
+      "email": "user@example.com",
       "name": "Jane Doe",
       "role": "admin",
       "type": "user"
@@ -227,7 +227,7 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
   "added_at": "2024-10-30T23:58:27.427722Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "name": "Jane Doe",
   "role": "admin",
   "type": "user"
@@ -324,6 +324,16 @@ Update a member's organization role.
 
     - `"user"`
 
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 ### Example
 
 ```bash
@@ -342,7 +352,7 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
   "added_at": "2024-10-30T23:58:27.427722Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "name": "Jane Doe",
   "role": "admin",
   "type": "user"
@@ -379,9 +389,37 @@ Remove a member from the organization.
 
   default: user_deleted
 
-- `id: string`
+- `user_id: string`
 
   ID of the User.
+
+- `id: string`
+
+  **Deprecated**: Use `user_id` instead; `id` always has the same value.
+
+  ID of the User.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `cannot_remove_last_member` (HTTP status 400)
+
+  The user is the organization's only member. Add another member before removing this one.
+
+- `api_key_requester_unconfirmed` (HTTP status 403)
+
+  The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+- `concurrent_membership_change` (HTTP status 409)
+
+  Another change to the organization's members is in progress. Retry the request once it completes.
 
 ### Example
 
@@ -397,7 +435,8 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 ```json
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "type": "user_deleted"
+  "type": "user_deleted",
+  "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
 }
 ```
 
@@ -406,8 +445,6 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 ### Cannot Remove Last Member Error Details
 
 - `CannotRemoveLastMemberErrorDetails object`
-
-  The user is the organization's only member. Add another member before removing this one.
 
   - `error_code: "cannot_remove_last_member"`
 
@@ -475,6 +512,26 @@ curl https://api.anthropic.com/v1/organizations/users/$USER_ID \
 
     default: user_deleted
 
-  - `id: string`
+  - `user_id: string`
 
     ID of the User.
+
+  - `id: string`
+
+    **Deprecated**: Use `user_id` instead; `id` always has the same value.
+
+    ID of the User.
+
+## Errors
+
+### cannot_remove_last_member
+
+HTTP status 400
+
+- `error_code: "cannot_remove_last_member"`
+
+  The user is the organization's only member. Add another member before removing this one.
+
+  - `details: CannotRemoveLastMemberErrorDetails`
+
+    - `error_code: "cannot_remove_last_member"`

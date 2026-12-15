@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -5,10 +13,6 @@
 # Customize Claude Tag
 
 > Claude Tag is customized per channel and workspace (a scope), not per user. See what admins set in claude.ai, what anyone can change from the channel, and what stays fixed.
-
-> [!NOTE]
->
-> Claude Tag is in public beta. Features and behavior described here may change before general availability.
 
 Claude Tag's behavior is shaped by four layers, each set in a different place:
 
@@ -35,7 +39,7 @@ Access and organization-wide behavior are set at [`claude.ai/admin-settings/clau
 | Auto mode allow rules | Actions pre-approved in a scope's sessions that Claude's permission checker would otherwise flag or stop | [Auto mode allow rules](#auto-mode-allow-rules) |
 | Environment | Which cloud environment a scope's sessions run in | [Configure the environment for a scope](#configure-the-environment-for-a-scope) |
 | Enable Claude Tag | Turns Claude on or off in a scope. On the **Slack** page, the switch is labeled **Respond in all channels** or **Respond in channels** | [Turn Claude Tag on or off and set the version for a scope](https://claude.com/docs/claude-tag/admins/workspaces.md#turn-claude-tag-on-or-off-and-set-the-version-for-a-scope) |
-| Claude Tag version | Which generation answers in a scope (**New** or **Legacy**) | [Turn Claude Tag on or off and set the version for a scope](https://claude.com/docs/claude-tag/admins/workspaces.md#turn-claude-tag-on-or-off-and-set-the-version-for-a-scope) |
+| Claude Tag version | Sets the version for a scope: **New**, or **Inherit** on a workspace or channel. **Legacy (disabled)** can't be selected, and where a scope is still set to it, a channel mention gets [a notice or no reply](https://claude.com/docs/claude-tag/admins/restrict-access.md#migrate-from-the-earlier-claude-in-slack) instead of an answer | [Turn Claude Tag on or off and set the version for a scope](https://claude.com/docs/claude-tag/admins/workspaces.md#turn-claude-tag-on-or-off-and-set-the-version-for-a-scope) |
 
 ### Claude Tag connectors are separate from personal connectors
 
@@ -120,7 +124,7 @@ An environment carries a setup script, environment variables, and a network acce
 | An API key, token, or other credential | A [connector](https://claude.com/docs/claude-tag/admins/add-connections.md), never an environment variable |
 | Setup for one repository, such as installing its dependencies | That repository's `CLAUDE.md`; see [install project dependencies](https://claude.com/docs/claude-tag/admins/configure-github.md#install-project-dependencies) |
 
-Keep credentials out of environment variables because every session on the environment reads them and Claude can print them. A connector stores the credential outside the sandbox and attaches it to matching requests at the network layer, so Claude uses the service without holding the raw value. [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) describes how. A connector in a bundle also travels with that bundle, so you choose channel by channel which sessions can use it. Repository-specific setup goes in `CLAUDE.md` so the people who maintain the repository keep it current. Claude reads it when it starts work in that repository.
+Keep credentials out of environment variables because every session on the environment reads them and Claude can print them. A connector stores the credential outside the sandbox and attaches it to matching requests at the network layer. [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) describes how. A connector in a bundle also travels with that bundle, so you choose channel by channel which sessions can use it. Repository-specific setup goes in `CLAUDE.md` so the people who maintain the repository keep it current. Claude reads it when it starts work in that repository.
 
 ### Create the environment and choose it on a scope
 
@@ -137,6 +141,12 @@ Go to [**Claude's access > Channels**](https://claude.ai/admin-settings/claude-t
 **3. Confirm the environment in a new thread**
 
 Start a fresh thread in the channel and ask Claude to use what you added, such as running the tool your setup script installed. Threads already underway keep the environment they started on, so an existing thread won't show the change.
+
+> [!WARNING]
+>
+> If you choose a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments), give each session its own container. Run each runner process in a fresh container or VM that's destroyed when the process exits, with `--capacity 1` and the default `--drain-grace-sec 0`, and don't reuse a filesystem between runner restarts.
+>
+> Shared containers leave behind session transcripts and Claude Tag memory, including memory from private channels and [group DMs](https://claude.com/docs/claude-tag/users/group-dms.md). A later session on the same container or disk can read and change them. To prevent this risk, Anthropic strongly recommends one fresh container or VM per session, as described in [Harden your deployment](https://code.claude.com/docs/en/self-hosted-environments-deploy#harden-your-deployment).
 
 ### Which environment a channel's sessions use
 

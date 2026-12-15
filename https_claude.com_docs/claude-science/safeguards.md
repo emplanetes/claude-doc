@@ -1,12 +1,24 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Safeguards
+# Safeguards in the Claude Science desktop app
 
-> What happens when a model's safeguards flag a message, how to switch models automatically, and how to choose a use case under the Life Sciences Verification Program (beta).
+> In the Claude Science desktop app, what happens when a model's safeguards flag a message, how to switch models, and how to choose a Life Sciences Verification Program use case.
 
-Claude models include safeguards that can flag a message and stop the response. Some are intentionally broad and can flag legitimate coding, cybersecurity, and biology work. See [Our Approach to User Safety](https://support.claude.com/en/articles/8106465-our-approach-to-user-safety) for more about these safeguards.
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+
+In the Claude Science desktop app, Claude models include safeguards that can flag a message and stop the response. Some are intentionally broad and can flag legitimate coding, cybersecurity, and biology work. See [Our Approach to User Safety](https://support.claude.com/en/articles/8106465-our-approach-to-user-safety) for more about these safeguards.
 
 ## When safeguards flag a message
 

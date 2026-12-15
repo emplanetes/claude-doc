@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -46,6 +54,8 @@ The Dispatch agent routes each child task to the surface that fits it.
 | Knowledge work | Cowork, in the [project](https://claude.com/docs/cowork/guide/projects.md) you specify (or your default project) | Research, write a document, organize files |
 
 When starting a task, you can tell the agent which Code workspace or Cowork project to use. If you don't, it lists what's available and chooses.
+
+A Code task in a folder Cowork can also reach doesn't use that folder's own Claude Code settings, such as its hooks, permission rules, MCP servers, plugins, and CLAUDE.md, because a Cowork task could have changed them. A session you start from the Code tab uses them.
 
 ## Track task status
 

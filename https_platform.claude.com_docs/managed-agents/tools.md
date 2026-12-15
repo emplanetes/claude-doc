@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,11 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock:
+      availability: beta
+      note: On Amazon Bedrock, the web fetch and web search tools are not available.
     Claude Platform on AWS: beta
 ---
 
@@ -44,18 +46,20 @@ Claude Managed Agents also supports custom, user-defined tools. Your application
 
 The agent toolset includes the following tools. All are enabled by default when you include the toolset in the agent configuration.
 
-| Tool       | Name         | Description                                            |
-| ---------- | ------------ | ------------------------------------------------------ |
-| Bash       | `bash`       | Run bash commands in a shell session                   |
-| Read       | `read`       | Read a file from the sandbox filesystem                |
-| Write      | `write`      | Write a file to the sandbox filesystem                 |
-| Edit       | `edit`       | Perform string replacement in a file                   |
-| Glob       | `glob`       | Perform fast file pattern matching using glob patterns |
-| Grep       | `grep`       | Search text using regex patterns                       |
-| Web fetch  | `web_fetch`  | Fetch content from a URL                               |
-| Web search | `web_search` | Search the web for information                         |
+| Tool | Name | Description |
+| ----- | ----- | ----- |
+| Bash | `bash` | Run bash commands in a shell session |
+| Read | `read` | Read a file from the sandbox filesystem |
+| Write | `write` | Write a file to the sandbox filesystem |
+| Edit | `edit` | Perform string replacement in a file |
+| Glob | `glob` | Perform fast file pattern matching using glob patterns |
+| Grep | `grep` | Search text using regex patterns |
+| Web fetch | `web_fetch` | Fetch content from a URL |
+| Web search | `web_search` | Search the web for information |
 
 When a tool output exceeds 100,000 characters (about 25,000 tokens), it is automatically written to a file in the [sandbox](https://platform.claude.com/docs/en/managed-agents/environments). The model receives a truncated preview with the file path and can read the full content from there.
+
+In a session with [async tools](https://platform.claude.com/docs/en/managed-agents/async-tools), the agent calls its tools from scripts, and several scripts can use the shell. See [Shell commands](https://platform.claude.com/docs/en/managed-agents/async-tools-rules#shell-commands).
 
 ## Configuring the toolset
 
@@ -221,6 +225,22 @@ The following example enables the toolset and disables `web_fetch`:
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name  = "Coding Assistant"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            { web_fetch = { enabled = false } },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 ### Disabling specific tools
@@ -237,6 +257,21 @@ To disable a tool, set `enabled: false` in its `configs` entry:
 }
 ```
 
+With the Terraform provider, this entry goes in the `tools` argument of an `anthropic_beta_agent` resource:
+
+```hcl
+tools = [
+  {
+    agent_toolset_20260401 = {
+      configs = [
+        { web_fetch = { enabled = false } },
+        { web_search = { enabled = false } },
+      ]
+    }
+  },
+]
+```
+
 ### Enabling only specific tools
 
 The `default_config` object sets the baseline for every tool in the set, and per-tool `configs` entries override it. To start with everything off and enable only what you need, set `default_config.enabled` to `false`:
@@ -251,6 +286,23 @@ The `default_config` object sets the baseline for every tool in the set, and per
     { "name": "write", "enabled": true }
   ]
 }
+```
+
+With the Terraform provider, this entry goes in the `tools` argument of an `anthropic_beta_agent` resource:
+
+```hcl
+tools = [
+  {
+    agent_toolset_20260401 = {
+      default_config = { enabled = false }
+      configs = [
+        { bash = { enabled = true } },
+        { read = { enabled = true } },
+        { write = { enabled = true } },
+      ]
+    }
+  },
+]
 ```
 
 ### Restricting web search and web fetch
@@ -485,11 +537,38 @@ The following example creates an agent with one custom tool, `get_weather`, and 
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "weather_agent" {
+    name  = "Weather Agent"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        custom = {
+          name        = "get_weather"
+          description = "Get current weather for a location"
+          input_schema = jsonencode({
+            type = "object"
+            properties = {
+              location = {
+                type        = "string"
+                description = "City name"
+              }
+            }
+            required = ["location"]
+          })
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 New custom tool names can’t start with `mcp__` or `ant__`, or match the name of a built-in agent tool. A request that breaks this rule returns a 400 error. However, an existing custom tool might start with `ant__`. An agent with such a tool accepts an update only if the update sends `tools` (csharp, go: `Tools`) without that name, so rename or remove the tool in your next update. A new session is refused with a 400 error if such a tool is on its agent (after any [overrides](https://platform.claude.com/docs/en/managed-agents/sessions#override-agent-configuration-for-a-session)), on an agent in the `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) list of `subagents` (csharp, go: `Subagents`), or on an agent in the `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) list of `workflows` (csharp, go: `Workflows`). Sessions that already exist aren’t affected.
 
 The agent calls its custom tools during a session. To receive the calls and return results, see [Answer tool calls that pause the session](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#handling-custom-tool-calls).
+
+To have the server check each call to a custom tool, set its `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) to `{"type": "auto"}` and [run only the calls that are allowed](https://platform.claude.com/docs/en/managed-agents/permission-policies#act-on-the-outcome-of-each-call).
 
 For sessions that run in a self-hosted sandbox, the environment worker can [serve custom tools from the sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-custom-tools). These can include tools that wrap an MCP server inside your network.
 
@@ -538,9 +617,12 @@ Agent toolset is in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms                                                                                                    |
-| ------ | ------------------------------------------------------------------------------------------------------------------ |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) |
+
+1. On Amazon Bedrock, the web fetch and web search tools are not available.
 
 ### Required beta headers
 
@@ -554,10 +636,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

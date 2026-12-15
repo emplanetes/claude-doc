@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -56,6 +55,8 @@ When creating a deployment, you pass the [session configurations](https://platfo
   * **Role permissions:** Allow `aws-external-anthropic:CreateSession`, `sts:GetWebIdentityToken`, and `sts:TagGetWebIdentityToken`.
   * **Caller permissions:** The IAM principal that sets the role on the agent needs `iam:PassRole` on that role. The role must be in the same AWS account. No [managed policy](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions#managed-policies) grants `iam:PassRole`.
 </Note>
+
+The following example creates a deployment:
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -244,6 +245,32 @@ When creating a deployment, you pass the [session configurations](https://platfo
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_deployment" "weekly_compliance_scan" {
+    name = "Weekly compliance scan"
+    agent = {
+      agent = { id = "agent_011CYm1BLqPXpQRk5khsSXrs" }
+      # or { id = anthropic_beta_agent.<name>.id, version = anthropic_beta_agent.<name>.version }
+    }
+    environment_id = "env_01595EKxaaTTGwwY3kyXdtbs" # or anthropic_beta_environment.<name>.id
+    schedule = {
+      cron = {
+        expression = "0 20 * * 5"
+        timezone   = "America/New_York"
+      }
+    }
+    initial_events = [
+      {
+        user_message = {
+          content = [
+            { text = { text = "Run the weekly compliance scan." } },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 The response includes a deployment object with a populated `schedule.upcoming_runs_at` with the next upcoming fire times, to confirm your schedule was set correctly.
@@ -275,7 +302,7 @@ See the [Create Deployment](https://platform.claude.com/docs/en/api/beta/deploym
 
 ### Cron and timezone semantics
 
-* **Expression:** Standard POSIX cron (`minute hour day-of-month month day-of-week`). You can generate and validate these cron expressions in the [Claude Console](https://platform.claude.com/workspaces/default/deployments).
+* **Expression:** Standard POSIX cron (`minute hour day-of-month month day-of-week`). You can generate and validate these cron expressions in the [Claude Console](https://platform.claude.com/workspaces/default/agents/deployments).
 * **Timezone:** IANA timezone identifier (for example, `"America/Los_Angeles"`).
 * **DST:** Cron schedules use literal wall-clock matching, so `"0 20 * * *"` in `America/New_York` fires at 8:00 PM local time regardless of whether EST or EDT is in effect.
 
@@ -417,6 +444,12 @@ The following example sets a budget on an existing deployment:
   puts updated_deployment.budget.max_list_cost.amount # 2000
   ```
 </CodeGroup>
+
+### Run sessions with async tools
+
+[Async tools](https://platform.claude.com/docs/en/managed-agents/async-tools) can add [runtime and token costs](https://platform.claude.com/docs/en/managed-agents/async-tools-run#cost-and-budgets) to each run. To run the deployment’s sessions with them, set `async_tools` (java, php: `asyncTools`; csharp, go: `AsyncTools`) to `{"type": "enabled"}` when you create or update the deployment. Each session copies the value when it starts, so a change applies from the next run. To turn them off, set `{"type": "disabled"}`. A request that sends `null` gets a 400 error.
+
+The API [checks the agent’s models](https://platform.claude.com/docs/en/managed-agents/async-tools-errors#while-you-create-a-session) when you turn async tools on and when you change the agent while they’re on. If a model doesn’t support them, the request gets a 400 error.
 
 ## Deployment runs
 
@@ -755,17 +788,25 @@ Each lifecycle change emits a [webhook event](https://platform.claude.com/docs/e
   ```
 </CodeGroup>
 
+On [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents), a deployment keeps running after you revoke its creator’s Google Cloud access. To stop it, pause or archive it.
+
 ### Failure behavior
 
 Session creation rate-limit responses are recorded immediately as a `session_rate_limited_error` run without retry; the schedule attempts again at the next scheduled occurrence. Rate limits on underlying API calls within a session are handled by the session itself.
 
 If a deployment’s agent is archived, the same operation archives the deployment. If the agent is deleted, the next scheduled trigger detects the missing agent and archives the deployment. Neither records a deployment run. If the agent references an archived subagent, the next trigger records a failed run with `error.type: "agent_archived_error"` and pauses the deployment. Other unrecoverable session-creation errors, such as an archived environment or vault, behave the same way: the trigger records a failed run and pauses the deployment. The deployment’s `paused_reason.error.type` mirrors the failed run’s `error.type`.
 
-If a deployment is paused because the agent has an archived subagent:
+If the deployment’s agent version, its advisor, or an agent that it lists uses a [retired model](https://platform.claude.com/docs/en/about-claude/model-deprecations), the next scheduled trigger fails. It records a run with `error.type: "unknown_error"` and pauses the deployment.
 
-1. Remove or replace the archived subagent when you [update the agent](https://platform.claude.com/docs/en/api/beta/agents/update).
+To move a deployment off an archived subagent or a retiring or retired model, follow these steps:
+
+1. For an archived subagent, [update the agent](https://platform.claude.com/docs/en/api/beta/agents/update) to remove or replace it. For a model, make the agent changes in [When a model is retired](https://platform.claude.com/docs/en/managed-agents/migration#when-a-model-is-retired).
 2. Move the deployment to the agent’s latest version: [update the deployment](https://platform.claude.com/docs/en/api/beta/deployments/update) and pass the same agent ID again in `agent` (csharp, go: `Agent`). A deployment runs one version of its agent and keeps it even when the agent changes.
-3. Unpause the deployment, as [Managing deployment lifecycle](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments#managing-deployment-lifecycle) describes.
+3. If the deployment is paused, unpause it, as [Managing deployment lifecycle](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments#managing-deployment-lifecycle) describes.
+
+If you use Claude Platform on AWS and the model is retired, complete steps 1 and 2. Until you do, the deployment stays active and each scheduled trigger records a `session_creation_rejected_error` run.
+
+If the deployment [runs sessions with async tools](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments#run-sessions-with-async-tools) and a run’s session can’t use them, the run fails with `session_creation_rejected_error`. The deployment doesn’t pause. If its runs keep failing this way, [update the deployment](https://platform.claude.com/docs/en/api/beta/deployments/update) to turn async tools off.
 
 ## Trigger a manual run
 
@@ -825,9 +866,9 @@ Scheduled deployments are in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms                                                                                                                                                                                                                                                                | Models                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 
@@ -841,10 +882,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

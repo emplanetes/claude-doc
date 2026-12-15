@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -24,6 +32,7 @@ Also in Setup, create an External Client App for Claude Desktop with these OAuth
 * The OAuth scopes `mcp_api` and `refresh_token`
 * Proof Key for Code Exchange (PKCE) required
 * Access tokens issued as JSON Web Tokens (JWTs)
+* **Require Secret for Web Server Flow** and **Require Secret for Refresh Token Flow** not selected
 * An OAuth policy that lets users self-authorize
 
 Copy the app's **Consumer Key**, which is its client ID. With PKCE, Claude Desktop needs no client secret.
@@ -71,7 +80,7 @@ Either way the marketplace stays **available**, and each user installs the plugi
 }
 ```
 
-Keep the name exactly as shown. The Salesforce plugin defines an MCP server with this name, and Claude Desktop matches your entry to it by name and connects it with your client ID. Without the entry, users get the plugin's skills but not its Salesforce tools.
+Keep the name exactly as shown. The Salesforce plugin defines an MCP server with this name, and Claude Desktop matches your entry to that server by name and connects the server with your client ID. Without the entry, users get the plugin's skills but not its Salesforce tools.
 
 Enter exactly one URL as the authorization server. To send users to your org's My Domain login page instead of the shared Salesforce login page, enter that URL, for example `["https://yourorg.my.salesforce.com"]`.
 
@@ -81,4 +90,4 @@ Devices need git installed to fetch the marketplace, and outbound HTTPS access t
 
 **4. Have users install the plugin and connect**
 
-Each user opens **Customize → Plugins** in Claude Desktop and clicks **Discover**, which opens the **Directory**. On its **Organization** tab the user selects your marketplace's tab and clicks the **+** button on the Salesforce plugin to install it. The user then opens **Customize → Connectors**, clicks **Connect** next to **salesforce-h360**, and signs in to Salesforce in the browser.
+Each user opens **Plugins** in Claude Desktop. In the section that has your marketplace's name, the user selects the Salesforce plugin and clicks **Add** to install it. The user then opens **Plugins > Your plugins > Show all**, clicks **Connect** next to **salesforce-h360**, and signs in to Salesforce in the browser.

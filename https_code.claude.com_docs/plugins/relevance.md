@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -15,7 +23,7 @@ A marketplace operator writes the `relevance` entries. An administrator then all
 > These cases are covered on other pages:
 >
 > * **You want to install plugins**: see [Install and manage plugins](https://code.claude.com/docs/en/plugins/install.md)
-> * **You want to turn suggestions off**: see [Understand how plugin relevance works](#understand-how-plugin-relevance-works), or for the suggestions Claude makes in a cloud session's conversation, [Turn off plugin suggestions](https://code.claude.com/docs/en/claude-code-on-the-web.md#turn-off-plugin-suggestions)
+> * **You want to turn suggestions off**: see [Understand how plugin relevance works](#understand-how-plugin-relevance-works), or for the suggestions Claude makes in the conversation, [Turn off plugin suggestions](https://code.claude.com/docs/en/claude-code-on-the-web.md#turn-off-plugin-suggestions)
 
 Start with the sections for your role:
 
@@ -36,7 +44,7 @@ When a signal matches and the plugin isn't already installed, Claude Code sugges
 
 [Preview what the user sees](#preview-what-the-user-sees) shows the exact text of each and how often they repeat.
 
-Claude Code never installs the plugin automatically. The user always confirms.
+Claude Code doesn't install the plugin automatically.
 
 The spinner tip and the session-start notification both stop appearing when the user or project sets [`spinnerTipsEnabled`](https://code.claude.com/docs/en/settings-reference#spinnertipsenabled) to `false`, or when a [`spinnerTipsOverride`](https://code.claude.com/docs/en/settings-reference#spinnertipsoverride) with `excludeDefault` replaces the built-in tips. The Discover-tab pin isn't affected by either setting.
 
@@ -119,7 +127,7 @@ Each `manifestDeps` entry pairs two JavaScript `RegExp` source strings:
 * `file`: matched case-insensitively against the manifest file's path. The path is typically absolute, so anchor the pattern at the end rather than the start. Paths aren't separator-normalized for this signal, so Windows paths use backslashes.
 * `pattern`: matched case-sensitively against that file's contents.
 
-The following example uses `manifestDeps` to suggest your plugin once Claude has read a `package.json` that depends on your SDK's npm package, named `your-sdk` here.
+The following example uses `manifestDeps` to suggest your plugin once Claude has read a `package.json` that depends on your SDK's npm package, named `<SDK_PACKAGE>` here.
 
 ```json theme={null}
 {
@@ -130,7 +138,7 @@ The following example uses `manifestDeps` to suggest your plugin once Claude has
       "manifestDeps": [
         {
           "file": "[/\\\\]package\\.json$",
-          "pattern": "\"your-sdk\"\\s*:"
+          "pattern": "\"<SDK_PACKAGE>\"\\s*:"
         }
       ]
     }

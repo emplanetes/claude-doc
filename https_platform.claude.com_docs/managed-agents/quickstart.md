@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -47,14 +47,19 @@ Let Claude Code set up your agent for you
 
 ## Core concepts
 
-| Concept         | Description                                                                                                                   |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Agent**       | The model, system prompt, tools, MCP servers, and skills                                                                      |
+| Concept | Description |
+| ----- | ----- |
+| **Agent** | The model, system prompt, tools, MCP servers, and skills |
 | **Environment** | Configuration for where sessions run: an Anthropic-managed cloud sandbox, or a self-hosted sandbox on your own infrastructure |
-| **Session**     | A running agent instance within an environment, performing a specific task and generating outputs                             |
-| **Events**      | Messages exchanged between your application and the agent (user turns, tool results, status updates)                          |
+| **Session** | A running agent instance within an environment, performing a specific task and generating outputs |
+| **Events** | Messages exchanged between your application and the agent (user turns, tool results, status updates) |
 
 ## Before you begin
+
+The examples use the Claude API. If you use one of the following cloud platforms, follow its setup steps instead and adapt this page’s examples:
+
+* **Claude Models on Google Cloud (Anthropic managed):** Follow the [setup steps on Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#before-making-api-calls), then see [Making requests on Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests).
+* **Claude Platform on AWS:** Follow the [setup steps on Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#before-making-api-calls), then see [Making requests on Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#making-requests).
 
 <Steps continues>
   <Step title="Create a Claude Console account">
@@ -63,6 +68,8 @@ Let Claude Code set up your agent for you
 
   <Step title="Choose how to authenticate">
     Signing in with the CLI is recommended for local development.
+
+    For code that runs in CI or on a server with an identity provider, set up [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation) instead. For other ways to authenticate, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication).
 
     Follow the steps for one of the following options.
   </Step>
@@ -83,7 +90,7 @@ Let Claude Code set up your agent for you
         For Linux environments, download the release binary directly.
 
         ```bash
-        VERSION=2.11.0
+        VERSION=2.20.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -97,7 +104,7 @@ Let Claude Code set up your agent for you
       </Tab>
 
       <Tab title="go install">
-        You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+        You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
         ```bash
         go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -110,14 +117,18 @@ Let Claude Code set up your agent for you
         ```
       </Tab>
     </Tabs>
+
+    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
   </Step>
 
   <Step title="Sign in" stepNumber={4}>
-    ```bash
+    ```bash CLI
     ant auth login
     ```
 
-    Once login is completed, the SDKs and CLI will pick up your credentials automatically.
+    Your browser opens. The first time you sign in, select an organization if you belong to more than one, and then a workspace.
+
+    After you sign in, the SDK and the CLI use your credentials automatically unless `ANTHROPIC_API_KEY` is set (see [Which credential is used](https://platform.claude.com/docs/en/manage-claude/authentication#which-credential-is-used)).
   </Step>
 </Steps>
 
@@ -125,15 +136,17 @@ Let Claude Code set up your agent for you
 
 <Steps continued>
   <Step title="Create an API key" stepNumber={3}>
-    Create an [API key](https://platform.claude.com/settings/keys) in the Claude Console.
+    Create an API key by following the steps in [Get your Claude API key](https://platform.claude.com/docs/en/get-api-key#create-an-api-key).
   </Step>
 
   <Step title="Set the environment variable" stepNumber={4}>
-    The SDKs and CLI read your key from `ANTHROPIC_API_KEY`:
+    Set the key as an environment variable for your current shell session:
 
     ```bash
-    export ANTHROPIC_API_KEY="your-api-key-here"
+    export ANTHROPIC_API_KEY="sk-ant-..."
     ```
+
+    The SDK and the CLI read `ANTHROPIC_API_KEY` automatically. To set it for every new shell or on Windows, see [API key](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key) on the CLI authentication options page.
   </Step>
 </Steps>
 
@@ -152,7 +165,7 @@ To run the CLI examples, install the CLI:
     For Linux environments, download the release binary directly.
 
     ```bash
-    VERSION=2.11.0
+    VERSION=2.20.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -166,7 +179,7 @@ To run the CLI examples, install the CLI:
   </Tab>
 
   <Tab title="go install">
-    You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+    You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -179,6 +192,8 @@ To run the CLI examples, install the CLI:
     ```
   </Tab>
 </Tabs>
+
+On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
 
 ## Install the SDK
 
@@ -199,7 +214,7 @@ To run the CLI examples, install the CLI:
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.10.0")
+        implementation("com.anthropic:anthropic-java:3.22.0")
         ```
       </Tab>
 
@@ -208,7 +223,7 @@ To run the CLI examples, install the CLI:
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.10.0</version>
+            <version>3.22.0</version>
         </dependency>
         ```
       </Tab>
@@ -555,6 +570,48 @@ To run the CLI examples, install the CLI:
 
         Save the returned `agent.id`. You’ll reference it in every session you create.
       </CodeGroupItem>
+
+      <CodeGroupItem>
+        ```hcl Terraform
+        terraform {
+          required_providers {
+            anthropic = {
+              source = "anthropics/anthropic"
+            }
+          }
+        }
+
+        provider "anthropic" {
+          organization_id = "00000000-0000-0000-0000-000000000000" # Replace with your organization ID
+        }
+
+        resource "anthropic_beta_agent" "coding_assistant" {
+          name   = "Coding Assistant"
+          model  = { id = "claude-opus-5-5" }
+          system = "You are a helpful coding assistant. Write clean, well-documented code."
+          tools = [
+            {
+              agent_toolset_20260401 = {
+                configs = [
+                  { web_search = { enabled = false } },
+                  { web_fetch = { enabled = false } },
+                ]
+              }
+            },
+          ]
+        }
+
+        output "agent_id" {
+          value = anthropic_beta_agent.coding_assistant.id
+        }
+
+        output "agent_version" {
+          value = anthropic_beta_agent.coding_assistant.version
+        }
+        ```
+
+        `terraform apply` prints the agent’s ID as the `agent_id` output. You’ll reference it in every session you create.
+      </CodeGroupItem>
     </CodeGroup>
 
     The `agent_toolset_20260401` tool type enables the prebuilt agent tools (bash, file operations, web search, and more). This example disables web search and web fetch because the task in this guide, writing a short Python script, doesn’t use the web. Give an agent [only the tools it needs](https://platform.claude.com/docs/en/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set). See [Tools](https://platform.claude.com/docs/en/managed-agents/tools) for the complete list and per-tool configuration options.
@@ -744,18 +801,33 @@ To run the CLI examples, install the CLI:
 
         Save the returned `environment.id` too.
       </CodeGroupItem>
+
+      <CodeGroupItem>
+        ```hcl Terraform
+        resource "anthropic_beta_environment" "quickstart_env" {
+          name = "quickstart-env"
+          config = {
+            cloud = {
+              networking = {
+                limited = {
+                  allow_package_managers = true
+                }
+              }
+            }
+          }
+        }
+
+        output "environment_id" {
+          value = anthropic_beta_environment.quickstart_env.id
+        }
+        ```
+
+        `terraform apply` prints the environment’s ID as the `environment_id` output.
+      </CodeGroupItem>
     </CodeGroup>
 
     <Tip>
-      This quickstart uses a cloud environment. To decide whether to run tools on your own infrastructure with a 
-
-      [self-hosted sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)
-
-       instead, see 
-
-      [Choosing an agent environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment)
-
-      .
+      This quickstart uses a cloud environment. To decide whether to run tools on your own infrastructure with a [self-hosted sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes) instead, see [Choosing an agent environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment).
     </Tip>
   </Step>
 

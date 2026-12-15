@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -25,7 +33,7 @@ The table compares organization settings on claude.ai with Claude Code managed s
 | | Organization settings on claude.ai | Claude Code managed settings |
 | :- | :- | :- |
 | Who receives the plugin | Members, on their claude.ai account: in chat, in Cowork, and in Claude Code sessions that sync from that account | Claude Code on every machine that receives the settings |
-| Where you set it up | [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) | Server-managed settings, an MDM policy, or a `managed-settings.json` file |
+| Where you set it up | [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory), or **Plugins** if your organization settings list **Policy** as its own page | Server-managed settings, an MDM policy, or a `managed-settings.json` file |
 | What you set | An availability for each plugin, such as **Installed by default** or **Required** | `extraKnownMarketplaces` to register your marketplace and `enabledPlugins` to install plugins from it |
 | Access to your repository | Members need none. Organization sync reads the repository through your organization's GitHub or GitLab connection. | Each machine fetches the marketplace itself. For a private Git repository, it uses the Git credentials already on that machine. |
 | Which components load | Depends on the surface. See [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md). | Every component |
@@ -47,7 +55,7 @@ Organization sync is stricter than Claude Code about the repository's visibility
 
 **3. Sync the repository from organization settings**
 
-In [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory), add the repository as [Add your own plugins](https://claude.com/docs/plugins/admin.md#add-your-own-plugins) describes, then [set each plugin's availability](https://claude.com/docs/plugins/admin.md#set-availability).
+In [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory), add the repository as [Add your own plugins](https://claude.com/docs/plugins/admin.md#add-your-own-plugins) describes, then [set each plugin's availability](https://claude.com/docs/plugins/admin.md#set-availability). If your organization settings list **Policy** as its own page, do both from **Plugins** instead.
 
 **4. Register the same marketplace in managed settings**
 
@@ -55,7 +63,7 @@ Set `extraKnownMarketplaces` and `enabledPlugins` as [Pre-install and require pl
 
 **5. Confirm on each surface**
 
-* **In claude.ai**: as a member, open [**Customize > Plugins**](https://claude.ai/customize/plugins) and check that the plugin appears there
+* **In claude.ai**: as a member, open [**Customize > Plugins**](https://claude.ai/customize/plugins) and check that the plugin appears there. If the sidebar shows **Plugins** instead, open **Plugins**.
 * **On a developer's machine**: start Claude Code and run `/plugin`, which lists the marketplace and the plugin
 
 ### If a developer has the plugin from both routes
@@ -64,7 +72,7 @@ A developer can end up with the plugin from both routes. Claude Code loads one p
 
 ## Build one repository for both audiences
 
-One plugin folder can serve both audiences, because each surface skips the components it doesn't load. Hooks and agents load in Cowork and Claude Code and not in chat, and a local MCP server doesn't run in chat. Check each component you include against [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md) before you promise a behavior to people who only use chat.
+One plugin folder can serve both audiences, because each surface skips the components it doesn't load. Check each component you include against [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md) before you promise a behavior to people who only use chat.
 
 ## Update a plugin you've rolled out
 
@@ -76,17 +84,17 @@ Organization sync reads the repository's default branch, and members get the new
 
 **Re-sync** syncs the marketplace now, so members get the version on the default branch without waiting for a push. To re-sync:
 
-**1. Open the Marketplaces tab**
+**1. Open your marketplaces**
 
-Go to [**Organization settings > Plugins & skills > Marketplaces**](https://claude.ai/admin-settings/skills?tab=marketplaces).
+Go to [**Organization settings > Plugins & skills > Marketplaces**](https://claude.ai/admin-settings/skills?tab=marketplaces). If your organization settings list **Policy** as its own page, open **Marketplaces** instead.
 
 **2. Re-sync the marketplace**
 
-Open the menu in the marketplace's row and select **Re-sync**.
+Open the menu in the marketplace's row and select **Re-sync**, or **Check for updates** if the menu shows that instead.
 
 **3. Retry if you synced recently**
 
-If you see **You synced recently**, wait the number of seconds the message gives, then select **Re-sync** again.
+If you see **You synced recently**, wait the number of seconds the message gives, then select **Re-sync** or **Check for updates** again.
 
 ### Update through managed settings
 

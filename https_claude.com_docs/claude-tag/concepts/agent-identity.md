@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -5,10 +13,6 @@
 # How agent identity works
 
 > Claude Tag acts under its own service accounts in Slack channels, not as you. See how channel access is bounded, how credentials reach it, how Claude uses your personal connectors for your own tasks in a channel, and why DMs differ.
-
-> [!NOTE]
->
-> Claude Tag is in public beta. Features and behavior described here may change before general availability.
 
 Claude Tag's identity depends on where you message it.
 
@@ -38,7 +42,7 @@ A user asks Claude to chart last week's signups or fix a deploy test. The task g
 
 **2. The session sandbox starts**
 
-Claude does the work in an isolated environment built for this thread, reading files, writing documents, and running code. The credentials you provision are not placed in the sandbox; they stay in the credential store and are injected at the proxy.
+Claude does the work in an isolated environment built for this thread, reading files, writing documents, and running code. The credentials you provision aren't placed in the sandbox. They are injected at the proxy.
 
 **3. The request crosses Agent Proxy**
 
@@ -46,7 +50,7 @@ When the work needs something outside the sandbox, like querying a warehouse, th
 
 **4. Agent Proxy attaches a credential**
 
-A matching credential comes from the credential store, which keeps the credentials of the [connectors](https://claude.com/docs/claude-tag/admins/add-connections.md) an admin added. Once saved, a credential is never displayed again; Agent Proxy retrieves it only at the moment of injection and attaches it to the request at the boundary, so the model and the sandbox itself are not given the key.
+A matching credential comes from the credential store, which keeps the credentials of the [connectors](https://claude.com/docs/claude-tag/admins/add-connections.md) an admin added. Once saved, a credential is never displayed again; Agent Proxy retrieves it only at the moment of injection and attaches it to the request at the boundary, outside the sandbox.
 
 **5. The result posts back, as Claude**
 
@@ -54,13 +58,14 @@ The credentialed request reaches your system, like the warehouse, and the result
 
 ### Agent Proxy
 
-For each outbound request from the sandbox, other than a GitHub API request or a git operation, Agent Proxy checks the destination against three allow layers. A request goes through if any one of them allows it, and a host that none of them allows is blocked. When a domain entry that applies to the channel names the host, the environment's network access setting alone doesn't let through an HTTP method that entry doesn't allow.
+For each outbound request from the sandbox, other than a GitHub API request or a git operation, Agent Proxy checks the destination against three allow layers. A request goes through if any one of them allows it and no [blocked domain](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) stops it. A host that none of them allows is blocked. If you allow only some methods or paths on a domain, the environment's network access no longer applies to that domain. For example, if you allow only `GET` on `example.com`, `POST` is blocked there even if the environment allows everything. Rules for `*` are the exception.
 
 | When the destination | Result |
 | :- | :- |
-| Matches a credential's rule, its [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) | The proxy attaches that credential and forwards the request. The credential stays at the proxy; the model and sandbox are not given it. |
-| Is an [allowed domain](https://claude.com/docs/claude-tag/admins/add-connections.md#allow-a-host-without-a-credential) that applies to the channel, requested with an HTTP method its domain entry allows, but matches no credential | The proxy forwards the request without a credential. |
-| Is allowed by the network access setting of the [environment](https://claude.com/docs/claude-tag/concepts/glossary.md#environment) the [scope](https://claude.com/docs/claude-tag/concepts/glossary.md#scope)'s sessions run on | The proxy forwards the request without a credential. |
+| Is a [blocked domain](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) that applies to the channel, and no domain entry or connector at a [narrower scope](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) allows it | The proxy blocks the request. |
+| Matches a credential's rule, its [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) | The proxy attaches that credential and forwards the request. The credential isn't placed in the sandbox. |
+| Is an [allowed domain](https://claude.com/docs/claude-tag/admins/add-connections.md#allow-a-host-without-a-credential) that applies to the channel, requested with an HTTP method and path its domain entry allows, but matches no credential | The proxy forwards the request without a credential. |
+| Is allowed by the network access setting of the [environment](https://claude.com/docs/claude-tag/concepts/glossary.md#environment) the [scope](https://claude.com/docs/claude-tag/concepts/glossary.md#scope)'s sessions run on, and no domain entry limits that host | The proxy forwards the request without a credential. |
 | Matches none of these | The proxy blocks the request. |
 
 A new environment's network access level defaults to **Limited access**, so a fresh setup can reach a documented set of package registries and developer hosts before an admin has configured anything. The [cloud environments documentation](https://code.claude.com/docs/en/cloud-environments#default-allowed-domains) lists the covered hosts. To narrow that default, pin an environment with a stricter level, such as **No access**.
@@ -129,19 +134,6 @@ Two of those differences are worth spelling out.
 DM work runs under your credentials, so most of it is attributed to you and can reach only what your own accounts can. Pull requests are the exception: Claude authors them as the Claude GitHub App from DMs too, so a repository's history shows the same author either way, while the repositories it can reach are still only the ones connected on your own account.
 
 Use channels for shared work and DMs for personal tasks, or for data you'd rather access under your own authenticated identity than a shared channel credential.
-
-### Claude Tag versus Claude Code in Slack
-
-A one-to-one DM with Claude Tag runs under your own account, which is also how [Claude Code in Slack](https://code.claude.com/docs/en/slack) works, routing a coding @-mention to a Claude Code session on the web under the requester's own account. The two can look identical. The table shows how to tell them apart.
-
-| | Claude Tag in a channel | Claude Code in Slack |
-| :- | :- | :- |
-| **Runs under** | The agent identity an admin provisioned | Your own Claude account, linked in the Claude app |
-| **GitHub** | The Claude GitHub App; pull requests belong to the app | Your GitHub connection on claude.ai/code; pull requests open under your account |
-| **Access** | The access an admin applied to the channel | Your personal connectors |
-| **Billing** | The organization | Your seat |
-
-If `@Claude` in your workspace opens pull requests as you, you're seeing Claude Code in Slack, not a Claude Tag session.
 
 ## Group DMs
 

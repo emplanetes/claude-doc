@@ -23,7 +23,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
 ---
@@ -49,8 +48,8 @@ To use the OpenAI SDK compatibility feature, you need to:
 2. Change the following:
 
    * Update your base URL to point to the Claude API.
-   * Replace your API key with a [Claude API key](https://platform.claude.com/settings/keys) from the Claude Console.
-   * If your key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/authentication#key-types) that isn’t scoped to a workspace, also send the `anthropic-workspace-id` header on every request (for example, `default_headers` in the Python SDK or `defaultHeaders` in TypeScript); see [Select a workspace](https://platform.claude.com/docs/en/manage-claude/authentication#select-a-workspace).
+   * Replace your OpenAI key with a [Developer API key](https://platform.claude.com/keys/api-keys) from the Claude Console.
+   * If your key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to the organization, also send the `anthropic-workspace-id` header on every request. For example, set it as a default header on the client. See [Select a workspace](https://platform.claude.com/docs/en/manage-claude/api-keys#select-a-workspace) on the Developer API keys page.
    * Update your model name to use a [Claude model](https://platform.claude.com/docs/en/models/overview).
 
 3. Review the following sections for what features are supported.
@@ -64,7 +63,7 @@ To use the OpenAI SDK compatibility feature, you need to:
   from openai import OpenAI
 
   client = OpenAI(
-      api_key=os.environ.get("ANTHROPIC_API_KEY"),  # Your Claude API key
+      api_key=os.environ.get("ANTHROPIC_API_KEY"),  # Your Developer API key
       base_url="https://api.anthropic.com/v1/",  # the Claude API endpoint
   )
 
@@ -83,7 +82,7 @@ To use the OpenAI SDK compatibility feature, you need to:
   import OpenAI from "openai";
 
   const openai = new OpenAI({
-    apiKey: process.env.ANTHROPIC_API_KEY, // Your Claude API key
+    apiKey: process.env.ANTHROPIC_API_KEY, // Your Developer API key
     baseURL: "https://api.anthropic.com/v1/" // Claude API endpoint
   });
 
@@ -106,7 +105,7 @@ To use the OpenAI SDK compatibility feature, you need to:
   ChatClient chatClient = new(
       model: "claude-opus-5-5", // Claude model name
       credential: new ApiKeyCredential(
-          Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")), // Your Claude API key
+          Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")), // Your Developer API key
       options: new OpenAIClientOptions()
       {
           Endpoint = new Uri("https://api.anthropic.com/v1/") // the Claude API endpoint
@@ -133,7 +132,7 @@ To use the OpenAI SDK compatibility feature, you need to:
 
   func main() {
   	client := openai.NewClient(
-  		option.WithAPIKey(os.Getenv("ANTHROPIC_API_KEY")),   // Your Claude API key
+  		option.WithAPIKey(os.Getenv("ANTHROPIC_API_KEY")),   // Your Developer API key
   		option.WithBaseURL("https://api.anthropic.com/v1/"), // the Claude API endpoint
   	)
 
@@ -158,34 +157,32 @@ To use the OpenAI SDK compatibility feature, you need to:
   import com.openai.models.chat.completions.ChatCompletion;
   import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
-  public class QuickStart {
-      public static void main(String[] args) {
-          OpenAIClient client = OpenAIOkHttpClient.builder()
-              .apiKey(System.getenv("ANTHROPIC_API_KEY")) // Your Claude API key
-              .baseUrl("https://api.anthropic.com/v1/") // the Claude API endpoint
-              .build();
+  void main() {
+      OpenAIClient client = OpenAIOkHttpClient.builder()
+          .apiKey(System.getenv("ANTHROPIC_API_KEY")) // Your Developer API key
+          .baseUrl("https://api.anthropic.com/v1/") // the Claude API endpoint
+          .build();
 
-          ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
-              .model("claude-opus-5-5") // Claude model name
-              .addSystemMessage("You are a helpful assistant.")
-              .addUserMessage("Who are you?")
-              .build();
+      ChatCompletionCreateParams params = ChatCompletionCreateParams.builder()
+          .model("claude-opus-5-5") // Claude model name
+          .addSystemMessage("You are a helpful assistant.")
+          .addUserMessage("Who are you?")
+          .build();
 
-          ChatCompletion completion = client.chat().completions().create(params);
-          System.out.println(completion.choices().get(0).message().content().orElse(""));
-      }
+      ChatCompletion completion = client.chat().completions().create(params);
+      IO.println(completion.choices().get(0).message().content().orElse(""));
   }
   ```
 
   <CodeGroupItem language="PHP">
-    OpenAI has no official PHP SDK. To use Claude from PHP, use the [Anthropic SDK for PHP](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/php) instead.
+    OpenAI has no official PHP SDK. To use Claude from PHP, use the Anthropic [PHP SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/php) instead.
   </CodeGroupItem>
 
   ```ruby Ruby
   require "openai"
 
   openai = OpenAI::Client.new(
-    api_key: ENV["ANTHROPIC_API_KEY"], # Your Claude API key
+    api_key: ENV["ANTHROPIC_API_KEY"], # Your Developer API key
     base_url: "https://api.anthropic.com/v1/" # the Claude API endpoint
   )
 
@@ -207,15 +204,19 @@ To use the OpenAI SDK compatibility feature, you need to:
 
 Here are the most substantial differences from using OpenAI:
 
+* The Responses API (`/v1/responses`) is not supported. Use Chat Completions.
 * The `strict` parameter for function calling is ignored, which means the tool use JSON is not guaranteed to follow the supplied schema. For guaranteed schema conformance, use the native [Claude API with structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 * `response_format` accepts only `json_schema` with `strict: true`. A request that sets `json_object` or `text` returns a 400 error.
+* On Claude 4.7 and later models and Claude Mythos Preview, a `temperature` below 1 or a `top_p` other than `0.99` returns a 400 error. Omit both fields.
+* On [some models](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk#simple-fields), a `tool_choice` that forces a tool call (`"required"` or a named function) returns a 400 error. Use `"auto"` instead.
+* `reasoning_effort` is ignored. For how thinking works through the compatibility layer, see [Thinking support](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk#thinking-support).
 * Audio and file inputs are not supported. A request that includes an `input_audio` or `file` content part returns a 400 error.
 * Prompt caching is not supported, but it is supported in the [Anthropic SDKs](https://platform.claude.com/docs/en/cli-sdks-libraries/overview).
 * The API doesn’t emit [OpenTelemetry spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry) for requests through the compatibility layer. To get these spans, use the native Claude API.
 * System/developer messages are hoisted and concatenated into the top-level `system` field, wherever they appear in the conversation. To add system instructions partway through a conversation, use [mid-conversation system messages](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) in the native Claude API.
 * Depending on the model, text generated for a request that sets `temperature` or `top_p` to a value other than the Claude API’s default might not carry the [text watermark](https://platform.claude.com/docs/en/build-with-claude/text-watermark#sampling-settings). If you rely on the watermark, omit both parameters.
 
-Most unsupported fields are silently ignored rather than producing errors. These are all documented in the following sections.
+Most other unsupported fields are ignored without an error. [Request fields](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk#request-fields) says how each field behaves.
 
 ### Output quality considerations
 
@@ -296,7 +297,7 @@ The OpenAI SDK has no `thinking` parameter, so the following example sends it as
   ```
 
   <CodeGroupItem language="PHP">
-    OpenAI has no official PHP SDK. To use Claude from PHP, use the [Anthropic SDK for PHP](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/php) instead.
+    OpenAI has no official PHP SDK. To use Claude from PHP, use the Anthropic [PHP SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/php) instead.
   </CodeGroupItem>
 
   ```ruby Ruby
@@ -318,34 +319,35 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
 
 #### Simple fields
 
-| Field                   | Support status                                                                                                                                                                                                                                                                                                                                                                                       |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `model`                 | Use Claude model names                                                                                                                                                                                                                                                                                                                                                                               |
-| `max_tokens`            | Fully supported                                                                                                                                                                                                                                                                                                                                                                                      |
-| `max_completion_tokens` | Fully supported                                                                                                                                                                                                                                                                                                                                                                                      |
-| `stream`                | Fully supported                                                                                                                                                                                                                                                                                                                                                                                      |
-| `stream_options`        | Fully supported                                                                                                                                                                                                                                                                                                                                                                                      |
-| `top_p`                 | Passed through to the model. Claude 4.7 and later models and Claude Mythos Preview return a 400 error for any value other than `0.99`, the default, so omit it. A request that sets both `temperature` and `top_p` also returns a 400 error. See [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).                                              |
-| `parallel_tool_calls`   | Fully supported                                                                                                                                                                                                                                                                                                                                                                                      |
-| `tool_choice`           | Supported with limits. `"required"` and a named function force a tool call. Some models return a 400 error for forced tool use: Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1, and Claude Mythos 5.1. Use `"auto"` on those models. See [Forcing tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use). |
-| `stop`                  | All non-whitespace stop sequences work                                                                                                                                                                                                                                                                                                                                                               |
-| `temperature`           | Between 0 and 1 (inclusive). Values greater than 1 are capped at 1. On Claude 4.7 and later models and Claude Mythos Preview, any value below 1 returns a 400 error, so omit it. See [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages).                                                                                                          |
-| `n`                     | Must be exactly 1. Any other value returns a 400 error.                                                                                                                                                                                                                                                                                                                                              |
-| `response_format`       | Supported with limits. Only `json_schema` with `strict: true` is accepted, and the structured outputs [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations) apply. Any other value, including `json_object` and `text`, returns a 400 error.                                                                                   |
-| `logprobs`              | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `metadata`              | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `prediction`            | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `presence_penalty`      | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `frequency_penalty`     | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `seed`                  | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `service_tier`          | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `audio`                 | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `logit_bias`            | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `store`                 | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `user`                  | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `modalities`            | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `top_logprobs`          | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
-| `reasoning_effort`      | Ignored                                                                                                                                                                                                                                                                                                                                                                                              |
+| Field | Support status |
+| ----- | ----- |
+| `model` | Use Claude model names |
+| `max_tokens` | Fully supported |
+| `max_completion_tokens` | Fully supported |
+| `stream` | Fully supported |
+| `stream_options` | Fully supported |
+| `top_p` | Passed through to the model. Claude 4.7 and later models and Claude Mythos Preview return a 400 error for any value other than `0.99`, the default, so omit it. A request that sets both `temperature` and `top_p` also returns a 400 error. See [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages). |
+| `parallel_tool_calls` | Fully supported |
+| `tool_choice` | Supported with limits. `"required"` and a named function force a tool call. Some models return a 400 error for forced tool use: Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1, and Claude Mythos 5.1. Use `"auto"` on those models. See [Forcing tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use). |
+| `stop` | All non-whitespace stop sequences work |
+| `temperature` | Between 0 and 1 (inclusive). Values greater than 1 are capped at 1. On Claude 4.7 and later models and Claude Mythos Preview, any value below 1 returns a 400 error, so omit it. See [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages). |
+| `n` | Must be exactly 1. Any other value returns a 400 error. |
+| `response_format` | Supported with limits. Only `json_schema` with `strict: true` is accepted, and the structured outputs [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations) apply. Any other value, including `json_object` and `text`, returns a 400 error. |
+| `response_format.json_schema.description` | Ignored. Put the text in a `description` inside `schema` instead. |
+| `logprobs` | Ignored |
+| `metadata` | Ignored |
+| `prediction` | Ignored |
+| `presence_penalty` | Ignored |
+| `frequency_penalty` | Ignored |
+| `seed` | Ignored |
+| `service_tier` | Ignored |
+| `audio` | Ignored |
+| `logit_bias` | Ignored |
+| `store` | Ignored |
+| `user` | Ignored |
+| `modalities` | Ignored |
+| `top_logprobs` | Ignored |
+| `reasoning_effort` | Ignored |
 
 #### `tools` / `functions` fields
 
@@ -354,12 +356,12 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
     <Tab title="Tools">
       `tools[n].function` fields
 
-      | Field         | Support status                                                                                                                                                       |
-      | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-      | `name`        | Fully supported                                                                                                                                                      |
-      | `description` | Fully supported                                                                                                                                                      |
-      | `parameters`  | Fully supported                                                                                                                                                      |
-      | `strict`      | Ignored. Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) with the native Claude API for strict schema validation. |
+      | Field | Support status |
+      | ----- | ----- |
+      | `name` | Fully supported |
+      | `description` | Fully supported |
+      | `parameters` | Fully supported |
+      | `strict` | Ignored. Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) with the native Claude API for strict schema validation. |
     </Tab>
 
     <Tab title="Functions">
@@ -369,12 +371,12 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
         OpenAI has deprecated the `functions` field and recommends using `tools` instead.
       </Info>
 
-      | Field         | Support status                                                                                                                                                       |
-      | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-      | `name`        | Fully supported                                                                                                                                                      |
-      | `description` | Fully supported                                                                                                                                                      |
-      | `parameters`  | Fully supported                                                                                                                                                      |
-      | `strict`      | Ignored. Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) with the native Claude API for strict schema validation. |
+      | Field | Support status |
+      | ----- | ----- |
+      | `name` | Fully supported |
+      | `description` | Fully supported |
+      | `parameters` | Fully supported |
+      | `strict` | Ignored. Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) with the native Claude API for strict schema validation. |
     </Tab>
   </Tabs>
 </Accordion>
@@ -390,10 +392,10 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
         Developer messages are hoisted to the beginning of the conversation as part of the initial system message.
       </Info>
 
-      | Field     | Support status               |
-      | --------- | ---------------------------- |
+      | Field | Support status |
+      | ----- | ----- |
       | `content` | Fully supported, but hoisted |
-      | `name`    | Ignored                      |
+      | `name` | Ignored |
     </Tab>
 
     <Tab title="System role">
@@ -403,86 +405,86 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
         System messages are hoisted to the beginning of the conversation as part of the initial system message.
       </Info>
 
-      | Field     | Support status               |
-      | --------- | ---------------------------- |
+      | Field | Support status |
+      | ----- | ----- |
       | `content` | Fully supported, but hoisted |
-      | `name`    | Ignored                      |
+      | `name` | Ignored |
     </Tab>
 
     <Tab title="User role">
       Fields for `messages[n].role == "user"`
 
-      | Field     | Variant                          | Sub-field | Support status      |
-      | --------- | -------------------------------- | --------- | ------------------- |
-      | `content` | `string`                         |           | Fully supported     |
-      |           | `array`, `type == "text"`        |           | Fully supported     |
-      |           | `array`, `type == "image_url"`   | `url`     | Fully supported     |
-      |           |                                  | `detail`  | Ignored             |
-      |           | `array`, `type == "input_audio"` |           | Returns a 400 error |
-      |           | `array`, `type == "file"`        |           | Returns a 400 error |
-      | `name`    |                                  |           | Ignored             |
+      | Field | Variant | Sub-field | Support status |
+      | ----- | ----- | ----- | ----- |
+      | `content` | `string` |  | Fully supported |
+      |  | `array`, `type == "text"` |  | Fully supported |
+      |  | `array`, `type == "image_url"` | `url` | Fully supported |
+      |  |  | `detail` | Ignored |
+      |  | `array`, `type == "input_audio"` |  | Returns a 400 error |
+      |  | `array`, `type == "file"` |  | Returns a 400 error |
+      | `name` |  |  | Ignored |
     </Tab>
 
     <Tab title="Assistant role">
       Fields for `messages[n].role == "assistant"`
 
-      | Field           | Variant                      | Support status  |
-      | --------------- | ---------------------------- | --------------- |
-      | `content`       | `string`                     | Fully supported |
-      |                 | `array`, `type == "text"`    | Fully supported |
-      |                 | `array`, `type == "refusal"` | Ignored         |
-      | `tool_calls`    |                              | Fully supported |
-      | `function_call` |                              | Fully supported |
-      | `audio`         |                              | Ignored         |
-      | `refusal`       |                              | Ignored         |
+      | Field | Variant | Support status |
+      | ----- | ----- | ----- |
+      | `content` | `string` | Fully supported |
+      |  | `array`, `type == "text"` | Fully supported |
+      |  | `array`, `type == "refusal"` | Ignored |
+      | `tool_calls` |  | Fully supported |
+      | `function_call` |  | Fully supported |
+      | `audio` |  | Ignored |
+      | `refusal` |  | Ignored |
     </Tab>
 
     <Tab title="Tool role">
       Fields for `messages[n].role == "tool"`
 
-      | Field          | Variant                   | Support status  |
-      | -------------- | ------------------------- | --------------- |
-      | `content`      | `string`                  | Fully supported |
-      |                | `array`, `type == "text"` | Fully supported |
-      | `tool_call_id` |                           | Fully supported |
-      | `name`         |                           | Ignored         |
+      | Field | Variant | Support status |
+      | ----- | ----- | ----- |
+      | `content` | `string` | Fully supported |
+      |  | `array`, `type == "text"` | Fully supported |
+      | `tool_call_id` |  | Fully supported |
+      | `name` |  | Ignored |
     </Tab>
 
     <Tab title="Function role">
       Fields for `messages[n].role == "function"`
 
-      | Field     | Variant  | Support status                     |
-      | --------- | -------- | ---------------------------------- |
-      | `content` | `string` | Fully supported                    |
-      | `name`    |          | Required, but the value is ignored |
+      | Field | Variant | Support status |
+      | ----- | ----- | ----- |
+      | `content` | `string` | Fully supported |
+      | `name` |  | Required, but the value is ignored |
     </Tab>
   </Tabs>
 </Accordion>
 
 ### Response fields
 
-| Field                             | Support status           |
-| --------------------------------- | ------------------------ |
-| `id`                              | Fully supported          |
-| `choices[]`                       | Always has a length of 1 |
-| `choices[].finish_reason`         | Fully supported          |
-| `choices[].index`                 | Fully supported          |
-| `choices[].message.role`          | Fully supported          |
-| `choices[].message.content`       | Fully supported          |
-| `choices[].message.tool_calls`    | Fully supported          |
-| `object`                          | Fully supported          |
-| `created`                         | Fully supported          |
-| `model`                           | Fully supported          |
-| `usage.completion_tokens`         | Fully supported          |
-| `usage.prompt_tokens`             | Fully supported          |
-| `usage.total_tokens`              | Fully supported          |
-| `usage.completion_tokens_details` | Always empty             |
-| `usage.prompt_tokens_details`     | Always empty             |
-| `choices[].message.refusal`       | Always empty             |
-| `choices[].message.audio`         | Always empty             |
-| `logprobs`                        | Always empty             |
-| `service_tier`                    | Always empty             |
-| `system_fingerprint`              | Always empty             |
+| Field | Support status |
+| ----- | ----- |
+| `id` | Fully supported |
+| `choices[]` | Always has a length of 1 |
+| `choices[].finish_reason` | Fully supported |
+| `choices[].index` | Fully supported |
+| `choices[].message.role` | Fully supported |
+| `choices[].message.content` | Fully supported |
+| `choices[].message.tool_calls` | Fully supported |
+| `object` | Fully supported |
+| `created` | Fully supported |
+| `model` | Fully supported |
+| `usage.completion_tokens` | Fully supported |
+| `usage.prompt_tokens` | Fully supported |
+| `usage.total_tokens` | Fully supported |
+| `usage.completion_tokens_details` | Always empty |
+| `usage.prompt_tokens_details` | Always empty |
+| `choices[].message.refusal` | Always empty |
+| `choices[].message.audio` | Always empty |
+| `logprobs` | Always empty |
+| `service_tier` | Always empty |
+| `system_fingerprint` | Always empty |
 
 ### Error message compatibility
 
@@ -492,19 +494,19 @@ The compatibility layer maintains consistent error formats with the OpenAI API. 
 
 If your code reads or sets headers directly, the following table shows how the Claude API handles OpenAI’s headers.
 
-| Header                           | Support status                                                                                                                                       |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `x-ratelimit-limit-requests`     | Not returned. The request limit is in `x-ratelimit-requests`.                                                                                        |
-| `x-ratelimit-limit-tokens`       | Not returned. The token limit is in `x-ratelimit-tokens`.                                                                                            |
-| `x-ratelimit-remaining-requests` | Fully supported                                                                                                                                      |
-| `x-ratelimit-remaining-tokens`   | Fully supported                                                                                                                                      |
-| `x-ratelimit-reset-requests`     | Fully supported                                                                                                                                      |
-| `x-ratelimit-reset-tokens`       | Fully supported                                                                                                                                      |
-| `retry-after`                    | Fully supported                                                                                                                                      |
-| `x-request-id`                   | Fully supported. Carries the Claude API [request ID](https://platform.claude.com/docs/en/api/errors#request-id) in place of the `request-id` header. |
-| `openai-version`                 | Not returned                                                                                                                                         |
-| `openai-processing-ms`           | Not returned                                                                                                                                         |
-| `authorization`                  | Fully supported                                                                                                                                      |
+| Header | Support status |
+| ----- | ----- |
+| `x-ratelimit-limit-requests` | Not returned. The request limit is in `x-ratelimit-requests`. |
+| `x-ratelimit-limit-tokens` | Not returned. The token limit is in `x-ratelimit-tokens`. |
+| `x-ratelimit-remaining-requests` | Fully supported |
+| `x-ratelimit-remaining-tokens` | Fully supported |
+| `x-ratelimit-reset-requests` | Fully supported |
+| `x-ratelimit-reset-tokens` | Fully supported |
+| `retry-after` | Fully supported |
+| `x-request-id` | Fully supported. Carries the Claude API [request ID](https://platform.claude.com/docs/en/api/errors#request-id) in place of the `request-id` header. |
+| `openai-version` | Not returned |
+| `openai-processing-ms` | Not returned |
+| `authorization` | Fully supported |
 
 ## Availability
 
@@ -516,6 +518,6 @@ OpenAI SDK compatibility is available on every model.
 
 * Availability: Available
 
-| Status    | Cloud platforms |
-| --------- | --------------- |
-| Available | Claude API      |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | Claude API |

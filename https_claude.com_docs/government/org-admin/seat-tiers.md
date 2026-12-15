@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -17,7 +25,7 @@ A **seat tier** bundles together which Claude models a user may access and how m
 > * **Put a user on a tier**: see [Assigning a seat tier](https://claude.com/docs/government/org-admin/users.md#assigning-a-seat-tier)
 > * **Turn a Claude product on or off**: see [Product availability](https://claude.com/docs/government/config/settings.md#product-availability)
 
-The tiers your organization creates are **self-managed tiers**. They draw from the credits in the [billing account](https://claude.com/docs/government/org-admin/billing.md) your organization spends from, so requests from people on them are refused while the account has no credits or your organization has reached a spend cap. They have no seat limit unless one is set.
+The tiers your organization creates are **self-managed tiers**, and only your organization can use them. They draw from the credits in the [billing account](https://claude.com/docs/government/org-admin/billing.md) your organization spends from, so requests from people on them are refused while the account has no credits or your organization has reached a spend cap. They have no seat limit unless one is set.
 
 > [!NOTE]
 >
@@ -37,6 +45,7 @@ You can create, edit, and delete self-managed tiers only if your tenant has [all
 * **Default model** sets the model that new chats, tasks, and Code sessions in Claude Desktop start on, chosen from the tier's allowed models. It applies to users who haven't picked a model or effort level in the model picker.
 * Select **Always start with the default model** to start every new chat, task, and Code session on the default model. Requires a **Default model** and Claude Desktop 2.110.0 or later.
 * **New members start here** makes this the tier that people start on when they join your organization, as described under [How seats are assigned automatically](https://claude.com/docs/government/org-admin/seats.md#how-seats-are-assigned-automatically). Turning it on here turns it off for any other tier. On a tier with a seat limit and a mapped group, turning it off can move provisioned users who are in no mapped group [to another tier](https://claude.com/docs/government/org-admin/provisioning.md#group-to-seat-tier).
+* **Sort order** sets this tier's place in the order that tiers with a seat limit take new members, lowest number first. See [How seats are assigned automatically](https://claude.com/docs/government/org-admin/seats.md#how-seats-are-assigned-automatically).
 
 ## Viewing and editing a tier
 

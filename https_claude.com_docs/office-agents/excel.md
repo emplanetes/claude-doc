@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -46,6 +54,9 @@ Claude for Excel runs on the following Excel builds.
 * Excel on the web
 * Excel on Windows with a Microsoft 365 subscription, build 16.0.13127.20296 or later
 * Excel on Mac, version 16.46 or later, build 21011600 or later
+
+Claude for Excel on Mac also needs macOS 13.3 or later. On earlier versions of
+macOS, use Excel on the web in a current browser.
 
 ### Install for yourself
 
@@ -113,7 +124,7 @@ file you upload in Step 1.
 ### Connect through a third-party platform
 
 If your organization routes AI traffic through Amazon Bedrock, Google Cloud
-Vertex AI, Azure AI Foundry, or an LLM gateway, your admin can deploy
+Vertex AI, Microsoft Foundry, or an LLM gateway, your admin can deploy
 the add-in without individual Claude accounts. See
 [Use Claude for M365 with third-party platforms](https://claude.com/docs/office-agents/third-party-platforms.md).
 
@@ -216,7 +227,7 @@ access settings also apply, and a model appears here only if your role
 permits it. See
 [Manage model access for your organization](https://support.claude.com/en/articles/15694740-manage-model-access-for-your-organization)
 for how those settings interact with each product. If you connect
-through Amazon Bedrock, Google Cloud Vertex AI, Azure AI Foundry, or an
+through Amazon Bedrock, Google Cloud Vertex AI, Microsoft Foundry, or an
 LLM gateway, the available models come from that platform and your
 admin's configuration instead of your Claude.ai model access settings.
 See [Use Claude for M365 with third-party platforms](https://claude.com/docs/office-agents/third-party-platforms.md)
@@ -241,7 +252,8 @@ offers that conversation instead; select Continue to reopen it. See
 [Data storage and retention](https://claude.com/docs/office-agents/data-storage.md) for where it
 sits on disk and how long it is kept.
 
-When you sign in with a Claude account, the add-in sends your
+When you sign in with a Claude account and connect directly to
+Anthropic, the add-in sends your
 conversations to Anthropic, including the content Claude reads from your
 workbook and any files you attach. Clearing chat history removes only
 the copy in your browser. It does not delete the messages or attached
@@ -249,11 +261,21 @@ files that Anthropic keeps.
 
 Claude for Excel does not inherit custom data retention settings your
 organization might have set. Activity is not included in Enterprise
-audit logs. For Enterprise organizations with the
+audit logs. Enterprise audit logs and the Compliance API are separate
+features. For Enterprise organizations with the
 [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api)
 enabled, Claude for Excel sessions are included in the Compliance API.
 This coverage requires no additional setup: the same Compliance Access
 Keys apply.
+
+## Sensitivity labels
+
+Your organization can block Microsoft Purview sensitivity labels in Claude.
+This feature is available on Enterprise plans. With blocking on, Claude does
+not work with a workbook that has a blocked label, and does not upload an
+attached file that has one. If Claude cannot read a workbook's label, it
+does not work with the workbook either. See
+[Block documents and email by sensitivity label](https://claude.com/docs/office-agents/sensitivity-labels.md).
 
 ## Current limitations
 

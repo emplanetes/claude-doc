@@ -17,7 +17,9 @@ named, is created the first time something is put in it and is listed from then 
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 ## Query parameters
 
@@ -33,7 +35,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
 
-- `owner_type: optional "organization" or "user"`
+- `owner_type: optional BetaPluginOwnerType`
 
   `organization` for the organization's plugin marketplaces, `user` for members' personal plugin marketplaces.
 
@@ -47,7 +49,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   maxLength: 2048
 
-- `source: optional "directory" or "github" or "gitlab" or 2 more`
+- `source: optional BetaPluginMarketplaceSource`
 
   Only plugin marketplaces with this `source`: `manual` for those whose Plugins are uploaded; `github`, `gitlab` or `public_git` for those synchronized from a Git repository. `directory` (Anthropic's catalog) is never listed here.
 
@@ -63,9 +65,15 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 ## Headers
 
-- `"anthropic-beta": array of AnthropicBeta`
+- `"anthropic-version": optional string`
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  The version of the Claude API you want to use.
+
+  Read more about versioning and our version history [here](https://platform.claude.com/docs/en/api/versioning?sdk_languages=http).
+
+- `"anthropic-beta": optional array of AnthropicBeta`
+
+  Optional header to specify the beta version(s) you want to use.
 
   - `string`
 
@@ -161,6 +169,20 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -223,7 +245,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `default_installation_preference: "auto_install" or "available" or "not_available" or "required" or null`
+  - `default_installation_preference: BetaPluginInstallationPreference or null`
 
     Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -249,7 +271,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Fixed for the plugin marketplace's lifetime.
 
-  - `owner: BetaPluginOwnerOrganization or BetaPluginOwnerUser`
+  - `owner: BetaPluginOwner`
 
     The organization, or the member whose personal plugin marketplace it is.
 
@@ -273,7 +295,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `source: "directory" or "github" or "gitlab" or 2 more`
+  - `source: BetaPluginMarketplaceSource`
 
     Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
 
@@ -312,7 +334,6 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 ```bash
 curl https://api.anthropic.com/v1/organizations/plugin_marketplaces \
     -H 'anthropic-version: 2026-10-21' \
-    -H 'anthropic-beta: ce-plugins-2026-09-01' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
 ```
 
@@ -324,14 +345,14 @@ curl https://api.anthropic.com/v1/organizations/plugin_marketplaces \
     {
       "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
       "created_at": "2026-03-14T09:26:53.589793Z",
-      "default_installation_preference": "available",
+      "default_installation_preference": "auto_install",
       "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
       "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
       "name": "engineering-tools",
       "owner": {
         "type": "organization"
       },
-      "source": "github",
+      "source": "directory",
       "sync_status": "success",
       "type": "plugin_marketplace"
     }

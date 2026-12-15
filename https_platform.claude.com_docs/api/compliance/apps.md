@@ -81,13 +81,13 @@ no time filter) with the default `order_by`. `user_ids[]` with
 
   - `"updated_at"`
 
-- `organization_ids: optional array of string`
+- `"organization_ids[]": optional array of string`
 
   Filter by organization IDs (accepts `org_...` or organization UUID). Enumerate IDs via `GET /v1/compliance/organizations`.
 
-- `project_ids: optional array of string`
+- `"project_ids[]": optional array of string`
 
-  Filter by project IDs (accepts `claude_proj_...`). Enumerate IDs via `GET /v1/compliance/apps/projects`. Requires user_ids[]; not supported for org-wide queries.
+  Filter by project IDs. Enumerate IDs via `GET /v1/compliance/apps/projects`. A project whose `is_coordinated` is true holds no chats, so its ID adds none. Requires user_ids[]; not supported for org-wide queries.
 
 - `updated_at: optional object`
 
@@ -115,7 +115,7 @@ no time filter) with the default `order_by`. `user_ids[]` with
 
     format: date-time
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Filter to chats created by specific users (max 10 per request). Omit for an org-wide query. Enumerate IDs via `GET /v1/compliance/organizations/{org_uuid}/users`. Deprecated combination: passing `user_ids[]` together with any `updated_at.*` filter is deprecated and will be rejected after 2026-09-22. For `updated_at`-windowed polling, omit `user_ids[]` and use `order_by=updated_at` with `after_id` pagination.
 
@@ -135,7 +135,7 @@ no time filter) with the default `order_by`. `user_ids[]` with
 
 - `data: array of object`
 
-  List of chat metadata sorted chronologically by the request's `order_by` key (default `created_at`), tie break by id
+  List of chat metadata sorted chronologically by the request's `order_by` key (default `created_at`), tie break by id. A page can hold fewer than `limit` chats, even none, while `has_more` is true.
 
   - `id: string`
 
@@ -173,6 +173,10 @@ no time filter) with the default `order_by`. `user_ids[]` with
 
     Project ID this chat belongs to
 
+  - `tags: map[string]`
+
+    The tags set on the chat itself, as each tag key's text mapped to its value's text. A project's tags aren't included. Empty when the chat has no tags, when `deleted_at` is set, while the chat is in a project, or when its tags aren't served, so empty doesn't always mean that the chat has none.
+
   - `updated_at: string`
 
     Last update timestamp. Updated when the chat receives a new message, is moved into or out of a project, or is deleted in claude.ai. Other edits, such as renaming the chat, are not guaranteed to change it.
@@ -199,15 +203,15 @@ no time filter) with the default `order_by`. `user_ids[]` with
 
 - `first_id: string or null`
 
-  Opaque pagination cursor for the first chat in the current result set. Pass as `before_id` on the next request to page backwards. Backward pagination is only supported for per-user queries (`user_ids[]` set); org-wide queries do not accept `before_id`. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice.
+  Opaque pagination cursor for the start of the current result set. Pass as `before_id` on the next request to page backwards. Backward pagination is only supported for per-user queries (`user_ids[]` set); org-wide queries do not accept `before_id`. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice. Set whenever `has_more` is true, even on an empty page.
 
 - `has_more: boolean`
 
-  Whether more records exist beyond the current result set
+  Whether more records may exist beyond the current result set
 
 - `last_id: string or null`
 
-  Opaque pagination cursor for the last chat in the current result set. Pass as `after_id` on the next request to page forwards. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice.
+  Opaque pagination cursor for the end of the current result set. Pass as `after_id` on the next request to page forwards. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice. Set whenever `has_more` is true, even on an empty page.
 
 #### Example
 
@@ -235,6 +239,7 @@ curl https://api.anthropic.com/v1/compliance/apps/chats \
         "id": "user_xyz456",
         "email_address": "user@example.com"
       },
+      "tags": {},
       "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789"
     }
   ],
@@ -280,9 +285,15 @@ You can retry the request.
 
   default: claude_chat_deleted
 
-- `id: string`
+- `claude_chat_id: string`
 
   The ID of the Claude chat that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `claude_chat_id` instead; `id` always has the same value.
+
+  Use `claude_chat_id` instead; it has the same value.
 
 #### Example
 
@@ -297,6 +308,7 @@ curl https://api.anthropic.com/v1/compliance/apps/chats/$CLAUDE_CHAT_ID \
 
 ```json
 {
+  "claude_chat_id": "claude_chat_abc123",
   "id": "claude_chat_abc123",
   "type": "claude_chat_deleted"
 }
@@ -596,17 +608,79 @@ Retrieves message history and file metadata for a specific chat.
 
       MIME type of the file's preferred downloadable variant (e.g. 'application/pdf')
 
+    - `purview_sensitivity_labels: Found or NotApplicable or Unreadable or NotChecked or null`
+
+      The Microsoft Purview sensitivity labels that the file had when it was uploaded. Null when no answer is available, for example because Anthropic had not enabled this field for the organization when the file was uploaded, and always for a project file. Only `found` with an empty `labels` means that the file had no label. `found` alone does not mean that the file had one, so a rule that looks for labeled files must test the entries of `labels` and not only `type`. Treat a `type` that you do not recognize as an answer that is not known. The values come from unsigned text inside the file, so they are a signal to alert on and not proof of how the file is classified.
+
+      - `Found object`
+
+        The file's labels were read. If `labels` is empty, every place where a file of this type can store a label was read, and the file has no label other than ones marked disabled or removed.
+
+        - `type: optional "found"`
+
+          default: found
+
+        - `labels: optional array of object`
+
+          The labels that the file applies, in no particular order: at most 16, and no two with the same `label_id` and `entra_tenant_id`. If there is at least one, others may exist, because part of the file could not be read, the file names more than 16, or an ID in it is not a GUID.
+
+          - `label_id: string`
+
+            ID of the label in Microsoft Purview, a lowercase GUID.
+
+          - `entra_tenant_id: optional string or null`
+
+            Directory (tenant) ID of the Microsoft Entra tenant that the label belongs to, a lowercase GUID. Null or absent when the file does not name exactly one tenant for the label, or names something that is not a GUID.
+
+          - `has_protection: optional boolean or null`
+
+            Whether the file says that the label encrypts it. Null or absent when the file does not say.
+
+          - `label_name: optional string or null`
+
+            The name that the file gives the label, at most 256 characters. Returned only in file metadata and on the files of chat messages, not in the Activity Feed. It can differ from the label's display name in Microsoft Purview, so use `label_id` to look that up. Null or absent when no name was recorded, for example because the file stores no usable name or was uploaded before Anthropic began recording names.
+
+          - `set_at: optional string or null`
+
+            When the file says the label was applied, in UTC and whole seconds. Null or absent when it gives no time that can be read.
+
+            format: date-time
+
+      - `NotApplicable object`
+
+        Labels are not read from files of this type, whether or not such a file could hold one.
+
+        - `type: optional "not_applicable"`
+
+          default: not_applicable
+
+      - `Unreadable object`
+
+        No label could be read because of the file itself, for example because it is damaged or in an older Office format such as .doc.
+
+        - `type: optional "unreadable"`
+
+          default: unreadable
+
+      - `NotChecked object`
+
+        The read was not made or not completed for a reason that has nothing to do with the file's content, such as a timeout.
+
+        - `type: optional "not_checked"`
+
+          default: not_checked
+
     - `size_bytes: number or null`
 
       Size in bytes of the file's preferred downloadable variant, if known. Null for older files uploaded before size was recorded.
 
   - `generated_files: array of object or null`
 
-    Downloadable files the assistant created via tool use (e.g. PDF, spreadsheet, slide deck). Distinct from `files`, which are uploads attached to the message. Download an entry whose id starts with `claude_gen_file_` via `GET /v1/compliance/apps/chats/generated-files/{claude_gen_file_id}/content`, and one whose id starts with `claude_file_` via `GET /v1/compliance/apps/chats/files/{claude_file_id}/content`.
+    Downloadable files the assistant created via tool use (e.g. PDF, spreadsheet, slide deck). Distinct from `files`, which are uploads attached to the message. Download via `GET /v1/compliance/apps/chats/generated-files/{claude_gen_file_id}/content`.
 
     - `id: string`
 
-      Id of the file: either a generated-file id, e.g. 'claude_gen_file_abc123', or a file id, e.g. 'claude_file_abc123'; the prefix tells them apart. Download the first from the generated-files content endpoint and the second from the files content endpoint. Treat everything after the prefix as an opaque string; the encoding may change without notice.
+      Generated-file id, e.g. 'claude_gen_file_abc123'. Treat the whole id as an opaque string; the encoding may change without notice.
 
     - `filename: string`
 
@@ -678,6 +752,10 @@ Retrieves message history and file metadata for a specific chat.
 
   Project ID this chat belongs to
 
+- `tags: map[string]`
+
+  The tags set on the chat itself, as each tag key's text mapped to its value's text. A project's tags aren't included. Empty when the chat has no tags, when `deleted_at` is set, while the chat is in a project, or when its tags aren't served, so empty doesn't always mean that the chat has none.
+
 - `updated_at: string`
 
   Last update timestamp. Updated when the chat receives a new message, is moved into or out of a project, or is deleted in claude.ai. Other edits, such as renaming the chat, are not guaranteed to change it.
@@ -726,6 +804,7 @@ curl https://api.anthropic.com/v1/compliance/apps/chats/$CLAUDE_CHAT_ID/messages
     "id": "user_xyz456",
     "email_address": "user@example.com"
   },
+  "tags": {},
   "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789",
   "chat_messages": [
     {
@@ -847,7 +926,7 @@ download the bytes.
 
 - `claude_file_id: string`
 
-  The file ID (tagged ID, e.g., claude_file_abc123). Also use this endpoint for any id in `chat_messages[].generated_files[].id` that starts with `claude_file_`.
+  The file ID (tagged ID, e.g., claude_file_abc123). Also use this endpoint for the id of any `project_file` that a project's attachments endpoint returns.
 
 #### Headers
 
@@ -890,6 +969,68 @@ download the bytes.
 - `mime_type: string or null`
 
   MIME type of the file's preferred downloadable variant (e.g. 'application/pdf'). May be null for files with no downloadable content (e.g. code-interpreter outputs).
+
+- `purview_sensitivity_labels: Found or NotApplicable or Unreadable or NotChecked or null`
+
+  The Microsoft Purview sensitivity labels that the file had when it was uploaded. Null when no answer is available, for example because Anthropic had not enabled this field for the organization when the file was uploaded, and always for a project file. Only `found` with an empty `labels` means that the file had no label. `found` alone does not mean that the file had one, so a rule that looks for labeled files must test the entries of `labels` and not only `type`. Treat a `type` that you do not recognize as an answer that is not known. The values come from unsigned text inside the file, so they are a signal to alert on and not proof of how the file is classified.
+
+  - `Found object`
+
+    The file's labels were read. If `labels` is empty, every place where a file of this type can store a label was read, and the file has no label other than ones marked disabled or removed.
+
+    - `type: optional "found"`
+
+      default: found
+
+    - `labels: optional array of object`
+
+      The labels that the file applies, in no particular order: at most 16, and no two with the same `label_id` and `entra_tenant_id`. If there is at least one, others may exist, because part of the file could not be read, the file names more than 16, or an ID in it is not a GUID.
+
+      - `label_id: string`
+
+        ID of the label in Microsoft Purview, a lowercase GUID.
+
+      - `entra_tenant_id: optional string or null`
+
+        Directory (tenant) ID of the Microsoft Entra tenant that the label belongs to, a lowercase GUID. Null or absent when the file does not name exactly one tenant for the label, or names something that is not a GUID.
+
+      - `has_protection: optional boolean or null`
+
+        Whether the file says that the label encrypts it. Null or absent when the file does not say.
+
+      - `label_name: optional string or null`
+
+        The name that the file gives the label, at most 256 characters. Returned only in file metadata and on the files of chat messages, not in the Activity Feed. It can differ from the label's display name in Microsoft Purview, so use `label_id` to look that up. Null or absent when no name was recorded, for example because the file stores no usable name or was uploaded before Anthropic began recording names.
+
+      - `set_at: optional string or null`
+
+        When the file says the label was applied, in UTC and whole seconds. Null or absent when it gives no time that can be read.
+
+        format: date-time
+
+  - `NotApplicable object`
+
+    Labels are not read from files of this type, whether or not such a file could hold one.
+
+    - `type: optional "not_applicable"`
+
+      default: not_applicable
+
+  - `Unreadable object`
+
+    No label could be read because of the file itself, for example because it is damaged or in an older Office format such as .doc.
+
+    - `type: optional "unreadable"`
+
+      default: unreadable
+
+  - `NotChecked object`
+
+    The read was not made or not completed for a reason that has nothing to do with the file's content, such as a timeout.
+
+    - `type: optional "not_checked"`
+
+      default: not_checked
 
 - `size_bytes: number or null`
 
@@ -953,9 +1094,15 @@ operation that cannot be undone.
 
   default: claude_file_deleted
 
-- `id: string`
+- `claude_file_id: string`
 
   The ID of the file that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `claude_file_id` instead; `id` always has the same value.
+
+  Use `claude_file_id` instead; it has the same value.
 
 #### Example
 
@@ -970,6 +1117,7 @@ curl https://api.anthropic.com/v1/compliance/apps/chats/files/$CLAUDE_FILE_ID \
 
 ```json
 {
+  "claude_file_id": "claude_file_xyz789",
   "id": "claude_file_xyz789",
   "type": "claude_file_deleted"
 }
@@ -981,11 +1129,16 @@ curl https://api.anthropic.com/v1/compliance/apps/chats/files/$CLAUDE_FILE_ID \
 
 Downloads the binary content of a file referenced in chat messages.
 
+An image file created on or after December 15, 2026 (UTC) downloads as the original
+file, in its own format, with any embedded metadata such as location or Content
+Credentials. An older image file, or one whose original is unavailable, usually
+downloads as a JPEG copy, which may be resized and has no such metadata.
+
 #### Path parameters
 
 - `claude_file_id: string`
 
-  The file ID (tagged ID, e.g., claude_file_abc123). Also use this endpoint for any id in `chat_messages[].generated_files[].id` that starts with `claude_file_`.
+  The file ID (tagged ID, e.g., claude_file_abc123). Also use this endpoint for the id of any `project_file` that a project's attachments endpoint returns.
 
 #### Headers
 
@@ -1019,7 +1172,7 @@ Use the sibling `/content` endpoint to download the bytes.
 
 - `claude_gen_file_id: string`
 
-  The generated-file id (e.g., 'claude_gen_file_abc123') as returned in `chat_messages[].generated_files[].id` from `GET /v1/compliance/apps/chats/{claude_chat_id}/messages`. An id that does not start with `claude_gen_file_` returns a 400 error. `generated_files` can also list ids that start with `claude_file_`; request those from `GET /v1/compliance/apps/chats/files/{claude_file_id}` instead.
+  The generated-file id (e.g., 'claude_gen_file_abc123') as returned in `chat_messages[].generated_files[].id` from `GET /v1/compliance/apps/chats/{claude_chat_id}/messages`. Treat it as an opaque string; every id listed there is accepted.
 
 #### Headers
 
@@ -1037,9 +1190,9 @@ Use the sibling `/content` endpoint to download the bytes.
 
   Opaque generated-file id, e.g. 'claude_gen_file_abc123'.
 
-- `claude_chat_id: string`
+- `claude_chat_id: string or null`
 
-  The chat this generated file belongs to
+  The chat this generated file belongs to. When several chats use the file, one of them. Null when no chat is recorded for the file.
 
 - `created_at: string or null`
 
@@ -1095,7 +1248,7 @@ Downloads the binary content of a file the assistant created via tool use.
 
 - `claude_gen_file_id: string`
 
-  The generated-file id (e.g., 'claude_gen_file_abc123') as returned in `chat_messages[].generated_files[].id` from `GET /v1/compliance/apps/chats/{claude_chat_id}/messages`. An id that does not start with `claude_gen_file_` returns a 400 error. `generated_files` can also list ids that start with `claude_file_`; request those from `GET /v1/compliance/apps/chats/files/{claude_file_id}/content` instead.
+  The generated-file id (e.g., 'claude_gen_file_abc123') as returned in `chat_messages[].generated_files[].id` from `GET /v1/compliance/apps/chats/{claude_chat_id}/messages`. Treat it as an opaque string; every id listed there is accepted.
 
 #### Headers
 
@@ -1130,13 +1283,13 @@ are sorted chronologically (time ascending) by created_at.
 
   - `gt: optional string`
 
-    Filter projects created after this time (RFC 3339 format)
+    Filter projects created after this time (RFC 3339 format). See `created_at.gte` for polling advice.
 
     format: date-time
 
   - `gte: optional string`
 
-    Filter projects created at or after this time (RFC 3339 format)
+    Filter projects created at or after this time (RFC 3339 format). A newly created project can appear behind projects already returned, so when polling, start each window well before the previous poll began and deduplicate by `id`. A project can also join the list with earlier timestamps; omit the time filters to list those too.
 
     format: date-time
 
@@ -1158,7 +1311,7 @@ are sorted chronologically (time ascending) by created_at.
 
   default: 20, minimum: 1, maximum: 100
 
-- `organization_ids: optional array of string`
+- `"organization_ids[]": optional array of string`
 
   Filter by organization IDs (accepts `org_...` or organization UUID). Enumerate IDs via `GET /v1/compliance/organizations`.
 
@@ -1192,7 +1345,7 @@ are sorted chronologically (time ascending) by created_at.
 
     format: date-time
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Filter by user IDs. Enumerate IDs via `GET /v1/compliance/organizations/{org_uuid}/users`.
 
@@ -1210,11 +1363,11 @@ are sorted chronologically (time ascending) by created_at.
 
 - `data: array of object`
 
-  List of projects sorted by creation date ascending
+  List of projects sorted by creation date ascending. A page can hold fewer than `limit` projects, even none, while `has_more` is true.
 
   - `id: string`
 
-    Project identifier (tagged ID)
+    Project identifier. Opaque: more than one prefix is in use (`claude_proj_`, `chan_`), so compare identifiers as whole strings and read a project's kind from `is_coordinated`.
 
   - `created_at: string`
 
@@ -1224,7 +1377,7 @@ are sorted chronologically (time ascending) by created_at.
 
   - `deleted_at: string or null`
 
-    Timestamp when the project was deleted by an end user, or null otherwise
+    Timestamp when the project was deleted by an end user, or null otherwise. Always null when `is_coordinated` is true.
 
     format: date-time
 
@@ -1232,9 +1385,13 @@ are sorted chronologically (time ascending) by created_at.
 
     URL to view this project in claude.ai
 
+  - `is_coordinated: boolean`
+
+    If true, the project's conversations are remote sessions; if false, they are chats
+
   - `is_private: boolean`
 
-    If false, the project is visible to all organization members; if true the project is accessible only to the creator and specified collaborators
+    If false, the project is visible to all organization members; if true the project is accessible only to the creator and specified collaborators. Always true when `is_coordinated` is true.
 
   - `name: string`
 
@@ -1246,7 +1403,7 @@ are sorted chronologically (time ascending) by created_at.
 
   - `updated_at: string`
 
-    Project last update timestamp
+    Project last update timestamp. When `is_coordinated` is true, it moves only when the project's own record changes: a message in one of its sessions does not move it.
 
     format: date-time
 
@@ -1319,7 +1476,7 @@ Get detailed information for a specific project.
 
 - `project_id: string`
 
-  The project ID (tagged ID, e.g., claude_proj_abc123)
+  The project ID, as the list endpoint returns it (e.g., claude_proj_abc123)
 
 #### Headers
 
@@ -1335,7 +1492,7 @@ Get detailed information for a specific project.
 
 - `id: string`
 
-  Project identifier (tagged ID)
+  Project identifier. Opaque: more than one prefix is in use (`claude_proj_`, `chan_`), so compare identifiers as whole strings and read a project's kind from `is_coordinated`.
 
 - `attachments_count: number`
 
@@ -1343,7 +1500,7 @@ Get detailed information for a specific project.
 
 - `chats_count: number`
 
-  Number of chats contained within this project
+  Number of conversations contained within this project: its chats or, when `is_coordinated` is true, its remote sessions, counted up to 5,000
 
 - `created_at: string`
 
@@ -1353,7 +1510,7 @@ Get detailed information for a specific project.
 
 - `deleted_at: string or null`
 
-  Timestamp when the project was deleted by an end user, or null otherwise
+  Timestamp when the project was deleted by an end user, or null otherwise. Always null when `is_coordinated` is true.
 
   format: date-time
 
@@ -1369,9 +1526,13 @@ Get detailed information for a specific project.
 
   Project's custom instructions / prompt
 
+- `is_coordinated: boolean`
+
+  If true, the project's conversations are remote sessions; if false, they are chats
+
 - `is_private: boolean`
 
-  If false, the project is visible to all organization members; if true the project is accessible only to the creator and specified collaborators
+  If false, the project is visible to all organization members; if true the project is accessible only to the creator and specified collaborators. Always true when `is_coordinated` is true.
 
 - `name: string`
 
@@ -1381,9 +1542,13 @@ Get detailed information for a specific project.
 
   Organization UUID this project belongs to
 
+- `tags: map[string]`
+
+  The project's tags, as each tag key's text mapped to its value's text. Empty when tags aren't served for the project, so empty doesn't always mean that it has none.
+
 - `updated_at: string`
 
-  Project last update timestamp
+  Project last update timestamp. When `is_coordinated` is true, it moves only when the project's own record changes: a message in one of its sessions does not move it.
 
   format: date-time
 
@@ -1425,10 +1590,14 @@ curl https://api.anthropic.com/v1/compliance/apps/projects/$PROJECT_ID \
   "description": "Planning and research for the Q3 launch",
   "href": "https://claude.ai/project/3c9d2e1f-7a6b-4c58-9d3e-2f1a7b6c5d48",
   "instructions": "Focus on concise, actionable answers.",
+  "is_coordinated": true,
   "is_private": true,
   "name": "Q3 Product Launch",
   "organization_id": "org_015eofRkKpogX7uDKUyvBTph",
   "organization_uuid": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "tags": {
+    "cost_code": "CC-100"
+  },
   "updated_at": "2025-03-14T09:05:17.456789Z",
   "user": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
@@ -1456,7 +1625,7 @@ Project must have no attached chats - returns 409 if chats exist.
 
 - `project_id: string`
 
-  The project ID (tagged ID, e.g., claude_proj_abc123)
+  The project ID, as the list endpoint returns it (e.g., claude_proj_abc123)
 
 #### Headers
 
@@ -1476,9 +1645,15 @@ Project must have no attached chats - returns 409 if chats exist.
 
   default: claude_project_deleted
 
-- `id: string`
+- `claude_project_id: string`
 
   The ID of the Claude project that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `claude_project_id` instead; `id` always has the same value.
+
+  Use `claude_project_id` instead; it has the same value.
 
 #### Example
 
@@ -1494,6 +1669,7 @@ curl https://api.anthropic.com/v1/compliance/apps/projects/$PROJECT_ID \
 ```json
 {
   "id": "id",
+  "claude_project_id": "claude_project_id",
   "type": "claude_project_deleted"
 }
 ```
@@ -1519,7 +1695,7 @@ GET /v1/compliance/apps/projects/documents/{claude_proj_doc_id} endpoint.
 
 - `project_id: string`
 
-  The project ID (tagged ID, e.g., claude_proj_abc123)
+  The project ID, as the list endpoint returns it (e.g., claude_proj_abc123)
 
 #### Query parameters
 
@@ -1561,7 +1737,7 @@ GET /v1/compliance/apps/projects/documents/{claude_proj_doc_id} endpoint.
 
     - `id: string`
 
-      File identifier (e.g., 'claude_file_abcd')
+      File identifier (e.g., 'claude_file_abcd'). Opaque: in a project whose `is_coordinated` is true it starts with `claude_proj_file_`, and each save of the file gives it a new `id` and `created_at`, after which the old `id` is not found.
 
     - `created_at: string`
 
@@ -1571,7 +1747,7 @@ GET /v1/compliance/apps/projects/documents/{claude_proj_doc_id} endpoint.
 
     - `filename: string`
 
-      Display name of the file (e.g., 'document.pdf')
+      Display name of the file (e.g., 'document.pdf'). In a project whose `is_coordinated` is true, its path from the project's root.
 
     - `md5: string or null`
 
@@ -1674,7 +1850,7 @@ role.
 
 - `project_id: string`
 
-  The project ID (tagged ID, e.g., claude_proj_abc123)
+  The project ID, as the list endpoint returns it (e.g., claude_proj_abc123)
 
 #### Query parameters
 
@@ -2075,9 +2251,15 @@ Hard-deletes the project document permanently.
 
   default: claude_project_document_deleted
 
-- `id: string`
+- `claude_project_document_id: string`
 
   The ID of the project document that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `claude_project_document_id` instead; `id` always has the same value.
+
+  Use `claude_project_document_id` instead; it has the same value.
 
 #### Example
 
@@ -2093,6 +2275,7 @@ curl https://api.anthropic.com/v1/compliance/apps/projects/documents/$DOCUMENT_I
 ```json
 {
   "id": "id",
+  "claude_project_document_id": "claude_project_document_id",
   "type": "claude_project_document_deleted"
 }
 ```
@@ -2833,10 +3016,12 @@ narrow it. Pass 1 to 10 `user_ids[]` values to scope the
 list to specific users: that filter matches the session's owning user,
 so agent-owned sessions are excluded whenever it is set. Bound results
 in time with the `created_at` range parameters (`created_at.gte`,
-`created_at.gt`, `created_at.lt`, `created_at.lte`; RFC 3339). There
-is no `updated_at` filter.
+`created_at.gt`, `created_at.lt`, `created_at.lte`; RFC 3339). To list
+the sessions with transcript activity since a time, use
+`order_by=updated_at` with `updated_at.gte` or `updated_at.gt`.
 
-Results are sorted newest first by `created_at`, with at most `limit`
+Results are sorted newest first by `created_at`, or, with
+`order_by=updated_at`, least recently active first, with at most `limit`
 sessions per page (default 100, maximum 500). Pagination is
 forward-only: pass the response's `next_page` value back as `page` to
 retrieve the next page, and stop when `next_page` is null.
@@ -2853,13 +3038,13 @@ returned, and the error does not say which organization it is.
 
   - `gt: optional string`
 
-    Filter remote sessions created after this time (RFC 3339 format)
+    Filter remote sessions created after this time (RFC 3339 format). See `created_at.gte` for polling advice.
 
     format: date-time
 
   - `gte: optional string`
 
-    Filter remote sessions created at or after this time (RFC 3339 format)
+    Filter remote sessions created at or after this time (RFC 3339 format). A session can join the list some time after its `created_at`, behind sessions already returned, so when polling, start each window well before the previous poll began and deduplicate by `id`. An overlap does not cover every such session; omit the time filters to list those too.
 
     format: date-time
 
@@ -2881,7 +3066,17 @@ returned, and the error does not say which organization it is.
 
   default: 100, minimum: 1, maximum: 500
 
-- `organization_ids: optional array of string`
+- `order_by: optional "created_at" or "updated_at"`
+
+  Sort key. `created_at` (default) lists the newest sessions first. `updated_at` lists the least recently active first. It requires `updated_at.gte` or `updated_at.gt` on every page, within the last 30 days on the first, and allows no other filter except `organization_ids[]`.
+
+  default: created_at
+
+  - `"created_at"`
+
+  - `"updated_at"`
+
+- `"organization_ids[]": optional array of string`
 
   Filter to specific child organization identifiers. Omit to enumerate every child organization the key may read.
 
@@ -2891,7 +3086,27 @@ returned, and the error does not say which organization it is.
 
   Opaque pagination token from a previous response's `next_page` field. Pass this to retrieve the next page of results. Clients should treat this value as an opaque string and not attempt to parse or interpret its contents, as the format may change without notice.
 
-- `user_ids: optional array of string`
+- `"project_ids[]": optional array of string`
+
+  Filter to the sessions of up to 10 projects. Takes only the ID of a project whose `is_coordinated` is true; any other project's ID is a 400. Also a 400 when the projects hold more than 5,000 sessions between them. Requires exactly one organization; cannot be combined with `user_ids[]`.
+
+  maxItems: 10
+
+- `updated_at: optional object`
+
+  - `gt: optional string`
+
+    Filter to sessions with transcript activity after this time, or shortly before it (RFC 3339 format). Requires `order_by=updated_at`.
+
+    format: date-time
+
+  - `gte: optional string`
+
+    Filter to sessions with transcript activity at or after this time, or shortly before it (RFC 3339 format). Requires `order_by=updated_at`.
+
+    format: date-time
+
+- `"user_ids[]": optional array of string`
 
   Filter to sessions owned by specific users (max 10 per request). Agent-owned sessions are excluded when this filter is set.
 
@@ -2921,7 +3136,7 @@ returned, and the error does not say which organization it is.
 
   - `claude_project_id: string or null`
 
-    ID of the project the session is bound to. Null when the session has no project binding.
+    ID of the project the session is bound to, as the projects endpoints return it. Null when the session has no project binding.
 
   - `created_at: string`
 
@@ -2935,7 +3150,27 @@ returned, and the error does not say which organization it is.
 
   - `product_surface: string or null`
 
-    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, and `claude_tag`, for Claude Tag sessions started in Slack. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+
+  - `scheduled_task_id: string or null`
+
+    ID of the scheduled task whose run started the session, prefixed `trig_`. The task may no longer exist. Null when no task is recorded, even if a task started or ran in the session.
+
+  - `slack: object or null`
+
+    A Claude Tag session's Slack conversation: the thread, channel or direct message that the session serves now, or null while that is a thread with no first message yet; otherwise the most recent thread that it served; otherwise the whole channel that it was created for. A whole direct message is not named once its session stops serving it. Null for a session whose `product_surface` is not `claude_tag`, for every session while the list is not narrowed to the products that it serves, and where no conversation is recorded, so null does not show that the session served none. It can change, or become null, while the session exists, and that alone does not move `updated_at`. Always null on the messages endpoint.
+
+    - `channel_id: string`
+
+      Slack's identifier of the channel, e.g. `C0456EFGH`, or of the direct message, e.g. `D0789JKLM`.
+
+    - `thread_id: string or null`
+
+      Slack's identifier of the thread: the `ts` of its first message, e.g. `1700000000.000100`, which Slack and the Activity Feed name `thread_ts`. It is unique only within `channel_id`. Null when the conversation is a whole channel or direct message.
+
+    - `workspace_id: string or null`
+
+      Slack's identifier of the workspace, e.g. `T0123ABCD`, or of the Slack Enterprise Grid, e.g. `E0123ABCD`, where the conversation is recorded under the Grid and not one of its workspaces. Some older workspace identifiers also begin with `E`. Null when neither is recorded.
 
   - `started_by_user: object or null`
 
@@ -2999,7 +3234,8 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote \
       "created_at": "2026-01-02T03:04:05.000000Z",
       "updated_at": "2026-01-02T03:04:05.000000Z",
       "product_surface": "cowork_remote",
-      "claude_project_id": "claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH"
+      "claude_project_id": "claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH",
+      "scheduled_task_id": "trig_01A0000000000000000000000"
     }
   ],
   "next_page": "page_AAE..."
@@ -3018,6 +3254,15 @@ not included. Some notes for the assistant that Claude's apps add to a user's
 message, without showing them to the user, are withheld: such a `text` block
 is returned empty with `added_as_context: true`. Other added text is returned
 in full.
+
+For some products, a session is returned as the messages of the user's chat
+instead: text only, without tool calls. Text that, as far as the server can
+tell, the product did not show the user is left out, a short label can stand
+in its place, and some messages are returned without their text. See
+`truncated` and `content_unavailable`. An entry can also stand for input
+that the user gave outside the chat, such as a task or a reaction. Of a voice
+call, only what was saved to the chat is returned: normally the user's side,
+and both sides where the server hosts the call.
 
 Messages are returned oldest first by default; pass `order=desc` to
 reverse. Pagination uses the same `page`/`next_page` scheme as the
@@ -3126,7 +3371,7 @@ until those settings change.
 
       - `truncated: boolean`
 
-        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened.
+        True when `text` exceeded the server-defined maximum (approximately 1 MiB) and was shortened, or is Claude Code's placeholder for content too large to store. On a session that is returned as the messages of the user's chat, also true when part of the message is left out: for example its files, the words before an edit, or wording that an app added for the assistant. In such a `user` message, a paragraph that is exactly `[…]` can stand for words left out. Not every omission has one, and a user can type one, so read this field, not the mark. False does not show that the text is all that the assistant received.
 
         default: false
 
@@ -3190,13 +3435,13 @@ until those settings change.
 
       - `truncated: boolean`
 
-        True when one or more text items in `content` were shortened. Pass `tool_result_max_bytes=-1` to request full content, subject to the server-side maximum.
+        True when one or more text items in `content` were shortened, or `content` is Claude Code's placeholder for content too large to store. Pass `tool_result_max_bytes=-1` to request the full content of shortened items, subject to the server-side maximum.
 
         default: false
 
   - `content_unavailable: boolean`
 
-    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'.
+    True when the stored content could not be returned — it could not be decrypted, or it exceeded the server's per-event size bound. `content` is empty in that case; this distinguishes 'no content' from 'content withheld'. Also true on an entry that is not a message and stands in for stored records this endpoint does not return, and, on a session that is returned as the messages of the user's chat, on a message whose text is withheld.
 
     default: false
 
@@ -3206,9 +3451,141 @@ until those settings change.
 
     format: date-time
 
+  - `delivery: PollEvent or SessionNotice or QueuedNotification or Unknown or null`
+
+    Set on a message the session received outside its own turns, except as noted below; null on every other entry. This is the attribution for a delivered message: key on these fields, not on the message's first text line, which is written for people reading the transcript. An entry that holds several events has one text block per event; `delivery` describes the first event that names a sender. A delivered message whose content is withheld for size keeps its `delivery`. If its content could not be read, a `poll_event` has `delivery` null; other types carry only `type`, with every other field null, or, if stored before 2026-08-17 UTC, may have `delivery` null. Every value was recorded by the server when it delivered the message, never taken from the message text. More types may be added; treat a `type` you do not recognize as `unknown`.
+
+    - `PollEvent object`
+
+      An event delivered to the session, with or without a Poll tool call: another
+      person's Slack message, another bot's post, a wake-up, or an event from a
+      source the session subscribed to.
+
+      - `type: "poll_event"`
+
+        default: poll_event
+
+      - `authority: "human_other" or "human_principal" or "peer_agent" or "world_event" or null`
+
+        How the session treats the event, as the server classed it. It does not say who sent the event: a Claude session's Slack post is `world_event`. The values are `human_principal` (a person the server trusts to direct the session on its user's behalf), `human_other` (a person not treated as directing the session for this event), `peer_agent` (treated as another agent) and `world_event` (treated as something the session observed rather than was sent). Null when the server recorded none, or a class this version of the API does not list.
+
+        - `"human_other"`
+
+        - `"human_principal"`
+
+        - `"peer_agent"`
+
+        - `"world_event"`
+
+      - `event_kind: string or null`
+
+        What kind of event was delivered, for example `slack_message`.
+
+      - `sender: SlackUser or SlackBot or SubscribedSource or 2 more or null`
+
+        Who sent the event. Null when the server recorded no single sender: for example a wake-up, reactions from several people, or some bot posts.
+
+        - `SlackUser object`
+
+          A Slack user account: usually a person, though an app's bot user has one too.
+          On an edit or deletion, it is the message's author.
+
+          - `type: "slack_user"`
+
+            default: slack_user
+
+          - `user_id: string`
+
+            The account's Slack user ID.
+
+        - `SlackBot object`
+
+          A bot on Slack.
+
+          - `type: "slack_bot"`
+
+            default: slack_bot
+
+          - `bot_id: string`
+
+            Its Slack ID.
+
+        - `SubscribedSource object`
+
+          A source the session subscribed to.
+
+          - `type: "subscribed_source"`
+
+            default: subscribed_source
+
+          - `name: string`
+
+            The source's name.
+
+        - `Server object`
+
+          The server itself sent the event.
+
+          - `type: "server"`
+
+            default: server
+
+        - `Unknown object`
+
+          A sender this version of the API does not describe yet.
+
+          - `type: "unknown"`
+
+            default: unknown
+
+      - `sent_at: string or null`
+
+        When the event was sent (RFC 3339, as the server recorded it): when the Slack message was posted, or when an event from a subscribed source was delivered. Null when the server recorded no time.
+
+    - `SessionNotice object`
+
+      A notice from another remote session or from the server.
+
+      - `type: "session_notice"`
+
+        default: session_notice
+
+      - `notice_class: string or null`
+
+        What kind of notice it is, for example `session_message`.
+
+      - `sender_session_id: string or null`
+
+        The sending remote session's identifier, prefixed `cse_`. Null when the server recorded no sender or the recorded sender is not a session identifier.
+
+    - `QueuedNotification object`
+
+      A notification placed in the session's notification queue, such as a
+      pull-request comment, whether or not the session has read it.
+
+      - `type: "queued_notification"`
+
+        default: queued_notification
+
+      - `origin: string or null`
+
+        Where the notification came from, for example `github_webhook`.
+
+      - `queued_at: string or null`
+
+        When the notification was queued (RFC 3339, as the server recorded it). Null when the server recorded no time.
+
+    - `Unknown object`
+
+      A message delivered in a way this version of the API does not describe yet.
+
+      - `type: "unknown"`
+
+        default: unknown
+
   - `role: "assistant" or "user"`
 
-    Message sender (`user` or `assistant`)
+    Message role (`user` or `assistant`)
 
     - `"assistant"`
 
@@ -3216,7 +3593,7 @@ until those settings change.
 
   - `sent_by_user_id: string or null`
 
-    Identifier of the human account that sent this turn on an agent-owned session. Null on user-owned sessions, where every user-role turn was sent by the session's `user`. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).
+    Identifier of the human account that sent this turn on an agent-owned session. Often null on user-owned sessions, and null there does not mean that the session's `user` sent the turn. Can also be null on an agent-owned session, where several people may take part, when the turn cannot be attributed to one human account (for example, no sender was recorded).
 
 - `next_page: string or null`
 
@@ -3224,7 +3601,7 @@ until those settings change.
 
 - `session: object`
 
-  Session metadata. `started_by_user`, `user.email_address`, and `claude_project_id` are always null on this endpoint; the messages endpoint resolves neither email addresses nor project bindings.
+  Session metadata. `started_by_user`, `user.email_address`, `claude_project_id`, and `slack` are always null on this endpoint.
 
   - `id: string`
 
@@ -3236,7 +3613,7 @@ until those settings change.
 
   - `claude_project_id: string or null`
 
-    ID of the project the session is bound to. Null when the session has no project binding.
+    ID of the project the session is bound to, as the projects endpoints return it. Null when the session has no project binding.
 
   - `created_at: string`
 
@@ -3250,7 +3627,27 @@ until those settings change.
 
   - `product_surface: string or null`
 
-    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, and `claude_tag`, for Claude Tag sessions started in Slack. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+
+  - `scheduled_task_id: string or null`
+
+    ID of the scheduled task whose run started the session, prefixed `trig_`. The task may no longer exist. Null when no task is recorded, even if a task started or ran in the session.
+
+  - `slack: object or null`
+
+    A Claude Tag session's Slack conversation: the thread, channel or direct message that the session serves now, or null while that is a thread with no first message yet; otherwise the most recent thread that it served; otherwise the whole channel that it was created for. A whole direct message is not named once its session stops serving it. Null for a session whose `product_surface` is not `claude_tag`, for every session while the list is not narrowed to the products that it serves, and where no conversation is recorded, so null does not show that the session served none. It can change, or become null, while the session exists, and that alone does not move `updated_at`. Always null on the messages endpoint.
+
+    - `channel_id: string`
+
+      Slack's identifier of the channel, e.g. `C0456EFGH`, or of the direct message, e.g. `D0789JKLM`.
+
+    - `thread_id: string or null`
+
+      Slack's identifier of the thread: the `ts` of its first message, e.g. `1700000000.000100`, which Slack and the Activity Feed name `thread_ts`. It is unique only within `channel_id`. Null when the conversation is a whole channel or direct message.
+
+    - `workspace_id: string or null`
+
+      Slack's identifier of the workspace, e.g. `T0123ABCD`, or of the Slack Enterprise Grid, e.g. `E0123ABCD`, where the conversation is recorded under the Grid and not one of its workspaces. Some older workspace identifiers also begin with `E`. Null when neither is recorded.
 
   - `started_by_user: object or null`
 
@@ -3311,6 +3708,16 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
       ],
       "content_unavailable": true,
       "created_at": "2019-12-27T18:11:19.117Z",
+      "delivery": {
+        "authority": "human_other",
+        "event_kind": "event_kind",
+        "sender": {
+          "type": "slack_user",
+          "user_id": "user_id"
+        },
+        "sent_at": "sent_at",
+        "type": "poll_event"
+      },
       "role": "assistant",
       "sent_by_user_id": "sent_by_user_id"
     }
@@ -3323,6 +3730,12 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
     "created_at": "2019-12-27T18:11:19.117Z",
     "organization_uuid": "organization_uuid",
     "product_surface": "product_surface",
+    "scheduled_task_id": "scheduled_task_id",
+    "slack": {
+      "channel_id": "channel_id",
+      "thread_id": "thread_id",
+      "workspace_id": "workspace_id"
+    },
     "started_by_user": {
       "id": "id",
       "email_address": "email_address"
@@ -3364,7 +3777,7 @@ returned.
 
   default: 20, minimum: 1, maximum: 100
 
-- `organization_ids: optional array of string`
+- `"organization_ids[]": optional array of string`
 
   Filter by organization IDs (accepts `org_...` or organization UUID, up to 500). Enumerate IDs via `GET /v1/compliance/organizations`.
 
@@ -3400,7 +3813,7 @@ returned.
 
     format: date-time
 
-- `user_ids: optional array of string`
+- `"user_ids[]": optional array of string`
 
   Filter by owner user IDs (up to 200). Enumerate IDs via `GET /v1/compliance/organizations/{org_uuid}/users`.
 
@@ -3447,6 +3860,10 @@ returned.
     - `"code"`
 
     - `"other"`
+
+  - `name: string or null`
+
+    The Artifact's current title, or null if none is recorded. Unlike `versions[].name`, it never falls back to a version identifier. It holds the title even when `versions` is empty, which is the case for a Claude Doc or a Claude Sheet. If nobody has named the Artifact, it can be a default title. It can differ from the title of the version that `published_version_id` names, and a Doc's title can differ from the first heading in its export.
 
   - `organization_uuid: string`
 
@@ -3532,6 +3949,7 @@ curl https://api.anthropic.com/v1/compliance/apps/code/artifacts \
     {
       "id": "cart_01Tu9VwXyZaBcDeFgHiJkLmN",
       "artifact_type": "code",
+      "name": "Team dashboard",
       "organization_uuid": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
       "owner_user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
       "published_version_id": "1741803761-9f3a",
@@ -3561,29 +3979,33 @@ curl https://api.anthropic.com/v1/compliance/apps/code/artifacts \
 
 Streams the content of one version of an Artifact as the response body, in chunks with no `Content-Length`. With `multi_file_format=zip`, a version with more than one file, other than a Claude Doc's or a Claude Sheet's (an Artifact whose `artifact_type` is `claude_docs` or `claude_sheets`), comes back as a ZIP archive of its files.
 
+Some Artifacts keep content outside their versions' files, such as data saved while people use them and files uploaded separately from a version. A download of a version does not include that content, and a ZIP archive's index, `files.json`, does not list it.
+
 Headers: `Content-Type` (`application/zip` for a ZIP archive, otherwise the stored MIME type), `Content-Disposition: attachment; filename*=utf-8''<name>` (RFC 5987), `Cache-Control: no-store, private` and, when available, `Content-MD5` (base64). `<name>` is `{artifact_id}-{version_id}.zip` for a ZIP archive, otherwise `{artifact_id}-{version_id}.txt`, whatever the content is. `Content-MD5` is only on a single file stored uncompressed, so it is never on a ZIP archive. Check the body against it when present.
 
 Errors specific to this download:
 
 - `404`: the Artifact doesn't exist or the API key cannot read it, or the version is no longer kept. Older versions are dropped as new ones are published, so list the Artifact's versions again. You also get this when the organization's customer-managed encryption key can't be used. Retry once the key can be used again.
 - `503`: the content can't be served right now, for example because its upload is still in progress or was abandoned. Retry with backoff.
-- `422` with `error.details.error_code` `multi_file_unavailable`: the version has more than one file. Add `multi_file_format=zip`. A Claude Doc's or a Claude Sheet's version with more than one file gets this error either way, because it holds only the web page that displays the Doc or the Sheet. Download the Doc's text or the Sheet's data with `GET /v1/compliance/apps/code/artifacts/{artifact_id}/content?multi_file_format=zip`.
+- `422` with `error.details.error_code` `multi_file_unavailable`: the version cannot be returned as a single file, for example because it has more than one file. Add `multi_file_format=zip` when the error's message says to. A Claude Doc's or a Claude Sheet's version with more than one file gets this error with or without `multi_file_format=zip`, because it holds only the web page that displays the Doc or the Sheet. Download the Doc's text or the Sheet's data with `GET /v1/compliance/apps/code/artifacts/{artifact_id}/content?multi_file_format=zip`.
 - `422` with `file_set_unavailable`: the request sets `multi_file_format=zip`, the version has more than one file, and one of them has a path the API cannot export. Do not retry.
 
-An error after the download has started stops the body early, with the `200` status already sent. For example, this happens to content stored compressed when it is over 16 MiB once decompressed. For a single file with no `Content-MD5`, the only sign is a transfer that aborts before its last chunk, so treat a download that aborts this way as failed.
+An error after the download has started stops the body early, with the `200` status already sent. For example, this happens when a file stored compressed is too large once decompressed. A download that runs past a time limit stops the same way, so a large ZIP archive can end early, for example on a slow connection. For a single file with no `Content-MD5`, the only sign is a transfer that aborts before its last chunk, so treat a download that aborts this way as failed.
 
-A ZIP archive of a version's files holds one top-level folder, named for the Artifact and version. That folder holds a `files/` folder and an index, `files.json`. The index is written last, so treat an archive as incomplete if it cannot be opened or has no `files.json` in its top-level folder.
+A ZIP archive of a version's files holds one top-level folder, named for the Artifact and version. That folder holds an index, `files.json`, and, under `files/`, the version's files that the archive includes. The index is written last, so treat an archive as incomplete if it cannot be opened or has no `files.json` in its top-level folder.
 
-`files.json` has these fields:
+An archive can leave out some of the version's files, even all of them, and the response is still a `200`. Read `files` and `omitted_files` in the index to see which of them the archive holds and which it leaves out. An archive that leaves out all of them has no `files/` folder. Neither field lists content kept outside the version's files.
+
+`files.json` includes these fields:
 
 - `artifact_id`: the Artifact ID, as in the request.
 - `version_id`: the version ID, as in the request.
 - `title`: the title of the version in the archive, or that version's ID when no title is kept.
 - `created_at`: when the version was published (RFC 3339, UTC), or null when that is not known.
 - `files`: one entry for each file under `files/`, with `original_path` (the file's path in the version), `exported_as` (its path in the archive), `sha256` (lowercase hex), `size_bytes` (before compression) and `mime_type`. `exported_as` is the top-level folder, then `files/`, then `original_path`. A name that could not be saved or opened safely on every operating system is changed. Use `exported_as`, not `original_path`, to find a file in the archive.
-- `omitted_files`: the files left out of the archive, each with `original_path`, `sha256`, `size_bytes` and `mime_type`. They include files the version uses from another Artifact. They also include files copied from the Artifact type the Artifact was made from, such as the app that displays it, when another organization owns that type.
+- `omitted_files`: the version's files left out of the archive, each with `original_path`, `sha256`, `size_bytes` and `mime_type`. Some Artifacts are made from an Artifact type, which is itself an Artifact and holds files shared by everything made from it, such as the app that displays every Slides deck. Those shared files can be left out when an organization other than the Artifact's owns the type, as Anthropic does for its built-in types, or when the type has access rules the API does not recognize. Any other file the version points to in another Artifact can also be left out.
 
-`files` and `omitted_files` together list at most 4,096 files, their `size_bytes` add up to at most 1 GiB, and no file is over 20 MiB.
+`files` and `omitted_files` together list at most 4,096 files, none over 32 MiB, and the `size_bytes` of the files in `files` add up to at most 1 GiB.
 
 #### Path parameters
 
@@ -3599,7 +4021,7 @@ A ZIP archive of a version's files holds one top-level folder, named for the Art
 
 - `multi_file_format: optional string`
 
-  Set to `zip`, its only value, to receive a version that has more than one file as a ZIP archive of its files with an index, `files.json`. A version with one file is returned as that file. A Claude Doc's or a Claude Sheet's version never comes back as a ZIP.
+  Set to `zip`, its only value, to ask for a ZIP archive with an index, `files.json`, when a version cannot be returned as a single file, such as when it has more than one file. Any other version can still come back as a single file, so check whether the file name in `Content-Disposition` ends in `.zip`. A Claude Doc's or a Claude Sheet's version never comes back as a ZIP.
 
 #### Headers
 
@@ -3629,7 +4051,7 @@ For a Claude Doc (an Artifact whose `artifact_type` is `claude_docs`), the reque
 
 For a Claude Sheet (an Artifact whose `artifact_type` is `claude_sheets`), the request must set `multi_file_format=zip` too, and the content is the Sheet's data as a ZIP archive that holds one .xlsx file, named `01-<id>.xlsx`, where `<id>` is an opaque identifier. The file has all of the Sheet's tabs and, when the Sheet has dropdowns, one more hidden tab that lists their options. It leaves out charts, conditional formatting and comments, among other things. A formula that an .xlsx file cannot hold is written as its result. If the Sheet's formulas cannot be calculated in time, every formula comes with `#VALUE!` in place of its result. That ZIP has no `files.json` either.
 
-For any other Artifact, the content is the latest version. With `multi_file_format=zip`, when the latest version has more than one file, it comes back as a ZIP archive of its files.
+For any other Artifact, the download is of the latest version. With `multi_file_format=zip`, when the latest version has more than one file, it comes back as a ZIP archive of its files. Some Artifacts keep content outside their versions' files, such as data saved while people use them and files uploaded separately from a version. A single file does not include that content. A ZIP archive of a version's files includes it only if its index, `files.json`, lists it.
 
 Headers: `Content-Type` (`application/zip` for a ZIP archive, otherwise the stored MIME type), `Content-Disposition: attachment; filename*=utf-8''<name>` (RFC 5987), `Cache-Control: no-store, private` and, when available, `Content-MD5` (base64). `<name>` is `{artifact_id}.zip` for a ZIP archive, otherwise `{artifact_id}.txt`, whatever the content is. `Content-MD5` is always on a Claude Doc's or a Claude Sheet's ZIP, only on a single file stored uncompressed, and never on a ZIP archive of a version's files. Check the body against it when present.
 
@@ -3638,26 +4060,28 @@ Errors specific to this download:
 - `404`: the Artifact doesn't exist, or the API key cannot read it.
 - `400` with `error.details.error_code` `cmek_key_disabled`: the organization's customer-managed encryption key can't be used, for example because it is disabled or revoked. Retry once the key can be used again.
 - `503`: the content can't be produced right now. Wait the number of seconds in the `Retry-After` header, or retry with backoff when it is absent.
-- `422` with `multi_file_unavailable`: the request does not set `multi_file_format=zip`, and the Artifact is a Claude Doc or a Claude Sheet, or its latest version has more than one file. Add the parameter.
+- `422` with `multi_file_unavailable`: the Artifact is a Claude Doc or a Claude Sheet and the request does not set `multi_file_format=zip`, or the latest version cannot be returned as a single file. Add the parameter when the error's message says to.
 - `422` with `file_set_unavailable`: the request sets `multi_file_format=zip`, the Artifact is neither a Claude Doc nor a Claude Sheet, and one of the latest version's files has a path the API cannot export. Do not retry.
 - `422` with `document_unavailable`: Claude Docs has no document it can export for the Doc, for example because it has no text tab or is in the trash. For a Claude Sheet, nothing can be returned as an .xlsx file, for example because the Sheet is in the trash. Retrying will not help unless that changes.
 - `422` with `document_too_large`: the Doc's or the Sheet's export is over 16 MiB. Do not retry.
 - `422` with `cmek_org_unsupported`: the organization uses customer-managed encryption keys and the export can't be served for it right now. Try again later, and contact Anthropic support if this continues.
 
-An error after the download has started stops the body early, with the `200` status already sent. For example, this happens to content stored compressed when it is over 16 MiB once decompressed. For a single file with no `Content-MD5`, the only sign is a transfer that aborts before its last chunk, so treat a download that aborts this way as failed.
+An error after the download has started stops the body early, with the `200` status already sent. For example, this happens when a file stored compressed is too large once decompressed. A download that runs past a time limit stops the same way, so a large ZIP archive can end early, for example on a slow connection. For a single file with no `Content-MD5`, the only sign is a transfer that aborts before its last chunk, so treat a download that aborts this way as failed.
 
-A ZIP archive of a version's files holds one top-level folder, named for the Artifact. That folder holds a `files/` folder and an index, `files.json`. The index is written last, so treat an archive as incomplete if it cannot be opened or has no `files.json` in its top-level folder.
+A ZIP archive of a version's files holds one top-level folder, named for the Artifact. That folder holds an index, `files.json`, and, under `files/`, the version's files that the archive includes. The index is written last, so treat an archive as incomplete if it cannot be opened or has no `files.json` in its top-level folder.
 
-`files.json` has these fields:
+An archive can leave out some of the version's files, even all of them, and the response is still a `200`. Read `files` and `omitted_files` in the index to see which of them the archive holds and which it leaves out. An archive that leaves out all of them has no `files/` folder. Neither field lists content kept outside the version's files.
+
+`files.json` includes these fields:
 
 - `artifact_id`: the Artifact ID, as in the request.
 - `version_id`: null.
 - `title`: the title of the version in the archive, or that version's ID when no title is kept.
 - `created_at`: when the version was published (RFC 3339, UTC), or null when that is not known.
 - `files`: one entry for each file under `files/`, with `original_path` (the file's path in the version), `exported_as` (its path in the archive), `sha256` (lowercase hex), `size_bytes` (before compression) and `mime_type`. `exported_as` is the top-level folder, then `files/`, then `original_path`. A name that could not be saved or opened safely on every operating system is changed. Use `exported_as`, not `original_path`, to find a file in the archive.
-- `omitted_files`: the files left out of the archive, each with `original_path`, `sha256`, `size_bytes` and `mime_type`. They include files the version uses from another Artifact. They also include files copied from the Artifact type the Artifact was made from, such as the app that displays it, when another organization owns that type.
+- `omitted_files`: the version's files left out of the archive, each with `original_path`, `sha256`, `size_bytes` and `mime_type`. Some Artifacts are made from an Artifact type, which is itself an Artifact and holds files shared by everything made from it, such as the app that displays every Slides deck. Those shared files can be left out when an organization other than the Artifact's owns the type, as Anthropic does for its built-in types, or when the type has access rules the API does not recognize. Any other file the version points to in another Artifact can also be left out.
 
-`files` and `omitted_files` together list at most 4,096 files, their `size_bytes` add up to at most 1 GiB, and no file is over 20 MiB.
+`files` and `omitted_files` together list at most 4,096 files, none over 32 MiB, and the `size_bytes` of the files in `files` add up to at most 1 GiB.
 
 #### Path parameters
 
@@ -3669,7 +4093,7 @@ A ZIP archive of a version's files holds one top-level folder, named for the Art
 
 - `multi_file_format: optional string`
 
-  Set to `zip`, its only value. A Claude Doc downloads only this way, as a ZIP archive of Word files, one per text tab. So does a Claude Sheet, as a ZIP archive that holds one .xlsx file. For any other Artifact, when the latest version has more than one file, it comes back as a ZIP archive of its files with an index, `files.json`.
+  Set to `zip`, its only value. A Claude Doc downloads only this way, as a ZIP archive of Word files, one per text tab. So does a Claude Sheet, as a ZIP archive that holds one .xlsx file. For any other Artifact, when the latest version has more than one file, it comes back as a ZIP archive of its files with an index, `files.json`. Otherwise the latest version can still come back as a single file, so check whether the file name in `Content-Disposition` ends in `.zip`.
 
 #### Headers
 
@@ -3700,7 +4124,8 @@ completes asynchronously.
 
 Returns 404 for Artifacts that don't exist or belong to another parent
 organization. Returns 404 on a repeated delete of an already-deleted
-Artifact.
+Artifact. Returns 403 with error code `deletion_not_allowed` in place of the 404
+when the server cannot delete in every organization that the key reaches.
 
 #### Path parameters
 
@@ -3726,9 +4151,15 @@ Artifact.
 
   default: code_artifact_deleted
 
-- `id: string`
+- `code_artifact_id: string`
 
   The ID of the Artifact that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `code_artifact_id` instead; `id` always has the same value.
+
+  Use `code_artifact_id` instead; it has the same value.
 
 #### Example
 
@@ -3743,6 +4174,7 @@ curl https://api.anthropic.com/v1/compliance/apps/code/artifacts/$ARTIFACT_ID \
 
 ```json
 {
+  "code_artifact_id": "cart_xyz789",
   "id": "cart_xyz789",
   "type": "code_artifact_deleted"
 }

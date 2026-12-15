@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -43,7 +51,7 @@ A connector with a few well-named tools that Claude can use without guidance may
 Commands, agents, and UI are optional pieces, and each fits a particular need:
 
 * **Commands**: named actions people run themselves, such as `/your-plugin:weekly-report`, for tasks they start deliberately rather than describe
-* **Agents**: specialists Claude can delegate part of a task to. Cowork and Claude Code run them; chat doesn't, as [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md) lists
+* **Agents**: specialists Claude can delegate part of a task to. Cowork and Claude Code run them. Chat skips them except in a conversation with the [unified Claude experience](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude), as [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md) lists
 * **An MCP App**: interactive UI that your connector shows in the conversation, such as a form or a chart. [Add interactive UI with MCP Apps](https://claude.com/docs/connectors/building/mcp-apps/getting-started.md) covers building one
 
 ## Package and list the plugin
@@ -58,7 +66,7 @@ The diagram shows what the server and the plugin each give people. The server gi
 
 In a plugin, you reference a remote MCP server by URL. If a user has both your directory connector and your plugin installed, Claude sees one set of tools, because the plugin and the connector point at the same server.
 
-If your plugin references an MCP URL that isn't in the directory, the user first adds it as a custom connector from the plugin's **Connectors** tab, and it then has the **Custom** label. On Team and Enterprise plans, an Owner adds the connector for the organization, and members then connect with their own account.
+If your plugin references an MCP URL that isn't in the directory, the user first adds it as a custom connector from the plugin's page, and it's then labeled as custom. On Team and Enterprise plans, an Owner adds the connector for the organization, and members then connect with their own account.
 
 ## Next steps
 

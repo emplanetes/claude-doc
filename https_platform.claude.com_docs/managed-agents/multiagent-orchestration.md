@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,11 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock:
+      availability: beta
+      note: On Amazon Bedrock, the agent's `multiagent` block takes only the `coordinator` type. The `multiagent_20261001` type and advisor models are not available.
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -49,11 +51,11 @@ You decide which of these the agent can use, and the agent determines when to us
 
 With subagents, the agent itself determines what happens next. A [subagent’s thread](https://platform.claude.com/docs/en/managed-agents/session-threads) stays available until you archive it, so the agent can send it follow-up messages. With dynamic workflows, Claude writes a program to orchestrate agents without Claude’s direct involvement. Context and results are passed programmatically from one agent to another, freeing up the main session thread to communicate with the user and check in on one or several running workflows to report on progress. The agent can’t send follow-up messages to a run’s threads, and the server archives each one by the end of its run.
 
-| Approach                                                                                                                               | What happens                                                                                                                                                                                                                                               | Use it when                                                                                                                                                                                     | Consider                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Delegate to subagents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#delegate-to-subagents)             | The agent delegates tasks to its subagents. Each subagent works in its own [session thread](https://platform.claude.com/docs/en/managed-agents/session-threads), which you can list and stream.                                                            | The agent should follow up with a subagent after it reports, or it needs specialists that you list, with their own system prompts and tools.                                                    | Delegation is one level deep, and a session can have at most 25 child threads at a time, idle ones included. Advisor threads and a workflow run’s threads don’t count.                                                                                                                       |
-| [Dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#dynamic-workflows)                     | The agent writes a workflow: a program that runs many agents in phases and combines their results. The server runs it in the background as one workflow run, which you can follow. The workflow defines the agents or picks them from a list you give.     | Most work that needs more than one agent: work with many pieces, parallel work, or a long task that should complete sooner. Examples are audits, migrations, deep research, and cross-checking. | Every agent in a run uses tokens, so set a [session budget](https://platform.claude.com/docs/en/managed-agents/budgets) to cap the session’s spend, runs included. Tell the agent in its system prompt when to use a run. You follow the run by its phases and can read each of its threads. |
-| [Give the session an advisor](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor) | The session’s [primary thread](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#how-it-works) consults an advisor model mid-turn for guidance, such as planning an approach or reviewing work, and keeps doing the work itself. | One agent should do the work, with an advisor model’s judgment at key moments such as planning or a final review.                                                                               | Only the primary thread can consult the advisor, and consultations are billed at the advisor model’s rates.                                                                                                                                                                                  |
+| Approach | What happens | Use it when | Consider |
+| ----- | ----- | ----- | ----- |
+| [Delegate to subagents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#delegate-to-subagents) | The agent delegates tasks to its subagents. Each subagent works in its own [session thread](https://platform.claude.com/docs/en/managed-agents/session-threads), which you can list and stream. | The agent should follow up with a subagent after it reports, or it needs specialists that you list, with their own system prompts and tools. | Delegation is one level deep, and a session can have at most 25 child threads at a time, idle ones included. Advisor threads and a workflow run’s threads don’t count. |
+| [Dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#dynamic-workflows) | The agent writes a workflow: a program that runs many agents in phases and combines their results. The server runs it in the background as one workflow run, which you can follow. The workflow defines the agents or picks them from a list you give. | Most work that needs more than one agent: work with many pieces, parallel work, or a long task that should complete sooner. Examples are audits, migrations, deep research, and cross-checking. | Every agent in a run uses tokens, so set a [session budget](https://platform.claude.com/docs/en/managed-agents/budgets) to cap the session’s spend, runs included. Tell the agent in its system prompt when to use a run. You follow the run by its phases and can read each of its threads. |
+| [Give the session an advisor](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor) | The session’s [primary thread](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#how-it-works) consults an advisor model mid-turn for guidance, such as planning an approach or reviewing work, and keeps doing the work itself. | One agent should do the work, with an advisor model’s judgment at key moments such as planning or a final review. | Only the primary thread can consult the advisor, and consultations are billed at the advisor model’s rates. |
 
 You set these up in the `multiagent` block of the agent’s definition, which has a `type`. With the `multiagent_20261001` type, an agent can use all three together, and you can turn each one on or off. By default, `subagents` and `workflows` are both enabled. `subagents` and `workflows` each have `inline_agents` enabled, the setting for [agents that the agent or a workflow defines itself](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#predefined-and-inline-agents):
 
@@ -74,10 +76,10 @@ Every subagent, and every agent in a workflow run, is one of two kinds:
 
 Both kinds work under `subagents` and under `workflows`:
 
-| Kind of agent | Under `subagents`                                                                                       | Under `workflows`                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Predefined    | The agent can delegate to the agents that you list in `subagents.predefined_agents`.                    | A workflow can use the agents that you list in `workflows.predefined_agents`.                                                |
-| Inline        | The agent can define an inline agent when it delegates. `subagents.inline_agents` turns this on or off. | A workflow can define inline agents, and it writes a system prompt for each. `workflows.inline_agents` turns this on or off. |
+| Kind of agent | Under `subagents` | Under `workflows` |
+| ----- | ----- | ----- |
+| Predefined | The agent can delegate to the agents that you list in `subagents.predefined_agents`. | A workflow can use the agents that you list in `workflows.predefined_agents`. |
+| Inline | The agent can define an inline agent when it delegates. `subagents.inline_agents` turns this on or off. | A workflow can define inline agents, and it writes a system prompt for each. `workflows.inline_agents` turns this on or off. |
 
 `subagents.predefined_agents` and `workflows.predefined_agents` are two separate lists. An agent in one list is not added to the other. Both lists are empty by default. An entry of either list takes one of these forms:
 
@@ -359,6 +361,41 @@ When [defining your agent](https://platform.claude.com/docs/en/managed-agents/ag
       }
     }
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "reviewer" {
+    name   = "reviewer"
+    model  = { id = "claude-haiku-5-5" }
+    system = "You are a code reviewer."
+  }
+
+  resource "anthropic_beta_agent" "test_writer" {
+    name   = "test-writer"
+    model  = { id = "claude-haiku-5-5" }
+    system = "You write unit tests."
+  }
+
+  resource "anthropic_beta_agent" "engineering_lead" {
+    name  = "Engineering Lead"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        subagents = {
+          enabled = {
+            predefined_agents = [
+              { agent = { id = anthropic_beta_agent.reviewer.id, version = anthropic_beta_agent.reviewer.version } },
+              { agent = { id = anthropic_beta_agent.test_writer.id, version = anthropic_beta_agent.test_writer.version } },
+            ]
+          }
+        }
+      }
+    }
+    system = "You coordinate engineering work. Delegate code review to the reviewer agent and test writing to the test agent."
+  }
   ```
 </CodeGroup>
 
@@ -647,7 +684,7 @@ Create the researcher, which declares the GitHub MCP server, and the agent that 
   			Subagents: anthropic.BetaManagedAgentsMultiagentSubagentsParamsUnion{
   				OfEnabled: &anthropic.BetaManagedAgentsMultiagentSubagentsEnabledParams{
   					PredefinedAgents: []anthropic.BetaManagedAgentsMultiagentPredefinedAgentParamsUnion{{
-  						OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  						OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   							ID: researcher.ID,
   						},
   					}},
@@ -750,6 +787,42 @@ Create the researcher, which declares the GitHub MCP server, and the agent that 
       }
     }
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "researcher" {
+    name  = "researcher"
+    model = { id = "claude-haiku-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://api.githubcopilot.com/mcp/" } },
+    ]
+    tools = [
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+        }
+      },
+    ]
+  }
+
+  resource "anthropic_beta_agent" "lead" {
+    name  = "lead"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        subagents = {
+          enabled = {
+            predefined_agents = [
+              { agent = { id = anthropic_beta_agent.researcher.id, version = anthropic_beta_agent.researcher.version } },
+            ]
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -863,6 +936,11 @@ With dynamic workflows, an agent can take on work with many pieces, such as revi
 * **How a run starts:** You describe the work in a `user.message`. From that, the agent determines whether and when to start a run, so there’s no additional API call. Instead, you influence the agent’s determination by describing when to use a run in `user.message` or in the agent’s system prompt. (Permission policies apply to the tools that a run’s agents call, not to starting the run.)
 * **Which agents it uses:** [Inline agents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#predefined-and-inline-agents) that the workflow defines, predefined agents that you list in the `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) list of `workflows` (csharp, go: `Workflows`), or both. If you list none, the workflow defines them all. An inline agent uses the model of the agent that the session runs. To let a run use another model for some of its agents, create them as agents and list them in the `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) list of `workflows` (csharp, go: `Workflows`).
 * **How you follow it:** Run events arrive on the session’s event stream, and each agent in the run works in a [session thread](https://platform.claude.com/docs/en/managed-agents/session-threads) that you can list, read, and stream. See [Workflow runs](https://platform.claude.com/docs/en/managed-agents/workflow-runs) for the events, interrupts, [limits](https://platform.claude.com/docs/en/managed-agents/workflow-runs#limits), and [what a run’s threads show](https://platform.claude.com/docs/en/managed-agents/workflow-runs#a-runs-threads).
+
+These complete examples use dynamic workflows:
+
+* In the [Knowledge wiki with a dynamic workflow](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki) quickstart on GitHub, a workflow run builds a wiki in a [memory store](https://platform.claude.com/docs/en/managed-agents/memory) from source documents.
+* In the [Dreaming with a dynamic workflow](https://platform.claude.com/cookbook/managed-agents-cma-dreaming-with-a-dynamic-workflow) recipe in the Claude Cookbook, a workflow run distills past session transcripts into a memory store.
 
 ### Turn on dynamic workflows
 
@@ -1075,6 +1153,29 @@ This example also disables web search and web fetch, because reviewing contracts
     multiagent: {type: "multiagent_20261001", workflows: {type: "enabled"}}
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "contract_reviewer" {
+    name   = "Contract Reviewer"
+    model  = { id = "claude-opus-5-5" }
+    system = "You review contracts. When you're asked to review more than a few contracts, start a workflow run that reads them in parallel and combines the findings. Review one or two contracts yourself, without a run."
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            { web_search = { enabled = false } },
+            { web_fetch = { enabled = false } },
+          ]
+        }
+      },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        workflows = { enabled = {} }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 To let a workflow use agents you’ve already created, list them in `workflows.predefined_agents`. The `subagents` and `advisor` settings go in the same `multiagent` block. To list subagents, see [Delegate to subagents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#delegate-to-subagents). To set an advisor, see [Give the session an advisor](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#give-the-session-an-advisor). This agent lets a workflow use one agent you created, lists two subagents, and has an advisor:
@@ -1101,11 +1202,11 @@ To let a workflow use agents you’ve already created, list them in `workflows.p
 
 Each setting is enabled or disabled on its own:
 
-| Setting     | What it turns on                                                                  | Agents go in                            | Default  |
-| ----------- | --------------------------------------------------------------------------------- | --------------------------------------- | -------- |
-| `workflows` | Dynamic workflows                                                                 | `workflows.predefined_agents`, up to 20 | Enabled  |
-| `subagents` | Delegating to subagents: the agents you list, and agents the agent defines itself | `subagents.predefined_agents`, up to 20 | Enabled  |
-| `advisor`   | An advisor model                                                                  | None. Set `model`.                      | Disabled |
+| Setting | What it turns on | Agents go in | Default |
+| ----- | ----- | ----- | ----- |
+| `workflows` | Dynamic workflows | `workflows.predefined_agents`, up to 20 | Enabled |
+| `subagents` | Delegating to subagents: the agents you list, and agents the agent defines itself | `subagents.predefined_agents`, up to 20 | Enabled |
+| `advisor` | An advisor model | None. Set `model`. | Disabled |
 
 For what goes in each list, and for how to allow only the agents that you list, see [Predefined and inline agents](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#predefined-and-inline-agents).
 
@@ -1297,6 +1398,23 @@ An enabled `advisor` (csharp, go: `Advisor`) setting in the agent’s `multiagen
   )
   puts agent.id
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "backend_engineer" {
+    name   = "Backend engineer"
+    model  = { id = "claude-sonnet-5" }
+    system = "You implement backend features end to end. Consult the advisor before major backend design decisions."
+    multiagent = {
+      multiagent_20261001 = {
+        advisor = {
+          enabled = {
+            model = "claude-opus-5-5"
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 This example sets only `advisor` (csharp, go: `Advisor`). The other two settings, `subagents` (csharp, go: `Subagents`) and `workflows` (csharp, go: `Workflows`), keep their defaults, so both are enabled, and the agent can also delegate to inline agents and start workflow runs. For an agent that consults an advisor and does all the work itself, set both to `{"type": "disabled"}`.
@@ -1387,9 +1505,12 @@ Multiagent orchestration is in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms         |
-| ------ | ----------------------- |
-| Beta   | All supported platforms |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) |
+
+1. On Amazon Bedrock, the agent’s `multiagent` block takes only the `coordinator` type. The `multiagent_20261001` type and advisor models are not available.
 
 ### Required beta headers
 
@@ -1403,10 +1524,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

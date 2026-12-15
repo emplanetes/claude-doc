@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -18,12 +26,15 @@ Where **Applies to** gives a version, earlier versions ignore the setting. The *
 | - | - | - | - |
 | **Claude Desktop** | Makes Claude Desktop available. | On | Claude Desktop |
 | **Claude Desktop home** | Chooses what members see in Claude Desktop: **Standard** (Chat and Cowork combined), **Simple** (Chat), **Chat only** (Chat without Advanced file analysis), or **Off** (Code only). **Separate settings** leaves it to the Chat, file analysis, and Cowork switches. Any other choice your agency makes overrides them, unless a level above has locked one. | Set by Anthropic | Claude Desktop 1.52386.0 or later |
-| **Chat in Claude Desktop** | Lets members chat with Claude in Claude Desktop, for quick questions and drafting. Without Chat, members cannot open their existing chats. | On | Claude Desktop |
-| **Advanced file analysis in Chat** | Lets Claude run code in a sandbox for data analysis in Chat. Only takes effect where **Shell commands** and **Chat in Claude Desktop** are both on. Without this setting, Claude cannot read Word, Excel, or PowerPoint files that members attach in Chat. | On | Claude Desktop |
+| **Chat in Claude Desktop** | Lets members chat with Claude in Claude Desktop, for quick questions and drafting. Without Chat, members cannot open their existing chats. [One exception applies](#members-with-cowork). | On | Claude Desktop |
+| **Advanced file analysis in Chat** | Lets Claude run code in a sandbox for data analysis in Chat. Only takes effect where **Shell commands** and **Chat in Claude Desktop** are both on. Without this setting, Claude cannot read Word, Excel, or PowerPoint files that members attach in Chat. [One exception applies](#members-with-cowork). | On | Claude Desktop |
 | **Cowork in Claude Desktop** | Lets members give Claude longer tasks, such as research, analysis, and drafting documents, which it works through on its own in Claude Desktop. Without Cowork, members cannot continue their Cowork tasks. Claude Desktop versions earlier than 1.30096.1 can still show Cowork while it is off, but do not run its tasks. | On | Claude Desktop |
 | **Code in Claude Desktop** | Lets members use Claude Code inside Claude Desktop to write and run code. Without Code, members cannot open their existing Code sessions. | On | Claude Desktop |
 | **Scheduled tasks** | Lets members set up [tasks that Claude runs on a schedule](https://claude.com/docs/third-party/claude-desktop/configuration.md#scheduledtasksenabled). Turning it off also turns off scheduling in Claude Code, such as `/loop`. | On | Claude Desktop 2.110.0 or later, Claude Code |
+| **Artifact types > Design** (beta) | Lets members ask Claude for [a design](https://claude.com/docs/government/desktop/design-and-slides.md), such as a mockup, poster, or web page, and edit it with Claude. While it is off, members cannot start new designs. Turning it off does not delete the designs they have. | Off | Claude Desktop 6.6395.0 or later |
+| **Artifact types > Slides** (beta) | Lets members ask Claude for [a slide deck](https://claude.com/docs/government/desktop/design-and-slides.md) and edit it with Claude. While it is off, members cannot start new decks. Turning it off does not delete the decks they have. | Off | Claude Desktop 6.6395.0 or later |
 | **Export and import between computers** | Lets members [export their Claude Desktop data to a zip file and import it on another computer](https://claude.com/docs/government/desktop/import.md#move-your-data-to-another-computer). The zip file [isn't encrypted](https://claude.com/docs/government/security/security-and-data-handling.md#can-users-export-their-data-to-another-device). | Off | Claude Desktop 6.6395.0 or later |
+| **Inline visualizations** | Lets Claude draw charts, diagrams, and question forms in conversations without asking first. They run on the member's computer with no network access, but can ask the member to open a link. | Off | Claude Desktop 19.9903.0 or later |
 | **Claude Code** | Makes the [Claude Code command-line tool](https://claude.com/docs/government/deploy-claude-code/configure.md) available. | Off | Claude Code |
 | **Claude for Microsoft 365** | Makes [Claude for Microsoft 365](https://claude.com/docs/government/deploy-microsoft-365/configure.md), the add-in for Excel, Word, and PowerPoint, available. | Off | Claude for Microsoft 365 |
 
@@ -31,11 +42,21 @@ Turning off **Claude Desktop**, **Claude Code**, or **Claude for Microsoft 365**
 
 From November 10, 2026, members whose settings give them Cowork get the [**Standard** home](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) in Claude Desktop 4.29.0 or later: turning off Chat or Advanced file analysis has no effect for them. To change the home, use the **Config** page, not `desktopHome` in a device management profile.
 
+### Turn on export and import between computers
+
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/RX1lCTztp1MNSuoW/images/government/videos/admin-11-export-and-import-between-computers.mp4?fit=max&auto=format&n=RX1lCTztp1MNSuoW&q=85&s=f7e375df707deb884e7da241c4c282d7" aria-label="Video walkthrough: Export and import between computers" />
+
+Video: Export and import between computers (1 min 31 s). Narrated with an AI-generated voice, with on-screen captions.
+
+[Transcript](https://claude.com/docs/government/video-walkthroughs.md#export-and-import-between-computers)
+
+To let members [move their Claude Desktop data to another computer](https://claude.com/docs/government/desktop/import.md#move-your-data-to-another-computer), go to **Settings > Config > Product availability** in the admin portal, expand [**Export and import between computers**](#export-and-import-between-computers), turn on its switch, and click **Save changes**.
+
 ## Sessions and access
 
 | Setting | What it does | Default | Applies to |
 | - | - | - | - |
-| **Session idle timeout** | How long a member can stay inactive before being signed out, from 15 to 40,320 minutes (28 days). An organization or group can only shorten the tenant's value, or the default when the tenant has none. | 1,440 minutes (24 hours) | All products |
+| **Session idle timeout** | How long a member can stay inactive before being signed out, from 15 to 40,320 minutes (28 days). An organization or group can only shorten the tenant's value, or the default when the tenant has none. Tenants that were using the earlier 24-hour default kept it as a saved value of 1,440 minutes. | 720 minutes (12 hours) | All products |
 | **Maximum session length** | The longest a member can stay signed in, even while active, before they have to sign in again, from 60 to 525,600 minutes (365 days). Each level can set or shorten the maximum but not lengthen it past what the level above allows. | No maximum | All products |
 | [**Allowed network hosts**](#allowed-network-hosts) | A list of hostnames that tools may reach, for example to install packages or fetch web pages. | **None listed** | Claude Desktop, Claude Code |
 | **IPv6 in the sandbox** | Lets tools in the sandbox [reach IPv6-only hosts](https://claude.com/docs/third-party/claude-desktop/configuration.md#coworkvmipv6enabled) through the computer's own IPv6 connection. **Allowed network hosts** still applies. | Off | Claude Desktop 1.52386.0 or later on macOS and Windows |
@@ -47,6 +68,8 @@ From November 10, 2026, members whose settings give them Cowork get the [**Stand
 | **Request headers (Claude for Microsoft 365)** | Extra headers Claude for Microsoft 365 sends with each request to Claude. Each member's add-in receives them. Headers are hidden after you save them. | None | Claude for Microsoft 365 |
 
 **Maximum session length** always counts from when the member originally signed in, so a session that is already older than the new maximum ends when it [picks up the change](https://claude.com/docs/government/config/overview.md#when-changes-take-effect) and the member is prompted to sign in again. Your identity provider decides whether that sign-in asks the member to authenticate again or passes them straight through.
+
+If members are asked to sign in more often than you intend, check which level set their **Session idle timeout** and **Maximum session length**. On the **Config** page, select [**Compare config across levels**](https://claude.com/docs/government/config/overview.md#comparing-settings-across-levels) and choose a member to see each level's value and the one that applies to them. [How long sessions last](https://claude.com/docs/government/account/sessions.md#how-long-sessions-last) lists other reasons members are asked to sign in.
 
 ### Allowed network hosts
 
@@ -107,18 +130,18 @@ The tool and connector cards and related settings cover connectors, plugins, and
 | Setting | What it does | Default | Applies to |
 | - | - | - | - |
 | **Web search** | Lets Claude search the web. Turning it on asks you to acknowledge a short description of [how search works](https://claude.com/docs/government/security/security-and-data-handling.md#web-search-and-web-fetch). | Off | Claude Desktop, Claude Code |
-| **Require approval for each search** | Asks the member to approve every search before it runs. When this is off, each member chooses whether to approve each search or allow searches automatically. | On | Claude Desktop, Claude Code |
+| **Require approval for each search** | Requires approval each time Claude uses web search. When this is off, each member chooses whether to approve each search or allow searches automatically. | On | Claude Desktop, Claude Code |
 | **Microsoft 365** | The Microsoft 365 connector, which is separate from the Claude for Microsoft 365 add-in, lets members reach [your agency's Microsoft 365 content](https://claude.com/docs/government/connectors/microsoft-365.md), including SharePoint, OneDrive, Outlook, and Teams, from Claude Desktop. Each member signs in with their own Microsoft account. | Off until you enter a **Tenant ID** and **Client ID** | Claude Desktop |
 | **Connectors** | [Connectors](https://claude.com/docs/government/connectors/overview.md) that let Claude reach your systems. Each is defined once and applied to the products you choose. | None | All products |
-| **Member-added connectors**, on the **Connectors** card | Which other connectors members can use in Claude Code, beyond web search and the ones you add: **None**, **Only these**, or **Any connector**. | **None** | Claude Code, Claude Desktop 2.2553.0 or later |
-| **Blocked connectors**, under **Any connector** | Connectors that Claude Code does not connect. Entries by server URL also block plugins' servers in Claude Desktop. An entry by **Server name** matches [the name a connector is given](https://code.claude.com/docs/en/managed-mcp#how-servername-entries-match), not the server it reaches. | None | Claude Code, Claude Desktop 2.16120.0 or later |
+| **Member-added connectors**, on the **Connectors** card | Which other connectors members can use in Claude Code, beyond web search and the ones you add: **None**, **Only these** with an **Allowed connectors** list, or **Any connector**. | **None** | Claude Code, Claude Desktop 2.2553.0 or later |
+| **Blocked connectors**, under **Any connector** | Connectors to block in Claude Code. Entries by server URL also apply to plugins' servers in Claude Desktop. An entry by **Server name** matches [the name a connector is given](https://code.claude.com/docs/en/managed-mcp#how-servername-entries-match), not the server it reaches. | None | Claude Code, Claude Desktop 2.16120.0 or later |
 | **Plugins** | [Plugin packages](https://claude.com/docs/government/config/plugins-and-connectors.md) you upload and deliver to members in Claude Desktop. | None | Claude Desktop |
 | **Let members add plugin marketplaces** | Lets members add plugin marketplaces and install plugins from them. While it is off, it also narrows [**Plugin sources**](#plugin-sources) in Claude Code. Marketplaces that members added earlier are hidden while it is off, which needs Claude Desktop 2.16120.0 or later. | Off | Claude Desktop 1.37937.0 or later, Claude Code |
 | **Let members add their own plugins** | Lets members upload plugin files or have Claude create a plugin for them. While it is off, it also narrows [**Plugin sources**](#plugin-sources) in Claude Code. Plugins that members uploaded or created earlier stay installed. | Off | Claude Desktop 1.37937.0 or later, Claude Code |
 | **Let members add their own connectors** | Lets members add connectors of their own in Claude Desktop, as local MCP servers under **Settings**, then **Developer**. While the switch is off, Claude Desktop ignores connectors that members already added under **Developer**. | Off | Claude Desktop |
 | **Let members create skills** | Lets members [create or upload skills](https://claude.com/docs/third-party/claude-desktop/configuration.md#skillcreationenabled) of their own. Skills that members already made keep working. | On | Claude Desktop 1.25927.0 or later, Claude for Microsoft 365 |
 | **Web fetch** | Lets Claude fetch web pages. See [**Allowed network hosts**](#allowed-network-hosts). | On | Claude Desktop, Claude Code |
-| **Require approval for each fetch** | Asks the member to approve every page fetch before it runs. When this is off, fetches in Chat and Cowork run without asking, and Code sessions follow [Claude Code's usual permission rules](https://code.claude.com/docs/en/permissions). On Claude Desktop 5.11492.0 or later, members can still set **Web fetch** to Always ask or Blocked for themselves, under **Connectors** in the **+** menu. | Off | Claude Desktop, Claude Code |
+| **Require approval for each fetch** | Requires approval each time Claude uses web fetch. When this is off, fetches in Chat and Cowork run without asking, and Code sessions follow [Claude Code's usual permission rules](https://code.claude.com/docs/en/permissions). On Claude Desktop 5.11492.0 or later, members can still [set **Web fetch** to Always ask or Blocked for themselves](https://claude.com/docs/third-party/claude-desktop/web-tools.md#user-settings-for-web-tools). | Off | Claude Desktop, Claude Code |
 | **Shell commands** | Lets Claude run shell commands during tasks. Turning this off also turns off **Advanced file analysis in Chat**. | On | Claude Desktop, Claude Code |
 | **Require approval for each command** | In Claude Desktop, asks the member before Claude uses its shell tool. When this is off, commands [can run without asking](https://claude.com/docs/government/security/security-and-data-handling.md#approvals-and-auto-mode). | Off | Claude Desktop, Claude Code |
 | **Terminal panel tools** | Lets Claude run commands in the Code tab's Terminal panel in Claude Desktop. These commands [run as the user outside of Claude's sandbox](https://claude.com/docs/government/security/security-and-data-handling.md#code-in-claude-desktop). Turning off **Shell commands** turns these tools off as well. On macOS and Linux, Claude Desktop 4.23118.0 or later lets Claude only read the panel in local sessions wherever **Allowed network hosts** or **Allowed workspace folders** restricts access. | On | Claude Desktop |
@@ -141,6 +164,7 @@ These settings cover usage telemetry export to your own collector and Claude Des
 | **Telemetry resource attributes** | Labels added to every telemetry record each product sends, such as your agency or environment name, so your collector can tell where each record comes from. | Not set | All products |
 | **Telemetry traces** (beta) | Adds [traces](https://claude.com/docs/third-party/claude-desktop/telemetry.md#traces-beta), so that the events of one request can be followed together. Traces carry message and tool content only for the categories selected in **Telemetry content capture**. | Off | All products; Claude Desktop 1.22209.0 or later |
 | **Block automatic updates** | Stops Claude Desktop from downloading and installing updates automatically. Turn this on only if your organization distributes Claude Desktop updates itself. For devices where no member is signed in, and for Linux, see [Automatic updates](https://claude.com/docs/government/deploy-desktop/configure.md#automatic-updates). | Off | Claude Desktop on macOS and Windows |
+| **Check for updates on releases.claude.com** | Makes Claude Desktop [check for updates on `releases.claude.com`](https://claude.com/docs/third-party/claude-desktop/configuration#updateviaupdateshost) instead of `api.anthropic.com`. If your network blocks `api.anthropic.com` and you leave automatic updates on, turn this on and allow `releases.claude.com` for the check and `downloads.claude.ai` for new versions. | Off | Claude Desktop 1.26832.0 or later |
 | **Restart deadline for updates** | How long a downloaded update can wait before Claude Desktop restarts to install it, from 1 to 72 hours. | [Claude Desktop's default](https://claude.com/docs/third-party/claude-desktop/configuration.md#autoupdaterenforcementhours) | Claude Desktop |
 | **Restart deadline for configuration changes** | How long a member can put off restarting Claude Desktop after the app detects a configuration change, from 0 to 336 hours (14 days). | [Claude Desktop's default](https://claude.com/docs/third-party/claude-desktop/configuration.md#relaunchenforcementhours) | Claude Desktop 1.40609.0 or later |
 

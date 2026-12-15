@@ -14,7 +14,8 @@ completes asynchronously.
 
 Returns 404 for Artifacts that don't exist or belong to another parent
 organization. Returns 404 on a repeated delete of an already-deleted
-Artifact.
+Artifact. Returns 403 with error code `deletion_not_allowed` in place of the 404
+when the server cannot delete in every organization that the key reaches.
 
 ## Path parameters
 
@@ -40,9 +41,15 @@ Artifact.
 
   default: code_artifact_deleted
 
-- `id: string`
+- `code_artifact_id: string`
 
   The ID of the Artifact that was deleted
+
+- `id: string`
+
+  **Deprecated**: Use `code_artifact_id` instead; `id` always has the same value.
+
+  Use `code_artifact_id` instead; it has the same value.
 
 ## Example
 
@@ -57,6 +64,7 @@ curl https://api.anthropic.com/v1/compliance/apps/code/artifacts/$ARTIFACT_ID \
 
 ```json
 {
+  "code_artifact_id": "cart_xyz789",
   "id": "cart_xyz789",
   "type": "code_artifact_deleted"
 }

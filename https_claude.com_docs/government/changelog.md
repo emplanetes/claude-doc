@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,6 +16,128 @@
 
 For changes to the apps themselves, see the [Claude Desktop changelog](https://claude.com/docs/cowork/changelog.md), its [configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md), and the [Claude Code changelog](https://code.claude.com/docs/en/changelog).
 
+**2026.12.11.2**
+
+* Fixed the connector wizard saying during [tool discovery](https://claude.com/docs/government/connectors/overview.md#tool-discovery) that the sign-in window had closed while you were still signing in.
+
+**2026.12.11.1**
+
+* Added a view of the lines and words that change in [**Organization instructions**](https://claude.com/docs/government/config/settings.md#organization-instructions) on the **Config** page, shown while you edit and in [**Preview impact**](https://claude.com/docs/government/config/overview.md#previewing-impact).
+* Added a warning to [**Preview routing**](https://claude.com/docs/government/tenant-admin/identity-and-access.md#preview-routing) on the tenant portal's **Identity and access** page when an address has no active synced user for provisioning rules to match.
+* Added **Input tokens** and **Output tokens** columns to the tables on the tenant portal's **Analytics** page.
+
+**2026.12.09.1**
+
+* Added the [**Inline visualizations**](https://claude.com/docs/government/config/settings.md#inline-visualizations) setting under **Config > Product availability**, off by default. It lets Claude draw charts, diagrams, and question forms. Claude Desktop 18.57950 and earlier versions don't draw them.
+* Added [**SharePoint lists and page publishing** and **Sharing links**](https://claude.com/docs/government/connectors/microsoft-365.md#optional-tools) to the **Microsoft 365** card under **Config > Integrations**, off by default. Claude Desktop 18.57950 and earlier versions don't have these tools.
+* Changed the Claude for Government service to record the Claude Desktop version, operating system, and installer type that each member runs, and to count them by organization. It also counts the names, but not the values, of any device settings that the app reports.
+* Fixed a new [Admin API key](https://claude.com/docs/government/org-admin/admin-api-keys.md#create-a-key) disappearing when a tenant administrator chose another organization in a second browser tab.
+* Fixed the **Final value** column hiding the setting names under [**Compare config across levels**](https://claude.com/docs/government/config/overview.md#comparing-settings-across-levels) at high zoom, in narrow windows, and with long banner text.
+
+**2026.12.07.1**
+
+* Added **Ask Claude** to the Admin Console, where administrators can ask Claude about settings, members, usage, and credits, and have it draft a support case.
+* Added each member's **Joined** date and a **Newest** sort to an organization's **Users** page, and a **New members** count and daily chart to its **Analytics** page.
+* Changed the **Add plugins** dialog to ask before an upload removes plugins, and to say why it can't upload a dropped folder or a file that changed after you chose it.
+* Changed the **Plugins** card to show when an organization has its own copy of a tenant's plugin, or its own settings for it.
+* Changed the Admin Console's message for an expired session to offer **Sign in again**, which opens sign-in in a new tab, so the page keeps what you typed.
+* Changed open Admin Console tabs to reload after a different account signs in on the same browser.
+
+**2026.12.04.1**
+
+* Added the **Keep awake**, **Sharing files open in other apps**, and **Screenshots of the screen and other apps** settings under [**Config > Product availability**](https://claude.com/docs/government/config/settings.md#product-availability), on by default. Turn them off to stop Claude Desktop from keeping computers awake (2.7032.0 or later), or from offering other apps' files and screenshots in Quick Entry, the message box that opens over other apps on Mac (3.6556.1 or later).
+* Changed new organizations to start with the [Claude for Government Web import](https://claude.com/docs/government/desktop/import.md) turned on in tenants that already use it, unless the tenant's members came from more than one organization in the web app. If members aren't offered the import, ask Anthropic to turn it on.
+* Changed the tenant portal's **Analytics** page to show the last 30 days of usage when you open it from the menu.
+* Fixed connector widgets (the interactive pages that some connectors show) failing to use tools made only for them. The Admin Console now marks these tools **Widget tool** under [**Tool policy**](https://claude.com/docs/government/connectors/overview.md#tool-policy) when it discovers them. While a marked tool is switched on, widgets can use it without asking members. Tools you saved earlier aren't marked, so widgets still can't use them. To let a widget use one, remove its row from **Tool policy**, since widgets can use any tool that isn't listed there.
+
+**2026.12.02.1**
+
+* (breaking) Changed the **Plugins** card to refuse more files in a [skill that you add on its own](https://claude.com/docs/government/config/plugins-and-connectors.md#distribute-skills): files with more kinds of invisible text, or with a carriage return that has no line feed after it, as in old Mac line endings. Skills you already added stay as they are.
+* Changed browser sign-in for the Admin Console and account pages. After this release, anyone with an older browser session signs in again once, and a tenant administrator who had switched to another organization selects it again once.
+* Added a warning on the [**Group mappings**](https://claude.com/docs/government/org-admin/provisioning.md#group-to-seat-tier) page when you map a group to a seat tier that has fewer free seats than the group has members.
+* Added warnings on the **Config** page when a [**Telemetry endpoint**](https://claude.com/docs/government/config/settings.md#telemetry-endpoint) ends in `/v1/logs`, `/v1/metrics`, or `/v1/traces`, or when an [**Allowed workspace folders**](https://claude.com/docs/government/config/settings.md#allowed-workspace-folders) entry doesn't start with `~`, `/`, a drive letter, or a folder variable such as `%OneDrive%`. The value still saves, and values saved earlier show the warning too.
+* Added an **Analytics** page to the tenant portal that shows usage for every organization in the tenant and estimated spend on self-managed seat tiers, with totals for the organizations you select and CSV downloads. To have it turned on for your tenant, contact your Anthropic representative.
+* Changed the default page size of the [Analytics API](https://claude.com/docs/government/org-admin/analytics-api.md). A request that sends no `limit` now gets up to 1,000 rows a page instead of 20.
+* Changed the **Finish** step of the tenant setup wizard to name the organizations with steps left.
+* Changed the **Tiers** and **Users** pages to show a self-managed seat tier's spend limits in full, such as \$1,250 in place of \$1.3K.
+* Changed the confirmation for revoking an API key to show the key's last four characters.
+* Changed the **Connectors** card to ask for the headers again when you change the server URL of a connector that uses **Header (shared secret)**.
+* Fixed the **Add connector** dialog turning tools you had switched off back on when it discovered tools again.
+* Fixed the tenant **Config** page saying that organizations can override time limits and product switches that they can only tighten or turn off.
+* Fixed the tenant **Config** page saying that organizations can override **Compliance API** and **Let organizations manage their own seat tiers**, which only the tenant can set.
+* Fixed the **Add connector** and **Add plugins** dialogs hiding why a button was unavailable.
+* Fixed the **Config** page cutting off group names, opening a different section when you chose a group, and refusing a **Telemetry endpoint** pasted with a space.
+* Fixed the **Products** step of the setup wizards showing a product as on after you switched it on, although your tenant kept it off. The step now says when your tenant or Anthropic locked a product or turned it off.
+* Fixed **Refresh** on the tenant **Readiness** page not updating an organization's open checklist.
+* Fixed typed single sign-on values being lost when you switched between the **OIDC** and **SAML** tabs.
+* Fixed a **Page not found** error when you switched organizations on a seat tier's page. The **Tiers** list now opens.
+* Fixed **Download** on the **Analytics** page saving the previous time window's figures while a new window was loading.
+* Fixed the **Analytics** page hiding its time windows after a failed load.
+* Fixed the **Users** page showing old rows after you cleared a search or filter.
+* Fixed a new API key missing from its list when you left the page without clicking **Done** and went back.
+* Fixed an organization's **Billing** page saying it spends from a shared billing account when it has only Anthropic-managed seat tiers.
+* Fixed several sections of the Admin Console, such as **Plugins** and **Connectors**, offering **Try again** after your session ended. They now say to reload the page.
+* Fixed a held key sending the same change more than once in the Admin Console. Holding an arrow key on a reorder handle now moves the item one place.
+* Fixed the Tab key sometimes returning to the button you pressed just after a save.
+* Fixed screen readers in Chrome and Edge reaching the page behind the confirmation dialog after a **Move** choice on the **Identity and access** page.
+* Fixed the [Analytics API](https://claude.com/docs/government/org-admin/analytics-api.md) and [Compliance API](https://claude.com/docs/government/org-admin/compliance-api.md) returning a server error for a time that falls outside the years 0001 to 9999 in UTC. They now return `400`.
+* Fixed long lists on the **User email addresses** page losing the separator you chose after you opened a list and went back.
+
+**2026.11.30.1**
+
+* Fixed many Admin Console pages showing an error page, and losing what you typed, when a save failed or got no clear answer.
+* Fixed Admin Console dialogs sending their action when a key or click landed as they closed, including just after **Cancel**.
+* Fixed the **Config** page showing some saved settings as in effect when no app receives them. They now show **Not in effect**, and what members get doesn't change.
+* Fixed Admin Console tables that scroll sideways cutting off a number at their edge. In Chrome and Edge, the number now appears once you scroll it fully into view.
+* Fixed the **Add plugins** dialog losing keyboard focus between steps and screen readers skipping its warnings.
+* Fixed one cause of occasional errors from the [Analytics API](https://claude.com/docs/government/org-admin/analytics-api.md) and [Compliance API](https://claude.com/docs/government/org-admin/compliance-api.md) that went away on a retry.
+
+**2026.11.24.1**
+
+* (breaking) Changed the old Compliance API address of Claude for Government Web to return a `410` error in place of an empty list of events. If your SIEM or log tool still calls it, move the tool to the current [Compliance API](https://claude.com/docs/government/org-admin/compliance-api.md) with a new key.
+* (breaking) Changed [**Block automatic updates**](https://claude.com/docs/government/config/settings.md#block-automatic-updates) to also cover the Claude Code command-line tool, in organizations whose **Config** page has a **Claude Code** section. Where the setting is on, `claude update` and `claude install` now install nothing, so [distribute new versions with a package manager](https://claude.com/docs/government/deploy-claude-code/configure.md).
+* (breaking) Changed the Claude Code command-line tool for organizations whose **Config** page has no **Claude Code** section. After sign-in, it no longer contacts `api.anthropic.com` before it fetches a web page. It also stops running [helper commands such as `proxyAuthHelper`](https://claude.com/docs/government/deploy-claude-code/configure#things-to-know), and ignores keys such as `permissions.defaultMode`, `modelPicker`, and `policyHelper` in your devices' managed settings.
+* Changed the default [**Session idle timeout**](https://claude.com/docs/government/config/settings.md#session-idle-timeout) from 24 hours to 12 hours. An existing tenant that was on the default keeps 24 hours as a saved value until an administrator changes it or selects **Reset to default**, which now gives 12 hours. The Compliance API shows that saved value as a change by Anthropic.
+* Added a [warning before a browser session ends](https://claude.com/docs/government/account/sessions.md#how-long-sessions-last) in the Admin Console and account pages, with a **Stay signed in** button when the idle timeout is near. Signing in again now returns you to the same page.
+* Changed the **Config** page to show the Design and Slides settings together in a new **Artifact types** group, under **Product availability**.
+* Added [**Block nonessential services**](https://claude.com/docs/government/config/settings.md), a Config page setting that is off by default: when it is on, Claude Desktop goes without optional features such as connector widgets, connector and website icons, and some file previews.
+* Added [skill uploads](https://claude.com/docs/government/config/plugins-and-connectors.md) to the **Plugins** card: an administrator can add one skill from a `.skill` file or a zip of its folder.
+* Added **Deactivate** and **Reactivate** to the menu on each card of the [**Users**](https://claude.com/docs/government/org-admin/users.md#deactivated-users) page, for accounts that your directory doesn't manage.
+* Added [emails from Anthropic](https://claude.com/docs/government/tenant-admin/admins.md) to administrators about service incidents and product updates, with **Claude for Government** as the sender.
+* Added emails to [tenant administrators](https://claude.com/docs/government/tenant-admin/admins.md) when directory sync (SCIM) changes the address of a tenant administrator or Primary Owner, or turns a tenant administrator's account off or on.
+* Added a **Needs replacing** mark on the [**Identity and access**](https://claude.com/docs/government/tenant-admin/identity-and-access.md#connect-your-directory) page for SCIM tokens whose creator is no longer an active tenant administrator.
+* Changed the [**User email addresses**](https://claude.com/docs/government/org-admin/users.md#copy-user-email-addresses) page for an organization or tenant with more than 5,000 addresses: long lists now have an **Open** link to a plain text page in place of **Copy** buttons.
+* Changed several refused sign-ins that showed raw error text in the browser: each now shows a page, or the sign-in form with a message, that says what to do next.
+* Changed a setting that Claude for Government sends to Claude Desktop 7.37095.0 or later, so an app that is open during this release may ask once for a restart.
+* Improved keyboard use of the Admin Console: keyboard focus is easier to see. In Windows contrast themes, the console also shows which option, tab, or menu row is selected and whether a switch is on, and text boxes on the sign-in pages show focus.
+* Improved two messages in the Admin Console: a setup step that waits on Anthropic now says how to follow up, and the **Seats** page points to the **Billing** page when a seat tier is full.
+
+**2026.11.19.1**
+
+* (breaking) Changed the [Compliance API](https://claude.com/docs/government/org-admin/compliance-api.md#query-parameters) to honor the `order` parameter, which it ignored before. With `order=asc`, events come oldest first and `after_id` pages toward newer events. A value other than `asc` or `desc` returns a `400`.
+* (breaking) Removed a few undocumented admin routes. The Admin Console and the documented APIs work as before. If a script that calls an undocumented route stops working, contact your Anthropic representative.
+* Fixed two problems with project files in the import from Claude for Government Web: some files with the same or similar names were left out, and Claude couldn't open some Word and PDF documents. In imports from now on, a file with a clashing name gets a number, such as `notes-2.md`, and a document that the web app kept only as text arrives as a text file, such as `Policy.docx.txt`.
+* Fixed **This page couldn't load** for administrators of a tenant that has no organization yet: they now see the tenant portal.
+* Fixed members being told that a model isn't available to them when Claude for Government briefly couldn't check their seat tier: they now get a temporary error that their app retries.
+* Fixed lists on the **Config** page adding a removed entry back on **Save changes** when its text was still in the entry box.
+* Fixed a held Enter on a **Remove** button removing several entries from Claude Code's connector, plugin source, and hook lists on the **Config** page.
+* Fixed Compliance API requests failing with `cursor not found` when `before_id` or `after_id` names an event that is no longer stored or is outside the request's time range.
+* Fixed the confirmation for a sign-in rule change wrongly saying that moving people revokes their API keys. [Admin API keys](https://claude.com/docs/government/org-admin/admin-api-keys.md) aren't tied to the person who created them, so they keep working.
+* Changed connecting single sign-on for the first time: your tenant now needs at least one tenant administrator whose address is at a verified domain. Once single sign-on is connected, the last such administrator can't be removed.
+* Changed [emailed sign-in links](https://claude.com/docs/government/tenant-admin/identity-and-access.md#emailed-sign-in-link) for agencies that are new to Claude for Government: verifying your first domain no longer cuts off the administrator who is setting the tenant up.
+* Changed the subject of the sign-in link email to end with your tenant's name.
+* Changed the tenant portal's **Admins** page: tenant administrators can now make any active member a tenant administrator without first making them an Owner.
+* Removed the [lock](https://claude.com/docs/government/config/overview.md#locks) option from an organization's group settings on the **Config** page, except on the **Allowed connectors**, **Approved plugin sources**, and **Blocked plugin sources** lists. Values and locks that you already saved stay as they are, and you can still remove a saved lock.
+* Added a limit on plugin uploads sent at the same time: past it, an upload is refused right away and can be tried again.
+* Changed the [Compliance API](https://claude.com/docs/government/org-admin/compliance-api.md) so that a request no longer needs a lower time bound: without one, it covers the 30 days the API serves.
+* Added a way to [add a tenant administrator by email address](https://claude.com/docs/government/tenant-admin/admins.md#adding-a-tenant-administrator) until single sign-on is connected.
+* Added an email that tells a tenant's administrators when one of them adds or removes a tenant administrator.
+* Added limits on how often tenant administrators can be added or removed: past a limit, nothing changes and the **Admins** page says when to try again.
+* Added a warning, before you remove someone's Primary Owner role, that routing rules can then move them to another organization.
+* Added diagonal lines to output tokens in the **Token usage** chart on the **Analytics** page, so that input and output tokens can be told apart without relying on color.
+* Improved the [**Readiness**](https://claude.com/docs/government/org-admin/readiness.md) page: each step under **Also review** now says why it is listed, and the page flags a product whose settings leave members nothing to use, and a seat tier whose members have no model to pick.
+* Improved search on the **Config** page: it also finds a setting by its choices and by related terms.
+
 **2026.11.17.1**
 
 * (breaking) Changed the Code tab in Claude Desktop to need [version 3.1623.4](https://claude.com/docs/cowork/changelog.md#v3-1623-4) or later: on an older version, members see **This version of Claude Desktop is too old for the Code tab** until they update the app. Chat and Cowork aren't affected.
@@ -15,6 +145,7 @@ For changes to the apps themselves, see the [Claude Desktop changelog](https://c
 * Changed the tenant portal's **Seats** page and an organization's **Billing** page to show the most seats the organization can have on each seat tier.
 * Changed the **Billing** page of an organization that uses another organization's billing account: only tenant administrators now see which organization owns the account.
 * Added [**Export and import between computers**](https://claude.com/docs/government/config/settings.md#export-and-import-between-computers), a Config page setting that is off by default: it lets members [move their Claude Desktop data to another computer](https://claude.com/docs/government/desktop/import.md#move-your-data-to-another-computer) in a zip file, on [Claude Desktop 6.6395.0](https://claude.com/docs/cowork/changelog.md#v6-6395-0) or later.
+* Added [**Design in Claude Desktop**](https://claude.com/docs/government/config/settings.md#design-in-claude-desktop) and [**Slides in Claude Desktop**](https://claude.com/docs/government/config/settings.md#slides-in-claude-desktop), in beta, two Config page settings that are off by default: they let members [make designs and slide decks with Claude](https://claude.com/docs/government/desktop/design-and-slides.md).
 * Added a confirmation after you save, create, or delete a seat tier.
 * Improved the error shown when an action needs an Owner of the organization: it now says so and suggests asking an Owner for help.
 * Fixed the **Config** page silently dropping a list entry that was typed but not added, or a connector header line not written as `Name: Value`; it now stops and says what to correct.

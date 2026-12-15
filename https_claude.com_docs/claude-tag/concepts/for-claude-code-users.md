@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -5,10 +13,6 @@
 # Claude Tag for Claude Code users
 
 > Which parts of a Claude Code setup carry into Claude Tag, which move to admin settings, and how Slack threads map to sessions.
-
-> [!NOTE]
->
-> Claude Tag is in public beta. Features and behavior described here may change before general availability.
 
 Claude Tag runs the same engine as Claude Code. When you tag `@Claude` in Slack with a task, a session starts in a sandbox that your organization configures, not on your machine. That sandbox is the same infrastructure that runs [Claude Code on the web](https://code.claude.com/docs/en/web-quickstart), described in [Compute and the sandbox](https://claude.com/docs/claude-tag/concepts/security-and-data.md#compute-and-the-sandbox).
 
@@ -44,7 +48,7 @@ The table shows what takes the place of each setting from your machine. Where a 
 | `/fast` | Once an Owner [allows fast mode](https://claude.com/docs/claude-tag/admins/customize.md#allow-fast-mode), you [turn it on for one thread](https://claude.com/docs/claude-tag/users/models.md#run-a-thread-in-fast-mode) with `@Claude !fast` |
 | Effort level | Not configurable. Sessions run at the model's default effort. |
 | MCP servers in `.mcp.json` | Not loaded, even when `.mcp.json` is checked into the repository. A session reaches external services only through the [connections an admin set for the channel](https://claude.com/docs/claude-tag/admins/add-connections.md), and each connection holds that service's credentials. |
-| Secrets and API keys in your environment | An admin provisions them as channel connections. The raw key never enters the sandbox. It is [added to requests at the network layer](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy). |
+| Secrets and API keys in your environment | An admin provisions them as channel connections. Credentials are [added to requests at the network layer](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy), outside the sandbox. |
 | Environment variables | An admin sets them on the [environment the channel's sessions run on](https://claude.com/docs/claude-tag/admins/customize.md#configure-the-environment-for-a-scope), and every session in the channel reads them. There is no per-person environment to customize. The values are readable in every session on the environment, so ask an admin to add secrets as connections instead. |
 | A personal `settings.json` | Not loaded. |
 | A setup script for your workspace | An admin sets a setup script on the [environment the channel's sessions run on](https://claude.com/docs/claude-tag/admins/customize.md#configure-the-environment-for-a-scope), and what it installs is in place when each session in the channel starts. For setup that belongs to one repository, use `CLAUDE.md` [install steps](https://claude.com/docs/claude-tag/admins/configure-github.md#install-project-dependencies) instead. |
@@ -56,7 +60,7 @@ To change what a session can reach for everyone, ask an admin to [add a connecti
 
 You start a session by tagging `@Claude` in a thread with a task, and that session gets its own sandbox. Each reply in the same thread continues the session, so there is no `--continue` or `/resume` to run, and a session stays attached to the thread it started in. See [the lifecycle of a request](https://claude.com/docs/claude-tag/concepts/how-it-works.md#lifecycle-of-a-request) for what happens between replies.
 
-Each thread is its own session with its own sandbox, so run parallel tasks in separate threads the way you would in separate terminal tabs. The sandbox is released after a quiet period, but the conversation stays in the thread, and a later reply continues the session. See [what survives between replies](https://claude.com/docs/claude-tag/concepts/how-it-works.md#what-survives-between-replies).
+Each thread is its own session with its own sandbox, so run parallel tasks in separate threads the way you would in separate terminal tabs. The sandbox is released after a quiet period, but the conversation stays in the thread, and a later reply continues the session, for [as long as the session is kept](https://claude.com/docs/claude-tag/concepts/data-lifecycle.md#how-long-data-is-kept). See [what survives between replies](https://claude.com/docs/claude-tag/concepts/how-it-works.md#what-survives-between-replies).
 
 ## Whose credentials a session uses
 

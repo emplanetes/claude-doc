@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,12 +31,13 @@ The simulator pane uses Apple's simulator tooling, which the desktop app doesn't
 * [Xcode](https://developer.apple.com/xcode/) with the iOS platform installed, which provides the simulator devices. If Xcode lists no simulators yet, see [The simulator pane says no simulators were found](#the-simulator-pane-says-no-simulators-were-found)
   * Xcode 26.x or Xcode 27 is recommended, and the pane works with either. If you have more than one Xcode installed, see [Choose which Xcode the simulator pane uses](#choose-which-xcode-the-simulator-pane-uses)
   * To test on an iPhone Duo, you need Xcode 27.1 or later. See [Test your app on an iPhone Duo](#test-your-app-on-an-iphone-duo) for what else you need.
+  * To test on an Apple TV or Apple Vision Pro simulator, see [Test a tvOS or visionOS app](#test-a-tvos-or-visionos-app) for what else you need
 
 > [!NOTE]
 >
-> On this page, "device" refers to a simulated iPhone or iPad, one of the same simulator devices you manage in Xcode under **Window → Devices and Simulators**, not physical hardware.
+> On this page, "device" refers to a simulated iPhone or iPad, not physical hardware. You manage these simulator devices in Device Hub on Xcode 27, or under **Window > Devices and Simulators** on Xcode 26 and earlier.
 
-The simulator pane is available in local sessions only. In [cloud](https://code.claude.com/docs/en/desktop.md#run-long-running-tasks-in-the-cloud) and [SSH](https://code.claude.com/docs/en/desktop.md#ssh-sessions) sessions, Claude runs on a machine that can't reach the simulators on your Mac.
+The simulator pane is available in local sessions only. In [cloud](https://code.claude.com/docs/en/desktop.md#run-long-running-tasks-in-the-cloud) and [SSH](https://code.claude.com/docs/en/desktop-ssh.md) sessions, Claude runs on a machine that can't reach the simulators on your Mac.
 
 ### Choose which Xcode the simulator pane uses
 
@@ -70,20 +79,24 @@ The simulator pane shows whichever device the app actually launched in. To test 
 
 A device Claude boots also appears in Apple's Simulator app, or in Device Hub on Xcode 27. Claude can install the app on a device you already have booted.
 
-You can also open the simulator pane yourself. Once the session has a simulator attached or Claude Code detects iOS app work, an **iOS Simulator** button appears in the session's title bar. If the pane isn't showing a device yet, click **Attach simulator**, or pick a specific device from the device menu next to it; picking a shut-down device boots it. If Xcode or its simulators are missing, the pane shows the setup steps instead and checks them off as you complete them.
+### Open the simulator pane yourself
+
+Once the session has a simulator attached or Claude Code detects iOS app work, select **iOS Simulator** in the session's title bar or [side panel](https://code.claude.com/docs/en/desktop.md#arrange-your-workspace).
+
+If the pane isn't showing a device yet, click **Attach simulator**, or click the arrow next to it to pick a specific device; picking a shut-down device boots it. If Xcode or its simulators are missing, the pane shows the setup steps instead and checks them off as you complete them.
 
 ## Control the simulator yourself
 
 The simulator pane is interactive, not only a viewer. While Claude works, or between tasks, you can:
 
-* Tap and swipe by clicking and dragging on the device screen
-* Press hardware buttons with the same shortcuts as Apple's Simulator app: **Cmd+Shift+H** for Home, **Cmd+L** to lock, **Cmd+Up Arrow** and **Cmd+Down Arrow** for volume
-* Rotate the device a quarter turn clockwise with the rotate button or **Cmd+Right Arrow**
-* Switch which device the pane shows from the device menu, which lists each simulator's OS version and whether it's booted
+* Tap and swipe on an iPhone or iPad by clicking and dragging on the device screen
+* Press hardware buttons on an iPhone or iPad with the same shortcuts as Apple's Simulator app: **Cmd+Shift+H** for Home, **Cmd+L** to lock, **Cmd+Up Arrow** and **Cmd+Down Arrow** for volume
+* Rotate an iPhone or iPad a quarter turn clockwise with the pane's rotate button or **Cmd+Right Arrow**
+* Switch which device the pane shows by clicking the device's name at the top of the pane and selecting another device. The list shows each simulator's OS version and whether it's booted
 * Save a screenshot with **Cmd+S** or a screen recording with **Cmd+R**, using the pane's capture buttons or the shortcuts; the files are saved to your Desktop
-* Stop streaming a device without shutting it down by clicking **Detach simulator**, which returns the pane to its **Attach simulator** state
+* Stop streaming a device without shutting it down by clicking the device's name at the top of the pane and selecting **Detach simulator**, which returns the pane to its **Attach simulator** state
 
-If the pane shows a **Display** menu, use it to tune the video stream from the simulator. Lower **Frame rate** or **Resolution** if the pane strains your Mac. Both settings change how the pane displays the device, not how the app runs.
+If the pane's **View** menu lists **Frame rate** and **Resolution**, use them to tune the video stream from the simulator. Lower either setting if the pane strains your Mac. Both settings change how the pane displays the device, not how the app runs.
 
 You and Claude drive the same device, so your taps change the app state Claude sees. To have Claude check a specific screen, tap through to it, then ask. While Claude is driving the device, the pane shows a **Claude is using this device** badge above the screen; hold off tapping until the badge clears, so the result reflects the app rather than your input.
 
@@ -92,29 +105,38 @@ You and Claude drive the same device, so your taps change the app state Claude s
 You can minimize or close the simulator pane, and Claude can still use the device either way.
 
 * If you minimize the pane, the device stays in view at a small size. To minimize the pane or expand it again, see [Minimize a pane](https://code.claude.com/docs/en/desktop.md#minimize-a-pane).
-* If you close the full-size or minimized pane, the device stays attached and running. To show the device again, click **iOS Simulator** in the session's title bar.
+* If you close the full-size or minimized pane, the device stays attached and running. To show the device again, [reopen the pane](#open-the-simulator-pane-yourself).
 
 ## How sessions manage devices
 
 If your prompt doesn't name a simulator, Claude uses one that's already running, even if another [parallel session](https://code.claude.com/docs/en/desktop.md#work-in-parallel-with-sessions) opened it. To give each session its own simulator, name a different one in each session's prompt.
 
-Claude Code Desktop shuts down the simulators it booted once they're no longer in use: when you quit the app, when you archive the session, or 10 minutes after you detach a device from its pane. Devices you boot outside Claude Code Desktop, such as in Apple's Simulator app or in Device Hub, are never shut down automatically. To shut down the attached device right away, use the shutdown button in the pane.
+Claude Code Desktop shuts down the simulators it booted once they're no longer in use:
+
+* When you quit the app
+* When you archive the session
+* 10 minutes after you detach a device from its pane
+
+If Device Hub or Apple's Simulator app is running at any of these times, Claude Code Desktop leaves the devices it booted running. When only Device Hub was running and Claude Code Desktop is still open, the devices shut down after Device Hub quits. If Apple's Simulator app was running or you quit Claude Code Desktop before Device Hub quits, Claude Code Desktop doesn't shut them down.
+
+Devices you boot outside Claude Code Desktop, such as in Apple's Simulator app or in Device Hub, aren't shut down automatically. To shut down the attached device right away, click the device's name at the top of the pane and select the **Shut down** item, for example **Shut down iPhone 17**.
 
 ## Grant Claude access to a device
 
-Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session's permission mode. You or your organization can also turn Claude's access off entirely.
+Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session's permission mode. To remove Claude's access entirely, [turn off simulator access](#turn-off-simulator-access).
 
 ### Allow a device the first time
 
-The first time Claude uses a simulator, the desktop app asks you to allow it. The consent covers controlling that device and taking screenshots of it, and you give it once per device rather than once per session. Claude's screenshots of the device are sent to Anthropic and kept under your normal conversation retention settings, so don't sign in to real accounts on a device Claude uses.
+The first time Claude uses a simulator, the desktop app asks you to allow it. The consent covers controlling that device and taking screenshots of it. Claude's screenshots of the device are sent to Anthropic and kept under your normal conversation retention settings, so don't sign in to real accounts on a device Claude uses.
 
-After you allow a device, Claude's actions on it, such as tapping, typing, and taking screenshots, run without prompts, but you approve launching the app as your [permission mode](#actions-that-follow-your-permission-mode) requires. They carry the same trust as you clicking in the pane, and they only touch the simulated device, so the pane doesn't need the macOS Accessibility and Screen Recording permissions that computer use requires.
+After you allow a device, Claude's actions on it, such as tapping, typing, and taking screenshots, run without prompts, but you approve launching the app as your [permission mode](#actions-that-follow-your-permission-mode) requires.
 
-If you decline Claude's request, the device doesn't attach and Desktop doesn't boot it. To use the device yourself:
+### Use a device without giving Claude access
 
-1. Click **Attach simulator** in the pane.
-2. Click **Continue** on the permission screen.
-3. Click **Cancel** in the dialog that follows.
+To use a device yourself without giving Claude access, click **Attach simulator** in the simulator pane. On the permission screen that opens, your next step depends on which button you see:
+
+* If you see the **Always allow** button, click **Cancel** beside it.
+* If you see the **Continue** button, click it, then click **Cancel** in the dialog that follows.
 
 The device attaches and works for your own taps, and Claude's access stays off. After that, to give Claude access, click **Let Claude use it** in the pane.
 
@@ -142,7 +164,7 @@ You can test your app on an iPhone Duo simulator in the simulator pane and fold 
 * Claude Desktop v4.29.0 or later, which is newer than the v1.24012.0 that the simulator pane itself requires. To update, open **Claude > Check for Updates…**, then restart the app.
 * Xcode 27.1 or later with its iOS simulator runtime, which includes the iPhone Duo simulator. For Xcode 27.1, that runtime is iOS 27.1. If it's missing, [download it from Xcode's Components settings](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components). If you have more than one Xcode installed, [select Xcode 27.1 or later](#choose-which-xcode-the-simulator-pane-uses).
 
-To open an iPhone Duo in the pane, name it in your request or [switch the pane to it yourself](#control-the-simulator-yourself). If the device menu doesn't list an iPhone Duo yet, select **Add simulator…** at the end of the list of devices and choose an iPhone Duo device type.
+To open an iPhone Duo in the pane, name it in your request or [switch the pane to it yourself](#control-the-simulator-yourself). If the list of devices doesn't include an iPhone Duo yet, select **Add simulator…** at the end of that list and choose an iPhone Duo device type.
 
 For example, to have Claude check one screen of your app in each pose:
 
@@ -155,9 +177,48 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 * **Fold it yourself**: click one of the three pose buttons next to the rotate button. Hold the pointer over one to see its name: **Closed**, **Half open**, or **Open**. For an angle between those poses, move the pointer over the pose buttons, then drag the slider that appears above them.
 * **Ask Claude to fold it**: ask for one of the three poses, or for a half-open hinge angle from 1 to 179 degrees.
 
-### Expect a prompt to export Xcode agent skills
+### When Claude asks to export Xcode agent skills
 
 Before a layout check on an iPhone Duo, Claude may ask whether to export Xcode's agent skills to your [personal skills folder](https://code.claude.com/docs/en/skills.md#where-skills-live). These skills come with Xcode to guide coding agents, and once they're in that folder, Claude Code loads them in your other projects too. They include a skill for getting your app's layout ready for the iPhone Duo.
+
+## Test a tvOS or visionOS app
+
+You can test a tvOS app on an Apple TV simulator, or a visionOS app on an Apple Vision Pro simulator, in the simulator pane. In addition to the pane's [requirements](#requirements), you need the following:
+
+* Claude Desktop v18.35363.0 or later. If you see an error that ends in `isn’t supported. Use an iPhone or iPad simulator instead.`, open **Claude > Check for Updates…** to update, then restart Claude Desktop.
+* The tvOS simulator runtime for an Apple TV, or the visionOS simulator runtime for an Apple Vision Pro. If it's missing, [download it from Xcode's Components settings](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components).
+* An Apple TV or Apple Vision Pro simulator. If you don't have one, [create it in Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub) on Xcode 27, or under **Window > Devices and Simulators** on Xcode 26 and earlier. From the **Add simulator…** item in the pane's device list, you can create only iOS simulators.
+
+To open an Apple TV or Apple Vision Pro simulator in the pane, tell Claude which simulator to use when you ask it to run your app.
+
+For example, this prompt asks Claude to build a tvOS app and check it on an Apple TV simulator:
+
+```text theme={null}
+Build the app, run it on the Apple TV simulator, and check the settings screen.
+```
+
+You can also [use the pane's controls](#control-the-simulator-yourself) to switch to an Apple TV or Apple Vision Pro simulator, save screenshots and recordings of it, and detach it.
+
+### Control an Apple TV
+
+To control your tvOS app on an Apple TV simulator, click the buttons on the remote next to the TV screen in the simulator pane. To use your keyboard, click the TV screen first. Press the arrow keys to move, **Return** to select, and **Esc** to go back. Select a text field and type to enter text.
+
+To test swipe and long-press gestures, use a physical Apple TV.
+
+### Control an Apple Vision Pro
+
+To use your visionOS app on an Apple Vision Pro simulator, click the simulator's screen in the simulator pane to tap, and type to enter text. Click and hold to pinch and hold, and drag to pinch and drag. To open Home View, click **Home** under the screen. To test a two-handed zoom, ask Claude to zoom.
+
+To look around or move through the simulated room, click an arrow on the **Look** or **Move** pad next to the simulator's screen, or use your mouse or keyboard:
+
+| Action | Mouse | Keyboard, after you click the screen |
+| :- | :- | :- |
+| Look around | Right-drag or **Control**-drag on the screen | **Option** with an arrow key |
+| Move forward, back, or sideways | Scroll on the screen | **Option+Shift** with an arrow key |
+
+To return to the starting view, click the **Reset view** arrow between the **Look** and **Move** pads.
+
+Claude can tap and type in your app, but it can't look around or move through the room. If your app's window is out of view, look or move until you see it, then ask Claude to check the app.
 
 ## Limitations
 

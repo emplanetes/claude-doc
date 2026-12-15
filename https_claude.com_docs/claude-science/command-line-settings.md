@@ -1,19 +1,31 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Command line settings
+# Command line settings for the Claude Science desktop app
 
-> Reference for the claude-science command: its subcommands, the serve flags, the single-use login link, and the environment variables you can set.
+> Reference for the Claude Science desktop app's claude-science command: its subcommands, the serve flags, the single-use login link, and environment variables.
 
-Reference for the claude-science command: its subcommands, the serve flags, the single-use login link, and the environment variables you can set.\
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+
+Reference for the Claude Science desktop app's claude-science command: its subcommands, the serve flags, the single-use login link, and the environment variables you can set.\
 claude-science serve starts Claude Science and opens the web app in your browser at a single-use login link. On Linux, everyday use is that one command. The others manage the running program: they mint login links, report status, follow logs, install updates, and merge data directories. On Windows, the installer adds the command to your PATH for new terminals. There the app window you open from the Start menu is the everyday way in, and the commands below manage the same running program.
 
 ## Commands
 
 | Command | What it does |
 | - | - |
-| `claude-science serve` | Start the background program and open the web app in your browser at a single-use login link. One runs per data directory; Ctrl-C stops it. |
+| `claude-science serve` | Start the background program and open the web app in your browser at a single-use login link. One runs per data directory on a computer; Ctrl-C stops it. Don't start a second copy on the same data directory from another computer, such as a cluster node: by default the two don't detect each other. |
 | `claude-science open` | Mint a fresh login link from the running program and open it in your browser. |
 | `claude-science url` | Print a fresh login link. At a terminal, the link comes inside a short banner. When you pipe or capture the output, standard output carries only the link. |
 | `claude-science status` | Print whether the program is running, the version, and the port, as JSON. |
@@ -24,7 +36,7 @@ claude-science serve starts Claude Science and opens the web app in your browser
 | `claude-science sandbox approve` | Linux only, version 0.1.71 or later. Approve your own copy of bubblewrap or socat for the sandbox. `--bwrap <path>` and `--socat <path>` name the programs, `--yes` skips the confirmation and is required when no terminal is attached, and `--remove` (alone, or with `--bwrap` or `--socat` and no path) removes the approval. Stop Claude Science first. See [Approve your own copy of bubblewrap or socat](https://claude.com/docs/claude-science/run-on-remote-linux-server.md#approve-your-own-copy-of-bubblewrap-or-socat). |
 | `claude-science sandbox status` | On Linux, version 0.1.71 or later, print which bubblewrap and socat the next start would try, the system's first, then yours. |
 | `claude-science install` | Windows only. Install the app for your user account, with a PATH entry, a Start menu shortcut, and an uninstall entry under Windows **Settings > Apps > Installed apps**. Run it again to repair them. |
-| `claude-science uninstall` | Windows only. Remove the app, its shortcuts, and its PATH entry while keeping your data. `--purge` also permanently deletes your whole data directory, even if you moved it, with your projects, your conversation history, and any files of your own in it. It doesn't ask you to confirm. Quit Claude Science first. See [Uninstall Claude Science](https://claude.com/docs/claude-science/get-started.md#uninstall-claude-science). |
+| `claude-science uninstall` | Windows only. Remove the app, its shortcuts, and its PATH entry while keeping your data. `--purge` also permanently deletes your projects, your conversation history, and any files of your own in the directory that holds them. Version 0.1.73 and later delete the default data directory, after you type `yes`, and keep a data directory outside it. From version 0.1.73, `--yes` skips the confirmation. Version 0.1.72 and earlier don't ask, and they delete your whole data directory, even if you moved it. Quit Claude Science first. See [If you want to remove the app](https://claude.com/docs/claude-science/get-started.md#if-you-want-to-remove-the-app) or, for scripts, [Where the app stores data](https://claude.com/docs/claude-science/manage-on-devices.md#where-the-app-stores-data). |
 | `claude-science --version` | Print the version. |
 | `claude-science <command> --help` | Print help for any command. |
 
@@ -36,7 +48,7 @@ claude-science serve starts Claude Science and opens the web app in your browser
 
 On a Mac where Claude Science opens in its own window, `claude-science update --to` doesn't change the app, so you can't roll the app back this way. `claude-science update --to <build>` installs one specific build. `<build>` is an 8-character build ID such as `3f9a01bc`, not a version number. `claude-science update --check` prints the ID of the installed build as `Current`.
 
-In a browser tab and in the Windows app, Claude Science checks for updates in the background and shows **Update available** when one is ready. Note the `Current` ID before you choose **Restart to update**, so you know which build to go back to.
+In a browser tab and in the Windows app, Claude Science checks for updates in the background and shows **Update available** when one is ready. Note the `Current` ID before you choose **Restart to update**, so you know which build to go back to. If Anthropic has set a [minimum version](https://claude.com/docs/claude-science/manage-on-devices.md#required-updates) and the build you go back to is below it, Claude doesn't reply until you update. `claude-science --version` prints the installed build's version.
 
 If a newer build has already changed how your data directory stores sessions, the command refuses an older build and installs nothing, because an older build can permanently lose part of every session it writes to. The refusal names a flag that overrides it, `--accept-layout-downgrade`, and says when that is safe. If you cannot tell from the message whether it is safe for you, do not add the flag.
 
@@ -97,17 +109,3 @@ An app started from the macOS Dock or Finder, or from the Windows Start menu, do
 * **Windows**: set the variable as a user environment variable, then quit and reopen the app.
 
 See [How the environment variables reach the app](https://claude.com/docs/claude-science/corporate-networks.md#how-the-environment-variables-reach-the-app).
-
-## See also
-
-> [card] [Run on a remote Linux server](https://claude.com/docs/claude-science/run-on-remote-linux-server.md)
->
-> Install Claude Science on a server and use it from your own browser through an SSH tunnel.
-
-> [card] [Configuration file reference](https://claude.com/docs/claude-science/configuration-file-reference.md)
->
-> Find the `config.toml` file and set its network-related keys.
-
-> [card] [Remote compute clusters](https://claude.com/docs/claude-science/remote-compute-clusters.md)
->
-> Connect an SSH host and run jobs on it.

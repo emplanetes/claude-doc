@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -56,7 +64,7 @@ The `/usage` and `/cost` paths accept these parameters. To give a parameter that
 | `exclude_deleted_users` | `true` leaves out the usage of members who are now deactivated or in another organization, so totals drop. Requires `group_by[]=actor`. |
 | `order_by` | What to sort by. For usage, `total_tokens` (the default), `output_tokens`, `uncached_input_tokens`, or `requests`. For cost, `amount`. For either, `time`, which takes effect only with `time_bucket_width`. |
 | `order` | `desc` (the default) or `asc`. For rows in date order, use `order_by=time` and `order=asc`. |
-| `limit` | Rows per page, from 1 to 1000. The default is 20. |
+| `limit` | Rows per page, from 1 to 1000. The default is 1000. |
 | `page` | The `next_page` value from the page before. See [Read every page of results](#read-every-page-of-results). |
 
 A misspelled model or member ID returns no rows, not an error.
@@ -75,7 +83,7 @@ Each row in `data` covers one period and one combination of the fields you group
       "ending_at": "2026-11-07T00:00:00Z",
       "group": {
         "product": null,
-        "model": "claude-sonnet-4-5",
+        "model": "claude-sonnet-5-5",
         "actor": null
       },
       "usage": {

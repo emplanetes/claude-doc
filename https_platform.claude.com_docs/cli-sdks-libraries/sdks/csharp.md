@@ -7,7 +7,7 @@ description: Install and configure the Anthropic C# SDK for .NET applications wi
 The Anthropic C# SDK provides convenient access to the Claude API from applications written in C#.
 
 <Info>
-  For API feature documentation with code examples, see the [API reference](https://platform.claude.com/docs/en/api/overview). This page covers C#-specific SDK features and configuration.
+  This page covers what’s specific to the C# SDK. To use Claude’s features, such as tools and structured outputs, see the guides in the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview). For every API method and parameter, see the [C# API Reference](https://platform.claude.com/docs/en/api/csharp).
 </Info>
 
 <Warning>
@@ -53,7 +53,7 @@ foreach (var block in message.Content)
 }
 ```
 
-For authentication options including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/authentication#key-types) that isn’t scoped to a workspace, set the workspace ID in the `anthropic-workspace-id` request header; [Select a workspace](https://platform.claude.com/docs/en/manage-claude/authentication#select-a-workspace) shows the per-request option for this SDK.
+For authentication options, including Workload Identity Federation, see [Authentication](https://platform.claude.com/docs/en/manage-claude/authentication). If your API key is a [personal or service account key](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) scoped to the organization, set the workspace ID in the `anthropic-workspace-id` request header. For this SDK’s per-request option, see [Select a workspace](https://platform.claude.com/docs/en/manage-claude/api-keys#select-a-workspace) on the Developer API keys page.
 
 ## Client configuration
 
@@ -76,13 +76,17 @@ AnthropicClient client = new() { ApiKey = "my-anthropic-api-key" };
 
 Or using a combination of the two approaches.
 
-See this table for the available options:
+The options in this table set the credential and the base URL. Other sections cover more options, such as [request timeouts](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/csharp#timeouts) and [retry settings](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/csharp#retries).
 
-| Property    | Environment variable   | Required | Default value                 |
-| ----------- | ---------------------- | -------- | ----------------------------- |
-| `ApiKey`    | `ANTHROPIC_API_KEY`    | false    | -                             |
-| `AuthToken` | `ANTHROPIC_AUTH_TOKEN` | false    | -                             |
-| `BaseUrl`   | `ANTHROPIC_BASE_URL`   | true     | `"https://api.anthropic.com"` |
+| Property | Environment variable | Default value |
+| ----- | ----- | ----- |
+| `ApiKey` | `ANTHROPIC_API_KEY` | None |
+| `AuthToken` | `ANTHROPIC_AUTH_TOKEN` | None |
+| `BaseUrl` | `ANTHROPIC_BASE_URL` | `"https://api.anthropic.com"` |
+
+To call the API, the client needs a credential. Without one, the API returns a 401 error. The client can find one from a [CLI sign-in](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) or [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/workload-identity-federation), so you don’t have to set one with these options.
+
+To pass a credential yourself, set `AuthToken` to an access token, such as one that federation issues, or set `ApiKey` to a [Developer API key](https://platform.claude.com/docs/en/manage-claude/api-keys). For which source wins, see the SDK’s [credential precedence](https://platform.claude.com/docs/en/manage-claude/wif-reference#credential-precedence).
 
 ### Modifying configuration
 
@@ -138,44 +142,21 @@ await foreach (var message in client.Messages.CreateStreaming(parameters))
 
 ## Error handling
 
-The SDK throws custom unchecked exception types:
-
-* `AnthropicApiException`: Base class for API errors. See this table for which exception subclass is thrown for each HTTP status code:
-
-| Status | Exception                                |
-| ------ | ---------------------------------------- |
-| 400    | `AnthropicBadRequestException`           |
-| 401    | `AnthropicUnauthorizedException`         |
-| 403    | `AnthropicForbiddenException`            |
-| 404    | `AnthropicNotFoundException`             |
-| 422    | `AnthropicUnprocessableEntityException`  |
-| 429    | `AnthropicRateLimitException`            |
-| 5xx    | `Anthropic5xxException`                  |
-| others | `AnthropicUnexpectedStatusCodeException` |
-
-Additionally, all 4xx errors inherit from `Anthropic4xxException`.
-
-* `AnthropicSseException`: Errors encountered during SSE streaming after a successful initial HTTP response.
-
-* `AnthropicIOException`: I/O networking errors.
-
-* `AnthropicInvalidDataException`: Failure to interpret successfully parsed data. For example, when accessing a property that’s supposed to be required, but the API unexpectedly omitted it from the response.
-
-* `AnthropicException`: Base class for all exceptions.
+The SDK throws `AnthropicApiException` when the API returns an error response and `AnthropicIOException` when the SDK can’t connect to the API. These and the SDK’s other exceptions extend `AnthropicException`. [SDK error types](https://platform.claude.com/docs/en/api/errors#sdk-error-types) lists the cases (including errors in a stream), and [Handle errors](https://platform.claude.com/docs/en/api/handle-errors) shows how to catch these exceptions.
 
 ## Retries
 
-The SDK automatically retries 2 times by default, with a short exponential backoff between requests.
+By default, the SDK retries certain errors up to two times (three attempts in all).
 
-Only the following error types are retried:
+The SDK retries the following error types:
 
-* Connection errors (for example, because of a network connectivity problem)
+* Connection errors and timeouts
 * 408 Request Timeout
 * 409 Conflict
-* 429 Rate Limit
-* 5xx Internal
+* 429 Too Many Requests
+* 5xx server errors
 
-The API might also explicitly instruct the SDK to retry or not retry a request.
+If a response has an `x-should-retry` header (`true` or `false`), the SDK follows it instead of the status. Between attempts, the SDK waits as long as the `retry-after` header says, or it uses a short exponential backoff.
 
 To set a custom number of retries, configure the client using the `MaxRetries` property:
 
@@ -201,7 +182,7 @@ Console.WriteLine(message);
 
 ## Timeouts
 
-Requests time out after 10 minutes by default.
+By default, non-streaming requests time out after 10 minutes. If `MaxTokens` is below 20,000, the timeout is shorter, down to 30 seconds.
 
 To set a custom timeout, configure the client using the `Timeout` option:
 
@@ -225,6 +206,8 @@ var message = await client
 
 Console.WriteLine(message);
 ```
+
+By default, a stream that has started fails after 5 minutes with no data. To change that limit, set `StreamIdleTimeout` on the client or in `WithOptions` (`Timeout.InfiniteTimeSpan` for no limit).
 
 ## Pagination
 
@@ -352,10 +335,17 @@ To save the response content to a file, or any [`Stream`](https://learn.microsof
 
 ```csharp
 using System.IO;
+using Anthropic;
+using Anthropic.Models.Files;
+
+AnthropicClient client = new();
+
+FileDownloadParams parameters = new() { FileID = "file_011CNha8iCJcU1wXNR6q4V8w" };
+var path = "/home/user/documents/report.pdf";
 
 using var response = await client.Files.Download(parameters);
 using var contentStream = await response.ReadAsStream();
-using var fileStream = File.Open(path, FileMode.OpenOrCreate);
+using var fileStream = File.Open(path, FileMode.Create);
 await contentStream.CopyToAsync(fileStream); // Or any other Stream
 ```
 
@@ -396,15 +386,7 @@ await foreach (var item in response.Enumerate())
 
 ### Logging
 
-<Warning>
-  All log messages are intended for debugging only. The format and content of log messages may change between releases.
-</Warning>
-
-Enable debug logging by setting an environment variable:
-
-```bash
-export ANTHROPIC_LOG=debug
-```
+The SDK has no logging option. To log requests, write a middleware with `Handler.Create()` and set it in `Handlers` when you create the client. For an example, see the [Registering middleware](https://platform.claude.com/docs/en/cli-sdks-libraries/middleware#registering-middleware) section of the SDK middleware page.
 
 ### OpenTelemetry tracing
 
@@ -458,5 +440,5 @@ Every request to the Claude API uses an API version. With this SDK, your request
 
 * [GitHub repository](https://github.com/anthropics/anthropic-sdk-csharp)
 * [NuGet package](https://www.nuget.org/packages/Anthropic)
-* [API reference](https://platform.claude.com/docs/en/api/overview)
+* [C# API Reference](https://platform.claude.com/docs/en/api/csharp)
 * [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming)

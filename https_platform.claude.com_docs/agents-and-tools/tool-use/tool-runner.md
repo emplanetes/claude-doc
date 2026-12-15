@@ -23,7 +23,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Amazon Bedrock: beta
@@ -294,7 +293,7 @@ Depending on the SDK’s tool signature, a tool returns its result as a string o
     )
 
     type GetWeatherInput struct {
-    	Location string `json:"location" jsonschema:"required,description=The city and state, e.g. San Francisco, CA"`
+    	Location string `json:"location" jsonschema:"required" jsonschema_description:"The city and state, for example, San Francisco, CA"`
     	Unit     string `json:"unit,omitempty" jsonschema:"enum=celsius,enum=fahrenheit,description=Temperature unit"`
     }
 
@@ -438,7 +437,6 @@ Depending on the SDK’s tool signature, a tool returns its result as a string o
             .toolRunner(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
                 .addTool(getWeather)
                 .addTool(calculateSum)
@@ -602,7 +600,7 @@ Depending on the SDK’s tool signature, a tool returns its result as a string o
 
     runner.each_message do |message|
       message.content.each do |block|
-        puts block.text if block.type == :text
+        puts block.text if block.is_a?(Anthropic::Beta::BetaTextBlock)
       end
     end
     ```
@@ -610,6 +608,8 @@ Depending on the SDK’s tool signature, a tool returns its result as a string o
     The `Anthropic::BaseTool` class uses the `doc` method for the tool description and `input_schema` to define the expected parameters. The SDK automatically converts this to the appropriate JSON schema format.
   </Tab>
 </Tabs>
+
+The tool runner doesn’t support [async tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools), a Messages API feature that lets Claude keep working while a slow tool runs. The feature is unrelated to async functions in your code, such as a tool function that you define as async. With the tool runner, Claude waits for each tool’s result. The runner answers a call to the feature’s [wait tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async#declare-the-wait-tool) with its error for an unknown tool, such as `Error: Tool 'wait' not found`. A tool function also can’t return a result that says that the tool is still running. To use async tools, write the loop yourself as in [Build an async tool loop](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tool-loop).
 
 ## Iterating over the tool runner
 
@@ -653,8 +653,10 @@ If you don’t need intermediate messages, you can get the final message directl
     const runner = client.beta.messages.toolRunner({
       model: "claude-opus-5-5",
       max_tokens: 1024,
-      tools: [getWeatherTool],
-      messages: [{ role: "user", content: "What's the weather like in Paris?" }]
+      tools: [getWeatherTool, calculateSumTool],
+      messages: [
+        { role: "user", content: "What's the weather like in Paris? Also, what's 15 + 27?" }
+      ]
     });
 
     const finalMessage = await runner;
@@ -677,9 +679,15 @@ If you don’t need intermediate messages, you can get the final message directl
         {
             Model = Model.ClaudeOpus5_5,
             MaxTokens = 1024,
-            Messages = [new BetaUserMessageParam { Content = "What's the weather like in Paris?" }],
+            Messages =
+            [
+                new BetaUserMessageParam
+                {
+                    Content = "What's the weather like in Paris? Also, what's 15 + 27?",
+                },
+            ],
         },
-        [getWeatherTool]
+        [getWeatherTool, calculateSumTool]
     );
 
     var finalMessage = await runner.RunUntilDoneAsync();
@@ -701,14 +709,14 @@ If you don’t need intermediate messages, you can get the final message directl
     ctx := context.Background()
     // ...
     runner := client.Beta.Messages.NewToolRunner(
-    	[]anthropic.BetaTool{getWeather},
+    	[]anthropic.BetaTool{getWeather, calculateSum},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
     			Model:     anthropic.ModelClaudeOpus5_5,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
-    					"What's the weather like in Paris?",
+    					"What's the weather like in Paris? Also, what's 15 + 27?",
     				)),
     			},
     		},
@@ -738,7 +746,6 @@ If you don’t need intermediate messages, you can get the final message directl
         .toolRunner(MessageCreateParams.builder()
             .model(Model.CLAUDE_OPUS_5_5)
             .maxTokens(1024)
-            .addBeta("structured-outputs-2025-11-13")
             .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
             .addTool(getWeather)
             .addTool(calculateSum)
@@ -1018,7 +1025,6 @@ When you take over for an iteration, the runner does not append the assistant me
             .initialMessageParams(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("Give me a detailed weather report for every major US city.")
                 .addTool(getWeather)
                 .build())
@@ -1182,11 +1188,7 @@ By default, the tool runner passes tool errors back to Claude, which can then re
     ```
 
     <Note>
-      Call 
-
-      `runner.generate_tool_call_response()`
-
-       in the loop to get the tool results and check them for errors before the runner sends them to Claude.
+      Call `runner.generate_tool_call_response()` in the loop to get the tool results and check them for errors before the runner sends them to Claude.
     </Note>
   </Tab>
 
@@ -1223,11 +1225,7 @@ By default, the tool runner passes tool errors back to Claude, which can then re
     ```
 
     <Note>
-      Call 
-
-      `runner.generateToolResponse()`
-
-       in the loop to get the tool results and check them for errors before the runner sends them to Claude.
+      Call `runner.generateToolResponse()` in the loop to get the tool results and check them for errors before the runner sends them to Claude.
     </Note>
   </Tab>
 
@@ -1334,15 +1332,7 @@ By default, the tool runner passes tool errors back to Claude, which can then re
     ```
 
     <Note>
-      The Ruby tool runner has no hook that returns the tool results. Once 
-
-      `runner.next_message`
-
-       returns, they are the last entry in 
-
-      `runner.params[:messages]`
-
-      , so check them there before the next request sends them to Claude.
+      The Ruby tool runner has no hook that returns the tool results. Once `runner.next_message` returns, they are the last entry in `runner.params[:messages]`, so check them there before the next request sends them to Claude.
     </Note>
   </Tab>
 </Tabs>
@@ -1386,15 +1376,7 @@ You can modify tool results before they’re sent back to Claude. This is useful
     ```
 
     <Note>
-      Call 
-
-      `runner.generate_tool_call_response()`
-
-       to get the tool result, modify it, and pass it to 
-
-      `runner.append_messages()`
-
-       so the runner does not append the original.
+      Call `runner.generate_tool_call_response()` to get the tool result, modify it, and pass it to `runner.append_messages()` so the runner does not append the original.
     </Note>
   </Tab>
 
@@ -1431,11 +1413,7 @@ You can modify tool results before they’re sent back to Claude. This is useful
     ```
 
     <Note>
-      Call 
-
-      `runner.generateToolResponse()`
-
-       to get the tool result, then modify it in place. The runner appends the modified result for you.
+      Call `runner.generateToolResponse()` to get the tool result, then modify it in place. The runner appends the modified result for you.
     </Note>
   </Tab>
 
@@ -1496,9 +1474,9 @@ You can modify tool results before they’re sent back to Claude. This is useful
     To set `cache_control` on a tool result, build the returned `BetaToolResultBlockParam.Content` with `ofBlocks()` instead of `ofString()` and set `cacheControl` on the inner text block. The runner does not currently support setting `cache_control` on the outer `tool_result` block.
 
     ```java
-    @JsonClassDescription("Look up reference documentation for a topic")
+    @JsonClassDescription("Search documents for relevant information")
     static class SearchDocuments {
-        @JsonPropertyDescription("The search query")
+        @JsonPropertyDescription("Search query")
         public String query;
     }
 
@@ -1511,6 +1489,23 @@ You can modify tool results before they’re sent back to Claude. This is useful
                     .cacheControl(BetaCacheControlEphemeral.builder().build())
                     .build())));
     });
+
+    void main() {
+        AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+        BetaToolRunner runner = client.beta()
+            .messages()
+            .toolRunner(MessageCreateParams.builder()
+                .model(Model.CLAUDE_OPUS_5_5)
+                .maxTokens(1024)
+                .addUserMessage("Search for information about the climate of San Francisco")
+                .addTool(searchDocuments)
+                .build());
+
+        for (BetaMessage message : runner) {
+            IO.println(message);
+        }
+    }
     ```
   </Tab>
 
@@ -1590,15 +1585,7 @@ You can modify tool results before they’re sent back to Claude. This is useful
     ```
 
     <Note>
-      The Ruby tool runner has no hook that returns the tool results. Once 
-
-      `runner.next_message`
-
-       returns, they are the last entry in 
-
-      `runner.params[:messages]`
-
-      , so modify them there before the next request sends them to Claude.
+      The Ruby tool runner has no hook that returns the tool results. Once `runner.next_message` returns, they are the last entry in `runner.params[:messages]`, so modify them there before the next request sends them to Claude.
     </Note>
   </Tab>
 </Tabs>
@@ -1645,8 +1632,8 @@ Enable streaming to process each turn’s response incrementally. Each iteration
     const runner = client.beta.messages.toolRunner({
       model: "claude-opus-5-5",
       max_tokens: 1024,
-      messages: [{ role: "user", content: "What is the weather in San Francisco?" }],
-      tools: [getWeatherTool],
+      messages: [{ role: "user", content: "What is 15 + 27?" }],
+      tools: [calculateSumTool],
       stream: true
     });
 
@@ -1751,7 +1738,6 @@ Enable streaming to process each turn’s response incrementally. Each iteration
             .toolRunner(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("What is 15 + 27?")
                 .addTool(calculateSum)
                 .build());
@@ -1801,7 +1787,7 @@ Enable streaming to process each turn’s response incrementally. Each iteration
 
 <CardGroup cols={2}>
   <Card title="Strict tool use" icon="check" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">
-    Enforce JSON Schema compliance on Claude’s tool inputs with grammar-constrained sampling.
+    Enforce JSON Schema compliance on Claude’s tool inputs.
   </Card>
 
   <Card title="Handle tool calls" icon="arrows-left-right" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">
@@ -1827,15 +1813,15 @@ Tool runner is in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms         |
-| ------ | ----------------------- |
-| Beta   | All supported platforms |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Beta | All supported platforms |
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
 
 * Availability: Available
 * Usage: The Python, TypeScript and Go SDKs have a session tool runner that runs your tools for a session’s custom tool calls. The session itself runs the agent loop.
 
-| Status | Cloud platforms                                                                                                    |
-| ------ | ------------------------------------------------------------------------------------------------------------------ |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |

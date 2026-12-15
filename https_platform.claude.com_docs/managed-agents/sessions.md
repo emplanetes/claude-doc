@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -170,7 +170,7 @@ To pin a session to a specific agent version, pass an object. This lets you cont
   ```go Go
   pinnedSession, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   	Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  		OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  		OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   			ID:      agent.ID,
   			Version: anthropic.Int(1),
   		},
@@ -439,12 +439,12 @@ Each event in `initial_events` (java, php: `initialEvents`; csharp, go: `Initial
 
 The create request is rejected in the following cases:
 
-| Condition                                                                                                                                                 | Status |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| More than one `user.define_outcome` event                                                                                                                 | 400    |
-| A `user.define_outcome` event without a `rubric`                                                                                                          | 400    |
-| More than 100 file-sourced [`document` content blocks](https://platform.claude.com/docs/en/build-with-claude/files#document-blocks) across the whole list | 400    |
-| A request body over 32 MB                                                                                                                                 | 413    |
+| Condition | Status |
+| ----- | ----- |
+| More than one `user.define_outcome` event | 400 |
+| A `user.define_outcome` event without a `rubric` | 400 |
+| More than 100 file-sourced [`document` content blocks](https://platform.claude.com/docs/en/build-with-claude/files#document-blocks) across the whole list | 400 |
+| A request body over 32 MB | 413 |
 
 A `user.define_outcome` event in `initial_events` (java, php: `initialEvents`; csharp, go: `InitialEvents`) is accepted under the same conditions as sending one to an existing session; see [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes).
 
@@ -489,8 +489,6 @@ The following example starts a session that overrides the model and clears the s
   ```
 
   ```bash CLI
-  # The response's `agent` is the resolved snapshot: each override replaces that
-  # field for this session only, and the agent resource keeps its ID and version.
   ant beta:sessions create <<YAML
   agent:
     type: agent_with_overrides
@@ -554,7 +552,7 @@ The following example starts a session that overrides the model and clears the s
   ```go Go
   overrideSession, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   	Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  		OfBetaManagedAgentsAgentWithOverridess: &anthropic.BetaManagedAgentsAgentWithOverridesParams{
+  		OfBetaManagedAgentsAgentWithOverrides: &anthropic.BetaManagedAgentsAgentWithOverridesParams{
   			ID: agent.ID,
   			Model: anthropic.BetaManagedAgentsModelConfigParams{
   				ID: anthropic.BetaManagedAgentsModelClaudeSonnet5_5,
@@ -709,7 +707,7 @@ The following example starts a session from an agent whose model has no geo pin,
   ```go Go
   session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   	Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  		OfBetaManagedAgentsAgentWithOverridess: &anthropic.BetaManagedAgentsAgentWithOverridesParams{
+  		OfBetaManagedAgentsAgentWithOverrides: &anthropic.BetaManagedAgentsAgentWithOverridesParams{
   			ID: agent.ID,
   			// Replaces the agent's `model` in full: restate `id`, add `inference_geo` to pin.
   			Model: anthropic.BetaManagedAgentsModelConfigParams{
@@ -901,6 +899,12 @@ The following example creates a session with a $1.25 USD budget:
 </CodeGroup>
 
 See [Session budgets](https://platform.claude.com/docs/en/managed-agents/budgets) for how enforcement works, what counts toward list cost, and how budgets behave in multiagent sessions.
+
+### Turn on async tools
+
+Async tools let the agent keep working and respond to messages while its tool calls run. They change how your client answers tool calls, so read [Async tools in Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/async-tools) first.
+
+To turn async tools on, set `async_tools` (java, php: `asyncTools`; csharp, go: `AsyncTools`) to `{"type": "enabled"}` when you create the session.
 
 ## MCP authentication through vaults
 

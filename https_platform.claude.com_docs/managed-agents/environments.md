@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -172,6 +171,21 @@ This page covers `type: cloud` environments. To run sandboxes on your own infras
   )
 
   puts "Environment ID: #{environment.id}"
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "python_dev" {
+    name = "python-dev"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -421,18 +435,37 @@ The `packages` (csharp, go: `Packages`) field installs packages into the sandbox
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "data_analysis" {
+    name = "data-analysis"
+    config = {
+      cloud = {
+        packages = {
+          pip = ["pandas", "numpy", "scikit-learn"]
+          npm = ["express"]
+        }
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 Supported package managers:
 
-| Field   | Package manager           | Example                                     |
-| ------- | ------------------------- | ------------------------------------------- |
-| `apt`   | System packages (apt-get) | `"graphviz"`                                |
-| `cargo` | Rust (cargo)              | `"hyperfine@1.18.0"`                        |
-| `gem`   | Ruby (gem)                | `"rails:7.1.0"`                             |
-| `go`    | Go modules                | `"golang.org/x/tools/cmd/goimports@latest"` |
-| `npm`   | Node.js (npm)             | `"express@4.18.0"`                          |
-| `pip`   | Python (pip)              | `"sqlalchemy==2.0.30"`                      |
+| Field | Package manager | Example |
+| ----- | ----- | ----- |
+| `apt` | System packages (apt-get) | `"graphviz"` |
+| `cargo` | Rust (cargo) | `"hyperfine@1.18.0"` |
+| `gem` | Ruby (gem) | `"rails:7.1.0"` |
+| `go` | Go modules | `"golang.org/x/tools/cmd/goimports@latest"` |
+| `npm` | Node.js (npm) | `"express@4.18.0"` |
+| `pip` | Python (pip) | `"sqlalchemy==2.0.30"` |
 
 ### Networking
 
@@ -440,10 +473,10 @@ The `networking` (csharp, go: `Networking`) field controls the sandbox’s outbo
 
 With `limited` networking, `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) also applies to the `web_search` and `web_fetch` tools, which run on Anthropic’s servers. A `web_fetch` call for a URL on a host that `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) does not match returns an error result to the agent. `web_search` omits results from hosts that `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) does not match. `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) and `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) add no hosts for these tools. When `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) lists no hosts, no `web_fetch` or `web_search` call returns a page or a search result. A host that you add to `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) for these tools is also open to the sandbox. `unrestricted` networking and self-hosted environments do not limit these tools. To restrict them further, set `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) or `blocked_domains` (java, php: `blockedDomains`; csharp, go: `BlockedDomains`) on the tool’s entry in the agent toolset. See [Restrict web search and web fetch domains](https://platform.claude.com/docs/en/managed-agents/tools-web-restrictions).
 
-| Mode           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `limited`      | Restricts sandbox network access to the hosts in `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`). Set `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) and `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) to `true` to allow additional access. Use this mode unless the agent must reach sites you cannot list in advance. |
-| `unrestricted` | Full outbound network access, except for a general safety blocklist. Before you use it, read [Risks of unrestricted networking](https://platform.claude.com/docs/en/managed-agents/environments#risks-of-unrestricted-networking).                                                                                                                                                                                                                                           |
+| Mode | Description |
+| ----- | ----- |
+| `limited` | Restricts sandbox network access to the hosts in `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`). Set `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) and `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) to `true` to allow additional access. Use this mode unless the agent must reach sites you cannot list in advance. |
+| `unrestricted` | Full outbound network access, except for a general safety blocklist. Before you use it, read [Risks of unrestricted networking](https://platform.claude.com/docs/en/managed-agents/environments#risks-of-unrestricted-networking). |
 
 <Note>
   Set `networking` (csharp, go: `Networking`) explicitly in API requests; a create request that omits it gets `unrestricted`. The Claude Console’s form for creating an environment starts with **Limited** selected and nothing else allowed.
@@ -606,6 +639,23 @@ The following example creates an environment with `limited` networking:
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "api_access" {
+    name = "api-access"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allowed_hosts          = ["api.example.com"]
+            allow_mcp_servers      = true
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 <Info>
@@ -622,24 +672,57 @@ When using `limited` networking:
 
 #### Package manager hosts
 
+<Warning>
+  If the agent processes untrusted input, a successful prompt injection could use an allowed host to copy files out of the sandbox. See [Risks of allowed hosts](https://platform.claude.com/docs/en/managed-agents/environments#risks-of-allowed-hosts).
+</Warning>
+
 When `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) is `true`, the sandbox can reach the following hosts in addition to those in `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`). Anthropic maintains this list and can change it.
 
-| Ecosystem    | Hosts                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ecosystem | Hosts |
+| ----- | ----- |
 | Code hosting | `github.com`, `api.github.com`, `codeload.github.com`, `raw.githubusercontent.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `gitlab.com`, `bitbucket.org` |
-| Node.js      | `registry.npmjs.org`, `registry.yarnpkg.com`, `nodejs.org`                                                                                                                                 |
-| Python       | `pypi.org`, `files.pythonhosted.org`                                                                                                                                                       |
-| Rust         | `crates.io`, `index.crates.io`, `static.crates.io`, `static.rust-lang.org`                                                                                                                 |
-| Go           | `proxy.golang.org`, `sum.golang.org`                                                                                                                                                       |
-| Java         | `repo1.maven.org`, `repo.maven.apache.org`, `services.gradle.org`, `plugins.gradle.org`, `plugins-artifacts.gradle.org`                                                                    |
-| Ruby         | `rubygems.org`, `index.rubygems.org`                                                                                                                                                       |
-| PHP          | `packagist.org`, `repo.packagist.org`                                                                                                                                                      |
-| Ubuntu (apt) | `archive.ubuntu.com`, `security.ubuntu.com`, `ppa.launchpad.net`                                                                                                                           |
-| Containers   | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`, `download.docker.com`, `ghcr.io`                                                                             |
+| Node.js | `registry.npmjs.org`, `registry.yarnpkg.com`, `nodejs.org` |
+| Python | `pypi.org`, `files.pythonhosted.org` |
+| Rust | `crates.io`, `index.crates.io`, `static.crates.io`, `static.rust-lang.org` |
+| Go | `proxy.golang.org`, `sum.golang.org` (see [Go modules](https://platform.claude.com/docs/en/managed-agents/environments#go-modules)) |
+| Java | `repo1.maven.org`, `repo.maven.apache.org`, `services.gradle.org`, `plugins.gradle.org`, `plugins-artifacts.gradle.org` |
+| Ruby | `rubygems.org`, `index.rubygems.org` |
+| PHP | `packagist.org`, `repo.packagist.org` |
+| Ubuntu (apt) | `archive.ubuntu.com`, `security.ubuntu.com`, `ppa.launchpad.net` |
+| Containers | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`, `download.docker.com`, `ghcr.io` |
 
-<Warning>
-  Network access is granted by host, not by operation. The sandbox can send any request to an allowed host, including uploads such as `git push` and package publishing, with any credential the command supplies. If the agent processes untrusted input (repository files, fetched web content, or third-party tool output), a successful prompt injection could use an allowed host to copy files out of the sandbox. To reduce this risk, set the `bash` tool’s [permission policy](https://platform.claude.com/docs/en/managed-agents/permission-policies) to `always_ask` or `auto`. If the environment does not specify `packages` (csharp, go: `Packages`), you can instead leave `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) set to `false` and list only the hosts your agent needs in `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`).
-</Warning>
+#### Risks of allowed hosts
+
+The environment grants network access by host, not by operation. The sandbox can send any request to an allowed host, including uploads such as `git push` and package publishing, with any credential the command supplies. Go’s module services, such as `proxy.golang.org`, are the exception: they accept [only some `GET` and `HEAD` requests](https://platform.claude.com/docs/en/managed-agents/environments#go-modules).
+
+A prompt injection in repository files, fetched web content, third-party tool output, or other untrusted input could use this access to copy files out. To reduce this risk:
+
+* Set the `bash` tool’s [permission policy](https://platform.claude.com/docs/en/managed-agents/permission-policies) to `always_ask` or `auto`.
+* If the environment does not specify `packages` (csharp, go: `Packages`), leave `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) set to `false` and list only the hosts your agent needs in `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`).
+
+For more ways to limit the agent, see [Limit the network](https://platform.claude.com/docs/en/managed-agents/secure-deployment#limit-the-network).
+
+#### Go modules
+
+With `limited` networking, Go’s module services and sites, such as `proxy.golang.org`, `goproxy.io`, and `go.dev`, accept only some `GET` and `HEAD` requests, even if you add them to `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`). `proxy.golang.org` and `sum.golang.org` fully serve most modules whose host is a well-known public one, such as `github.com`, `golang.org`, or `k8s.io`. Anthropic maintains that list of module hosts, and `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) does not change it.
+
+For any other module, including a dependency:
+
+* `proxy.golang.org` returns only versions it has already cached.
+* `sum.golang.org` returns a 404 error, so Go can’t add the module to `go.sum`. A version already in `go.sum` needs no checksum lookup.
+
+The following settings, `GOPRIVATE` and `GONOSUMDB`, stop Go from verifying a module against `sum.golang.org`, so use them only for hosts you trust. To use a module from another host:
+
+1. Add its host, such as `go.example.com`, to `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`). If another host stores the module’s code, add that host too.
+2. In each session, have the agent run `go env -w GOPRIVATE=go.example.com` before it fetches the module. Separate several hosts with commas.
+
+If the version is already cached, only the checksum lookup fails. In that case, skip both steps and have the agent run `go env -w GONOSUMDB=go.example.com`. If you set both, list every `GOPRIVATE` host in `GONOSUMDB` too. Go modules in `packages` (csharp, go: `Packages`) install before the agent can set either one, so install modules from other hosts during the session.
+
+#### Claude API calls from a limited sandbox
+
+Code in a `limited` sandbox can call the Claude API if `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) lets it reach `api.anthropic.com`. The API rejects some of these calls, depending on what the call does and which organization owns its key. Before December 14, 2026, it rejects fewer of them. For the calls, their errors, and how to move them, see [Claude API restrictions in limited sandboxes](https://platform.claude.com/docs/en/managed-agents/limited-sandbox-api-calls).
+
+In any environment, do not give the agent an API key or access token for the Claude API, even in a vault. For the reasons, see the security guide’s [Keep credentials in vaults](https://platform.claude.com/docs/en/managed-agents/secure-deployment#keep-credentials-in-vaults) section.
 
 #### Risks of unrestricted networking
 
@@ -838,9 +921,9 @@ Cloud sandboxes are in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms                                                                                                                                                                                                                                                                | Models                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 
@@ -854,10 +937,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

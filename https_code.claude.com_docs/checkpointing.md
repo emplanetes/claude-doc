@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,14 +18,14 @@ Claude Code automatically tracks Claude's file edits as you work. To undo edits,
 
 ## How checkpoints work
 
-As you work with Claude, checkpointing automatically captures the state of your code before each prompt you send that starts a turn.
+A checkpoint is a restore point for the files Claude edits.
 
 ### Automatic tracking
 
-Claude Code tracks all changes made by its file editing tools:
+Claude Code tracks changes made by its file editing tools:
 
 * Every prompt you send that starts a turn creates a new checkpoint
-* Claude Code keeps file snapshots for the 100 most recent checkpoints in a session. Discarding an older checkpoint deletes the snapshot files that no remaining checkpoint references, except each file's first snapshot, which the VS Code extension uses as the baseline for its session diffs.
+* Claude Code keeps file snapshots for the 100 most recent checkpoints in a session. Discarding an older checkpoint deletes the snapshot files that no remaining checkpoint references, except each file's first snapshot.
 * Claude Code saves checkpoints with the conversation, so you can still run `/rewind` after you resume a session
 * Claude Code deletes a session's file snapshots in the [retention sweep](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically), by default about 30 days after the session last saved one. Rewinding to a checkpoint whose snapshots are gone can fail with [`No files were restored`](https://code.claude.com/docs/en/errors#no-files-were-restored). To keep snapshots longer, set [`cleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#cleanupperioddays).
 
@@ -27,7 +35,7 @@ Run `/rewind`, or press `Esc` twice when the prompt input is empty, to open the 
 
 > [!NOTE]
 >
-> If the prompt input contains text, double `Esc` clears it instead of opening the menu. The cleared text is saved to your input history, so press `Up` to recall it after you finish in the rewind menu.
+> In [vim mode](https://code.claude.com/docs/en/interactive-mode.md#vim-editor-mode), press `Esc` twice from NORMAL mode. Outside vim mode, if the prompt input contains text, double `Esc` clears it instead of opening the menu. The cleared text is saved to your input history, so press `Up` to recall it after you finish in the rewind menu.
 
 The rewind menu lists the prompts you sent during the session. Select the point you want to act on, then choose an action:
 
@@ -38,7 +46,7 @@ The rewind menu lists the prompts you sent during the session. Select the point 
 * **Summarize up to here**: compress the conversation before this point into a summary, keeping later messages intact
 * **Never mind**: return to the message list without making changes
 
-The two code restore options appear only when the selected checkpoint has tracked file changes to revert. If no file edits were captured after that point, the menu offers only **Restore conversation**, the summarize options, and **Never mind**.
+The two code restore options appear only when the selected checkpoint has tracked file changes to revert.
 
 After restoring the conversation or choosing Summarize from here, the original prompt from the selected message is restored into the input field so you can re-send or edit it.
 
@@ -59,6 +67,15 @@ Summarizing doesn't change files on disk, and the original messages stay in the 
 > [!NOTE]
 >
 > Summarize keeps you in the same session and compresses context, like a targeted `/compact`. To branch off and try a different approach while preserving the original session intact, use [`/branch`](https://code.claude.com/docs/en/sessions#branch-a-session) or `claude --continue --fork-session` instead.
+
+### Rewind in VS Code
+
+In the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), you can rewind from the chat panel. Hover over a message, click its rewind button, then choose an option:
+
+* **Rewind code to here**: revert file changes to before this message, within the [limitations](#limitations), and keep the whole conversation.
+* **Fork session from here**: start a new branch of the conversation at this message and keep the file changes.
+* **Fork session and rewind code**: start a new branch of the conversation and revert file changes to before this message.
+* **Rewind session to here**: replace this session with a copy that ends before this message while keeping code changes intact. To read the later messages, open the original under [**Archived sessions**](https://code.claude.com/docs/en/vs-code-guide.md#archive-or-restore-a-session). Requires Claude Code v2.1.339 or later with the [**New Look** setting](https://code.claude.com/docs/en/vs-code-settings.md#turn-the-new-look-on-or-off) on.
 
 ## Common use cases
 
@@ -84,9 +101,9 @@ A [subagent](https://code.claude.com/docs/en/sub-agents.md) makes edits with Cla
 * **Foreground forked skill**: a [skill with `context: fork`](https://code.claude.com/docs/en/skills#run-skills-in-a-subagent) that runs in the foreground edits your working tree during your own turn, so rewinding restores its edits as usual. Set `background: false` to run a fork in the foreground; a few situations, [listed on the skills page](https://code.claude.com/docs/en/skills.md#run-skills-in-a-subagent), run it there regardless of the setting.
 * **Any other subagent**: rewinding restores only the files Claude had already edited in your conversation. The subagent's edits to other files stay, so use version control, such as Git, to revert them. This includes a forked skill that runs in the background, the default, and a background [`/code-review --fix`](https://code.claude.com/docs/en/code-review-local) run.
 
-### External changes not tracked
+### External changes can be lost
 
-Checkpointing only tracks files that have been edited within the current session. Manual changes you make to files outside of Claude Code and edits from other concurrent sessions are normally not captured, unless they happen to modify the same files as the current session.
+If Claude used its file editing tools on a file in your conversation, restoring code can discard changes you or another session made to that file after the selected checkpoint. Commit or copy the file yourself before you restore. Files that Claude's file editing tools didn't touch stay as they are.
 
 ### Messages sent mid-turn not checkpointed
 

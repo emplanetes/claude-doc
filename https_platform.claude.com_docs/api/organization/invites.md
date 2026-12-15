@@ -127,6 +127,44 @@ On plans that draw members from a finite pool of purchased seats, the invite aut
 
     - `"pending"`
 
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `already_member` (HTTP status 400)
+
+  The email address already belongs to a user in the organization. The message names the user.
+
+- `cannot_invite_emails_with_unverified_domains` (HTTP status 400)
+
+  The email address's domain is not one of the verified domains of the organization's parent organization.
+
+- `email_domain_not_allowed` (HTTP status 400)
+
+  The organization restricts invites to an allowed list of email domains, and the list is empty or does not include the email address's domain.
+
+- `invite_already_exists` (HTTP status 400)
+
+  A pending invite already exists for the email address. The message names the invite.
+
+- `org_member_limit_exceeded` (HTTP status 400)
+
+  The organization has reached the member limit that Anthropic set for it. Pending invites count toward the limit.
+
+- `rbac_group_grants_owner_access` (HTTP status 400)
+
+  A role attached to an RBAC Group in the request grants owner access, so this API does not add members to that group (directly or through an invite), remove its members, or delete it. Make the change in the organization's admin settings in Claude.
+
+- `rbac_group_owner_access_unconfirmed` (HTTP status 400)
+
+  The API could not finish checking whether an RBAC Group in the request grants owner access, so it made no change. Retrying the same request will not help. Make the change in the organization's admin settings in Claude.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
 ### Example
 
 ```bash
@@ -135,7 +173,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY" \
     -d '{
-          "email": "user@emaildomain.com",
+          "email": "user@example.com",
           "role": "user"
         }'
 ```
@@ -146,7 +184,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "accepted_at": "2019-12-27T18:11:19.117Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "expires_at": "2024-11-20T23:58:27.427722Z",
   "invited_at": "2024-10-30T23:58:27.427722Z",
   "rbac_group_ids": [
@@ -188,13 +226,13 @@ List the organization's invites.
 
   default: 20, minimum: 1, maximum: 1000
 
-- `roles: optional array of string`
+- `"roles[]": optional array of string`
 
   Filter to items whose `role` equals one of the supplied values. Repeatable; values are OR'ed together.
 
   Accepted values depend on the organization type: Console and API organizations accept `user`, `developer`, `billing`, `admin`, and `claude_code_user`; Claude Enterprise organizations accept `user`, `owner`, `primary_owner`, `membership_admin`, and `managed`.
 
-- `statuses: optional array of "accepted" or "expired" or "pending"`
+- `"statuses[]": optional array of "accepted" or "expired" or "pending"`
 
   Filter by Invite status. Repeatable; values are OR'ed together. Omit to return `pending`, `accepted`, and `expired` Invites alike.
 
@@ -316,7 +354,7 @@ curl https://api.anthropic.com/v1/organizations/invites \
     {
       "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
       "accepted_at": "2019-12-27T18:11:19.117Z",
-      "email": "user@emaildomain.com",
+      "email": "user@example.com",
       "expires_at": "2024-11-20T23:58:27.427722Z",
       "invited_at": "2024-10-30T23:58:27.427722Z",
       "rbac_group_ids": [
@@ -443,7 +481,7 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "accepted_at": "2019-12-27T18:11:19.117Z",
-  "email": "user@emaildomain.com",
+  "email": "user@example.com",
   "expires_at": "2024-11-20T23:58:27.427722Z",
   "invited_at": "2024-10-30T23:58:27.427722Z",
   "rbac_group_ids": [
@@ -485,9 +523,25 @@ Delete a pending invite.
 
   default: invite_deleted
 
-- `id: string`
+- `invite_id: string`
 
   ID of the Invite.
+
+- `id: string`
+
+  **Deprecated**: Use `invite_id` instead; `id` always has the same value.
+
+  ID of the Invite.
+
+### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=http).
+
+Each code below is the value of `error.details.error_code` in the response body.
+
+- `sandbox_egress_restricted` (HTTP status 403)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
 ### Example
 
@@ -503,6 +557,7 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 ```json
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
+  "invite_id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "type": "invite_deleted"
 }
 ```
@@ -513,15 +568,11 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 
 - `AlreadyMemberErrorDetails object`
 
-  The email address already belongs to a user in the organization. The message names the user.
-
   - `error_code: "already_member"`
 
 ### Cannot Invite Emails With Unverified Domains Error Details
 
 - `CannotInviteEmailsWithUnverifiedDomainsErrorDetails object`
-
-  The email address's domain is not one of the verified domains of the organization's parent organization.
 
   - `error_code: "cannot_invite_emails_with_unverified_domains"`
 
@@ -529,15 +580,11 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 
 - `EmailDomainNotAllowedErrorDetails object`
 
-  The organization restricts invites to an allowed list of email domains, and the list is empty or does not include the email address's domain.
-
   - `error_code: "email_domain_not_allowed"`
 
 ### Invite Already Exists Error Details
 
 - `InviteAlreadyExistsErrorDetails object`
-
-  A pending invite already exists for the email address. The message names the invite.
 
   - `error_code: "invite_already_exists"`
 
@@ -629,6 +676,62 @@ curl https://api.anthropic.com/v1/organizations/invites/$INVITE_ID \
 
     default: invite_deleted
 
-  - `id: string`
+  - `invite_id: string`
 
     ID of the Invite.
+
+  - `id: string`
+
+    **Deprecated**: Use `invite_id` instead; `id` always has the same value.
+
+    ID of the Invite.
+
+## Errors
+
+### already_member
+
+HTTP status 400
+
+- `error_code: "already_member"`
+
+  The email address already belongs to a user in the organization. The message names the user.
+
+  - `details: AlreadyMemberErrorDetails`
+
+    - `error_code: "already_member"`
+
+### cannot_invite_emails_with_unverified_domains
+
+HTTP status 400
+
+- `error_code: "cannot_invite_emails_with_unverified_domains"`
+
+  The email address's domain is not one of the verified domains of the organization's parent organization.
+
+  - `details: CannotInviteEmailsWithUnverifiedDomainsErrorDetails`
+
+    - `error_code: "cannot_invite_emails_with_unverified_domains"`
+
+### email_domain_not_allowed
+
+HTTP status 400
+
+- `error_code: "email_domain_not_allowed"`
+
+  The organization restricts invites to an allowed list of email domains, and the list is empty or does not include the email address's domain.
+
+  - `details: EmailDomainNotAllowedErrorDetails`
+
+    - `error_code: "email_domain_not_allowed"`
+
+### invite_already_exists
+
+HTTP status 400
+
+- `error_code: "invite_already_exists"`
+
+  A pending invite already exists for the email address. The message names the invite.
+
+  - `details: InviteAlreadyExistsErrorDetails`
+
+    - `error_code: "invite_already_exists"`

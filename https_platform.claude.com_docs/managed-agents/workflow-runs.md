@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -47,6 +46,31 @@ The agent that the session runs writes each workflow for the work that you descr
 
 <Frame>
   ![Layers of a workflow run: the run, its two phases, and the agent threads in each. Results pass from one phase to the next.](https://platform.claude.com/docs/images/workflow-anatomy.svg)
+
+  * Who does the work
+    * Agent on the primary thread
+    * Workflow run
+      * The server runs the workflow in the background
+      * Phases of the run
+        * Phase: Read the contracts
+          * Agent threads in this phase
+            * Agent thread
+            * Agent thread
+            * Agent thread
+          * Agents work at the same time
+        * Phase: Reconcile the findings
+          * Agent threads in this phase
+            * Agent thread
+          * An agent works with the results
+          * The program chooses what runs here and can repeat a step
+  * What happens, in order
+    * The agent writes a workflow (a program) and starts a run
+      * From the agent to the workflow run
+    * The program passes the results on
+      * From the first phase to the second phase
+    * Inside the second phase, the program can repeat a step
+    * When the run ends, the agent reads what the run did
+      * From the workflow run to the agent
 </Frame>
 
 The diagram shows one example. Each workflow that the agent writes has its own phases and agents. A run has these layers:
@@ -73,6 +97,8 @@ There’s no approval step before a run starts: the agent starts a run in the sa
 
 <Frame>
   ![Workflow run states: running, idle, and ended, and what moves a run from one to another.](https://platform.claude.com/docs/images/workflow-run-states.svg)
+
+  A run starts in Running when the agent starts it, or in Idle when the agent starts it after the budget is reached. A running run moves to Idle when the budget is reached, and an idle run moves back to Running when the budget is raised or removed. A running run moves to Ended when the workflow finishes, the agent stops it, it fails, its lifetime passes, or the session is archived. An idle run can end too, for example when the agent stops it or the session is archived.
 </Frame>
 
 A run starts as running or as idle. Reaching the budget, for example, pauses a running run, which makes it idle. Raising or removing the budget then makes it run again, unless an interrupt paused it too. A running run ends when its workflow completes, the agent stops it, it fails, its lifetime passes, or the session is archived. An idle run can end too, for example, when the agent stops it or the session is archived.
@@ -83,23 +109,25 @@ A run is **open** from its `workflow_run.created` event until its `workflow_run.
 
 Run events arrive on the session’s event stream, which is the primary thread’s stream, and listing the session’s events returns them too. Run events don’t [trigger webhooks](https://platform.claude.com/docs/en/managed-agents/webhooks). Status events from the run’s threads arrive on the same stream. Each names its thread in `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`), and a run’s threads are the ones whose `session.thread_created` event had the run’s `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`).
 
-| Event                                                    | When it arrives                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | What to do                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `workflow_run.created`                                   | The agent started a run. Includes `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) (`wrun_…`), the run’s `name` (csharp, go: `Name`) and `description` (csharp, go: `Description`), and `phases` (csharp, go: `Phases`), the phases the workflow declares, each with an `id` (csharp, go: `ID`), a `name` (csharp, go: `Name`), and a `description` (csharp, go: `Description`). A `description` (csharp, go: `Description`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) when the workflow gives none. `phases` (csharp, go: `Phases`) is always present and can be empty. The run’s and phases’ `name` (csharp, go: `Name`) and `description` (csharp, go: `Description`) are text the model wrote, so they can repeat words from your request. A run’s `name` (csharp, go: `Name`) can also be one the server assigned. | Track the run as open. Show its `name` (csharp, go: `Name`), and progress against `phases` (csharp, go: `Phases`).                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `workflow_run.status_running`                            | When the run starts its work, which can be a while after `created`, and each time it resumes after a pause at the budget. A resume after an interrupt might not send it. A run that starts idle might get `workflow_run.status_idle` first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Show the run as running.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `workflow_run.status_idle`                               | The run paused, for example, at the session’s budget. The event doesn’t say why. A pause after an interrupt might not send it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | To continue, see [Cost and budgets](https://platform.claude.com/docs/en/managed-agents/workflow-runs#cost-and-budgets) or [Interrupt a session with runs open](https://platform.claude.com/docs/en/managed-agents/workflow-runs#interrupt-a-session-with-runs-open).                                                                                                                                                                                                                                                                |
-| `workflow_run.phase_started`, `workflow_run.phase_ended` | The workflow entered or left a phase, or the run’s end closed a phase that was still open. The end event doesn’t say whether the phase’s work completed. Both include `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`). The end also has `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`), the `id` (csharp, go: `ID`) of the start event it closes. Neither has the phase’s name: look it up by `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`) in the `phases` (csharp, go: `Phases`) of `workflow_run.created`.                                                                                                                                                                                                 | Update progress. Phases run one at a time, in the order of `phases` (csharp, go: `Phases`), each at most once, but the API doesn’t guarantee it. Match a phase’s end to its start by `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`). Handle more than one open phase, a phase that isn’t in `phases` (csharp, go: `Phases`), and a listed phase that never starts, even in a run that completes. Every phase that starts also ends, before the run’s `workflow_run.status_ended`. |
-| `workflow_run.status_ended`                              | The run ended. Always the last of the run’s `workflow_run.*` events. Includes `result` (csharp, go: `Result`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Read `result` (csharp, go: `Result`) (next table). The agent then gets a turn to read how the run ended. At the budget, or while the primary thread waits on your client, that turn comes later. After an interrupt, that turn might not come: send a `user.message`, or read `result` (csharp, go: `Result`) yourself. After an archive or termination, it doesn’t come.                                                                                                                                                           |
-| `workflow_run.error`                                     | The server reports an error of a run, or a start that it refused. A run that ends in `error` gets this event, with the same error, before its `workflow_run.status_ended`. Includes `error` (csharp, go: `Error`): a `type` (csharp, go: `Type`) and a `message` (csharp, go: `Message`) that is safe to log. `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) when no run was created.                                                                                                                                                                                                                                                                                                                                                                                       | Log it, and don’t take it as the run’s end. If `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`), no run started. Otherwise keep tracking the run until its `workflow_run.status_ended`.                                                                                                                                                                                                                     |
+| Event | When it arrives | What to do |
+| ----- | ----- | ----- |
+| `workflow_run.created` | The agent started a run. Includes `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) (`wrun_…`), the run’s `name` (csharp, go: `Name`) and `description` (csharp, go: `Description`), and `phases` (csharp, go: `Phases`), the phases the workflow declares, each with an `id` (csharp, go: `ID`), a `name` (csharp, go: `Name`), and a `description` (csharp, go: `Description`). A `description` (csharp, go: `Description`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) when the workflow gives none. `phases` (csharp, go: `Phases`) is always present and can be empty. The run’s and phases’ `name` (csharp, go: `Name`) and `description` (csharp, go: `Description`) are text the model wrote, so they can repeat words from your request. A run’s `name` (csharp, go: `Name`) can also be one the server assigned. | Track the run as open. Show its `name` (csharp, go: `Name`), and progress against `phases` (csharp, go: `Phases`). |
+| `workflow_run.status_running` | When the run starts its work, which can be a while after `created`, and each time it resumes after a pause at the budget. A resume after an interrupt might not send it. A run that starts idle might get `workflow_run.status_idle` first. | Show the run as running. |
+| `workflow_run.status_idle` | The run paused, for example, at the session’s budget. The event doesn’t say why. A pause after an interrupt might not send it. | To continue, see [Cost and budgets](https://platform.claude.com/docs/en/managed-agents/workflow-runs#cost-and-budgets) or [Interrupt a session with runs open](https://platform.claude.com/docs/en/managed-agents/workflow-runs#interrupt-a-session-with-runs-open). |
+| `workflow_run.phase_started`, `workflow_run.phase_ended` | The workflow entered or left a phase, or the run’s end closed a phase that was still open. The end event doesn’t say whether the phase’s work completed. Both include `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`). The end also has `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`), the `id` (csharp, go: `ID`) of the start event it closes. Neither has the phase’s name: look it up by `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`) in the `phases` (csharp, go: `Phases`) of `workflow_run.created`. | Update progress. Phases run one at a time, in the order of `phases` (csharp, go: `Phases`), each at most once, but the API doesn’t guarantee it. Match a phase’s end to its start by `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`). Handle more than one open phase, a phase that isn’t in `phases` (csharp, go: `Phases`), and a listed phase that never starts, even in a run that completes. Every phase that starts also ends, before the run’s `workflow_run.status_ended`. |
+| `workflow_run.status_ended` | The run ended. Always the last of the run’s `workflow_run.*` events. Includes `result` (csharp, go: `Result`). | Read `result` (csharp, go: `Result`) (next table). The agent then gets a turn to read how the run ended. At the budget, or while the primary thread waits on your client, that turn comes later. After an interrupt, that turn might not come: send a `user.message`, or read `result` (csharp, go: `Result`) yourself. After an archive or termination, it doesn’t come. |
+| `workflow_run.error` | The server reports an error of a run, or a start that it refused. A run that ends in `error` gets this event, with the same error, before its `workflow_run.status_ended`. Includes `error` (csharp, go: `Error`): a `type` (csharp, go: `Type`) and a `message` (csharp, go: `Message`) that is safe to log. `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) when no run was created. | Log it, and don’t take it as the run’s end. If `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) is `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`), no run started. Otherwise keep tracking the run until its `workflow_run.status_ended`. |
 
-| `result`                          | Meaning                                                                                                                                                                                                                                                                                                                                 |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{"type": "completed"}`           | The workflow finished running. The result doesn’t say whether the work passed. A run can end `completed` even though work on its threads failed, or a thread couldn’t be created. To find failed work, read the events of each of the [run’s threads](https://platform.claude.com/docs/en/managed-agents/workflow-runs#a-runs-threads). |
-| `{"type": "stopped"}`             | The agent stopped the run, or the session was archived. The event doesn’t say which. Don’t treat these as the only causes.                                                                                                                                                                                                              |
-| `error` with `timeout_error`      | The run reached its [lifetime limit](https://platform.claude.com/docs/en/managed-agents/workflow-runs#limits), which the agent can set.                                                                                                                                                                                                 |
-| `error` with `program_error`      | The workflow failed. Its code failed, or it broke a rule for workflows, other than a limit. Or one of the run’s threads failed, or couldn’t be created, and the workflow let that end the run.                                                                                                                                          |
-| `error` with `thread_limit_error` | The run went over its [limit on the agents that a workflow starts](https://platform.claude.com/docs/en/managed-agents/workflow-runs#limits).                                                                                                                                                                                            |
-| `error` with `unknown_error`      | The server couldn’t continue the run, or the run went over one of the server’s other limits on workflows.                                                                                                                                                                                                                               |
+With [async tools](https://platform.claude.com/docs/en/managed-agents/async-tools), the agent can read how a run ended while a call waits on your client.
+
+| `result` | Meaning |
+| ----- | ----- |
+| `{"type": "completed"}` | The workflow finished running. The result doesn’t say whether the work passed. A run can end `completed` even though work on its threads failed, or a thread couldn’t be created. To find failed work, read the events of each of the [run’s threads](https://platform.claude.com/docs/en/managed-agents/workflow-runs#a-runs-threads). |
+| `{"type": "stopped"}` | The agent stopped the run, or the session was archived. The event doesn’t say which. Don’t treat these as the only causes. |
+| `error` with `timeout_error` | The run reached its [lifetime limit](https://platform.claude.com/docs/en/managed-agents/workflow-runs#limits), which the agent can set. |
+| `error` with `program_error` | The workflow failed. Its code failed, or it broke a rule for workflows, other than a limit. Or one of the run’s threads failed, or couldn’t be created, and the workflow let that end the run. |
+| `error` with `thread_limit_error` | The run went over its [limit on the agents that a workflow starts](https://platform.claude.com/docs/en/managed-agents/workflow-runs#limits). |
+| `error` with `unknown_error` | The server couldn’t continue the run, or the run went over one of the server’s other limits on workflows. |
 
 An error result looks like `{"type": "error", "error": {"type": "timeout_error", "message": "..."}}`, where `message` is safe to log. Treat an unrecognized `result.type` as a run that ended some other way, and an unrecognized `error.type` as an error. When something the session depends on fails, such as the model, an MCP server, credentials, or billing, the failing thread’s stream gets a `session.error`. That doesn’t end a run by itself. But if it makes one of the run’s threads fail, and the workflow lets that end the run, the run ends with `program_error`.
 
@@ -193,7 +221,7 @@ This sample follows a session from your message to the agent’s answer. It open
 
 * **Tracks each run** from its `workflow_run.created` to its `workflow_run.status_ended`, and prints each phase as it starts.
 
-* **Answers custom tool calls** when each `agent.custom_tool_use` arrives, because a run’s thread can wait on your client while the session stays `running`. If your agent’s tools [ask for confirmation](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#tool-confirmation), add a branch that answers each `agent.tool_use` or `agent.mcp_tool_use` whose `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) is `ask`. The sample has none, because a branch that allows every call would turn `always_ask` into always allow.
+* **Answers custom tool calls** when each `agent.custom_tool_use` arrives. A run’s thread can wait on your client while the session stays `running`. The sample runs only allowed calls. For an `ask` call, it sends your decision first and runs the tool only if you approved the call. If your agent’s built-in or MCP tools [ask for confirmation](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#tool-confirmation), add a branch that answers each `agent.tool_use` or `agent.mcp_tool_use` whose `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) is `ask`. The sample has none because a branch that allows every call would make `always_ask` behave like `always_allow`.
 
 * **Stops** when the [work is done](https://platform.claude.com/docs/en/managed-agents/workflow-runs#know-when-the-work-is-done): no run is open, and the session goes idle with `end_turn`. It also stops in these cases:
 
@@ -201,6 +229,8 @@ This sample follows a session from your message to the agent’s answer. It open
   * The session goes idle with any stop reason other than `end_turn` or `requires_action`, such as `budget_reached`, `retries_exhausted`, or `refusal`. The sample prints the reason and stops, so handle those in your own code. It stops on `retries_exhausted` even when the server is about to start a new turn by itself.
 
 * **Keeps waiting** on `requires_action`, and on `end_turn` while a run is open.
+
+This sample handles one call at a time, so other calls wait while someone approves one. If the call closes in that time, such as after an interrupt or when the server archives its thread, the sample still runs the tool.
 
 <CodeGroup exclude="shell">
   <CodeGroupItem language="cURL">
@@ -215,7 +245,7 @@ This sample follows a session from your message to the agent’s answer. It open
   open_runs: dict[str, str] = {}  # workflow_run_id -> run name
   phase_names: dict[tuple[str, str], str] = {}  # (run ID, phase ID) -> phase name
 
-  # Open the stream first, then send the user message
+  # Open the stream before sending.
   with client.beta.sessions.events.stream(session_id) as stream:
       client.beta.sessions.events.send(
           session_id,
@@ -247,33 +277,54 @@ This sample follows a session from your message to the agent’s answer. It open
                   name = open_runs.pop(event.workflow_run_id, event.workflow_run_id)
                   print(f"Run ended: {name} ({event.result.type})")
               case "agent.custom_tool_use":
-                  # Answer when the event arrives. A run's thread can wait on your
-                  # client while the session stays running.
-                  result = call_tool(event.name, event.input)
+                  # Answer on arrival.
                   try:
-                      client.beta.sessions.events.send(
-                          session_id,
-                          events=[
-                              {
-                                  "type": "user.custom_tool_result",
-                                  "custom_tool_use_id": event.id,
-                                  "content": [{"type": "text", "text": result}],
-                              },
-                          ],
-                      )
+                      match event.evaluated_permission:
+                          case "allow":
+                              allowed = True
+                          case "ask":
+                              allowed = approved_by_user(event.name, event.input)
+                              client.beta.sessions.events.send(
+                                  session_id,
+                                  events=[
+                                      {
+                                          "type": "user.tool_confirmation",
+                                          "tool_use_id": event.id,
+                                          "result": "allow" if allowed else "deny",
+                                      },
+                                  ],
+                              )
+                          case _:
+                              allowed = False
+                      # Run only allowed calls.
+                      if allowed:
+                          result = call_tool(event.name, event.input)
+                          client.beta.sessions.events.send(
+                              session_id,
+                              events=[
+                                  {
+                                      "type": "user.custom_tool_result",
+                                      "custom_tool_use_id": event.id,
+                                      "content": [{"type": "text", "text": result}],
+                                  },
+                              ],
+                          )
                   except anthropic.BadRequestError as error:
-                      # The server refuses a result that comes too late, after it
-                      # archived the call's thread. Keep following the run.
+                      # A late result can be refused.
                       print(f"  Answer to {event.name} refused: {error.message}")
               case "session.status_idle":
-                  # Done when every run has ended and the agent has finished its turn
-                  if not open_runs and event.stop_reason.type == "end_turn":
-                      break
-                  # An idle with requires_action waits on your client, so keep reading.
-                  # On any other stop reason, print it and stop.
-                  if event.stop_reason.type not in ("end_turn", "requires_action"):
-                      print(f"Session idle: {event.stop_reason.type}")
-                      break
+                  stop_reason = event.stop_reason
+                  match stop_reason.type:
+                      case "end_turn":
+                          if not open_runs:
+                              break
+                      # requires_action: keep reading.
+                      case "requires_action":
+                          pass
+                      # Any other stop reason: print it and stop.
+                      case _:
+                          print(f"Session idle: {stop_reason.type}")
+                          break
               case "session.status_terminated":
                   break
   ```
@@ -282,7 +333,7 @@ This sample follows a session from your message to the agent’s answer. It open
   const openRuns = new Map<string, string>(); // workflow_run_id -> run name
   const phaseNames = new Map<string, string>(); // "run ID:phase ID" -> phase name
 
-  // Open the stream first, then send the user message
+  // Open the stream before sending.
   const stream = await client.beta.sessions.events.stream(sessionId);
   await client.beta.sessions.events.send(sessionId, {
     events: [
@@ -320,22 +371,41 @@ This sample follows a session from your message to the agent’s answer. It open
         break;
       }
       case "agent.custom_tool_use": {
-        // Answer when the event arrives. A run's thread can wait on your
-        // client while the session stays running.
-        const result = await callTool(event.name, event.input);
+        // Answer on arrival.
         try {
-          await client.beta.sessions.events.send(sessionId, {
-            events: [
-              {
-                type: "user.custom_tool_result",
-                custom_tool_use_id: event.id,
-                content: [{ type: "text", text: result }]
-              }
-            ]
-          });
+          let allowed = false;
+          switch (event.evaluated_permission) {
+            case "allow":
+              allowed = true;
+              break;
+            case "ask":
+              allowed = await approvedByUser(event.name, event.input);
+              await client.beta.sessions.events.send(sessionId, {
+                events: [
+                  {
+                    type: "user.tool_confirmation",
+                    tool_use_id: event.id,
+                    result: allowed ? "allow" : "deny"
+                  }
+                ]
+              });
+              break;
+          }
+          // Run only allowed calls.
+          if (allowed) {
+            const result = await callTool(event.name, event.input);
+            await client.beta.sessions.events.send(sessionId, {
+              events: [
+                {
+                  type: "user.custom_tool_result",
+                  custom_tool_use_id: event.id,
+                  content: [{ type: "text", text: result }]
+                }
+              ]
+            });
+          }
         } catch (error) {
-          // The server refuses a result that comes too late, after it
-          // archived the call's thread. Keep following the run.
+          // A late result can be refused.
           if (!(error instanceof Anthropic.BadRequestError)) {
             throw error;
           }
@@ -343,20 +413,22 @@ This sample follows a session from your message to the agent’s answer. It open
         }
         break;
       }
-      case "session.status_idle": {
-        // Done when every run has ended and the agent has finished its turn
-        const reason = event.stop_reason.type;
-        if (openRuns.size === 0 && reason === "end_turn") {
-          break events;
-        }
-        // An idle with requires_action waits on your client, so keep reading.
-        // On any other stop reason, print it and stop.
-        if (reason !== "end_turn" && reason !== "requires_action") {
-          console.log(`Session idle: ${reason}`);
-          break events;
+      case "session.status_idle":
+        switch (event.stop_reason.type) {
+          case "end_turn":
+            if (openRuns.size === 0) {
+              break events;
+            }
+            break;
+          // requires_action: keep reading.
+          case "requires_action":
+            break;
+          // Any other stop reason: print it and stop.
+          default:
+            console.log(`Session idle: ${event.stop_reason.type}`);
+            break events;
         }
         break;
-      }
       case "session.status_terminated":
         break events;
     }
@@ -367,8 +439,8 @@ This sample follows a session from your message to the agent’s answer. It open
   var openRuns = new Dictionary<string, string>(); // workflow_run_id -> run name
   var phaseNames = new Dictionary<(string, string), string>(); // (run ID, phase ID) -> phase name
 
-  // Open the stream first, then send the user message. The raw-response call
-  // opens the stream now. The plain call would wait for the first read.
+  // Open the stream before sending. The raw-response call opens the stream now.
+  // The plain call would wait for the first read.
   using var stream = await client.Beta.Sessions.Events.WithRawResponse.StreamStreaming(sessionId);
   await client.Beta.Sessions.Events.Send(sessionId, new()
   {
@@ -419,40 +491,64 @@ This sample follows a session from your message to the agent’s answer. It open
       }
       else if (streamEvent.Value is BetaManagedAgentsAgentCustomToolUseEvent toolUse)
       {
-          // Answer when the event arrives. A run's thread can wait on your
-          // client while the session stays running.
-          var result = await CallTool(toolUse.Name, toolUse.Input);
+          // Answer on arrival.
           try
           {
-              await client.Beta.Sessions.Events.Send(sessionId, new()
+              var allowed = false;
+              switch (toolUse.EvaluatedPermission?.Value())
               {
-                  Events =
-                  [
-                      new BetaManagedAgentsUserCustomToolResultEventParams
+                  case BetaManagedAgentsAgentEvaluatedPermission.Allow:
+                      allowed = true;
+                      break;
+                  case BetaManagedAgentsAgentEvaluatedPermission.Ask:
+                      allowed = await ApprovedByUser(toolUse.Name, toolUse.Input);
+                      await client.Beta.Sessions.Events.Send(sessionId, new()
                       {
-                          CustomToolUseID = toolUse.ID,
-                          Content = [new BetaManagedAgentsTextBlock { Text = result }],
-                      },
-                  ],
-              });
+                          Events =
+                          [
+                              new BetaManagedAgentsUserToolConfirmationEventParams
+                              {
+                                  ToolUseID = toolUse.ID,
+                                  Result = allowed
+                                      ? BetaManagedAgentsUserToolConfirmationEventParamsResult.Allow
+                                      : BetaManagedAgentsUserToolConfirmationEventParamsResult.Deny,
+                              },
+                          ],
+                      });
+                      break;
+              }
+              // Run only allowed calls.
+              if (allowed)
+              {
+                  var result = await CallTool(toolUse.Name, toolUse.Input);
+                  await client.Beta.Sessions.Events.Send(sessionId, new()
+                  {
+                      Events =
+                      [
+                          new BetaManagedAgentsUserCustomToolResultEventParams
+                          {
+                              CustomToolUseID = toolUse.ID,
+                              Content = [new BetaManagedAgentsTextBlock { Text = result }],
+                          },
+                      ],
+                  });
+              }
           }
           catch (AnthropicBadRequestException error)
           {
-              // The server refuses a result that comes too late, after it
-              // archived the call's thread. Keep following the run.
+              // A late result can be refused.
               Console.WriteLine($"  Answer to {toolUse.Name} refused: {error.Message}");
           }
       }
       else if (streamEvent.Value is BetaManagedAgentsSessionStatusIdleEvent idle)
       {
-          // Done when every run has ended and the agent has finished its turn
           var finished = idle.StopReason?.Value is BetaManagedAgentsSessionEndTurn;
           if (openRuns.Count == 0 && finished)
           {
               break;
           }
-          // An idle with requires_action waits on your client, so keep reading.
-          // On any other stop reason, print it and stop.
+          // requires_action: keep reading.
+          // Any other stop reason: print it and stop.
           if (!finished && idle.StopReason?.Value is not BetaManagedAgentsSessionRequiresAction)
           {
               var reason = idle.StopReason?.Type.Raw();
@@ -471,7 +567,7 @@ This sample follows a session from your message to the agent’s answer. It open
   	openRuns := map[string]string{}      // workflow_run_id -> run name
   	phaseNames := map[[2]string]string{} // {run ID, phase ID} -> phase name
 
-  	// Open the stream first, then send the user message
+  	// Open the stream before sending.
   	stream := client.Beta.Sessions.Events.StreamEvents(ctx, sessionID, anthropic.BetaSessionEventStreamParams{})
   	defer stream.Close()
 
@@ -512,23 +608,45 @@ This sample follows a session from your message to the agent’s answer. It open
   			delete(openRuns, event.WorkflowRunID)
   			fmt.Printf("Run ended: %s (%s)\n", name, event.Result.Type)
   		case anthropic.BetaManagedAgentsAgentCustomToolUseEvent:
-  			// Answer when the event arrives. A run's thread can wait on your
-  			// client while the session stays running.
-  			result := callTool(event.Name, event.Input)
-  			if _, err := client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
-  				Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
-  					OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
-  						CustomToolUseID: event.ID,
-  						Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
-  							OfText: &anthropic.BetaManagedAgentsTextBlockParam{
-  								Text: result,
-  							},
-  						}},
-  					},
-  				}},
-  			}); err != nil {
-  				// The server refuses a result that comes too late, after it
-  				// archived the call's thread. Keep following the run.
+  			// Answer on arrival.
+  			var err error
+  			allowed := false
+  			switch event.EvaluatedPermission {
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAllow:
+  				allowed = true
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAsk:
+  				allowed = approvedByUser(event.Name, event.Input)
+  				decision := anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultDeny
+  				if allowed {
+  					decision = anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultAllow
+  				}
+  				_, err = client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserToolConfirmation: &anthropic.BetaManagedAgentsUserToolConfirmationEventParams{
+  							ToolUseID: event.ID,
+  							Result:    decision,
+  						},
+  					}},
+  				})
+  			}
+  			// Run only allowed calls.
+  			if allowed && err == nil {
+  				result := callTool(event.Name, event.Input)
+  				_, err = client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
+  							CustomToolUseID: event.ID,
+  							Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
+  								OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+  									Text: result,
+  								},
+  							}},
+  						},
+  					}},
+  				})
+  			}
+  			if err != nil {
+  				// A late result can be refused.
   				var apiErr *anthropic.Error
   				if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusBadRequest {
   					panic(err)
@@ -536,15 +654,14 @@ This sample follows a session from your message to the agent’s answer. It open
   				fmt.Printf("  Answer to %s refused: %v\n", event.Name, err)
   			}
   		case anthropic.BetaManagedAgentsSessionStatusIdleEvent:
-  			// Done when every run has ended and the agent has finished its turn
   			switch event.StopReason.AsAny().(type) {
   			case anthropic.BetaManagedAgentsSessionEndTurn:
   				if len(openRuns) == 0 {
   					break events
   				}
-  			// An idle with requires_action waits on your client, so keep reading.
-  			// On any other stop reason, print it and stop.
+  			// requires_action: keep reading.
   			case anthropic.BetaManagedAgentsSessionRequiresAction:
+  			// Any other stop reason: print it and stop.
   			default:
   				fmt.Printf("Session idle: %s\n", event.StopReason.Type)
   				break events
@@ -562,7 +679,7 @@ This sample follows a session from your message to the agent’s answer. It open
   var openRuns = new HashMap<String, String>(); // workflow_run_id -> run name
   var phaseNames = new HashMap<String, String>(); // "run ID:phase ID" -> phase name
 
-  // Open the stream first, then send the user message
+  // Open the stream before sending.
   try (var stream = client.beta().sessions().events().streamStreaming(sessionId)) {
       client.beta().sessions().events().send(
           sessionId,
@@ -594,43 +711,72 @@ This sample follows a session from your message to the agent’s answer. It open
                   var name = openRuns.getOrDefault(ended.workflowRunId(), ended.workflowRunId());
                   openRuns.remove(ended.workflowRunId());
                   var result = ended.result();
-                  var outcome = result.isCompleted() ? "completed"
-                      : result.isStopped() ? "stopped"
-                      : result.isError() ? "error"
-                      : "ended";
+                  var outcome = switch (result.type().value()) {
+                      case COMPLETED -> "completed";
+                      case STOPPED -> "stopped";
+                      case ERROR -> "error";
+                      default -> "ended";
+                  };
                   IO.println("Run ended: " + name + " (" + outcome + ")");
               }
               case AGENT_CUSTOM_TOOL_USE -> {
-                  // Answer when the event arrives. A run's thread can wait on your
-                  // client while the session stays running.
+                  // Answer on arrival.
                   var toolUse = event.asAgentCustomToolUse();
-                  var result = callTool(toolUse.name(), toolUse.input());
+                  var permission = toolUse.evaluatedPermission().orElse(null);
+                  if (permission == null) {
+                      continue;
+                  }
                   try {
-                      client.beta().sessions().events().send(
-                          sessionId,
-                          EventSendParams.builder()
-                              .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
-                                  .customToolUseId(toolUse.id())
-                                  .addTextContent(result)
-                                  .build())
-                              .build());
+                      var allowed = false;
+                      switch (permission.value()) {
+                          case ALLOW -> allowed = true;
+                          case ASK -> {
+                              allowed = approvedByUser(toolUse.name(), toolUse.input());
+                              client.beta().sessions().events().send(
+                                  sessionId,
+                                  EventSendParams.builder()
+                                      .addEvent(BetaManagedAgentsUserToolConfirmationEventParams.builder()
+                                          .toolUseId(toolUse.id())
+                                          .result(allowed
+                                              ? BetaManagedAgentsUserToolConfirmationEventParams.Result.ALLOW
+                                              : BetaManagedAgentsUserToolConfirmationEventParams.Result.DENY)
+                                          .build())
+                                      .build());
+                          }
+                          default -> {}
+                      }
+                      // Run only allowed calls.
+                      if (allowed) {
+                          var result = callTool(toolUse.name(), toolUse.input());
+                          client.beta().sessions().events().send(
+                              sessionId,
+                              EventSendParams.builder()
+                                  .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
+                                      .customToolUseId(toolUse.id())
+                                      .addTextContent(result)
+                                      .build())
+                                  .build());
+                      }
                   } catch (BadRequestException e) {
-                      // The server refuses a result that comes too late, after it
-                      // archived the call's thread. Keep following the run.
+                      // A late result can be refused.
                       IO.println("  Answer to " + toolUse.name() + " refused: " + e.getMessage());
                   }
               }
               case SESSION_STATUS_IDLE -> {
-                  // Done when every run has ended and the agent has finished its turn
                   var stopReason = event.asSessionStatusIdle().stopReason();
-                  if (openRuns.isEmpty() && stopReason.isEndTurn()) {
-                      break events;
-                  }
-                  // An idle with requires_action waits on your client, so keep reading.
-                  // On any other stop reason, print it and stop.
-                  if (!stopReason.isEndTurn() && !stopReason.isRequiresAction()) {
-                      IO.println("Session idle: " + stopReason.type().asString());
-                      break events;
+                  switch (stopReason.type().value()) {
+                      case END_TURN -> {
+                          if (openRuns.isEmpty()) {
+                              break events;
+                          }
+                      }
+                      // requires_action: keep reading.
+                      case REQUIRES_ACTION -> {}
+                      // Any other stop reason: print it and stop.
+                      default -> {
+                          IO.println("Session idle: " + stopReason.type().asString());
+                          break events;
+                      }
                   }
               }
               case SESSION_STATUS_TERMINATED -> {
@@ -646,7 +792,7 @@ This sample follows a session from your message to the agent’s answer. It open
   $openRuns = []; // workflow_run_id => run name
   $phaseNames = []; // run ID => [phase ID => phase name]
 
-  // Open the stream first, then send the user message
+  // Open the stream before sending.
   $stream = $client->beta->sessions->events->streamStream($sessionId);
   $client->beta->sessions->events->send(
       $sessionId,
@@ -679,41 +825,64 @@ This sample follows a session from your message to the agent’s answer. It open
               echo "Run ended: {$name} ({$event->result->type})", PHP_EOL;
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentCustomToolUseEvent:
-              // Answer when the event arrives. A run's thread can wait on your
-              // client while the session stays running.
-              $result = callTool($event->name, $event->input);
+              // Answer on arrival.
               try {
-                  $client->beta->sessions->events->send(
-                      $sessionId,
-                      events: [
-                          [
-                              'type' => 'user.custom_tool_result',
-                              'custom_tool_use_id' => $event->id,
-                              'content' => [['type' => 'text', 'text' => $result]],
+                  $allowed = false;
+                  switch ($event->evaluatedPermission ?? null) {
+                      case 'allow':
+                          $allowed = true;
+                          break;
+                      case 'ask':
+                          $allowed = approvedByUser($event->name, $event->input);
+                          $client->beta->sessions->events->send(
+                              $sessionId,
+                              events: [
+                                  [
+                                      'type' => 'user.tool_confirmation',
+                                      'tool_use_id' => $event->id,
+                                      'result' => $allowed ? 'allow' : 'deny',
+                                  ],
+                              ],
+                          );
+                          break;
+                  }
+                  // Run only allowed calls.
+                  if ($allowed) {
+                      $result = callTool($event->name, $event->input);
+                      $client->beta->sessions->events->send(
+                          $sessionId,
+                          events: [
+                              [
+                                  'type' => 'user.custom_tool_result',
+                                  'custom_tool_use_id' => $event->id,
+                                  'content' => [['type' => 'text', 'text' => $result]],
+                              ],
                           ],
-                      ],
-                  );
+                      );
+                  }
               } catch (\Anthropic\Core\Exceptions\BadRequestException $error) {
-                  // The server refuses a result that comes too late, after it
-                  // archived the call's thread. Keep following the run.
+                  // A late result can be refused.
                   echo "  Answer to {$event->name} refused: {$error->getMessage()}", PHP_EOL;
               }
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionStatusIdleEvent:
-              // Done when every run has ended and the agent has finished its turn
-              $finished = $event->stopReason->type === 'end_turn';
-              if (!$openRuns && $finished) {
-                  break 2;
-              }
-              // An idle with requires_action waits on your client, so keep reading.
-              // On any other stop reason, print it and stop.
-              if (!$finished && $event->stopReason->type !== 'requires_action') {
-                  echo "Session idle: {$event->stopReason->type}", PHP_EOL;
-                  break 2;
+              switch ($event->stopReason->type) {
+                  case 'end_turn':
+                      if (!$openRuns) {
+                          break 3; // Break foreach loop
+                      }
+                      break;
+                  // requires_action: keep reading.
+                  case 'requires_action':
+                      break;
+                  // Any other stop reason: print it and stop.
+                  default:
+                      echo "Session idle: {$event->stopReason->type}", PHP_EOL;
+                      break 3; // Break foreach loop
               }
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionStatusTerminatedEvent:
-              break 2;
+              break 2; // Break foreach loop
       }
   }
   $stream->close();
@@ -723,14 +892,14 @@ This sample follows a session from your message to the agent’s answer. It open
   open_runs = {} # workflow_run_id => run name
   phase_names = {} # [run ID, phase ID] => phase name
 
-  # Open the stream first, then send the user message
+  # Open the stream before sending.
   stream = client.beta.sessions.events.stream_events(session_id)
 
   client.beta.sessions.events.send_(
     session_id,
     events: [{
       type: "user.message",
-      content: [{type: "text", text: "Which contracts in /contracts have a change-of-control clause?"}]
+      content: [{ type: "text", text: "Which contracts in /contracts have a change-of-control clause?" }]
     }]
   )
 
@@ -747,31 +916,49 @@ This sample follows a session from your message to the agent’s answer. It open
       name = open_runs.delete(event.workflow_run_id) || event.workflow_run_id
       puts "Run ended: #{name} (#{event.result.type})"
     when Anthropic::Beta::Sessions::BetaManagedAgentsAgentCustomToolUseEvent
-      # Answer when the event arrives. A run's thread can wait on your
-      # client while the session stays running.
-      result = call_tool.call(event.name, event.input)
+      # Answer on arrival.
       begin
-        client.beta.sessions.events.send_(
-          session_id,
-          events: [{
-            type: "user.custom_tool_result",
-            custom_tool_use_id: event.id,
-            content: [{type: "text", text: result}]
-          }]
-        )
+        allowed = false
+        case event.evaluated_permission
+        when :allow
+          allowed = true
+        when :ask
+          allowed = approved_by_user.call(event.name, event.input)
+          client.beta.sessions.events.send_(
+            session_id,
+            events: [{
+              type: "user.tool_confirmation",
+              tool_use_id: event.id,
+              result: allowed ? "allow" : "deny"
+            }]
+          )
+        end
+        # Run only allowed calls.
+        if allowed
+          result = call_tool.call(event.name, event.input)
+          client.beta.sessions.events.send_(
+            session_id,
+            events: [{
+              type: "user.custom_tool_result",
+              custom_tool_use_id: event.id,
+              content: [{ type: "text", text: result }]
+            }]
+          )
+        end
       rescue Anthropic::Errors::BadRequestError => error
-        # The server refuses a result that comes too late, after it archived
-        # the call's thread. Keep following the run.
+        # A late result can be refused.
         puts "  Answer to #{event.name} refused: #{error.message}"
       end
     when Anthropic::Beta::Sessions::BetaManagedAgentsSessionStatusIdleEvent
-      reason = event.stop_reason.type.to_sym
-      # Done when every run has ended and the agent has finished its turn
-      break if open_runs.empty? && reason == :end_turn
-      # An idle with requires_action waits on your client, so keep reading.
-      # On any other stop reason, print it and stop.
-      unless %i[end_turn requires_action].include?(reason)
-        puts "Session idle: #{reason}"
+      stop_reason = event.stop_reason
+      case stop_reason.type
+      when :end_turn
+        break if open_runs.empty?
+      when :requires_action
+        # requires_action: keep reading.
+      else
+        # Any other stop reason: print it and stop.
+        puts "Session idle: #{stop_reason.type}"
         break
       end
     when Anthropic::Beta::Sessions::BetaManagedAgentsSessionStatusTerminatedEvent
@@ -785,19 +972,19 @@ This sample follows a session from your message to the agent’s answer. It open
 
 Send [`user.interrupt`](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#interrupt-the-agent) with no `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`), or with the primary thread’s ID. It stops the agent’s turn. It ends no run. The session’s runs might pause or keep running, and their events might not show which. A paused run’s lifetime keeps passing, so the run can end with `timeout_error` while it’s paused.
 
-* **Waiting tool calls:** After the interrupt, a run thread’s tool call might still wait on your client. Answer each one. To cancel a call that asks for confirmation, deny it. To cancel a custom tool call, send a result with `is_error` (java, php: `isError`; csharp, go: `IsError`) set to `true` and text in `content` (csharp, go: `Content`) that says why. While the session is `idle` with `requires_action`, a `user.message` returns 400, so answer the calls first.
+* **Waiting tool calls:** After the interrupt, a run thread’s tool call might still wait on your client. Answer each one. To cancel a call that asks for confirmation, deny it. To cancel an allowed custom tool call, send a result with `is_error` (java, php: `isError`; csharp, go: `IsError`) set to `true` and text in `content` (csharp, go: `Content`) that says why. While the session is `idle` with `requires_action`, a `user.message` returns 400, so answer the calls first. A session with async tools can accept it: see [Send a message while calls are open](https://platform.claude.com/docs/en/managed-agents/async-tools-manage#send-a-message-while-calls-are-open).
 * **Stopping the runs:** Send a `user.message` asking the agent to stop its runs. A stopped run ends with `result` (csharp, go: `Result`) `{"type": "stopped"}`. While the session is `idle` with `budget_reached`, a `user.message` returns 400 until you raise or remove the budget. Raising or removing it also resumes the runs that the budget paused, unless the interrupt also paused them.
 * **Continuing the runs:** Send a `user.message` asking the agent to continue its runs. After an interrupt, the runs might wait for this message. If the session is `idle` with `budget_reached`, raise or remove the budget first.
 * **Run results:** A run that ends after the interrupt still sends `workflow_run.status_ended`.
 
 ## While a run is open
 
-| Request                                                     | While a run is open                                                                                                                                                                                                                                                                                 | What to do                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Archive or delete the session                               | Might return 400 while a run is open, whatever the session’s status. The error’s `error.details.error_code` can be `"workflow_run_open"`. Might also succeed.                                                                                                                                       | Ask the agent to stop its runs, or wait until each run has ended. A paused run ends by itself only when its lifetime passes. Then send the request once the session is `idle`. An archive that succeeds ends each open run with `{"type": "stopped"}`. After an archive, a run’s `workflow_run.status_ended`, and the `workflow_run.phase_ended` of a phase that was still open, don’t arrive on the stream. List the session’s events to read them. After a delete that succeeds, no `workflow_run` event reports the end of the session’s runs.                                                                                                                                                                                                                                                                                                                             |
-| Archive one of a run’s threads                              | Returns 400 with `error.details.error_code: "workflow_run_open"` while the run is open, running or idle, unless the server has already archived the thread.                                                                                                                                         | Nothing. The server archives a run’s threads.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Update the session’s `agent` (csharp, go: `Agent`)          | Returns 400 with `error.details.error_code: "workflow_run_open"` while any run is open, even a paused one. Updating the underlying agent is still accepted, and the session keeps its own copy. A request that also sends other fields, such as `budget` (csharp, go: `Budget`), is rejected whole. | Wait until every run has its `workflow_run.status_ended`, or ask the agent to stop its runs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Answer a tool call or tool confirmation from a run’s thread | Allowed. It arrives on the primary stream, and its `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`) names the thread.                                                                                                                           | Answer as soon as the event arrives, passing the event’s `id` (csharp, go: `ID`) as `tool_use_id` (java: `toolUseId`; php: `toolUseID`; csharp, go: `ToolUseID`) or `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`). Don’t wait for `session.status_idle`: the session can stay `running` while the run’s other threads work. Once the server has archived the thread, a tool result for one of its calls has no effect, and it can return 400. When a tool result returns 400, find the call’s thread in the thread list. If its status is `terminated`, the result came too late, so drop it. Send each tool result in a request of its own, because the server refuses a whole request when it refuses one of its events. A tool confirmation that comes too late returns 200, which doesn’t mean that the tool ran. |
+| Request | While a run is open | What to do |
+| ----- | ----- | ----- |
+| Archive or delete the session | Might return 400 while a run is open, whatever the session’s status. The error’s `error.details.error_code` can be `"workflow_run_open"`. Might also succeed. | Ask the agent to stop its runs, or wait until each run has ended. A paused run ends by itself only when its lifetime passes. Then send the request once the session is `idle`. An archive that succeeds ends each open run with `{"type": "stopped"}`. After an archive, a run’s `workflow_run.status_ended`, and the `workflow_run.phase_ended` of a phase that was still open, don’t arrive on the stream. List the session’s events to read them. After a delete that succeeds, no `workflow_run` event reports the end of the session’s runs. |
+| Archive one of a run’s threads | Returns 400 with `error.details.error_code: "workflow_run_open"` while the run is open, running or idle, unless the server has already archived the thread. | Nothing. The server archives a run’s threads. |
+| Update the session’s `agent` (csharp, go: `Agent`) | Returns 400 with `error.details.error_code: "workflow_run_open"` while any run is open, even a paused one. Updating the underlying agent is still accepted, and the session keeps its own copy. A request that also sends other fields, such as `budget` (csharp, go: `Budget`), is rejected whole. | Wait until every run has its `workflow_run.status_ended`, or ask the agent to stop its runs. |
+| Answer a tool call or tool confirmation from a run’s thread | Allowed. It arrives on the primary stream, and its `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`) names the thread. | Answer as soon as the event arrives, passing the event’s `id` (csharp, go: `ID`) as `tool_use_id` (java: `toolUseId`; php: `toolUseID`; csharp, go: `ToolUseID`) or `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`). Don’t wait for `session.status_idle`: the session can stay `running` while the run’s other threads work. Once the server has archived the thread, a tool result for one of its calls has no effect, and it can return 400. When a tool result returns 400, find the call’s thread in the thread list. If its status is `terminated`, the result came too late, so drop it. Send each tool result in a request of its own, because the server refuses a whole request when it refuses one of its events. A tool confirmation that comes too late returns 200, which doesn’t mean that the tool ran. |
 
 ### Rebuild run state after you reconnect
 
@@ -812,19 +999,19 @@ A run’s model requests count toward the [session’s budget](https://platform.
 
 ## Limits
 
-| Limit                                              | Value                                               | At the limit                                                                                                                                                                                                               |
-| -------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Threads working at once in one run                 | 64                                                  | The run creates no more until one finishes. The API doesn’t guarantee this number.                                                                                                                                         |
-| Agents a workflow starts over the run’s whole life | 1,000                                               | When the workflow asks for more, the server doesn’t start another agent, and the run ends with `thread_limit_error`. The server can run a failed agent again on a new thread, so a run might have more than 1,000 threads. |
-| Run lifetime                                       | 24 hours by default, or the lifetime the agent sets | The run ends with `timeout_error`. No event says what lifetime the agent set.                                                                                                                                              |
-| Runs open at once in a session                     | 10 by default                                       | The server refuses to start another run. The agent’s tool call gets an error, and you get a `workflow_run.error` whose `error.type` is `max_workflow_runs_error`. Idle runs count toward the limit.                        |
+| Limit | Value | At the limit |
+| ----- | ----- | ----- |
+| Threads working at once in one run | 64 | The run creates no more until one finishes. The API doesn’t guarantee this number. |
+| Agents a workflow starts over the run’s whole life | 1,000 | When the workflow asks for more, the server doesn’t start another agent, and the run ends with `thread_limit_error`. The server can run a failed agent again on a new thread, so a run might have more than 1,000 threads. |
+| Run lifetime | 24 hours by default, or the lifetime the agent sets | The run ends with `timeout_error`. No event says what lifetime the agent set. |
+| Runs open at once in a session | 10 by default | The server refuses to start another run. The agent’s tool call gets an error, and you get a `workflow_run.error` whose `error.type` is `max_workflow_runs_error`. Idle runs count toward the limit. |
 
 The server shortens a run’s or phase’s `name` (csharp, go: `Name`) to 64 characters and its `description` (csharp, go: `Description`) to 256. The server has other limits on workflows, and rules for them, that aren’t listed here. What you see depends on when the server finds the problem:
 
-| What occurs                                                                                        | What you see                                                                   |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| The workflow is over one of the other limits when the agent starts the run                         | The server refuses the start. You get a `workflow_run.error`, and no run.      |
-| The run goes over one of the other limits later                                                    | You get a `workflow_run.error`, and then the run can end with `unknown_error`. |
+| What occurs | What you see |
+| ----- | ----- |
+| The workflow is over one of the other limits when the agent starts the run | The server refuses the start. You get a `workflow_run.error`, and no run. |
+| The run goes over one of the other limits later | You get a `workflow_run.error`, and then the run can end with `unknown_error`. |
 | The server finds after the start that the workflow breaks a rule for workflows, other than a limit | You get a `workflow_run.error`, and the run can then end with `program_error`. |
 
 A session can start any number of runs over its life.
@@ -839,17 +1026,17 @@ A session can start any number of runs over its life.
 
 A run’s work counts toward rate limits that your organization already has.
 
-| What                                                                                  | Counts toward                                                                                                                                      | What to do                                                                                                                                      |
-| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Your client’s requests to retrieve or list the session, its threads, and their events | The read limit for [Managed Agents endpoints](https://platform.claude.com/docs/en/managed-agents/reference#rate-limits)                            | Follow a run on the session’s event stream instead of polling.                                                                                  |
-| Model requests from a run’s threads                                                   | Your [Messages API rate limits](https://platform.claude.com/docs/en/api/rate-limits) for the model each thread uses, along with your other traffic | Leave room for a run in those limits, or [request higher limits](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits). |
+| What | Counts toward | What to do |
+| ----- | ----- | ----- |
+| Your client’s requests to retrieve or list the session, its threads, and their events | The read limit for [Managed Agents endpoints](https://platform.claude.com/docs/en/managed-agents/reference#rate-limits) | Follow a run on the session’s event stream instead of polling. |
+| Model requests from a run’s threads | Your [Messages API rate limits](https://platform.claude.com/docs/en/api/rate-limits) for the model each thread uses, along with your other traffic | Leave room for a run in those limits, or [request higher limits](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits). |
 
 A thread’s own stream can get a `session.error` when one of its model requests is rate limited or the model is overloaded. The error’s type is `model_rate_limited_error` or `model_overloaded_error`:
 
 * If its `retry_status.type` is `retrying`, the server is retrying the request, and the thread is still working.
 * If it’s `exhausted`, the thread has failed. If the workflow lets that failure end the run, the run ends with `program_error`, which doesn’t name the cause. Read the failed threads’ events to find it.
 
-The server also limits how much all of your organization’s sessions do each minute. A thread that meets this limit stops, with a `session.error` on its own stream whose message names a rate limit. Wait a minute before you ask the agent to continue.
+The server also limits how much all of your organization’s sessions do each minute. A thread that meets this limit stops, with a `session.error` on its own stream whose message names a rate limit. Wait a minute before you ask the agent to continue. With async tools, the server instead retries a tool call that meets this limit. See [how scripts run with async tools](https://platform.claude.com/docs/en/managed-agents/async-tools-rules#how-scripts-run).
 
 ## Availability
 
@@ -861,9 +1048,9 @@ Dynamic workflows are in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms         |
-| ------ | ----------------------- |
-| Beta   | All supported platforms |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### Required beta headers
 
@@ -877,10 +1064,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

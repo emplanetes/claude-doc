@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Claude Platform on AWS: stable
@@ -56,9 +55,16 @@ The Files API provides a create-once, use-many-times approach for working with f
 
 <Warning id="workspace-scoped-access" title="Uploaded files are accessible to your entire workspace">
   Files are not scoped to an end user, conversation, or session. Any API key with access to a workspace can access any files uploaded to that workspace. Every service account, and every user whose organization role allows API access, can use the Default Workspace in addition to any workspace you add them to, so keep files that must stay separate in their own workspace and access them only with [keys scoped to that workspace](https://platform.claude.com/docs/en/manage-claude/workspaces#api-keys-and-resource-scoping). Never accept `file_id` values from end users or other untrusted sources: a user-supplied file ID would let one user of your application read content that another user uploaded. Treat file IDs as server-side references, and keep the mapping between your users and their files in your application.
-
-  If you are building a multitenant application on the Files API, create a separate [workspace](https://platform.claude.com/docs/en/manage-claude/workspaces) for each tenant. The workspace is the isolation boundary for files, so a workspace for each tenant gives that tenant’s data hard isolation from every other tenant. Each organization can have up to 100 workspaces; contact your account team if you need more.
 </Warning>
+
+If you are building a multitenant application on the Files API, create a separate [workspace](https://platform.claude.com/docs/en/manage-claude/workspaces) for each tenant. The workspace is the isolation boundary for files, so a workspace for each tenant gives that tenant’s data hard isolation from every other tenant. Each organization can have up to 1,000 workspaces by default. Contact your account team if you need more.
+
+On the following platforms, your cloud provider’s IAM controls access to workspaces:
+
+* **Claude Platform on AWS:** An IAM policy can name a workspace to grant or deny access to it.
+* **Claude Models on Google Cloud (Anthropic managed):** An IAM role applies to every workspace in the Google Cloud project. Workspaces in one project don’t limit who can read, use, or manage their resources.
+
+Before you rely on workspaces to separate tenants on these platforms, read [Access on cloud platforms](https://platform.claude.com/docs/en/manage-claude/workspaces#access-on-cloud-platforms).
 
 ## How to use the Files API
 
@@ -408,12 +414,12 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
 The Files API supports different file types that correspond to different content block types:
 
-| File type                                                                                                                                                                       | MIME type                                            | Content block type | Use case                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------ | ---------------------------------- |
-| PDF                                                                                                                                                                             | `application/pdf`                                    | `document`         | Text analysis, document processing |
-| Plain text                                                                                                                                                                      | `text/plain`                                         | `document`         | Text analysis, processing          |
-| Images                                                                                                                                                                          | `image/jpeg`, `image/png`, `image/gif`, `image/webp` | `image`            | Image analysis, visual tasks       |
-| Datasets, others (see [Upload and analyze your own files](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#upload-and-analyze-your-own-files)) | Varies                                               | `container_upload` | Data analysis, visualization       |
+| File type | MIME type | Content block type | Use case |
+| ----- | ----- | ----- | ----- |
+| PDF | `application/pdf` | `document` | Text analysis, document processing |
+| Plain text | `text/plain` | `document` | Text analysis, processing |
+| Images | `image/jpeg`, `image/png`, `image/gif`, `image/webp` | `image` | Image analysis, visual tasks |
+| Datasets, others (see [Upload and analyze your own files](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#upload-and-analyze-your-own-files)) | Varies | `container_upload` | Data analysis, visualization |
 
 #### Document blocks
 
@@ -465,7 +471,7 @@ The following examples read a text file and send its contents as plain text:
 
 <CodeGroup>
   ```bash cURL
-  # Encode the file's text as a JSON string so that quotes and line breaks are safe
+  # Encode the text of the file as a JSON string so that quotes and line breaks are safe
   TEXT_JSON=$(jq -Rs . document.txt)
 
   curl https://api.anthropic.com/v1/messages \
@@ -1028,18 +1034,33 @@ Deleting an expired file with `DELETE /v1/files/{file_id}` removes its metadata 
 
 ### Audit logging
 
-If your organization has the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) enabled, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) records Files API operations made with a Claude API key or from the Claude Console: each upload (`POST /v1/files`), content download (`GET /v1/files/{file_id}/content`), and deletion (`DELETE /v1/files/{file_id}`) appears as a `platform_file_uploaded`, `platform_file_content_downloaded`, or `platform_file_deleted` activity. Listing files and retrieving file metadata are not recorded. Operations that occur while the Compliance API is off are not recorded and cannot be recovered later, so [set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) before you rely on this audit trail. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#monitoring-and-logging), audit file operations with AWS CloudTrail data events instead.
+Where you audit Files API requests depends on how you make them.
+
+When your organization’s [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) is on, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) records these operations from the Claude Console, a [CLI sign-in](https://platform.claude.com/docs/en/manage-claude/authentication#sign-in-with-the-cli), or a [Developer API key](https://platform.claude.com/docs/en/manage-claude/api-keys):
+
+| Operation | Request | Activity type |
+| ----- | ----- | ----- |
+| Upload | `POST /v1/files` | `platform_file_uploaded` |
+| Content download | `GET /v1/files/{file_id}/content` | `platform_file_content_downloaded` |
+| Deletion | `DELETE /v1/files/{file_id}` | `platform_file_deleted` |
+
+The Activity Feed doesn’t record listing files or retrieving file metadata. It also doesn’t record operations that occur while the Compliance API is off, and you can’t recover those records later. Before you rely on this audit trail, turn the Compliance API on. [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) says who can do that.
+
+On the following platforms, turn on the cloud provider’s logs to audit Files API requests:
+
+* **[Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#monitoring-and-logging):** AWS CloudTrail data events.
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#monitoring-and-logging):** Data Access logs in Cloud Audit Logs. These logs can miss actions in the Claude Console. For those, turn on the Compliance API and use its Activity Feed.
 
 ## Migrate from `files-api-2025-04-14`
 
 The Files API is out of beta and needs no beta header. Migrating off `files-api-2025-04-14` is optional: requests that send it keep working and keep returning the beta response shapes, so an existing integration keeps working until you change it. Removing the header switches those requests to the shapes documented on this page:
 
-|                                          | With `files-api-2025-04-14`             | Without the header                                                           |
-| ---------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------- |
-| List response                            | `{ data, has_more, first_id, last_id }` | `{ data, next_page }`; pass `next_page` back as the `page` query parameter   |
-| List cursors                             | `before_id`, `after_id`                 | `page`, or up to 100 `ids[]` (`before_id` and `after_id` return a 400 error) |
-| `expires_at` on file objects             | Not returned                            | Always present; `null` when the file has no expiration                       |
-| `Content-Type` on the uploaded file part | Required                                | Optional; the type is detected when omitted                                  |
+|  | With `files-api-2025-04-14` | Without the header |
+| ----- | ----- | ----- |
+| List response | `{ data, has_more, first_id, last_id }` | `{ data, next_page }`; pass `next_page` back as the `page` query parameter |
+| List cursors | `before_id`, `after_id` | `page`, or up to 100 `ids[]` (`before_id` and `after_id` return a 400 error) |
+| `expires_at` on file objects | Not returned | Always present; `null` when the file has no expiration |
+| `Content-Type` on the uploaded file part | Required | Optional; the type is detected when omitted |
 
 To migrate:
 
@@ -1056,19 +1077,19 @@ Starting with your SDK’s release in the following table, the beta namespace di
 * It no longer sends `files-api-2025-04-14`.
 * It returns the same shapes as the stable namespace but under `Beta`-prefixed type names.
 
-The table also gives each SDK’s namespace names and where the beta namespace takes `anthropic-beta` values:
+The table also gives each SDK’s namespace names and where the beta namespace takes betas:
 
-| SDK        | Stable namespace | Beta namespace                                       | Beta namespace changed in | `anthropic-beta` values go in |
-| ---------- | ---------------- | ---------------------------------------------------- | ------------------------- | ----------------------------- |
-| Python     | `client.files`   | `client.beta.files`                                  | 1.2.0                     | `betas`                       |
-| TypeScript | `client.files`   | `client.beta.files`                                  | 0.122.0                   | `betas`                       |
-| C#         | `client.Files`   | `client.Beta.Files`                                  | 12.44.0                   | `Betas`                       |
-| Go         | `client.Files`   | `client.Beta.Files`                                  | 1.68.0                    | `Betas`                       |
-| Java       | `client.files()` | `client.beta().files()`                              | 2.59.0                    | `.addBeta()`                  |
-| PHP        | `$client->files` | `$client->beta->files` (classes in `Anthropic\Beta`) | 0.45.0                    | `betas`                       |
-| Ruby       | `client.files`   | `client.beta.files`                                  | 1.67.0                    | `betas`                       |
+| SDK | Stable namespace | Beta namespace | Beta namespace changed in | Betas go in |
+| ----- | ----- | ----- | ----- | ----- |
+| Python | `client.files` | `client.beta.files` | 1.2.0 | `betas` |
+| TypeScript | `client.files` | `client.beta.files` | 0.122.0 | `betas` |
+| C# | `client.Files` | `client.Beta.Files` | 12.44.0 | `Betas` |
+| Go | `client.Files` | `client.Beta.Files` | 1.68.0 | `Betas` |
+| Java | `client.files()` | `client.beta().files()` | 2.59.0 | `.addBeta()` |
+| PHP | `$client->files` | `$client->beta->files` (classes in `Anthropic\Beta`) | 0.45.0 | `betas` |
+| Ruby | `client.files` | `client.beta.files` | 1.67.0 | `betas` |
 
-For a Files feature that’s in beta, use the beta namespace and pass the feature’s `anthropic-beta` value as the table shows. For example, under a Managed Agents beta header, `scope_id` limits a file list to the files of one session. To use `scope_id`, see [Listing and downloading session files](https://platform.claude.com/docs/en/managed-agents/files#listing-and-downloading-session-files).
+For a Files feature that’s in beta, use the beta namespace and pass the feature’s beta as the table shows. For example, under a Managed Agents beta header, `scope_id` limits a file list to the files of one session. To use `scope_id`, see [Listing and downloading session files](https://platform.claude.com/docs/en/managed-agents/files#listing-and-downloading-session-files).
 
 In releases before your SDK’s release in the table, the beta namespace’s types match the shapes that `files-api-2025-04-14` returns. If you depend on those types, stay on such a release until you migrate off them.
 
@@ -1140,8 +1161,8 @@ The Files API is available on every model.
 * Availability: Available
 * Usage: Refer to an uploaded file by its `file_id` in a `document`, `image` or `container_upload` block.
 
-| Status    | Cloud platforms                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status | Cloud platforms |
+| ----- | ----- |
 | Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
@@ -1149,18 +1170,18 @@ The Files API is available on every model.
 * Availability: Available
 * Usage: Mount uploaded files in the session’s sandbox as session resources (read-only, under `/mnt/session/uploads`), or refer to a `file_id` in an `image` or `document` block of a `user.message` event. Files the agent writes to `/mnt/session/outputs/` can be downloaded with the Files API.
 
-| Status    | Cloud platforms         |
-| --------- | ----------------------- |
-| Available | All supported platforms |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### Data handling
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                         | HIPAA        |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Status  | Not eligible                                                                                                                                                                | Not eligible |
-| Details | Files retained until explicitly deleted or they reach their configured expiration. [Learn more](https://platform.claude.com/docs/en/build-with-claude/files#data-retention) | —            |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Files retained until explicitly deleted or they reach their configured expiration. [Learn more](https://platform.claude.com/docs/en/build-with-claude/files#data-retention) | — |
 
 Applicable endpoints:
 

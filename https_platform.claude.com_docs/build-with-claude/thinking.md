@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
@@ -52,6 +51,30 @@ Thinking has a cost: the tokens Claude spends reasoning are billed as output tok
 
 <Frame>
   ![Diagram: Claude determines whether to think up front, might think between tool calls, and returns thinking blocks before text](https://platform.claude.com/docs/images/how-thinking-works.svg)
+
+  * Steps
+    * API request
+    * Claude evaluates the prompt
+      * Then one of these two
+        * thinks up front
+          * Claude thinks up front, then distills a summary into the "thinking" block
+        * skips up-front thinking
+          * no "thinking" block is produced
+    * Tool use?
+      * Possible answers
+        * yes
+          * tool loop · one assistant turn
+            * Claude calls a tool
+            * Tool result comes back
+            * Claude evaluates the result — may think again, adding a "thinking" summary
+              * Then one of these two
+                * more tool calls
+                  * Back to “Claude calls a tool”
+                * done
+                  * On to “One response is returned”
+        * no
+          * On to “One response is returned”
+    * One response is returned: "thinking" block(s), then final "text" blocks
 </Frame>
 
 Whether Claude thinks on a given request, and how deeply, depends on your thinking configuration and the complexity of the request.
@@ -82,27 +105,27 @@ If Claude uses tools, thinking can also appear between tool calls. See [Thinking
 
 On most models, thinking is on by default or needs only one parameter. The following table shows what each model does with each `thinking` value a request can send. A 400 error means the API rejects the request, and [Troubleshooting thinking](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting) has each error and its fix.
 
-| Model                 | No `thinking` field | `"adaptive"`      | `"enabled"` with `budget_tokens` | `"between_tools"`                               | `"disabled"`                           |
-| --------------------- | ------------------- | ----------------- | -------------------------------- | ----------------------------------------------- | -------------------------------------- |
-| Claude Opus 5.5       | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Sonnet 5.5     | Adaptive thinking   | Adaptive thinking | 400 error                        | Up-front thinking off at `high` effort or below | 400 error                              |
-| Claude Haiku 5.5      | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | Thinking off at `high` effort or below |
-| Claude Fable 5.2      | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Mythos 5.2     | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Fable 5.1      | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Mythos 5.1     | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Fable 5        | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Mythos 5       | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | 400 error                              |
-| Claude Opus 5         | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | Thinking off at `high` effort or below |
-| Claude Sonnet 5       | Adaptive thinking   | Adaptive thinking | 400 error                        | 400 error                                       | Thinking off                           |
-| Claude Opus 4.8       | Thinking off        | Adaptive thinking | 400 error                        | 400 error                                       | Thinking off                           |
-| Claude Opus 4.7       | Thinking off        | Adaptive thinking | 400 error                        | 400 error                                       | Thinking off                           |
-| Claude Mythos Preview | Adaptive thinking   | Adaptive thinking | Extended thinking                | 400 error                                       | 400 error                              |
-| Claude Opus 4.6       | Thinking off        | Adaptive thinking | Extended thinking (deprecated)   | 400 error                                       | Thinking off                           |
-| Claude Sonnet 4.6     | Thinking off        | Adaptive thinking | Extended thinking (deprecated)   | 400 error                                       | Thinking off                           |
-| Claude Opus 4.5       | Thinking off        | 400 error         | Extended thinking                | 400 error                                       | Thinking off                           |
-| Claude Sonnet 4.5     | Thinking off        | 400 error         | Extended thinking                | 400 error                                       | Thinking off                           |
-| Claude Haiku 4.5      | Thinking off        | 400 error         | Extended thinking                | 400 error                                       | Thinking off                           |
+| Model | No `thinking` field | `"adaptive"` | `"enabled"` with `budget_tokens` | `"between_tools"` | `"disabled"` |
+| ----- | ----- | ----- | ----- | ----- | ----- |
+| Claude Opus 5.5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Sonnet 5.5 | Adaptive thinking | Adaptive thinking | 400 error | Up-front thinking off at `high` effort or below | 400 error |
+| Claude Haiku 5.5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | Thinking off at `high` effort or below |
+| Claude Fable 5.2 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Mythos 5.2 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Fable 5.1 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Mythos 5.1 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Fable 5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Mythos 5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | 400 error |
+| Claude Opus 5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | Thinking off at `high` effort or below |
+| Claude Sonnet 5 | Adaptive thinking | Adaptive thinking | 400 error | 400 error | Thinking off |
+| Claude Opus 4.8 | Thinking off | Adaptive thinking | 400 error | 400 error | Thinking off |
+| Claude Opus 4.7 | Thinking off | Adaptive thinking | 400 error | 400 error | Thinking off |
+| Claude Mythos Preview | Adaptive thinking | Adaptive thinking | Extended thinking | 400 error | 400 error |
+| Claude Opus 4.6 | Thinking off | Adaptive thinking | Extended thinking (deprecated) | 400 error | Thinking off |
+| Claude Sonnet 4.6 | Thinking off | Adaptive thinking | Extended thinking (deprecated) | 400 error | Thinking off |
+| Claude Opus 4.5 | Thinking off | 400 error | Extended thinking | 400 error | Thinking off |
+| Claude Sonnet 4.5 | Thinking off | 400 error | Extended thinking | 400 error | Thinking off |
+| Claude Haiku 4.5 | Thinking off | 400 error | Extended thinking | 400 error | Thinking off |
 
 In the table, “at `high` effort or below” means the request works at `low`, `medium`, and `high` effort and returns a 400 error at `xhigh` or `max`.
 
@@ -561,7 +584,7 @@ Keep the following in mind when working with summarized thinking:
   In rare cases where you need access to full thinking output, [contact Anthropic sales](mailto:sales@anthropic.com).
 </Note>
 
-To see the model’s reasoning, read the `thinking` blocks rather than prompting for reasoning in the response text. On Claude Fable 5.2, Claude Fable 5.1, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, and Claude Fable 5, a request that attempts to elicit the model’s internal reasoning as part of the response text might be refused with `stop_details.category: "reasoning_extraction"`. See [What a refusal looks like](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#refusal-response) for the field reference and [Keep reasoning in thinking blocks](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks) for what to ask for instead.
+To see a summary of the model’s reasoning, read the `thinking` blocks with `display` set to `"summarized"`, rather than prompting for reasoning in the response text. Some models might refuse a request that asks for their internal reasoning as part of the response text. The refusal has `stop_details.category: "reasoning_extraction"`. For the list of these models and what to ask for instead, see [Keep reasoning in thinking blocks](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks). For the field reference, see [What a refusal looks like](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#refusal-response).
 
 ### Streaming thinking
 
@@ -569,6 +592,19 @@ Thinking works with [streaming](https://platform.claude.com/docs/en/build-with-c
 
 <Frame>
   ![Thinking stream: the block opens, deltas carry text only if display returns text, one signature delta closes it, then text](https://platform.claude.com/docs/images/how-thinking-streams.svg)
+
+  * Stream events
+    * Stream opens: message\_start
+    * Thinking block opens: content\_block\_start
+      * Then, by the display setting
+        * display: "summarized"
+          * thinking\_delta events stream the thinking summary
+        * display: "omitted"
+          * an empty thinking\_delta, no thinking text
+    * a single signature\_delta arrives, then content\_block\_stop closes it
+    * Text block opens: content\_block\_start
+    * text\_delta events stream the response
+    * Stream closes: message\_delta with stop reason, then message\_stop
 </Frame>
 
 The following examples stream a response with adaptive thinking, printing thinking and text deltas as they arrive:
@@ -1004,7 +1040,22 @@ Interleaved thinking lets Claude think between tool calls, reasoning about each 
   Consecutive tool calls do not require interleaved thinking. Claude can chain tool calls with or without interleaved thinking. Interleaving changes where thinking blocks appear between tool calls, not whether tool calls can chain.
 </Note>
 
-With adaptive thinking, interleaved thinking is automatic on every model that supports adaptive thinking. On Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Mythos Preview, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Opus 4.8, and Claude Opus 4.7, reasoning between tool calls always appears in thinking blocks. Claude Haiku 4.5 does not support interleaved thinking. On models using manual extended thinking, interleaving requires a beta header and changes how the thinking budget is counted. [Interleaved thinking in manual mode](https://platform.claude.com/docs/en/build-with-claude/extended-thinking#interleaved-thinking) covers the per-model rules and platform-specific header behavior.
+With adaptive thinking, interleaved thinking is automatic on [every model that supports adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking). On the following models, reasoning between tool calls always appears in thinking blocks:
+
+* Claude Fable 5.2
+* Claude Mythos 5.2
+* Claude Fable 5.1
+* Claude Mythos 5.1
+* Claude Fable 5
+* Claude Mythos 5
+* Claude Mythos Preview
+* Claude Opus 5.5
+* Claude Opus 5
+* Claude Sonnet 5.5
+* Claude Opus 4.8
+* Claude Opus 4.7
+
+On models using manual extended thinking, interleaving requires a beta header and changes how the thinking budget is counted. [Interleaved thinking in manual mode](https://platform.claude.com/docs/en/build-with-claude/extended-thinking#interleaved-thinking) covers the per-model rules and platform-specific header behavior.
 
 With interleaved thinking, the thinking allocation can span the entire assistant turn rather than a single response. Interleaved thinking is only supported for [tools used through the Messages API](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview).
 
@@ -1016,15 +1067,15 @@ On Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Cla
 
 What a progress-update block contains depends on [`display`](https://platform.claude.com/docs/en/build-with-claude/thinking#controlling-thinking-display):
 
-| `display`                                 | Reasoning blocks       | Progress-update blocks                                   |
-| ----------------------------------------- | ---------------------- | -------------------------------------------------------- |
-| `"omitted"` (the default on these models) | Empty `thinking` field | Empty `thinking` field                                   |
-| `"updates"` (beta)                        | Empty `thinking` field | Summary text                                             |
-| `"summarized"`                            | Summary text           | Summary text, not distinguishable from a reasoning block |
+| `display` | Reasoning blocks | Progress-update blocks |
+| ----- | ----- | ----- |
+| `"omitted"` (the default on these models) | Empty `thinking` field | Empty `thinking` field |
+| `"updates"` (beta) | Empty `thinking` field | Summary text |
+| `"summarized"` | Summary text | Summary text, not distinguishable from a reasoning block |
 
 On Claude Sonnet 5.5, the lowest thinking setting is `thinking: {type: "between_tools"}`. It turns off up-front thinking, and each progress update comes back with its summary text, as it would under `display: "updates"`. `between_tools` is accepted only at [effort](https://platform.claude.com/docs/en/build-with-claude/effort) `high` or below. At `xhigh` or `max`, a request with it returns a 400 error. `between_tools` takes no other field: `display`, `budget_tokens`, or `block_binding` sent with it returns a 400 error. The setting works on every platform that offers Claude Sonnet 5.5. Pass the blocks back unchanged: a progress-update block you send back gives the model the full note it wrote, not the summary.
 
-Use `display: "updates"` for an agent interface that keeps reasoning hidden and shows the user a status line at each step. Under it, any `thinking` block with non-empty text is a progress update, so render those and nothing else. It’s in beta and requires the beta header `thinking-display-updates-2026-08-18` (to send it on Amazon Bedrock, Claude Models on Google Cloud (Google managed), or Microsoft Foundry, see [Beta features on other platforms](https://platform.claude.com/docs/en/api/beta-headers#beta-features-on-other-platforms)). Without it, the value is rejected with the same 400 `invalid_request_error` as an unknown `display` value.
+Use `display: "updates"` for an agent interface that keeps reasoning hidden and shows the user a status line at each step. Under it, any `thinking` block with non-empty text is a progress update, so render those and nothing else. It’s in beta and requires the beta header `thinking-display-updates-2026-08-18`. To send the header on a cloud platform, see [Beta features on other platforms](https://platform.claude.com/docs/en/api/beta-headers#beta-features-on-other-platforms). Without the header, the API rejects the value with the same 400 `invalid_request_error` as an unknown `display` value.
 
 ```json
 {
@@ -1182,12 +1233,86 @@ The following diagrams illustrate the last-turn-only (stripping) regime. The fir
 
 <Frame>
   ![Thinking on a model that strips previous thinking: each turn's thinking is generated but not carried into later turns' input](https://platform.claude.com/docs/images/context-window-thinking.svg)
+
+  * 0 tokens
+  * The context window starts empty; each turn's blocks fill it from here down
+  * Turns
+    * Turn 1
+      * Turn 1 input
+        * System
+        * User message
+      * Turn 1 output
+        * Thinking
+        * Text response
+      * The input and the text response of turn 1 become part of the input of turn 2; the thinking block does not
+    * Turn 2
+      * Turn 2 input
+        * System
+        * User message
+        * Text response
+        * User message
+      * Turn 2 output
+        * Thinking
+        * Text response
+      * The input and the text response of turn 2 become part of the input of turn 3; the thinking block does not
+    * Turn 3
+      * Turn 3 input
+        * System
+        * User message
+        * Text response
+        * User message
+        * Text response
+        * User message
+      * Turn 3 output
+        * Thinking
+        * Text response
+  * Context window
+  * 1M (or 200k) tokens
+  * The context window limit cuts off the output of turn 3
 </Frame>
 
 The second shows the same regime with tool use: thinking stays in context alongside its tool result for the duration of the assistant turn, then drops out on the next user turn.
 
 <Frame>
   ![Thinking with tools on a model that strips previous thinking: thinking stays with its tool result until the next user turn](https://platform.claude.com/docs/images/context-window-thinking-tools.svg)
+
+  * 0 tokens
+  * The context window starts empty; each turn's blocks fill it from here down
+  * Turns
+    * Turn 1
+      * Turn 1 input
+        * Tools
+        * User message
+      * Turn 1 output
+        * Thinking
+        * Text response
+        * Tool use
+      * The input and output of turn 1, including the thinking block, become part of the input of turn 2
+    * Turn 2
+      * Turn 2 input
+        * Tools
+        * User message
+        * Thinking
+        * Text response
+        * Tool use
+        * Tool result
+      * Turn 2 output
+        * Text response
+      * The input and output of turn 2, without the thinking block, become part of the input of turn 3
+    * Turn 3
+      * Turn 3 input
+        * Tools
+        * User message
+        * Text response
+        * Tool use
+        * Tool result
+        * Text response
+        * User message
+      * Turn 3 output
+        * Thinking
+        * No text response due to truncation
+  * Context window 1M (or 200k) tokens
+  * The context window limit cuts off the output of turn 3 during its thinking block
 </Frame>
 
 Use the [token counting API](https://platform.claude.com/docs/en/build-with-claude/token-counting) to get accurate counts for your specific use case, especially for multi-turn conversations that include thinking.
@@ -1203,7 +1328,8 @@ Keep the following in mind when working with signatures:
 * When [streaming responses](https://platform.claude.com/docs/en/build-with-claude/thinking#streaming-thinking), the signature arrives as a `signature_delta` inside a `content_block_delta` event just before the `content_block_stop` event.
 * `signature` values are significantly longer in Claude 4 and later models than in previous models.
 * The `signature` field is opaque: don’t interpret or parse it.
-* `signature` values are compatible across platforms, including the Claude API, [Amazon Bedrock (`bedrock-mantle`)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), and [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed). Values generated on one platform work on another, except that thinking blocks from Claude Sonnet 5.5, Claude Haiku 5.5, Claude Fable 5.2, and Claude Mythos 5.2 work only in the account that produced them or in an account linked to it. See [Accounts and cloud platforms](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking#account-bound-thinking).
+* `signature` values are compatible across platforms: a value generated on one platform works on another.
+* Thinking blocks from some models are an exception. They work only in the account that produced them or in an account linked to it. For those models, see [Accounts and cloud platforms](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking#account-bound-thinking).
 
 ## Redacted thinking blocks
 
@@ -1236,27 +1362,26 @@ Claude 4.6 and later models and Claude Mythos Preview reject a prefilled final a
 
 Each model accepts `max_tokens` up to the ceiling listed here. On the [Message Batches API](https://platform.claude.com/docs/en/build-with-claude/batch-processing#extended-output-beta), the `output-300k-2026-03-24` [beta header](https://platform.claude.com/docs/en/api/beta-headers) raises that ceiling for the models with a batches ceiling listed.
 
-| Model                 | Max output tokens | Batches beta ceiling |
-| :-------------------- | :---------------- | :------------------- |
-| Claude Fable 5.2      | 128K              | —                    |
-| Claude Mythos 5.2     | 128K              | —                    |
-| Claude Fable 5.1      | 128K              | —                    |
-| Claude Mythos 5.1     | 128K              | —                    |
-| Claude Fable 5        | 128K              | —                    |
-| Claude Mythos 5       | 128K              | —                    |
-| Claude Mythos Preview | 128K              | Not available        |
-| Claude Opus 5.5       | 128K              | 300K                 |
-| Claude Opus 5         | 128K              | 300K                 |
-| Claude Opus 4.8       | 128K              | 300K                 |
-| Claude Opus 4.7       | 128K              | 300K                 |
-| Claude Opus 4.6       | 128K              | 300K                 |
-| Claude Opus 4.5       | 64K               | Not available        |
-| Claude Sonnet 5.5     | 128K              | 300K                 |
-| Claude Sonnet 5       | 128K              | 300K                 |
-| Claude Sonnet 4.6     | 128K              | 300K                 |
-| Claude Sonnet 4.5     | 64K               | Not available        |
-| Claude Haiku 5.5      | 128K              | 300K                 |
-| Claude Haiku 4.5      | 64K               | Not available        |
+| Model | Max output tokens | Batches beta ceiling |
+| :---- | :---- | :---- |
+| Claude Fable 5.2 | 128K | — |
+| Claude Mythos 5.2 | 128K | — |
+| Claude Fable 5.1 | 128K | — |
+| Claude Mythos 5.1 | 128K | — |
+| Claude Fable 5 | 128K | — |
+| Claude Mythos 5 | 128K | — |
+| Claude Mythos Preview | 128K | Not available |
+| Claude Opus 5.5 | 128K | 300K |
+| Claude Opus 5 | 128K | 300K |
+| Claude Opus 4.8 | 128K | 300K |
+| Claude Opus 4.7 | 128K | 300K |
+| Claude Opus 4.6 | 128K | 300K |
+| Claude Opus 4.5 | 64K | Not available |
+| Claude Sonnet 5.5 | 128K | 300K |
+| Claude Sonnet 5 | 128K | 300K |
+| Claude Sonnet 4.6 | 128K | 300K |
+| Claude Haiku 5.5 | 128K | 300K |
+| Claude Haiku 4.5 | 64K | Not available |
 
 To read a model’s limits programmatically, see [Using the Models API](https://platform.claude.com/docs/en/models/overview#using-the-models-api).
 
@@ -1299,8 +1424,8 @@ Thinking is available on every model and eligible for zero data retention and HI
 * Availability: On by default
 * Usage: `thinking: {"type": "disabled"}` turns it off on models that accept that value. Where it is off by default, set `thinking` to turn it on.
 
-| Status    | Cloud platforms         |
-| --------- | ----------------------- |
+| Status | Cloud platforms |
+| ----- | ----- |
 | Available | All supported platforms |
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
@@ -1308,16 +1433,16 @@ Thinking is available on every model and eligible for zero data retention and HI
 * Availability: Always on
 * Usage: Managed Agents sets the thinking configuration; the agent definition has no `thinking` field.
 
-| Status    | Cloud platforms         |
-| --------- | ----------------------- |
-| Available | All supported platforms |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### Data handling
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item   | Zero data retention                                                                                                                                       | HIPAA    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
 | Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 
 Applicable endpoints:

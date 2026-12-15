@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -22,7 +30,7 @@ make changes in another.
 >
 > Working across apps is available when you sign in with your Claude
 > account directly. It is not supported when connecting through Amazon
-> Bedrock, Google Cloud Vertex AI, Azure AI Foundry, or an LLM gateway.
+> Bedrock, Google Cloud Vertex AI, Microsoft Foundry, or an LLM gateway.
 
 ## Requirements
 
@@ -113,7 +121,7 @@ can access this capability.
 
 **1. Open organization settings**
 
-Go to Organization settings, Office agents.
+Go to Organization settings, Products, Office Agents.
 
 **2. Toggle the setting**
 
@@ -131,7 +139,8 @@ of receipt or generation, except in cases outlined in
 
 The Claude for M365 add-ins do not inherit custom data retention
 settings your organization may have set, and activity is not included in
-Enterprise audit logs or data exports. For Enterprise organizations with
+Enterprise audit logs or data exports. Enterprise audit logs and the
+Compliance API are separate features. For Enterprise organizations with
 the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api)
 enabled, add-in sessions are included in the Compliance API. This
 coverage requires no additional setup: the same Compliance Access Keys

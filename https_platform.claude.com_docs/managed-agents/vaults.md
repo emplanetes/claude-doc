@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -138,6 +137,12 @@ A vault is the collection of `credentials` associated with an end user. Give it 
   )
   puts vault.id # "vlt_01ABC..."
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_vault" "service_accounts" {
+    display_name = "Service accounts"
+  }
+  ```
 </CodeGroup>
 
 The response is the full vault record:
@@ -158,7 +163,7 @@ The response is the full vault record:
 
 Two credential categories are supported:
 
-* **MCP credentials** (`mcp_oauth`, `static_bearer`): each credential is keyed by an `mcp_server_url` (java: `mcpServerUrl`; php: `mcpServerURL`; csharp: `McpServerUrl`; go: `MCPServerURL`). When the agent connects to a server at that URL at session runtime, the token is injected automatically.
+* **MCP credentials** (`mcp_oauth`, `static_bearer`, `wag`): each credential is keyed by an `mcp_server_url` (java: `mcpServerUrl`; php: `mcpServerURL`; csharp: `McpServerUrl`; go: `MCPServerURL`). When the agent connects to a server at that URL at session runtime, the token is injected automatically. With `wag`, you store no token, and the agent calls an OAuth-protected server as itself instead of as a user. To set it up, see [Workload authorization grants](https://platform.claude.com/docs/en/managed-agents/workload-authorization-grants).
 * **Environment variables** (`environment_variable`): each credential is keyed by a `secret_name` (java, php: `secretName`; csharp, go: `SecretName`) (the environment variable name) and stored in the sandbox as an opaque placeholder. When the agent initiates an outbound request, the opaque placeholder is substituted with the real secret at egress. The agent never sees the secret value. Use this for any service that authenticates through an environment variable, such as CLIs, SDKs, or direct API calls.
 
 The actual credential values you supply (`token` (csharp, go: `Token`), `access_token` (java, php: `accessToken`; csharp, go: `AccessToken`), `refresh_token` (java, php: `refreshToken`; csharp, go: `RefreshToken`), `client_secret` (java, php: `clientSecret`; csharp, go: `ClientSecret`), `secret_value` (java, php: `secretValue`; csharp, go: `SecretValue`)) are treated as sensitive, write-only fields and never returned in API responses.
@@ -384,6 +389,53 @@ To get the same behavior with a self-hosted sandbox, you can run your own proxy 
         }
       )
       ```
+
+      ```hcl Terraform
+      # Needs Terraform 1.11 or later for write-only arguments.
+      variable "slack_access_token" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      variable "slack_refresh_token" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      variable "slack_client_secret" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "slack" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Slack"
+
+        auth = {
+          mcp_oauth = {
+            mcp_server_url          = "https://mcp.slack.com/mcp"
+            access_token_wo         = var.slack_access_token
+            access_token_wo_version = 1
+            refresh = {
+              token_endpoint           = "https://slack.com/api/oauth.v2.user.access"
+              client_id                = "1234567890.0987654321"
+              scope                    = "channels:read chat:write"
+              refresh_token_wo         = var.slack_refresh_token
+              refresh_token_wo_version = 1
+              token_endpoint_auth = {
+                client_secret_post = {
+                  client_secret_wo         = var.slack_client_secret
+                  client_secret_wo_version = 1
+                }
+              }
+            }
+          }
+        }
+      }
+      ```
     </CodeGroup>
 
     Set `refresh.token_endpoint` (java, php: `refresh.tokenEndpoint`; csharp, go: `Refresh.TokenEndpoint`) to the token endpoint of the OAuth flow that issued the refresh token, because Anthropic sends every refresh request to that URL and the field can’t be changed after the credential is created.
@@ -503,6 +555,28 @@ To get the same behavior with a self-hosted sandbox, you can run your own proxy 
           token: "lin_api_your_linear_key"
         }
       )
+      ```
+
+      ```hcl Terraform
+      # Needs Terraform 1.11 or later for write-only arguments.
+      variable "linear_api_key" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "linear" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Linear API key"
+
+        auth = {
+          static_bearer = {
+            mcp_server_url   = "https://mcp.linear.app/mcp"
+            token_wo         = var.linear_api_key
+            token_wo_version = 1
+          }
+        }
+      }
       ```
     </CodeGroup>
   </Tab>
@@ -708,6 +782,36 @@ To get the same behavior with a self-hosted sandbox, you can run your own proxy 
         puts "header: #{header}, body: #{body}" # header: true, body: false
       end
       ```
+
+      ```hcl Terraform
+      # Needs Terraform 1.11 or later for write-only arguments.
+      variable "notion_api_key" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "notion" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Notion API key for sandbox"
+
+        auth = {
+          environment_variable = {
+            secret_name             = "NOTION_API_KEY"
+            secret_value_wo         = var.notion_api_key
+            secret_value_wo_version = 1
+            injection_location = {
+              header = true
+            }
+            networking = {
+              limited = {
+                allowed_hosts = ["api.notion.com"]
+              }
+            }
+          }
+        }
+      }
+      ```
     </CodeGroup>
 
     Request payloads are often assembled from content the agent is working with, so the request body is the broader exposure surface. Most services read an API key from a request header, so enabling only `header` (csharp, go: `Header`) is the narrower configuration. It scopes substitution to request header values for that credential.
@@ -716,10 +820,10 @@ To get the same behavior with a self-hosted sandbox, you can run your own proxy 
 
     `injection_location` (java, php: `injectionLocation`; csharp, go: `InjectionLocation`) behaves differently on create and on update:
 
-    | Operation         | `injection_location` behavior                                                                                                                                                              |
-    | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+    | Operation | `injection_location` behavior |
+    | ----- | ----- |
     | Create credential | If you provide the object, any field you omit inside it defaults to `false`: `{"header": true}` creates a header-only credential. Omit the object entirely and both locations are enabled. |
-    | Update credential | Fields merge individually: `{"body": false}` disables body substitution and leaves `header` unchanged.                                                                                     |
+    | Update credential | Fields merge individually: `{"body": false}` disables body substitution and leaves `header` unchanged. |
 
     A credential must have at least one location enabled, so a create or update that would disable both locations returns a 400 error. Passing an explicit `null` for the `injection_location` (java, php: `injectionLocation`; csharp, go: `InjectionLocation`) object or for either field also returns a 400 error (“omit the field instead”). The response always returns both fields with their resolved values.
 
@@ -991,12 +1095,12 @@ Credentials are re-resolved periodically, both during a session and during the v
 
 To be notified if a credential is archived, deleted, or fails to refresh, you can subscribe to the vault and credential [webhooks](https://platform.claude.com/docs/en/managed-agents/webhooks) associated with those lifecycle changes.
 
-| Event                             | Trigger                                                                                                              |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `vault.archived`                  | Vault archived. A `vault_credential.archived` event is also emitted for each underlying credential.                  |
-| `vault.deleted`                   | Vault deleted. A `vault_credential.deleted` event is also emitted for each underlying credential.                    |
-| `vault_credential.archived`       | Credential archived, either directly or as a result of vault archival.                                               |
-| `vault_credential.deleted`        | Credential deleted, either directly or as a result of vault deletion.                                                |
+| Event | Trigger |
+| ----- | ----- |
+| `vault.archived` | Vault archived. A `vault_credential.archived` event is also emitted for each underlying credential. |
+| `vault.deleted` | Vault deleted. A `vault_credential.deleted` event is also emitted for each underlying credential. |
+| `vault_credential.archived` | Credential archived, either directly or as a result of vault archival. |
+| `vault_credential.deleted` | Credential deleted, either directly or as a result of vault deletion. |
 | `vault_credential.refresh_failed` | An `mcp_oauth` credential cannot be refreshed (invalid refresh token, or irrecoverable error from the OAuth server). |
 
 <Note>
@@ -1131,9 +1235,9 @@ Vaults are in beta on every model.
 
 * Availability: Available
 
-| Status | Cloud platforms                                                                                                                                                                                                                                                                | Models                                                            |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Beta   | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 
@@ -1147,10 +1251,10 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                         | HIPAA                                                               |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Status  | Not eligible                                                                                                                                                                                                                                                | Not eligible                                                        |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Not eligible | Not eligible |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

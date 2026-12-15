@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,9 +31,10 @@ consultants tracking multiple client threads.
 >
 > Claude for Outlook is generally available to Pro, Max, Team,
 > and Enterprise plans.
-> It is not available on the Free plan. If you connect through a
-> [third-party platform](#connect-through-a-third-party-platform), you can use
-> the add-in without a Claude account.
+> It is not available on the Free plan. Claude for Outlook is also generally
+> available if you connect through a
+> [third-party platform](https://claude.com/docs/office-agents/third-party-platforms.md), where you can
+> use the add-in without a Claude account.
 
 ## What you can do
 
@@ -54,6 +63,9 @@ Claude for Outlook runs on the following Outlook clients.
   Microsoft 365 subscription
 * Outlook on Mac with a Microsoft 365 subscription
 
+Claude for Outlook on Mac also needs macOS 13.3 or later. On earlier versions of
+macOS, use Outlook on the web in a current browser.
+
 In Outlook on the web with Chrome or Microsoft Edge at version 137 or
 earlier, Claude may not be able to search your mailbox, read attachments, or
 change a draft you have open. The same applies to Outlook on Windows when the
@@ -69,13 +81,13 @@ Shared mailboxes and mailboxes you open as a delegate are also not
 supported. Claude for Outlook searches, triages, and moves mail only in
 your own mailbox.
 
-Anthropic has not tested Claude for Outlook with Outlook 2021 or 2024
-perpetual or volume-licensed editions, including Office LTSC. Microsoft
-ended support for Office 2021 and Office LTSC 2021 on October 13, 2026.
-
 Gmail, Yahoo, iCloud, IMAP, and POP accounts added to Outlook are not
 supported. Microsoft states that Outlook on Windows does not support add-ins
 on these accounts.
+
+Anthropic has not tested Claude for Outlook with Outlook 2021 or 2024
+perpetual or volume-licensed editions, including Office LTSC. Microsoft
+ended support for Office 2021 and Office LTSC 2021 on October 13, 2026.
 
 ### Install for yourself
 
@@ -119,7 +131,42 @@ store add-ins, or deploy Claude for Outlook for you. Features that
 look beyond the open email, such as triage, search, and free/busy lookups,
 also need a one-time approval to read your mailbox, which in some
 organizations only an administrator can give. See
-[Troubleshoot installation](#troubleshoot-installation).
+[Troubleshoot installation and setup](#troubleshoot-installation-and-setup).
+
+### Keep Claude open when you switch emails
+
+Pin the Claude pane before you send a request: select the pin icon at the top
+of the pane. Pinning keeps the pane open as you move between emails, so Claude
+can keep working. If the pane is not pinned, Outlook can close or reload it
+when you select another email, and Claude stops.
+
+The Pin command under More apps is different: it only keeps the Claude button
+on the ribbon and the action bar.
+
+[Microsoft states](https://learn.microsoft.com/en-us/office/dev/add-ins/outlook/pinnable-taskpane)
+that pinning is available in Outlook on the web, new and classic Outlook on
+Windows, and Outlook on Mac, but not in Outlook.com or for appointments and
+meetings. If there is no pin, stay on the same email or event until Claude
+finishes.
+
+Even when the pane is pinned, Claude may act on the email you switch to while
+it works. If your request is about one email, stay on that email until Claude
+finishes, or check that the result is about the email you meant.
+
+Some actions can still stop Claude:
+
+* Pinning the pane while Claude is working.
+* Opening a draft, such as a reply, forward, or new email. If Claude is not
+  open beside the draft, select the Claude button there and pin the pane again.
+* Switching folders.
+* Selecting an email whose sensitivity label is
+  [blocked or cannot be checked](https://claude.com/docs/office-agents/sensitivity-labels.md#outlook),
+  if your organization blocks labels.
+
+If Claude stops, it does not continue by itself. Your most recent chat usually
+comes back when the pane opens again, but its last part may be missing. Check
+what Claude already did, such as moving or flagging emails, then send your
+request again.
 
 ### Remove the add-in
 
@@ -183,8 +230,9 @@ step below so users are not prompted individually.
 After installation, team members open Outlook, open any email, select the
 Claude button, and sign in with their Claude credentials. See
 [Install for yourself](#install-for-yourself) for where each Outlook client
-puts the button. Pinning the task pane keeps it open as you move between
-messages.
+puts the button, and
+[Keep Claude open when you switch emails](#keep-claude-open-when-you-switch-emails)
+for how to pin the pane.
 
 You do not need to turn on the setting that lets users access the Office
 Store, which Microsoft now calls Microsoft Marketplace, to deploy Claude for
@@ -238,7 +286,7 @@ Outlook to see it.
 Complete the [Microsoft Graph admin consent](#grant-microsoft-graph-consent)
 step below.
 
-### Troubleshoot installation
+### Troubleshoot installation and setup
 
 Find your symptom below.
 
@@ -277,7 +325,8 @@ until it expires.
 
 To use Claude for Outlook, upgrade your plan. Then sign in again from the
 Claude pane: select "Start over" if the code expired, "Continue in browser" if
-your code still shows, or "Log in".
+your code still shows, or "Log in". In new Outlook on Windows,
+"Continue in browser" reads "Continue in a new window".
 
 If you also belong to an organization on a Team or Enterprise plan, you do
 not need to upgrade. On the page in your browser, select "Try a different
@@ -321,6 +370,10 @@ sensitivity label check that this client cannot run. That screen has no
 "Continue without mailbox access" option, and Try again will not help. To use
 Claude on that email, update Outlook or use Outlook on the web.
 
+If access is already approved and Claude also cannot read attachments or
+change a draft you have open, see
+[Claude cannot search, read attachments, or change an open draft](#claude-cannot-search-read-attachments-or-change-an-open-draft).
+
 #### The setup screen says "Couldn't connect to Microsoft Graph"
 
 This message can mean that access to your mailbox has not been approved
@@ -335,9 +388,24 @@ to grant you access", follow
 
 If it still fails, ask your Microsoft 365 administrator whether they have
 completed [Microsoft Graph consent](#grant-microsoft-graph-consent). If the
-screen shows "Copy error for support", send them the copied text. To use
-Claude in the meantime, select "Continue without mailbox access". Triage,
-search, and free/busy lookups stay off until the connection works.
+screen shows "Copy error for support", send them the copied text. If it shows
+"Copy link for your admin", send them the link. To use Claude in the meantime,
+select "Continue without mailbox access". Triage, search, and free/busy lookups
+stay off until the connection works.
+
+#### The setup screen says "Connect your mailbox"
+
+Claude uses your mailbox for search, triage, and calendar, and has not
+connected to it yet. Select "Connect mailbox" and follow the steps from
+Microsoft. If Microsoft says an admin must approve, select "Copy link for your
+admin" and send the link to your Microsoft 365 administrator. See
+[Grant Microsoft Graph consent](#grant-microsoft-graph-consent) for what the
+administrator does.
+
+To use Claude in the meantime, select "Continue without mailbox access".
+Triage, search, and free/busy lookups stay off until the connection works.
+To connect later, select the warning button in the row with the + button at
+the message box. It offers "Connect" and "Copy link".
 
 #### The Claude pane is blank or does not load
 
@@ -351,6 +419,48 @@ or volume-licensed editions can run add-ins in an older browser engine, and
 the Claude pane may stay blank there. Update to a current Microsoft 365
 subscription version of Outlook, or use Outlook on the web.
 
+#### Claude stops when you select another email
+
+Pin the Claude pane before you send a request. See
+[Keep Claude open when you switch emails](#keep-claude-open-when-you-switch-emails).
+
+#### Claude cannot search, read attachments, or change an open draft
+
+If only features that look beyond the open email, such as triage, search,
+and free/busy lookups, do not work, mailbox access may not be approved yet.
+See [Mailbox features are unavailable](#mailbox-features-are-unavailable).
+
+If Claude also cannot read attachments on the open email or change a draft
+you have open, check the causes below.
+
+* **An older version of Chrome or Microsoft Edge in Outlook on the web**:
+  at version 137 or earlier, these features may not work. Update the browser
+  to the latest version, then restart it. If you cannot update it, ask your
+  IT administrator.
+* **An older WebView2 Runtime in Outlook on Windows**: Outlook on Windows
+  shows add-ins in the Microsoft Edge WebView2 Runtime, and at version 137
+  or earlier these features may not work. The runtime updates itself by
+  default, separately from Outlook and Microsoft 365 updates. If it is out
+  of date, your organization may manage its updates. Ask your IT
+  administrator to update it to the latest version, then restart Outlook.
+  See
+  [Microsoft's guidance on WebView2 and Microsoft 365 Apps](https://learn.microsoft.com/en-us/deployoffice/webview2-install).
+* **A content blocker**: some content blockers, such as ad blockers, have
+  the same effect, even in a current browser. Turn off the content blocker,
+  then reload the page or restart Outlook, and try again.
+
+#### Outlook shows "Claude is unavailable for this email" or "Can't check this email's label"
+
+Your organization blocks sensitivity labels, and the email has a blocked
+label or Claude could not check its label. See
+[Block documents and email by sensitivity label](https://claude.com/docs/office-agents/sensitivity-labels.md).
+
+#### Messages fail or the model menu is missing on a third-party platform
+
+On a third-party platform, Outlook supports fewer models than Excel,
+PowerPoint, and Word. See
+[Outlook messages fail or the model menu is missing](https://claude.com/docs/office-agents/third-party-platforms.md#outlook-messages-fail-or-the-model-menu-is-missing).
+
 ### Grant Microsoft Graph consent
 
 Claude for Outlook reads mail and calendar data through Microsoft Graph.
@@ -358,7 +468,10 @@ This needs a one-time grant for your whole tenant, separate from the
 Integrated apps deployment. A Global Administrator or a Cloud Application
 Administrator can give it.
 
-Have one of them open the following admin consent link in a
+If your organization blocks sensitivity labels, people see "Can't check this
+email's label" on received email until consent is granted.
+
+Have one of these administrators open the following admin consent link in a
 browser where they are signed in to your Microsoft 365 tenant.
 
 ```
@@ -372,8 +485,9 @@ can use Claude for Outlook without additional Microsoft prompts. The grant
 takes effect immediately. Only the add-in rollout itself can take up to 72
 hours.
 
-If this step is skipped, people may see "Your admin needs to approve
-access" or "Couldn't connect to Microsoft Graph" on the Claude setup screen.
+If this step is skipped, people may see "Connect your mailbox", "Your admin
+needs to approve access", or "Couldn't connect to Microsoft Graph" on the
+Claude setup screen.
 If they try again from there, Microsoft may show its own "Need admin
 approval" window.
 
@@ -466,10 +580,69 @@ program requires the endpoints to be fixed in the reviewed manifest
 rather than derived at runtime. DoD tenants share an authority host with
 GCC High, so `graph_cloud=us-gov-dod` is always required for DoD.
 
+### Stop Claude from deleting mail
+
+As an administrator, you can stop Claude from deleting your users' mail.
+Deleting is on by default. When you turn it off, the add-in refuses these
+actions in every permission mode, and users cannot approve them:
+
+* Moving an email, a draft, or a folder to Deleted Items or Junk Email, or
+  to a folder inside either one.
+* Deleting emails or drafts through the Microsoft 365 connector from inside
+  the add-in.
+
+Claude can still archive, file, flag, and draft mail. When a user asks Claude
+to delete mail, Claude explains that an administrator has turned this off.
+Users can still delete mail themselves in Outlook.
+
+**1. Edit the manifest**
+
+Open the manifest that you deploy, or download it as described in
+[Install from a manifest file](#install-from-a-manifest-file). Search for
+`https://pivot.claude.ai/?`. Add `&amp;disabled_features=mail.delete` to
+the end of every URL that starts this way, or before the `#` if the URL
+has one. If a URL already has `disabled_features`, add `mail.delete` to
+that list instead, as in `disabled_features=thumbs,mail.delete`.
+
+**2. Deploy the manifest**
+
+If you deployed this manifest before, raise the number in its
+`<Version>` element. Upload the file in the Microsoft 365 Admin Center.
+The setting applies only to the add-in installed from this file, so
+remove any deployment from the store, and
+[turn off store installs](https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/add-ins-for-outlook/specify-who-can-install-and-manage-add-ins)
+for your users.
+
+**3. Check the setting**
+
+After the update reaches Outlook, ask Claude to delete a test email.
+Claude replies that an administrator has turned off deleting.
+
+If a bootstrap endpoint or your own Entra claims also return
+[`disabled_features`](https://claude.com/docs/office-agents/third-party-platforms#admin-feature-controls),
+list `mail.delete` there too, since that list replaces the manifest's.
+
+If you turn off any feature in the
+[Enterprise Admin Console](https://claude.com/docs/office-agents/admin-console.md), the console's list
+also replaces the manifest's. You can't set `mail.delete` in the console, so
+Claude can then delete mail for members who sign in to your organization.
+
+The setting does not cover the following:
+
+* **The Microsoft 365 connector elsewhere**: Claude on the web, Claude
+  Desktop, and any Claude for M365 add-in deployed without the setting can
+  still delete mail through the connector. To prevent that, block the
+  connector's `outlook_trash_thread`, `outlook_batch_delete_messages`, and
+  `outlook_delete_draft` tools in your Claude organization's connector
+  settings.
+* **Other connectors**: their tools for deleting mail still work.
+* **Retention policies**: Claude can file mail into a folder that your
+  retention policy later empties.
+
 ### Connect through a third-party platform
 
 If your organization routes API traffic through an internal LLM gateway,
-Amazon Bedrock, Google Cloud Vertex AI, or Azure AI Foundry, you can use
+Amazon Bedrock, Google Cloud Vertex AI, or Microsoft Foundry, you can use
 the add-in without Claude accounts. This is the same gateway pattern used
 by Claude Code.
 
@@ -602,13 +775,16 @@ For setup instructions, see
 
 ## Model availability
 
-When you sign in with a Claude account, you can choose from the models in the
+When you sign in with a Claude account and connect directly to Anthropic, you
+can choose from the models in the
 model menu, which depend on your plan and your organization's settings. When
 you connect through a
-third-party platform such as Amazon Bedrock, Vertex AI, Azure AI Foundry,
+third-party platform such as Amazon Bedrock, Vertex AI, Microsoft Foundry,
 or an LLM gateway, Claude for Outlook supports Claude Opus 4.7 and later
 and Claude Sonnet 5 and later. Earlier model generations are not available
-in Outlook on those platforms.
+in Outlook on those platforms. If messages fail or the model menu is missing,
+see
+[troubleshooting for third-party platforms](https://claude.com/docs/office-agents/third-party-platforms.md#outlook-messages-fail-or-the-model-menu-is-missing).
 
 ## How Claude accesses your mailbox
 
@@ -622,22 +798,99 @@ The add-in never sends mail or invites. It does not request
 the `Mail.Send` permission. Every draft lands unsent in Outlook's compose
 or appointment form, and you click Send.
 
-![Claude reads the open item via Office.js and uses Microsoft Graph for mailbox-wide actions; the Graph token stays in the browser.](https://mintcdn.com/claude-ai/-4jzPa4NasvobarI/images/office-agents/architecture/outlook-graph.png?fit=max\&auto=format\&n=-4jzPa4NasvobarI\&q=85\&s=3760f3ba806ce4cb2f835cfa2e409eae)
+![Claude reads the open item via Office.js and uses Microsoft Graph for mailbox-wide actions; the Graph token stays in the browser.](https://mintcdn.com/claude-ai/ipa6YoLZhjD3jbxx/images/office-agents/architecture/outlook-graph.png?fit=max\&auto=format\&n=ipa6YoLZhjD3jbxx\&q=85\&s=d155d2c0ee1bb10010167fdc5f1bd68e)
 
 Outlook mailbox access: the open item comes through Office.js, broader mailbox actions use Microsoft Graph, and the Graph token stays in the browser.
+
+Claude asks for your approval before it uses the add-in's own access to
+search your email by keyword or date, or to list more than 25 emails from
+your folders in a single step. A step is one piece of code that Claude runs,
+and a request can take several steps.
+
+Without asking, in each step Claude can list up to 25 emails from your
+folders, such as the newest emails in a folder or the emails from one sender,
+and can open emails it has already found. Over several steps, Claude can read
+more than 25 emails in total without asking. It can also read the emails you
+select in Outlook and the conversation you have open. These don't count
+toward the 25.
+
+To stop being asked on this device, select "Always allow mailbox search" on
+the approval card, or turn on the "Always allow mailbox search" switch in
+Settings. Selecting the button on the card turns on the same switch, so you
+can check it or turn it off in Settings later.
+
+While that switch is on, Claude also reads the subject, sender, date, and a
+short preview of up to five emails in your mailbox that involve or mention
+one person: the sender of the message you have open or, if you sent that
+message, its first recipient other than you. Turn the switch off in Settings
+to stop these lookups and to be asked again.
 
 Connectors are separate from the add-in's own access. A
 [connector](https://claude.com/docs/office-agents/connectors-and-skills.md), such as Microsoft 365,
 can send mail, messages, or invites. Claude asks for your approval before
 each connector action, unless you selected the "Always allow" button for that
 connector, such as "Always allow Microsoft 365 tools", on its approval card.
-Your organization can remove that button. Some actions, such as sending mail
-or Teams messages through the Microsoft 365 connector, still ask every time.
 
-Where mailbox content goes after Claude reads it depends on how you sign
-in.
+The add-in saves the "Always allow mailbox search" switch, the "Always allow"
+choices, and the permission mode on the device, not with your account. They
+stay for the next person who uses the add-in there, even under a different
+Claude account or Microsoft 365 account. Signing out does not clear them. To
+keep these approvals from applying to the next person, take these steps before
+someone else uses the device:
 
-### When you sign in with a Claude account
+* Turn off the "Always allow mailbox search" switch in Settings. That clears
+  mailbox search only.
+* Select "Ask before edits" in the permission mode menu, in the row with the +
+  button at the message box. If the menu is hidden, your
+  [administrator's settings](https://claude.com/docs/office-agents/third-party-platforms.md#admin-feature-controls)
+  keep Claude asking before edits, but a mode chosen earlier on the device
+  stays saved. It applies again for anyone those settings don't cover, or
+  after your administrator removes them. Deleting the add-in's data on the
+  device clears it.
+* Switch off each connector that you allowed. Select the + button at the
+  message box, then "Connectors". The add-in then stops offering that
+  connector's tools to Claude on this device, but it keeps the connector's
+  "Always allow" choice. The add-in refuses any call that Claude still makes
+  to that connector. The choice applies again when someone switches the
+  connector back on.
+* If you selected "Always allow on this device" on the card that asks to let
+  Claude [work across your open Office apps](#work-across-m365-apps), turn off
+  "Let Claude work across files" in Settings. Claude asks again after someone
+  turns the setting back on.
+
+No setting in the add-in clears a connector's "Always allow" choice. Deleting
+the add-in's data on the device removes the choice, and a saved permission mode
+with it, for example when you or an administrator clear the Office add-in cache
+on Windows. That also deletes chat history, memory notes, uploaded skills,
+connector registrations, and settings, for every Claude for M365 add-in that
+uses the same storage. See
+[Data retention](https://claude.com/docs/office-agents/data-storage.md#data-retention).
+
+Some approval cards have no "Always allow" button, and Claude asks every
+time:
+
+* Some actions always need your approval, such as sending mail or Teams
+  messages through the Microsoft 365 connector. The card says "This tool
+  requires your approval each time it is used."
+* If you
+  [connect directly to Anthropic](#when-you-connect-directly-to-anthropic),
+  your Claude organization's admins may have removed the button for every
+  connector, for one connector, or for some of a connector's tools. The card
+  says "Your organization requires approval each time this tool is used."
+  Claude then asks even if you selected "Always allow" for that connector
+  before.
+
+When Claude searches mail through a connector, that connector's approval
+applies, not the "Always allow mailbox search" switch.
+
+On a third-party platform, the Microsoft 365 connector that Anthropic hosts
+isn't supported. See
+[Microsoft 365 connector](https://claude.com/docs/office-agents/third-party-platforms.md#microsoft-365-connector).
+
+Where mailbox content goes after Claude reads it depends on how you
+connect.
+
+### When you connect directly to Anthropic
 
 Mailbox content that Claude reads becomes part of the prompt sent to
 `api.anthropic.com`. Standard API retention applies: see
@@ -647,9 +900,9 @@ keep a server-side copy or index of your mailbox.
 ### When you connect through a third-party platform
 
 The prompt goes only to the inference endpoint you configured, such as
-Amazon Bedrock, Vertex AI, Azure AI Foundry, or an LLM gateway. On Amazon
+Amazon Bedrock, Vertex AI, Microsoft Foundry, or an LLM gateway. On Amazon
 Bedrock, Vertex AI, or a gateway that routes to them, no mailbox content
-reaches Anthropic. On Azure AI Foundry, Anthropic operates the Claude models
+reaches Anthropic. On Microsoft Foundry, Anthropic operates the Claude models
 and processes prompts as an independent processor for Microsoft, as
 described in
 [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry).
@@ -662,15 +915,17 @@ index of your mailbox.
 
 Chat history is stored locally in your browser using IndexedDB. It is
 not synced across devices or browsers. You can clear all chat history
-from Settings at any time. The local store is also cleared when you
-clear your browser data. Chat history is specific to the combination of
+from Settings at any time, which also deletes what Claude has learned
+about your writing. Signing out of Claude in Outlook deletes both. The
+local store is also cleared when you clear your browser data. Chat history is specific to the combination of
 the add-in surface, your user ID, and your organization ID, so your
 Excel and Outlook histories are separate. Reinstalling the add-in or
 switching between Claude add-ins does not remove it. See
 [Data storage and retention](https://claude.com/docs/office-agents/data-storage.md) for where it
 sits on disk and how long it is kept.
 
-When you sign in with a Claude account, the add-in sends your
+When you sign in with a Claude account and connect directly to
+Anthropic, the add-in sends your
 conversations to Anthropic, including the content Claude reads from your
 mailbox and calendar, and any files you attach. Clearing chat history
 removes only the copy in your browser. It does not delete the messages
@@ -682,14 +937,15 @@ For Claude for Outlook use, inputs and outputs are deleted on Anthropic's
 backend within 30 days of receipt or generation, except as described in
 [How long do you store my organization's data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
-Enterprise organizations can route full audit telemetry from Claude for
+Enterprise organizations can route audit telemetry from Claude for
 Outlook to their own OpenTelemetry collector for integration with a SIEM
 or observability platform. See
-[Configure a custom OpenTelemetry collector](https://claude.com/docs/office-agents/enterprise-readiness.md)
+[Configure a custom OpenTelemetry collector](https://claude.com/docs/office-agents/opentelemetry.md)
 for setup. On Pro, Max, and Team plans, observability and audit
 export are not available. Claude for Outlook does not inherit custom
 data retention settings your organization may have configured and is not
-included in Enterprise audit logs. For Enterprise organizations with the
+included in Enterprise audit logs. Enterprise audit logs and the Compliance
+API are separate features. For Enterprise organizations with the
 [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api)
 enabled, Claude for Outlook sessions are included in the Compliance API.
 This coverage requires no additional setup: the same Compliance Access
@@ -703,8 +959,7 @@ Claude for Outlook does not support the following.
   Outlook's Smart Alerts, so it does not check or hold a message or
   invite when you select Send. To have a draft checked, ask Claude to
   review it before you send.
-* Shared mailboxes and mailboxes you open as a delegate. Claude for
-  Outlook searches, triages, and moves mail only in your own mailbox.
+* Shared mailboxes and mailboxes you open as a delegate.
 * Mailbox-wide features without Microsoft Graph consent. Features that
   look beyond the open email or event, such as search, triage, reading a
   whole thread, free/busy lookups, and move or flag actions, need
@@ -736,9 +991,11 @@ working with email from external or untrusted senders.
 Claude for Outlook is not recommended for:
 
 * Unattended sending. The add-in never sends mail or invites; every
-  draft lands unsent for your review. After you select "Always allow" for
-  a connector, Claude can use it without asking, and some connectors can
-  send.
+  draft lands unsent for your review. Some connectors can send. After you
+  select the "Always allow" button for such a connector, Claude can send
+  through it without asking, except for actions that
+  [still ask every time](#how-claude-accesses-your-mailbox), such as
+  sending mail through the Microsoft 365 connector.
 * Client-facing or counterparty correspondence without reading the draft
   first.
 * Replacing your judgment on which emails matter or how to handle a
@@ -757,30 +1014,3 @@ Follow these guidelines to use Claude for Outlook safely and effectively.
 * Apply appropriate Microsoft 365 permissions and Conditional Access
   policies for the add-in.
 * Maintain human oversight for anything leaving your organization.
-
-## Troubleshooting
-
-### Claude cannot search, read attachments, or change an open draft
-
-If only features that look beyond the open email, such as search, triage,
-and calendar, do not work, mailbox access may not be approved yet. See
-[Grant Microsoft Graph consent](#grant-microsoft-graph-consent).
-
-If Claude also cannot read attachments on the open email or change a draft
-you have open, check the causes below.
-
-* **An older version of Chrome or Microsoft Edge in Outlook on the web**:
-  at version 137 or earlier, these features may not work. Update the browser
-  to the latest version, then restart it. If you cannot update it, ask your
-  IT administrator.
-* **An older WebView2 Runtime in Outlook on Windows**: Outlook on Windows
-  shows add-ins in the Microsoft Edge WebView2 Runtime, and at version 137
-  or earlier these features may not work. The runtime updates itself by
-  default, separately from Outlook and Microsoft 365 updates. If it is out
-  of date, your organization may manage its updates. Ask your IT
-  administrator to update it to the latest version, then restart Outlook.
-  See
-  [Microsoft's guidance on WebView2 and Microsoft 365 Apps](https://learn.microsoft.com/en-us/deployoffice/webview2-install).
-* **A content blocker**: some content blockers, such as ad blockers, have
-  the same effect, even in a current browser. Turn off the content blocker,
-  then reload the page or restart Outlook, and try again.

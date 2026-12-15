@@ -1,10 +1,61 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Claude Science changelog
+# Claude Science desktop app changelog
 
-> Release notes for Claude Science, including new features, improvements, and bug fixes by version.
+> Release notes for the Claude Science desktop app, including new features, improvements, and bug fixes by version.
+
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+
+**0.1.76**
+
+December 1, 2026
+
+* Windows: this update includes a newer version of the engine that displays the Claude Science window, with security fixes. It downloads once (about 150 MB) while you keep working. Then the window closes and reopens by itself, while Claude keeps working. If you quit Claude Science before the download finishes, it can take a few minutes longer to open the next time
+* In **Settings > Network**, a site that's turned off now stays off even if a wildcard in its group covers it, such as `rest.ensembl.org` under `*.ensembl.org`. Code that Claude runs on your computer, and connectors there that use the site, can't reach it until you turn it back on or allow it when Claude asks. With `*.ncbi.nlm.nih.gov` off, that stops lookups in ClinVar, dbSNP, GEO, and PubChem, among others
+* Fixed several ways that a Python kernel could hang, or end and lose its variables: after you stopped a cell, after very long output or error text, and when a background thread went on printing
+* Bug fixes and reliability improvements
+
+**0.1.75**
+
+November 24, 2026
+
+* Mac and Linux: Claude can commit to git again. It commits in its own copy of your repository, then pulls the commit into your **Read & write** folder. It can also pull GitHub's commits into the branch you have checked out. It asks once for each repository in a project. After that, it pulls without asking, even if that changes scripts or deletes files, until you revoke this in **Settings > Permissions** or stop sharing the folder. A pull stops if your uncommitted changes are in the way. Claude's commits can show a name other than yours, and they skip your git hooks and signing. On Windows, Claude usually gives you its commits as a file to fetch instead
+* You can now let Claude save skill files (`SKILL.md`) in a repository or **Read & write** folder without asking each time, for the session or, in a git repository, across the project's sessions. It can then overwrite skill files there, even yours, with no backup. It still asks every time in some places, such as `.agents/skills`, and can't save in others, such as `.claude/skills`
+* Bug fixes and reliability improvements
+
+**0.1.73**
+
+November 18, 2026
+
+* Until now, Claude could work directly in a folder you'd granted **Read & write**: edit files, commit to git, install packages, and run builds. Now it makes changes in a separate folder of its own, in [the app's data folder](https://claude.com/docs/claude-science/manage-on-devices.md#where-the-app-stores-data), then saves the finished files into yours, replacing the old versions. Anything in its folder that isn't saved to yours or as an artifact is deleted between 12 hours and 7 days after Claude's last reply in the session. Claude's ability to read files in your folder hasn't changed. It can no longer commit, install, or build in your folder, and neither scripts that it runs nor local connectors you've added can write there. You can do those in your own terminal, or see [other ways](https://claude.com/docs/claude-science/troubleshooting.md#files-in-granted-folders)
+* To a **Read & write** folder, Claude saves most data, figures, documents, and notebooks by itself, and with auto mode on, most source code, too. With auto mode off, it asks once in a session for each git repository or granted folder before it saves source code there. It saves some other kinds of files, such as JSON, shell scripts, and zip files, only when you tell it to and approve a card. It can't save some kinds there, even if you approve, such as Zarr stores and STAR or Bowtie 2 indexes. Ask it to keep those as [artifacts](https://claude.com/docs/claude-science/artifacts.md)
+* Mac and Linux: on most network storage (not rclone mounts), when a session saves over a version of your file that it didn't write itself, the old one now stays beside it as `<name>.kept-…`. On local disks that happens too, for example if another program has the file open and may be writing it, and it can on any system, Windows included, when less than 1 GB is free on the disk with the app's data folder. Claude Science tells you in the session where the copies are. Check them, then delete them yourself
+* Mac and Linux: the permission card for a folder now starts on **Read-only**, with **Read & write** as an option you choose
+* The literature review skill now catches more retracted papers, and says when a failed lookup left a paper unchecked
+* In a downloaded zip of artifacts, some files that a program loads automatically now start with `_`, as in `_nextflow.config` or `_.Rprofile`. `renamed_files.txt` lists them. To use one, check what's in it, then remove the `_`
+* ESMFold2's setup no longer uses a package that's gone from GitHub. On your own GPU machine, ESMFold2 now needs NVIDIA driver 580 or newer
+* After you paste an OpenAlex API key or GitHub token that Claude asked for, it's saved, but code Claude writes can use it only after you approve a **Credentials** card, even with auto mode on
+* If [auto mode is available](https://claude.com/docs/claude-science/auto-mode.md#what-auto-mode-needs-in-claude-science) to you but off, code you've allowed to run without asking now gets auto mode's safety check first if it uses a saved credential. You're asked if the check isn't sure. If you don't answer, and for ten minutes you're in another session or another app, that code doesn't run and Claude carries on without it, and until you allow one, later such code in that session can end the same way. Each check takes several seconds and counts toward your usage
+* Team and Enterprise: if you're in the Life Sciences Verification Program (beta) with an approved use case, new sessions that would start on Opus 5 now start on Opus 5.5, unless you picked a model or your organization set a default
+* Mac and Linux: some conda packages, including some builds of TensorFlow, can no longer be installed in the starter Python and R environments. They can go into a [task environment](https://claude.com/docs/claude-science/tools-and-environments.md#task-environments) instead
+* Linux: fixed commands and code cells failing with "inode number out of range" when a folder you've granted, or your home folder, is on some NFS servers
+* Linux: the app now refuses connections from other user accounts on the same computer. If that blocks a service account or reverse proxy, set [`refuse_other_accounts = false`](https://claude.com/docs/claude-science/configuration-file-reference#connections-from-other-accounts) in `config.toml` and restart the app
+* Windows: Python and R environments, task environments included, now keep their own copies of package files, so each can take more disk space. The first start after you update makes the copies in the background
+* Windows: fixed Claude Science affecting sound and printing in Chrome, Edge, and other Chromium-based apps
+* Package mirrors on Mac and Linux: if your mirror's links include a token, revoke it and get a new one. Pip installs could leave it in report files, and the app now deletes those
+* Bug fixes and reliability improvements
 
 **0.1.72**
 
@@ -255,7 +306,7 @@ September 14, 2026
 
 September 10, 2026
 
-* Claude Science is now available for Windows: download it from [claude.com/product/claude-science](https://claude.com/product/claude-science), and see [Get started](https://claude.com/docs/claude-science/get-started.md) for setup
+* Claude Science is now available for Windows. See [Get started](https://claude.com/docs/claude-science/get-started.md) for setup
 * Various bug fixes and improvements
 
 **0.1.43**

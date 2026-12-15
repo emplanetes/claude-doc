@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -14,7 +22,7 @@ Claude.ai documentation
 [Teach Claude to do tasks my way Skills](https://claude.com/docs/skills/overview.md)
 [Give Claude a goal and check back Cowork](https://claude.com/docs/cowork/overview.md)
 [Put Claude to work in my Slack Claude Tag](https://claude.com/docs/claude-tag/overview.md)
-[Analyze literature and data Claude Science](https://claude.com/docs/claude-science/overview.md)
+[Move your work to Claude Claude Science desktop app](https://claude.com/docs/claude-science/migration-faq.md)
 [Draft decks, emails, and docs Claude for M365](https://claude.com/docs/office-agents/overview.md)
 
 To start a chat or get back to your chats, open [claude.ai](https://claude.ai).
@@ -37,8 +45,8 @@ Get Cowork ](https://claude.com/docs/cowork/overview.md)
 [Claude TagAdd Claude to Slack channels as a teammate your whole team can see, steer, and hand work to.
 Set up Claude Tag ](https://claude.com/docs/claude-tag/overview.md)
 
-[Claude ScienceRun literature reviews, data analyses, and computational workflows in a desktop research workbench.
-Set up Claude Science ](https://claude.com/docs/claude-science/overview.md)
+[Claude Science desktop appMove your work from the standalone app into Claude.
+Move your work ](https://claude.com/docs/claude-science/migration-faq.md)
 
 [Claude for M365Use Claude inside Word, Excel, PowerPoint, and Outlook, with answers based on your organization's documents.
 Set up Claude for M365 ](https://claude.com/docs/office-agents/overview.md)
@@ -49,7 +57,7 @@ Deploy Claude Desktop ](https://claude.com/docs/third-party/claude-desktop/overv
 [Claude for GovernmentSet up and manage Claude for your agency, with tenant, organization, seat, and credit administration.
 Manage Claude for Government ](https://claude.com/docs/government/overview.md)
 
-**What's new:** the [Cowork changelog](https://claude.com/docs/cowork/changelog.md), the [Claude Science changelog](https://claude.com/docs/claude-science/changelog.md), and the [Claude Desktop configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md).
+**What's new:** the [Cowork changelog](https://claude.com/docs/cowork/changelog.md), the [Claude Science desktop app changelog](https://claude.com/docs/claude-science/changelog.md), and the [Claude Desktop configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md).
 
 ## Which product do you need?
 

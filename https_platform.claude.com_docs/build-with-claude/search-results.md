@@ -26,12 +26,12 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
     Amazon Bedrock (bedrock-runtime): stable
     Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
     Microsoft Foundry: stable
 ---
@@ -39,7 +39,7 @@ featureMetadata:
 **API support**: Usage differs by product.
 
 * **Messages API**: Send `search_result` blocks in a tool result or directly in a user message.
-* **Managed Agents**: Accepted only in tool results, such as a `user.custom_tool_result` event, not in `user.message` events.
+* **Managed Agents**: Accepted only in tool results. Set `citations.enabled` to `true` in each `search_result` block. `agent.message` events don’t include citations.
 
 Search result content blocks let Claude cite your own content the same way it cites web search results: each citation carries the source and title you provided. Use them in RAG (Retrieval-Augmented Generation) applications where Claude needs to attribute answers to your documents.
 
@@ -77,19 +77,19 @@ Search results use the following structure:
 
 ### Required fields
 
-| Field     | Type   | Description                                                                                                      |
-| --------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
-| `type`    | string | Must be `"search_result"`                                                                                        |
-| `source`  | string | The source of the content. Any stable string works: a URL, or an internal identifier such as `kb://article-1234` |
-| `title`   | string | A descriptive title for the search result                                                                        |
-| `content` | array  | An array of text blocks containing the actual content                                                            |
+| Field | Type | Description |
+| ----- | ----- | ----- |
+| `type` | string | Must be `"search_result"` |
+| `source` | string | The source of the content. Any stable string works: a URL, or an internal identifier such as `kb://article-1234` |
+| `title` | string | A descriptive title for the search result |
+| `content` | array | An array of text blocks containing the actual content |
 
 ### Optional fields
 
-| Field           | Type   | Description                                                                                                                                                                                                                                                                                                                        |
-| --------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `citations`     | object | Citation configuration with an `enabled` boolean field. Citations are disabled by default; every example on this page sets `"enabled": true` explicitly. All search results in a request must use the same setting (see [Citation control](https://platform.claude.com/docs/en/build-with-claude/search-results#citation-control)) |
-| `cache_control` | object | Cache control settings (for example, `{"type": "ephemeral"}`)                                                                                                                                                                                                                                                                      |
+| Field | Type | Description |
+| ----- | ----- | ----- |
+| `citations` | object | Citation configuration with an `enabled` boolean field. Citations are disabled by default; every example on this page sets `"enabled": true` explicitly. All search results in a request must use the same setting (see [Citation control](https://platform.claude.com/docs/en/build-with-claude/search-results#citation-control)) |
+| `cache_control` | object | Cache control settings (for example, `{"type": "ephemeral"}`) |
 
 Each item in the `content` array must be a text block with:
 
@@ -859,7 +859,7 @@ You can also provide search results directly in user messages. This is useful fo
               "content": [
                 {
                   "type": "text",
-                  "text": "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key."
+                  "text": "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key."
                 }
               ],
               "citations": {
@@ -901,8 +901,8 @@ You can also provide search results directly in user messages. This is useful fo
             - type: text
               text: >-
                 To get started: 1) Sign up for an account, 2) Generate an API
-                key from the dashboard, 3) Install our SDK using pip install
-                company-sdk, 4) Initialize the client with your API key.
+                key from the dashboard, 3) Install our SDK, 4) Initialize the
+                client with your API key.
           citations:
             enabled: true
         - type: text
@@ -944,7 +944,7 @@ You can also provide search results directly in user messages. This is useful fo
                       content=[
                           TextBlockParam(
                               type="text",
-                              text="To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key.",
+                              text="To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key.",
                           )
                       ],
                       citations={"enabled": True},
@@ -991,7 +991,7 @@ You can also provide search results directly in user messages. This is useful fo
             content: [
               {
                 type: "text" as const,
-                text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key."
+                text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key."
               }
             ],
             citations: { enabled: true }
@@ -1033,7 +1033,7 @@ You can also provide search results directly in user messages. This is useful fo
                   {
                       Source = "https://docs.company.com/quickstart",
                       Title = "Getting Started Guide",
-                      Content = [new() { Text = "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key." }],
+                      Content = [new() { Text = "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key." }],
                       Citations = new() { Enabled = true },
                   }),
                   new ContentBlockParam(new TextBlockParam { Text = "Based on these search results, how do I authenticate API requests and what are the rate limits?" }),
@@ -1063,7 +1063,7 @@ You can also provide search results directly in user messages. This is useful fo
   			}},
   			anthropic.ContentBlockParamUnion{OfSearchResult: &anthropic.SearchResultBlockParam{
   				Content: []anthropic.TextBlockParam{
-  					{Text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key."},
+  					{Text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key."},
   				},
   				Source:    "https://docs.company.com/quickstart",
   				Title:     "Getting Started Guide",
@@ -1114,7 +1114,7 @@ You can also provide search results directly in user messages. This is useful fo
                       .title("Getting Started Guide")
                       .content(List.of(
                           TextBlockParam.builder()
-                              .text("To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key.")
+                              .text("To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key.")
                               .build()
                       ))
                       .citations(CitationsConfigParam.builder()
@@ -1163,7 +1163,7 @@ You can also provide search results directly in user messages. This is useful fo
                       'content' => [
                           [
                               'type' => 'text',
-                              'text' => 'To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key.'
+                              'text' => 'To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key.'
                           ]
                       ],
                       'citations' => ['enabled' => true]
@@ -1210,7 +1210,7 @@ You can also provide search results directly in user messages. This is useful fo
             content: [
               {
                 type: "text",
-                text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key."
+                text: "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key."
               }
             ],
             citations: { enabled: true }
@@ -1257,11 +1257,11 @@ Regardless of how search results are provided, Claude automatically includes cit
     },
     {
       "type": "text",
-      "text": "sign up for an account, generate an API key from the dashboard, install the SDK using `pip install company-sdk`, and initialize the client with your API key.",
+      "text": "sign up for an account, generate an API key from the dashboard, install the SDK, and initialize the client with your API key.",
       "citations": [
         {
           "type": "search_result_location",
-          "cited_text": "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK using pip install company-sdk, 4) Initialize the client with your API key.",
+          "cited_text": "To get started: 1) Sign up for an account, 2) Generate an API key from the dashboard, 3) Install our SDK, 4) Initialize the client with your API key.",
           "source": "https://docs.company.com/quickstart",
           "title": "Getting Started Guide",
           "search_result_index": 1,
@@ -1278,15 +1278,15 @@ Regardless of how search results are provided, Claude automatically includes cit
 
 Each citation includes:
 
-| Field                 | Type           | Description                                                                                                                                                               |
-| --------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`                | string         | Always `"search_result_location"` for search result citations                                                                                                             |
-| `source`              | string         | The source from the original search result                                                                                                                                |
-| `title`               | string or null | The title from the original search result                                                                                                                                 |
-| `cited_text`          | string         | The full text of the cited block(s), concatenated. Equals the contents of `content[start_block_index:end_block_index]` joined together. Not counted toward output tokens. |
-| `search_result_index` | integer        | 0-based index of the cited search result among all `search_result` blocks in the request, in the order they appear (across all messages and tool results).                |
-| `start_block_index`   | integer        | 0-based index of the first cited block in the search result’s `content` array.                                                                                            |
-| `end_block_index`     | integer        | Exclusive end index of the cited block range in the search result’s `content` array. Always greater than `start_block_index`.                                             |
+| Field | Type | Description |
+| ----- | ----- | ----- |
+| `type` | string | Always `"search_result_location"` for search result citations |
+| `source` | string | The source from the original search result |
+| `title` | string or null | The title from the original search result |
+| `cited_text` | string | The full text of the cited block(s), concatenated. Equals the contents of `content[start_block_index:end_block_index]` joined together. Not counted toward output tokens. |
+| `search_result_index` | integer | 0-based index of the cited search result among all `search_result` blocks in the request, in the order they appear (across all messages and tool results). |
+| `start_block_index` | integer | 0-based index of the first cited block in the search result’s `content` array. |
+| `end_block_index` | integer | Exclusive end index of the cited block range in the search result’s `content` array. Always greater than `start_block_index`. |
 
 The block indices identify a slice of the search result’s `content` array, and `cited_text` is the full text of that slice. The text block is the minimal citable unit: Claude cites whole blocks, not substrings within a block. To get finer-grained citations, split your search result content into smaller blocks (see [Multiple content blocks](https://platform.claude.com/docs/en/build-with-claude/search-results#multiple-content-blocks)).
 
@@ -2220,25 +2220,25 @@ Search results are available on every model and eligible for zero data retention
 * Availability: Available
 * Usage: Send `search_result` blocks in a tool result or directly in a user message.
 
-| Status    | Cloud platforms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | All supported platforms |
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
 
 * Availability: Available
-* Usage: Accepted only in tool results, such as a `user.custom_tool_result` event, not in `user.message` events.
+* Usage: Accepted only in tool results, such as a `user.custom_tool_result` event, not in `user.message` events. Each `search_result` block must include `citations`. Set `enabled` to `true`. Even so, `agent.message` events don’t include citations.
 
-| Status    | Cloud platforms                                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------------------------------ |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |
+| Status | Cloud platforms |
+| ----- | ----- |
+| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### Data handling
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item   | Zero data retention                                                                                                                                       | HIPAA    |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
 | Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 
 Applicable endpoints:

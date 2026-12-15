@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -7,6 +15,263 @@
 > Managed configuration keys by the Claude Desktop release they first shipped in
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
+
+**v19.9903.1**
+
+2026-12-10
+
+No configuration changes in this release.
+
+**v19.9903.0**
+
+2026-12-10
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`inferenceAnthropicAwsRegion`](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceanthropicawsregion) | `string` | Workspace region |
+| [`inferenceAnthropicAwsWorkspaceId`](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceanthropicawsworkspaceid) | `string` | Workspace ID |
+| [`inferenceAnthropicAwsApiKey`](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceanthropicawsapikey) | `string` | AWS API key |
+| [`inferenceAnthropicGoogleCloudProjectId`](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceanthropicgooglecloudprojectid) | `string` | Google Cloud project ID |
+| [`inferenceAnthropicGoogleCloudWorkspaceId`](https://claude.com/docs/third-party/claude-desktop/configuration#inferenceanthropicgooglecloudworkspaceid) | `string` | Claude workspace ID |
+| [`iosSimulatorEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#iossimulatorenabled) | `boolean` | Allow the iOS Simulator |
+| [`mcpWriteToolsAlwaysAllowEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpwritetoolsalwaysallowenabled) | `boolean` | Allow persistent approvals for write tools |
+| [`coworkVmDiskSizeGB`](https://claude.com/docs/third-party/claude-desktop/configuration#coworkvmdisksizegb) | `integer` | Workspace VM disk size |
+| [`artifactsDesignSystemsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsdesignsystemsenabled) · Beta | `boolean` | Allow design systems |
+| [`artifactsClaudeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsclaudeenabled) | `boolean` | Allow Claude in artifacts |
+| [`artifactsConnectorsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsconnectorsenabled) | `boolean` | Allow artifact connectors |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "inference": {
+    "region": "<string>",
+    "workspace": "<string>",
+    "credential": {
+      "apiKey": "<string>"
+    },
+    "projectId": "<string>"
+  },
+  "codeSurface": {
+    "iosSimulatorEnabled": "<boolean>"
+  },
+  "mcp": {
+    "writeToolsAlwaysAllowEnabled": "<boolean>"
+  },
+  "workspace": {
+    "vmDiskSizeGB": "<integer>"
+  },
+  "artifacts": {
+    "designSystems": {
+      "enabled": "<boolean>"
+    },
+    "claudeEnabled": "<boolean>",
+    "connectorsEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `inferenceProvider`: new values `anthropicAws` (Claude Platform on AWS) and `anthropicGoogleCloud` (Claude Models on Google Cloud, Anthropic managed).
+* `disabledBuiltinTools`: an entry for `WebSearch` or `WebFetch` can now be an object with `tool` and `surfaces`, to cover only Code, or everything except Code. An entry `mcp__memory` turns off Claude's memory outside Code.
+* `allowedPluginMarketplaces`: automatic entries on your own server, and for four of Anthropic's marketplaces, install without a commit SHA and follow the newest version. Set `installationPreference` to `available` to keep one from installing.
+* `inferenceMaxTokensPerWindow`: it now counts all output of each model call while Claude is working, subagents' calls too.
+* `builtinBrowserBlockedDomains`: it now also applies when `builtinBrowserDefaultDomainPolicy` is `block`.
+
+**v18.57950.1**
+
+2026-12-08
+
+This section also covers 18.57950.0, which some computers got first. `projectCoordinatorEnabled` is new in 18.57950.1.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`usageTags`](https://claude.com/docs/third-party/claude-desktop/configuration#usagetags) · Beta | `object[]` | Usage tags |
+| [`autoUpdaterIdleRestartHours`](https://claude.com/docs/third-party/claude-desktop/configuration#autoupdateridlerestarthours) | `integer` | Auto-update hold while Claude is in front |
+| [`liveArtifactsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#liveartifactsenabled) | `boolean` | Allow Live Artifacts |
+| [`projectCoordinatorEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#projectcoordinatorenabled) | `boolean` | Project coordinator |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "otlp": {
+    "usageTags": [
+      {
+        "name": "<string>",
+        "values": ["<string>"],
+        "required": "<boolean>"
+      }
+    ]
+  },
+  "autoUpdate": {
+    "idleRestartHours": "<integer>"
+  },
+  "artifacts": {
+    "liveEnabled": "<boolean>"
+  },
+  "workspace": {
+    "projectCoordinatorEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `toolSearchEnabled`: if the key is unset, tool search is now on for most gateways. Set it to `false` to keep it off.
+* `claudeAiImport.bannerBehavior`: if it is unset and import is on, Claude now shows the import prompt when it finds earlier sessions on the device. Set it to `off` to keep the prompt off.
+* `toolPolicy` in `managedMcpServers`: in Chat and Cowork, `allow` for a tool's exact name takes priority over a wildcard `ask`, such as `"*"`. For the built-in Microsoft 365 connector, an `allow` that names a tool for sending mail, changing events or posting in Teams counts if it comes from device management or the Admin Console.
+* `allowedPluginMarketplaces`: a marketplace in a private repository that has a credential and installs automatically no longer needs a commit SHA, and follows the newest version.
+
+**v18.35363.2**
+
+2026-12-04
+
+This section also covers 18.35363.0, which many computers got first.
+
+**Changed:**
+
+* `managedMcpServers`: an entry's `headers` and `headersHelper` output go only to the scheme, host and port of its `url`. If a sign-in address elsewhere needs those headers, serve that address at the same scheme, host and port, or exempt it at your gateway, before computers update.
+* `skillScanningEnabled`: skill scanning accepts just under 1 MB of text, in one file or several, when `inferenceModels` has Claude Opus 5.5 or Claude Sonnet 5.5, unless its entry sets `supports1m` to `false`. A model under another name needs `behavesAs`.
+* `builtinBrowserEnabled`: in a Cowork task that a person attends, Claude no longer asks at each step on a private site that the person added to Allowed sites. To keep the prompts, set `mcpPersistentAlwaysAllowEnabled` to `false`, which also ends saved approvals in Chat and Cowork.
+
+**v18.19841.1**
+
+2026-12-01
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`sshHostProgramsPreinstalled`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostprogramspreinstalled) · Beta | `boolean` | Use preinstalled programs on SSH hosts |
+| [`codeSessionRetentionIncludeSshAndWsl`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentionincludesshandwsl) | `boolean` | Delete idle SSH and WSL Code sessions |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "codeSurface": {
+    "sshHostProgramsPreinstalled": "<boolean>"
+  },
+  "sessionRetention": {
+    "codeIncludeSshAndWsl": "<boolean>"
+  }
+}
+```
+
+This section also covers 18.19841.0, which some computers got first.
+
+`sshHostProgramsPreinstalled` is new in the configuration reference, and some earlier versions already read it. It is read from device management only. A value in a local configuration file, or served by a bootstrap server or the Admin Console, is ignored. Fill each host for each release before devices update to it, or they cannot connect to it. In Windows machine policy, this key hides all per-user policy.
+
+`codeSessionRetentionIncludeSshAndWsl` is off unless it is `true`, and it acts only where `codeSessionRetentionDays` is set. Set both keys in the same configuration. Sessions that are already past the period plus 7 days can be deleted soon after a device gets the key, and a delete cannot be undone. Files on the SSH host and inside WSL stay.
+
+Update all devices before you put `codeSessionRetentionIncludeSshAndWsl` in a device profile. Older versions on Linux can refuse a profile with a key that they do not know, and older versions on Windows refuse a profile with only such keys. The settings made in Setup then stop applying as well.
+
+**Changed:**
+
+* **Breaking:** `disableEssentialTelemetry`: crash and error reports now go to `claude.ai`, not to Sentry. Blocking the Sentry hosts no longer stops them. Earlier versions still use the Sentry hosts.
+* App-behavior keys, such as `disableAutoUpdates`, `egressProxyUrl` and `disableWslSessions`: an MDM profile that sets only such keys now overrides user and server values only for the keys that it names and the keys that could undo them. Other user and server values apply from the first launch of this version. A key that the profile names with an empty or unreadable value also overrides user and server values for that key. To enforce another app-behavior key, set it in the profile.
+* `allowedPluginMarketplaces`: for git repositories, the app now puts a copy of each symbolic link's target in the link's place, and fetches each such marketplace again after the update, even at a pinned commit. A plugin whose folder or manifest is a submodule, or a link that the app cannot copy, is left out. Replace those with real files, then update the pin.
+* `allowedWorkspaceFolders`: on a computer, or a Linux or macOS SSH host, that has Claude Code managed settings, the app refuses changes by Claude's file tools in Code to a folder whose `mode` is `ro`. To let Claude edit such a folder, set its `mode` to `rw`.
+* `allowedWorkspaceFolders`: where the list holds the home folder or a folder above it, Cowork and Chat do not load `~/.claude/CLAUDE.md` or `~/.claude/rules`. On an SSH host, if a listed folder is a symbolic link and stops working, check where the link leads and list the project folders there.
+* `managedMcpServers`: a local or remote entry can set `replacesBuiltinTools`, so that web fetch gets every page through a tool of that server. Set it on one server only, or web fetch turns off. The server decides what it reaches. This setting is new in the configuration reference. It works in versions from 6.28899.6, and in 6.28899.2 it only turns web fetch off.
+* `scheduledTasksEnabled`: when it is `false`, Scheduled in Cowork and Routines in Code stay available while a person has tasks saved on the computer. Each page lists those tasks with only a Delete button, and they still do not run.
+* `skillScanningEnabled` is no longer marked Beta. The default is unchanged.
+
+**v7.37095.0**
+
+2026-11-24
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`artifactsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsenabled) · Beta | `boolean` | Allow Artifacts |
+| [`artifactsDesignSystemPlugins`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsdesignsystemplugins) · Beta | `string[]` | Design systems |
+| [`artifactsDesignEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsdesignenabled) · Beta | `boolean` | Allow Design |
+| [`artifactsSlidesEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsslidesenabled) · Beta | `boolean` | Allow Slides |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "artifacts": {
+    "enabled": "<boolean>",
+    "designSystemPlugins": ["<string>"],
+    "design": {
+      "enabled": "<boolean>"
+    },
+    "slides": {
+      "enabled": "<boolean>"
+    }
+  }
+}
+```
+
+These four keys are new to the configuration reference. Versions from 4.16336.0 already read `artifactsEnabled`, `artifactsDesignEnabled` and `artifactsSlidesEnabled`, and versions from 5.11492.0 already read `artifactsDesignSystemPlugins`.
+
+**Changed:**
+
+* `disableAutoUpdates`, `disableNonessentialTelemetry` and `userPluginMarketplacesEnabled`: local Code sessions now update plugins automatically from marketplaces that have auto-update on in Claude Code. Each of these keys also stops those updates, unless Claude Code's own settings allow them: either of the first two when it is `true`, the third when it is `false`.
+
+**v6.28899.6**
+
+2026-11-20
+
+No configuration changes in this release.
+
+**v6.28899.2**
+
+2026-11-19
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`sshHostSandboxUnavailable`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostsandboxunavailable) · Beta | `enum` | When the sandbox cannot start on an SSH host |
+| [`autoModeRules`](https://claude.com/docs/third-party/claude-desktop/configuration#automoderules) | `object` | Auto mode rules |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "codeSurface": {
+    "sshHostSandboxUnavailable": "<warn|refuse>"
+  },
+  "workspace": {
+    "autoModeRules": {
+      "allow": ["<string>"],
+      "soft_deny": ["<string>"],
+      "hard_deny": ["<string>"],
+      "environment": ["<string>"],
+      "classifyAllShell": "<boolean>"
+    }
+  }
+}
+```
+
+Update all devices before you put `autoModeRules` or `sshHostSandboxUnavailable` in a device profile. Older versions on Linux can refuse a profile with any key they do not know, and older versions on Windows refuse a profile with only such keys. The settings made in Setup then stop applying as well.
+
+In this version too, a profile with either key replaces the settings made in Setup. So put everything the device needs in it, such as its connection to your provider. As with any device profile, a computer's first one also blocks WSL sessions until `disableWslSessions` is set to `false` machine-wide (see that key's help). Where settings were made in Setup, it also cuts off network access for Code's shell commands on macOS and Linux until `coworkEgressAllowedHosts` is set in the profile.
+
+Where a configuration server or the Admin Console sends your settings, set these keys there. In a device profile they are dropped once the served settings apply. Older versions skip a key they do not know in served settings or a local configuration file, and apply the rest. On a Claude apps gateway, set them under these names in a policy's `desktop:` block. Gateways before version 2.1.295 won't start with either key there. Later ones start, warn that they can't check the key, and send it on as written.
+
+**Changed:**
+
+* **Breaking:** `inferenceGatewayAutoModeServerChecks`: now on when unset. On Gateway connections, your gateway's provider runs Auto mode's safety check, and requests carry session details. If no result comes back, Code waits five minutes for someone to pick Continue, then ends the turn. A gateway that refuses these requests with a 401 or 404 fails the turn. After users relaunch, `false` keeps the built-in check until Claude Code drops it. Don't add the key to `gateway.yaml`: a Claude apps gateway won't start. See [what your gateway must pass through](https://claude.com/docs/third-party/claude-desktop/gateway.md#gateway-requirements-for-auto-mode-checks).
+* **Breaking:** `userPluginMarketplacesEnabled`: when off, it now usually also stops plugins kept in skills folders, with their hooks and servers, and `/plugin-authoring`. Plain skills still load.
+* `chatSessionRetentionDays`, `coworkSessionRetentionDays`: turning a connector or tool on or off, renaming, pinning and moving to a project no longer count as activity. Soon after updating, the app can permanently delete sessions kept that way. To keep them, before updating, set all three periods to 3650 days in the configuration that sets them.
+* `allowedWorkspaceFolders`: in local Code sessions Claude can now read plans in Claude Code's `plans` folder, and write them there in Plan mode, even though that folder is outside the listed folders.
+* `blockReadsOutsideWorkingDirectories`: in Code sessions with it on, in Auto and Bypass permissions modes, more shell commands ask first, and a command that changes folder and then deletes everything there, such as `cd build && rm -rf *`, is refused with no prompt.
+* `inferenceStreamIdleTimeoutSec`: now also lengthens the wait for a gateway that sends no keep-alive pings. On the Code tab, values above 900 add nothing.
+* `mcpPersistentAlwaysAllowEnabled`: when `false`, Claude now also asks again before it reads or acts on a private-network site saved for the built-in browser. It can still open that site without asking. `false` also turns off "Allow for all tasks" on tools of a plugin's remote MCP server that Claude Code runs.
+* `managedMcpServers`: a person's MCP server from `claude_desktop_config.json` or an extension now stays off if its name matches a server listed here or in an organization plugin. A similar name counts, such as `Acme-Tools` and `acme_tools`, or `acme` and `acme (prod)`.
+* `egressProxyPacUrl`: in local Code sessions, tools can now skip the proxy for GitHub hosts that the script answers `DIRECT` for. The key's help names them. If the script answers `DIRECT` for all of them, every `github.com` subdomain skips the proxy too. Not on the Claude API or in sessions that a Claude apps gateway manages.
+* `otlpResourceAttributes`: a `service.name` set here now names Code sessions in place of `claude-code-desktop`. Dashboards that filter on the old name stop matching. Cowork and Chat keep `cowork`.
+* `managedMcpServers[].toolPolicy` in a `policy-only` entry, and `orgPluginSettings[].tools[].permission`: `allow` now removes the prompt for a plugin's MCP server that Claude Code runs, only in Chat and in Cowork's Manually approve mode, scheduled tasks included. The plugin must come from `allowedPluginMarketplaces`. Use the server's exact name: `allow` then covers that name in every such plugin, and a `"*"` tool entry also covers write tools. A wildcard `ask` or `blocked` outranks it. An `allow` already set takes effect when you update.
+* `managedMcpServers[].toolPolicy` and `orgPluginSettings[].tools[].permission`: an `allow` on a plugin's MCP server that Claude Code runs can still leave the prompt. If you set `allowedPluginMcpServers` or `deniedPluginMcpServers`, or set `isLocalDevMcpEnabled` to `false`, a computer's own Claude Code managed settings need `"parentSettingsBehavior": "merge"` and no MCP server settings, or the prompt stays. It also stays in tasks that were running when those two lists changed. It stays too while a served change to those two lists, or a served policy that doesn't allow the tool, waits for a relaunch.
+* `mcpScheduledTaskApprovalLifetimeDays`: when set, to any value including 0, a person's "Allow for all tasks" on a tool of a plugin's remote MCP server that Claude Code runs doesn't cover scheduled Cowork tasks. When unset, it does, unless `mcpPersistentAlwaysAllowEnabled` is `false`. A choice made while the key was set still doesn't cover them after you unset it.
+
+**v6.6395.1**
+
+2026-11-18
+
+No configuration changes in this release.
 
 **v6.6395.0**
 
@@ -217,7 +482,7 @@ Earlier versions already read these four keys. They are new in the configuration
 **Deprecated:**
 
 * `coworkTabEnabled`, `chatTabEnabled` and `chatAdvancedFileAnalysisEnabled`: use `desktopHome`. This release and later ignore them from 12:00 PM PT on December 17, 2026, and earlier releases go on reading them. Users see an in-app warning from November 17, 2026 while one is still set. They are no longer in the policy templates.
-* `sessionRetentionHold`: this release and later ignore it from 12:00 PM PT on December 17, 2026, and retention periods then permanently delete the idle sessions it kept. To keep those sessions, first set all three retention periods to 3650 days in the configuration that sets them (with a configuration server or the Enterprise Admin Console, set them there, not in the device profile), wait until devices have the new periods, then remove the key. Users see no warning in the app. The key is no longer in the configuration reference or the policy templates, so a device profile rebuilt from the new templates drops it: set the periods first.
+* `sessionRetentionHold`: this release and later ignore it from 12:00 PM PT on December 17, 2026, and retention periods then permanently delete the idle sessions it kept. To keep those sessions, first set all three retention periods to 3650 days in the configuration that sets them (with a configuration server or the Enterprise Admin Console, set them there, not in the device profile), and in each per-group policy that sets one of them, wait until devices have the new periods, then remove the key. Users see no warning in the app. The key is no longer in the configuration reference or the policy templates, so a device profile rebuilt from the new templates drops it: set the periods first.
 
 **v4.4212.0**
 
@@ -544,7 +809,7 @@ No configuration changes in this release.
 
 **Changed:**
 
-* `autoModeEnabled` no longer defaults to `false`. Left unset, the Code tab offers Auto mode and new Code tab sessions start in it where the model supports it; `true` does the same and also offers it in Cowork (Cowork sessions still start by asking before each action); `false` removes it from both tabs. Earlier releases treat an unset key as `false`, so Auto mode stays off on devices that have not updated.
+* `autoModeEnabled` no longer defaults to `false`. Left unset, the Code tab offers Auto mode and new Code tab sessions start in it where the model supports it; `true` does the same and also offers it in Cowork (Cowork sessions still start by asking before each action unless the user last picked "Automatically approve"); `false` removes it from both tabs. Earlier releases treat an unset key as `false`, so Auto mode stays off on devices that have not updated.
 * `inferenceIdpOidc` and `inferenceGatewayOidc`: `resource` accepts, besides a web address, an identifier with a scheme of its own that is not a web address, such as an AD FS relying-party identifier (`urn:…`), which is sent to the identity provider exactly as written; a value with no scheme is still sent as `https://<value>`. Earlier releases accept only a web address here and ignore the whole sign-in object, not just `resource`, when it carries such an identifier, so deploy one only once every device has updated.
 
 **v2.7032.0**

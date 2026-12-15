@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
@@ -37,7 +36,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-Structured outputs constrain Claude’s responses to follow a specific schema, ensuring valid, parseable output for downstream processing. Structured outputs provide two complementary features:
+Structured outputs make Claude’s responses follow a specific schema, ensuring valid, parseable output for downstream processing. Structured outputs provide two complementary features:
 
 * **JSON outputs** (`output_config.format`): Get Claude’s response in a specific JSON format, for example to extract data from images or text, generate structured reports, or format API responses. This page covers JSON outputs.
 * **Strict tool use** (`strict: true`): Guarantee schema validation on tool names and inputs. See [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
@@ -53,7 +52,7 @@ Without structured outputs, Claude can generate malformed JSON responses or inva
 * Inconsistent data types
 * Schema violations requiring error handling and retries
 
-Structured outputs guarantee schema-compliant responses through constrained decoding:
+Structured outputs guarantee schema-compliant responses:
 
 * **Always valid:** No JSON parsing errors
 * **Type safe:** Guaranteed field types and required fields
@@ -631,15 +630,15 @@ Structured outputs guarantee schema-compliant responses through constrained deco
     <Accordion title="Type inference">
       The SDK maps native PHP 8 property types to JSON Schema:
 
-      | PHP type                                   | JSON Schema                        |
-      | ------------------------------------------ | ---------------------------------- |
-      | `string`                                   | `"string"`                         |
-      | `int`                                      | `"integer"`                        |
-      | `float`                                    | `"number"`                         |
-      | `bool`                                     | `"boolean"`                        |
-      | `array`                                    | `"array"` (see the following note) |
-      | `?type` (nullable)                         | Optional field                     |
-      | Class implementing `StructuredOutputModel` | Nested object                      |
+      | PHP type | JSON Schema |
+      | ----- | ----- |
+      | `string` | `"string"` |
+      | `int` | `"integer"` |
+      | `float` | `"number"` |
+      | `bool` | `"boolean"` |
+      | `array` | `"array"` (see the following note) |
+      | `?type` (nullable) | Optional field |
+      | Class implementing `StructuredOutputModel` | Nested object |
 
       For `array` properties, the SDK adds an `items` schema only when the element type is a nested `StructuredOutputModel`, declared with `#[Constrained(itemClass: MyModel::class)]` or a `/** @var MyModel[] */` docblock. Arrays of scalars (`string[]`, `int[]`) emit an unconstrained `{"type":"array"}`.
 
@@ -907,7 +906,10 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
       messages: [
         {
           role: "user",
-          content: "Extract contact info: John Smith, john@example.com, interested in the Pro plan"
+          content:
+            "Extract the key information from this email: " +
+            "John Smith (john@example.com) is interested in our Enterprise plan " +
+            "and wants to schedule a demo for next Tuesday at 2pm."
         }
       ],
       output_config: {
@@ -916,15 +918,17 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
           properties: {
             name: { type: "string" },
             email: { type: "string" },
-            planInterest: { type: "string" }
+            plan_interest: { type: "string" },
+            demo_requested: { type: "boolean" }
           },
-          required: ["name", "email", "planInterest"],
+          required: ["name", "email", "plan_interest", "demo_requested"],
           additionalProperties: false
         } as const)
       }
     });
 
-    // response.parsed_output is typed as { name: string; email: string; planInterest: string } | null
+    // response.parsed_output is typed as
+    // { name: string; email: string; plan_interest: string; demo_requested: boolean } | null
     console.log(response.parsed_output);
     ```
 
@@ -935,7 +939,12 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
     The previous example outputs:
 
     ```text Output wrap
-    { name: 'John Smith', email: 'john@example.com', planInterest: 'Pro' }
+    {
+      name: 'John Smith',
+      email: 'john@example.com',
+      plan_interest: 'Enterprise',
+      demo_requested: true
+    }
     ```
   </Tab>
 
@@ -1067,14 +1076,17 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
     void main() throws Exception {
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("name", Map.of("type", "string"));
+        properties.put("email", Map.of("type", "string"));
+        properties.put("plan_interest", Map.of("type", "string"));
+        properties.put("demo_requested", Map.of("type", "boolean"));
+
         JsonOutputFormat.Schema schema = JsonOutputFormat.Schema.builder()
             .putAdditionalProperty("type", JsonValue.from("object"))
-            .putAdditionalProperty("properties", JsonValue.from(Map.of(
-                "name", Map.of("type", "string"),
-                "email", Map.of("type", "string"),
-                "plan_interest", Map.of("type", "string"))))
+            .putAdditionalProperty("properties", JsonValue.from(properties))
             .putAdditionalProperty("required", JsonValue.from(
-                List.of("name", "email", "plan_interest")))
+                List.of("name", "email", "plan_interest", "demo_requested")))
             .putAdditionalProperty("additionalProperties", JsonValue.from(false))
             .build();
 
@@ -1088,8 +1100,9 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
             .model(Model.CLAUDE_OPUS_5_5)
             .maxTokens(1024)
             .outputConfig(outputConfig)
-            .addUserMessage(
-                "John Smith (john@example.com) is interested in our Enterprise plan.")
+            .addUserMessage("Extract the key information from this email: "
+                + "John Smith (john@example.com) is interested in our Enterprise plan "
+                + "and wants to schedule a demo for next Tuesday at 2pm.")
             .build();
 
         String json = client.messages().create(createParams).content().stream()
@@ -1106,7 +1119,7 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
     The previous example outputs:
 
     ```json Output
-    {"name":"John Smith","email":"john@example.com","plan_interest":"Enterprise"}
+    {"name":"John Smith","email":"john@example.com","plan_interest":"Enterprise","demo_requested":true}
     ```
 
     For a more extensive example that builds a nested schema with arrays and descriptions, see [`StructuredOutputsRawExample.java`](https://github.com/anthropics/anthropic-sdk-java/blob/main/anthropic-java-example/src/main/java/com/anthropic/example/StructuredOutputsRawExample.java) in the SDK repository.
@@ -1125,7 +1138,8 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
             [
                 'role' => 'user',
                 'content' => 'Extract the key information from this email: '
-                    . 'John Smith (john@example.com) is interested in our Enterprise plan.',
+                    . 'John Smith (john@example.com) is interested in our Enterprise plan '
+                    . 'and wants to schedule a demo for next Tuesday at 2pm.',
             ],
         ],
         model: 'claude-opus-5-5',
@@ -1135,8 +1149,9 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
                 'name' => ['type' => 'string'],
                 'email' => ['type' => 'string'],
                 'plan_interest' => ['type' => 'string'],
+                'demo_requested' => ['type' => 'boolean'],
             ],
-            'required' => ['name', 'email', 'plan_interest'],
+            'required' => ['name', 'email', 'plan_interest', 'demo_requested'],
             'additionalProperties' => false,
         ])),
     );
@@ -1152,13 +1167,15 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
     The previous example outputs:
 
     ```text Output wrap
-    array(3) {
+    array(4) {
       ["name"]=>
       string(10) "John Smith"
       ["email"]=>
       string(16) "john@example.com"
       ["plan_interest"]=>
       string(10) "Enterprise"
+      ["demo_requested"]=>
+      bool(true)
     }
     ```
   </Tab>
@@ -2403,7 +2420,7 @@ To use a JSON schema from a file, an OpenAPI spec, or code that builds it at run
 
 ## Strict tool use
 
-To enforce JSON Schema compliance on tool inputs with grammar-constrained sampling, see [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
+To enforce JSON Schema compliance on tool inputs, see [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
 
 ### Using both features together
 
@@ -2446,6 +2463,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
       "tools": [
         {
           "name": "search_flights",
+          "description": "Search for available flights to a destination on a specific date",
           "strict": true,
           "input_schema": {
             "type": "object",
@@ -2486,6 +2504,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
   # Strict tool use: guaranteed tool parameters
   tools:
     - name: search_flights
+      description: Search for available flights to a destination on a specific date
       strict: true
       input_schema:
         type: object
@@ -2531,6 +2550,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
       tools=[
           {
               "name": "search_flights",
+              "description": "Search for available flights to a destination on a specific date",
               "strict": True,
               "input_schema": {
                   "type": "object",
@@ -2635,6 +2655,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
           new Tool
           {
               Name = "search_flights",
+              Description = "Search for available flights to a destination on a specific date",
               Strict = true,
               InputSchema = new InputSchema(new Dictionary<string, JsonElement>
               {
@@ -2680,8 +2701,9 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
   	// Strict tool use: guaranteed tool parameters
   	Tools: []anthropic.ToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
-  			Name:   "search_flights",
-  			Strict: anthropic.Bool(true),
+  			Name:        "search_flights",
+  			Description: anthropic.String("Search for available flights to a destination on a specific date"),
+  			Strict:      anthropic.Bool(true),
   			InputSchema: anthropic.ToolInputSchemaParam{
   				Properties: map[string]any{
   					"destination": map[string]any{"type": "string"},
@@ -2772,6 +2794,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
       tools: [
           [
               'name' => 'search_flights',
+              'description' => 'Search for available flights to a destination on a specific date',
               'strict' => true,
               'input_schema' => [
                   'type' => 'object',
@@ -2823,6 +2846,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
     tools: [
       {
         name: "search_flights",
+        description: "Search for available flights to a destination on a specific date",
         strict: true,
         input_schema: {
           type: "object",
@@ -2844,7 +2868,7 @@ When combined, Claude can call tools with guaranteed-valid parameters AND return
 
 ### Grammar compilation and caching
 
-Structured outputs use constrained sampling with compiled grammar artifacts. This introduces some performance characteristics to be aware of:
+Structured outputs use compiled grammar artifacts. This introduces some performance characteristics to be aware of:
 
 * **First request latency:** The first time you use a specific schema, there is additional latency while the grammar compiles.
 * **Automatic caching:** Compiled grammars are cached for 24 hours from last use, making subsequent requests much faster.
@@ -3013,17 +3037,17 @@ The output might contain `"Conversation Topic 3"` (capital “T”) even though 
 
 ### Schema complexity limits
 
-Structured outputs work by compiling your JSON schemas into a grammar that constrains Claude’s output. More complex schemas produce larger grammars that take longer to compile. To protect against excessive compilation times, the API enforces several complexity limits.
+Structured outputs work by compiling your JSON schemas into a grammar. More complex schemas produce larger grammars that take longer to compile. To protect against excessive compilation times, the API enforces several complexity limits.
 
 #### Explicit limits
 
 The following limits apply to all requests with `output_config.format` or `strict: true`:
 
-| Limit                       | Value | Description                                                                                                                                                                                              |
-| --------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Strict tools per request    | 20    | Maximum number of tools with `strict: true`. Non-strict tools don’t count toward this limit.                                                                                                             |
-| Optional parameters         | 24    | Total optional parameters across all strict tool schemas and JSON output schemas. Each parameter not listed in `required` counts toward this limit.                                                      |
-| Parameters with union types | 16    | Total parameters that use `anyOf` or type arrays (for example, `"type": ["string", "null"]`) across all strict schemas. These are especially expensive because they create exponential compilation cost. |
+| Limit | Value | Description |
+| ----- | ----- | ----- |
+| Strict tools per request | 20 | Maximum number of tools with `strict: true`. Non-strict tools don’t count toward this limit. |
+| Optional parameters | 24 | Total optional parameters across all strict tool schemas and JSON output schemas. Each parameter not listed in `required` counts toward this limit. |
+| Parameters with union types | 16 | Total parameters that use `anyOf` or type arrays (for example, `"type": ["string", "null"]`) across all strict schemas. These are especially expensive because they create exponential compilation cost. |
 
 <Note>
   These limits apply to the combined total across all strict schemas in a single request. For example, if you have four strict tools with six optional parameters each, you’ll reach the 24-parameter limit even though no single tool seems complex.
@@ -3083,8 +3107,8 @@ Structured outputs are available on every model and eligible for HIPAA readiness
 
 * Availability: Available
 
-| Status    | Cloud platforms         | Models                                                            |
-| --------- | ----------------------- | ----------------------------------------------------------------- |
+| Status | Cloud platforms | Models |
+| ----- | ----- | ----- |
 | Available | All supported platforms | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 #### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
@@ -3095,9 +3119,9 @@ Structured outputs are available on every model and eligible for HIPAA readiness
 
 [Data handling overview](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility)
 
-| Item    | Zero data retention                                                                                                                                                                                                                                                                                                          | HIPAA                                                                                                                                                                                            |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status  | Eligible (qualified; excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements))                                                                                                                                                         | Eligible                                                                                                                                                                                         |
+| Item | Zero data retention | HIPAA |
+| ----- | ----- | ----- |
+| Status | Eligible (qualified; excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | Your prompts and Claude’s outputs are not stored. Only the JSON schema is cached, for up to 24 hours since last use. This also covers strict tool use (`strict: true` on tools), which uses the same grammar pipeline. [Learn more](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#data-retention) | PHI must not be included in JSON schema definitions; see PHI handling guidelines. [Learn more](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#phi-handling-guidelines) |
 
 Applicable endpoints:
@@ -3116,7 +3140,7 @@ Structured outputs are HIPAA eligible, but **PHI must not be included in JSON sc
   </Card>
 
   <Card title="Strict tool use" icon="check" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">
-    Enforce JSON Schema compliance on Claude’s tool inputs with grammar-constrained sampling.
+    Enforce JSON Schema compliance on Claude’s tool inputs.
   </Card>
 
   <Card title="Tool use with Claude" icon="wrench" href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">
