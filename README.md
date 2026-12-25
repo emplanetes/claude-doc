@@ -75,7 +75,7 @@ git clone https://github.com/emplanetes/claude-doc.git
 git clone --depth 1 https://github.com/emplanetes/claude-doc.git
 ```
 
-之后每月仓库自动同步后，只需在本地目录拉取最新变更即可：
+之后每次仓库自动同步后，只需在本地目录拉取最新变更即可：
 
 ```bash
 cd claude-doc
@@ -185,7 +185,7 @@ python scripts/sync_docs.py --limit 15
 
 工作流定义于 [`.github/workflows/sync-docs.yml`](.github/workflows/sync-docs.yml)：
 
-- **定时触发**：每月 **15 日北京时间 08:00**（`cron: '0 0 15 * *'`，对应 UTC `00:00`）自动执行全量校验同步（`--full --workers 2`）。
+- **定时触发**：每月 **1 / 5 / 10 / 15 / 20 / 25 日北京时间 11:37**（`cron: '37 3 1,5,10,15,20,25 * *'`，对应 UTC `03:37`）自动执行全量校验同步（`--full --workers 2`）。
 - **手动触发（`workflow_dispatch`）**：可在 GitHub Actions 页面随时手动运行，支持两个参数：
   - `full_sync`：是否忽略 `lastmod` 缓存执行全量校验（默认 `true`）
   - `site`：选择同步 `all` 或单个站点（默认 `all`）

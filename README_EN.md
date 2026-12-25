@@ -75,7 +75,7 @@ git clone https://github.com/emplanetes/claude-doc.git
 git clone --depth 1 https://github.com/emplanetes/claude-doc.git
 ```
 
-To pull future monthly documentation updates into your local copy:
+To pull future scheduled documentation updates into your local copy:
 
 ```bash
 cd claude-doc
@@ -185,7 +185,7 @@ python scripts/sync_docs.py --limit 15
 
 Configured in [`.github/workflows/sync-docs.yml`](.github/workflows/sync-docs.yml):
 
-- **Monthly Schedule**: Runs on the **15th of every month at 00:00 UTC (08:00 Beijing Time)** (`cron: '0 0 15 * *'`) with full verification (`--full --workers 2`).
+- **Schedule**: Runs on the **1st, 5th, 10th, 15th, 20th, and 25th of every month at 03:37 UTC (11:37 Beijing Time)** (`cron: '37 3 1,5,10,15,20,25 * *'`) with full verification (`--full --workers 2`).
 - **Manual Dispatch (`workflow_dispatch`)**: Trigger anytime from the Actions tab with:
   - `full_sync`: Force full SHA-256 verification (default `true`)
   - `site`: Target `all` or an individual site (default `all`)

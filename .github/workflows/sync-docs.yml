@@ -2,8 +2,8 @@ name: Sync Claude Documentation
 
 on:
   schedule:
-    # Monthly on the 15th at 00:00 UTC (08:00 Beijing Time)
-    - cron: '0 0 15 * *'
+    # On the 1st, 5th, 10th, 15th, 20th, and 25th of each month at 03:37 UTC (11:37 Beijing Time)
+    - cron: '37 3 1,5,10,15,20,25 * *'
   workflow_dispatch:
     inputs:
       full_sync:
@@ -66,7 +66,7 @@ jobs:
               ARGS+=(--full)
             fi
           else
-            # Scheduled monthly sync always runs full verification
+            # Scheduled sync always runs full verification
             ARGS+=(--full)
           fi
 

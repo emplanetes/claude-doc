@@ -33,4 +33,4 @@
 ## 3. 自动化维护（仅改脚本时参考）
 
 - **同步脚本**：`scripts/sync_docs.py`（支持 `--full`、`--site`、`--limit`、`--dry-run`）。
-- **GitHub Actions**：`.github/workflows/sync-docs.yml`（每月 15 日北京时间 08:00 自动执行全量同步，亦支持 `workflow_dispatch` 手动触发）。
+- **GitHub Actions**：`.github/workflows/sync-docs.yml`（每月 1 / 5 / 10 / 15 / 20 / 25 日北京时间 11:37 自动执行全量同步，亦支持 `workflow_dispatch` 手动触发）。
