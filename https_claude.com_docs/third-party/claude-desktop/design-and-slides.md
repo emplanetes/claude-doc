@@ -49,12 +49,19 @@ To turn off live artifacts (interactive pages), set [`liveArtifactsEnabled`](htt
 
 Design and Slides work in [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md), which is on by default. All of a user's designs and decks are listed under **Artifacts** in the sidebar. To export one, users open it and click **Export**. To copy one, users open it, click its name, and click **Duplicate**. To delete one, they right-click it in the list and click **Delete**. You don't need to allow any hosts for Design and Slides, other than your plugin marketplace if you provide design systems, and Design and Slides work with [`disableNonessentialServices`](https://claude.com/docs/third-party/claude-desktop/configuration#disablenonessentialservices) on.
 
-On the home screen, users can start a design or a deck by typing `/design` or `/slides` in the message box, followed by what they want to make. Claude's design and deck tools aren't available in Code sessions or in runs of [scheduled tasks](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md).
+On the home screen, users can start a design or a deck by typing `/design` or `/slides` in the message box, followed by what they want to make. Claude's design and deck tools aren't available in Code sessions.
+
+In Claude Desktop 19.56994.0 or later, Claude can also create and change designs and decks in runs of [scheduled tasks](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md). In those versions, **Manual** mode has these approvals:
+
+* **In a task**: Claude asks before it creates a design or a deck, and before the task first saves each one. Claude can make later saves without asking.
+* **In a chat or a scheduled run**: Claude can create and save designs and decks without asking.
+* **In all of these sessions**: Claude still asks before some changes, such as uploading an image or a font, or adding a file directly from one of the user's folders.
 
 These restrictions apply to Design and Slides in Claude Desktop on 3P:
 
 * **Sharing with other users**: not available.
-* **Comments**: users can comment on designs and decks. They can also send a comment to Claude, with **Send to Claude** or `@claude`. The comment goes to the chat or task that the design or deck was last open beside, or else to the one that made it. If neither is available, a comment sent from the design's or deck's own page starts a new task, unless the Claude tab is off. Claude's comment tools show Claude only the comment threads sent to Claude. Claude can reply to those threads and mark them as resolved without asking the user.
+* **Comments**: users can comment on designs and decks. They can also send a comment to Claude, with **Send to Claude** or `@claude`. The comment goes to the chat or task that the design or deck was last open beside, or else to the one that made it. If neither is available, a comment sent from the design's or deck's own page starts a new task, unless the Claude tab is off.
+* **Comments that Claude sees**: in Claude Desktop 19.56994.0 or later, when Claude reads the comments on a design or a deck, Claude also sees the comments that the user didn't send to Claude. Before that release, Claude sees only the comment threads sent to Claude. Claude can reply to the threads that it sees and mark them as resolved without asking the user.
 * **Export**: designs export to HTML, PDF, and PNG, and **Entire project (.zip)** exports a design's pages, files, and uploads. Decks export to PowerPoint, PDF, and HTML. In Claude Desktop 6.28899.2 or later, users can also export a slide as PNG. Users can't export a design to PowerPoint, or send designs and decks to Google Slides, other tools, or Claude Code.
 * **Connectors**: designs and decks can't use connectors.
 * **Web content**: designs and decks don't load images, fonts, or scripts from the web in Claude Desktop. Their exported HTML files can, when someone opens them in a browser. In Claude Desktop 18.57950.0 or later, links in designs and decks open in the user's web browser.
@@ -194,7 +201,7 @@ You can add up to 1,024 files and 256 MB. Files larger than 20 MB are skipped. I
 
 ### Package a design system as a plugin
 
-To share a design system with your organization, put it in a [plugin marketplace](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-marketplaces-admin), such as a Git repository. Make one plugin for each design system. Inside the plugin, name the folder exactly `design-system`:
+To share a design system with your organization, put it in a [plugin marketplace](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md), such as a Git repository. Make one plugin for each design system. Inside the plugin, name the folder exactly `design-system`:
 
 > [accordion] Example repository
 >
@@ -251,11 +258,11 @@ Add the following to `acme-design-system/.claude-plugin/plugin.json`:
 | `displayName` | The title users see. If you leave it out, users see the plugin's name. |
 | `version` | Raise it whenever you change the files. |
 
-If you don't use Git, a marketplace can also be a [file on a web server](https://claude.com/docs/third-party/claude-desktop/extensions.md#host-the-marketplace-over-https-instead-of-git). For design systems, serve it from your inference gateway or bootstrap server. In Claude Desktop 6.6395.0 or later, you can use another web server if you set `manifestSha256` in the marketplace's entry and `sha256` for the plugin's archive in marketplace.json.
+If you don't use Git, a marketplace can also be a [file on a web server](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md#host-the-marketplace-over-https-instead-of-git). For design systems, serve it from your inference gateway or bootstrap server. In Claude Desktop 6.6395.0 or later, you can use another web server if you set `manifestSha256` in the marketplace's entry and `sha256` for the plugin's archive in marketplace.json.
 
 ### Choose which plugins are design systems
 
-Write each design system as `plugin@marketplace`, using both names from marketplace.json. The first design system that you list is your organization's default. In the marketplace entry, set `ref` to a full 40-character commit, not a branch or tag. For the other fields, see [Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-marketplaces-admin).
+Write each design system as `plugin@marketplace`, using both names from marketplace.json. The first design system that you list is your organization's default. In the marketplace entry, set `ref` to a full 40-character commit, not a branch or tag. For the other fields, see [Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md).
 
 In the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md):
 

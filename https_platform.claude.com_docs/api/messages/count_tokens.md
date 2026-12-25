@@ -1101,6 +1101,14 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+  - `"claude-opus-5-6"`
+
+    Powerful intelligence for coding, knowledge work, and long-running agents
+
+  - `"claude-sonnet-5-6"`
+
+    Efficient model for coding and agents
+
   - `"claude-fable-5-2"`
 
     Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3104,6 +3112,10 @@ Each code below is the value of `error.details.error_code` in the response body.
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
 
+- `organization_media_urls_disabled` (HTTP status 403)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `request_body_too_large_after_decoding` (HTTP status 413)
 
   The compressed request body exceeds the request size limit once decoded.
@@ -3189,6 +3201,201 @@ curl https://bedrock-mantle.$AWS_REGION.api.aws/anthropic/v1/messages/count_toke
             }
           ],
           "model": "anthropic.claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/messages/count_tokens \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY" \
+    -d '{
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
+          "model": "claude-opus-5-5",
+          "system": [
+            {
+              "text": "Today'\''s date is 2024-06-01.",
+              "type": "text"
+            }
+          ],
+          "thinking": {
+            "type": "adaptive"
+          },
+          "tools": [
+            {
+              "input_schema": {
+                "type": "object",
+                "properties": {
+                  "location": {
+                    "description": "The city and state, e.g. San Francisco, CA",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "description": "Unit for the output - one of (celsius, fahrenheit)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "location"
+                ]
+              },
+              "name": "name"
+            }
+          ]
+        }'
+```
+
+## Example (Google Cloud, Google managed)
+
+```bash
+curl https://aiplatform.googleapis.com/v1/projects/$ANTHROPIC_VERTEX_PROJECT_ID/locations/global/publishers/anthropic/models/count-tokens:rawPredict \
+    -H 'Content-Type: application/json' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "anthropic_version": "2026-10-21",
+          "model": "claude-opus-5-5",
+          "messages": [
+            {
+              "content": "Hello, world",
+              "role": "user"
+            }
+          ],
           "system": [
             {
               "text": "Today'\''s date is 2024-06-01.",

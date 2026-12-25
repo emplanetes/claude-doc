@@ -65,7 +65,7 @@ Each part of that rule does a job:
 | `claude: comments` | Approvals doesn't post Claude's approval |
 | `nested: inherit` | The rule also applies under [policy files in subdirectories](https://code.claude.com/docs/en/approvals-policy.md#policy-files-in-subdirectories). A parent policy file can bypass it with [`nested: bypass`](https://code.claude.com/docs/en/approvals-policy#rule-keys) |
 | `humans` | A [machine user](https://code.claude.com/docs/en/approvals-policy.md#whether-a-pull-request’s-author-counts), a user account that a script or an agent drives, can fill this seat. To keep one out, add its login, as in `[humans, "!pr/authors", "!acme-ci"]` |
-| `"!pr/authors"` | Excludes the pull request's authors. On a [fork's pull request](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), no approval counts toward this seat |
+| `"!pr/authors"` | Excludes the pull request's [known authors](https://code.claude.com/docs/en/approvals-policy.md#whether-a-pull-request’s-author-counts). On a fork's pull request, Approvals can miss who pushed |
 | `advisory` | [Keeps automatic Code Reviews](https://code.claude.com/docs/en/approvals.md#keep-automatic-code-reviews) |
 
 For paths that need more people, copy the rule, narrow `paths`, and raise `count`.
@@ -99,8 +99,9 @@ A policy is a file in your repository, so your GitHub permissions decide who can
 | :- | :- |
 | Anyone who can merge into the default branch | Change a policy file. A policy file is a [protected file](https://code.claude.com/docs/en/approvals-policy.md#protected-files): a pull request that changes it can need a person with write access, who can be the pull request's author. A [machine user](https://code.claude.com/docs/en/approvals-policy.md#whether-a-pull-request’s-author-counts) counts as a person |
 | Anyone who can create a `claude-config` repository in your GitHub organization, or push to the default branch of your [config repository](https://code.claude.com/docs/en/approvals-policy.md#organization-policy) | Set the organization's rules, or bypass your repository's rules with `nested: bypass` |
-| An Admin or Owner role in the Claude organization | Pick another config repository, or turn off the organization policy |
+| An Owner role in the Claude organization | Pick another config repository, or turn off the organization policy |
 | A GitHub repository admin | Stop requiring the **Claude Approvals** check in the repository's own branch rules |
+| A [Claude Ship admin](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) | Turn off the organization policy, or [turn off Approvals](https://code.claude.com/docs/en/approvals-setup.md#turn-off-approvals) |
 | Anyone who can bypass every rule that requires the check | Merge past the check |
 | An [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) in the Claude organization | [Turn off Approvals](https://code.claude.com/docs/en/approvals-setup.md#turn-off-approvals) for a GitHub organization, a repository whose **Edit** dialog shows **Claude Approvals**, or the whole Claude organization |
 

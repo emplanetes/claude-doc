@@ -201,7 +201,7 @@ In `claude -p` and the Agent SDK, the Workflow tool call goes through the same [
 * **A hook**: return `"allow"` for the call from a [`PreToolUse`](https://code.claude.com/docs/en/hooks#pretooluse) hook. In [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode), the workflow doesn't start on the hook's approval alone, so use a permission rule or your host's approval there instead.
 * **Your host**: a [`--permission-prompt-tool`](https://code.claude.com/docs/en/cli-reference#cli-flags) or, with the Agent SDK, a [`canUseTool`](https://code.claude.com/docs/en/agent-sdk/permissions) callback approves it.
 
-In the Desktop app, an approval card shows the workflow name, the phase list, and a token-usage caution, with **Once**, **Always**, and **Deny** actions. The progress view appears in the Background tasks side pane.
+In the Desktop app, you approve the run from a card that shows the workflow name. The progress view appears in the Background tasks side pane.
 
 The subagents the workflow spawns use your [permission rules](https://code.claude.com/docs/en/settings-reference.md#permission-settings), and Claude Code picks their permission mode by the rules under [which permission mode a subagent runs in](https://code.claude.com/docs/en/sub-agents.md#permission-modes). To avoid prompts on a long run, add the tools the agents need to your allow rules before starting.
 
@@ -235,13 +235,13 @@ Plugin workflows are namespaced by the plugin name. A plugin called `acme-tools`
 
 A saved workflow can accept input through the `args` parameter. The script reads it as a global named `args`. Use this to supply a research question, a list of target paths, or a configuration object at invocation time instead of editing the script for each run.
 
-The following prompt runs a saved workflow with a list of issue numbers:
+The following command runs a saved workflow with a JSON array of issue numbers, so the script can call array methods on the `args` global:
 
 ```text wrap theme={null}
-Run /triage-issues on issues 1024, 1025, and 1030
+/triage-issues [1024, 1025, 1030]
 ```
 
-Claude passes the list as structured data, so the script can call array and object methods on `args` directly. If `args` is omitted, the global is `undefined` inside the script.
+If `args` is omitted, the global is `undefined` inside the script.
 
 ## Example workflow prompts
 
@@ -325,6 +325,10 @@ An `agent()` call resolves to `null` if you stop it mid-run or it hits an unreco
 In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode), the prompt your script passes to `agent()` doesn't count as a request from you when the classifier reviews that subagent's actions, because Claude Code marks it as text the script computed.
 
 If you pass a `schema` on an `agent()` call, that subagent returns JSON matching the shape instead of prose. Claude Code checks the schema before starting the subagent: when it can prove the schema contradicts itself, the call fails with an error naming the contradiction, and the subagent never starts. One contradiction it can prove is a `required` key that `additionalProperties: false` rules out.
+
+> [!NOTE]
+>
+> For a subagent to start in auto mode from February 16, 2027, keep its schema within 4,096 characters, excluding descriptions. Over that, the call resolves to `null`.
 
 If the subagent's output still fails validation after five attempts, the call fails with an error that includes the last validation failure. To change the attempt count, set [`MAX_STRUCTURED_OUTPUT_RETRIES`](https://code.claude.com/docs/en/env-vars).
 

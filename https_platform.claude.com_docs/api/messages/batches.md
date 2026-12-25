@@ -1135,6 +1135,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
+
       - `"claude-fable-5-2"`
 
         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3335,6 +3343,61 @@ curl https://api.anthropic.com/v1/messages/batches \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -d '{
+          "requests": [
+            {
+              "custom_id": "my-custom-id-1",
+              "params": {
+                "max_tokens": 1024,
+                "messages": [
+                  {
+                    "content": "Hello, world",
+                    "role": "user"
+                  }
+                ],
+                "model": "claude-opus-5-5"
+              }
+            }
+          ]
+        }'
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "requests": [
+            {
+              "custom_id": "my-custom-id-1",
+              "params": {
+                "max_tokens": 1024,
+                "messages": [
+                  {
+                    "content": "Hello, world",
+                    "role": "user"
+                  }
+                ],
+                "model": "claude-opus-5-5"
+              }
+            }
+          ]
+        }'
+```
+
 ## Retrieve a Message Batch
 
 **GET** `/v1/messages/batches/{message_batch_id}`
@@ -3516,6 +3579,25 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID \
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches/$MESSAGE_BATCH_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches/$MESSAGE_BATCH_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
 ```
 
 ## List Message Batches
@@ -3732,6 +3814,25 @@ curl https://api.anthropic.com/v1/messages/batches \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
 ## Cancel a Message Batch
 
 **POST** `/v1/messages/batches/{message_batch_id}/cancel`
@@ -3919,6 +4020,28 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/cancel \
 }
 ```
 
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches/$MESSAGE_BATCH_ID/cancel \
+    -X POST \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches/$MESSAGE_BATCH_ID/cancel \
+    -X POST \
+    -H 'Content-Length: 0' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
 ## Delete a Message Batch
 
 **DELETE** `/v1/messages/batches/{message_batch_id}`
@@ -4002,6 +4125,27 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID \
   "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches/$MESSAGE_BATCH_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches/$MESSAGE_BATCH_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
 ```
 
 ## Retrieve Message Batch results
@@ -4927,6 +5071,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `"claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `"claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `"claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -5039,7 +5191,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `"frontier_llm"`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `"reasoning_extraction"`
 
@@ -5061,19 +5213,20 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `stop_reason: StopReason or null`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `"end_turn"`
 
@@ -5088,6 +5241,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
           - `"refusal"`
 
           - `"model_context_window_exceeded"`
+
+          - `"schema_enforcement_failed"`
 
         - `stop_sequence: string or null`
 
@@ -5384,6 +5539,25 @@ Each code below is the value of `error.details.error_code` in the response body.
 curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches/$MESSAGE_BATCH_ID/results \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches/$MESSAGE_BATCH_ID/results \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
 ```
 
 ## Domain types
@@ -6573,6 +6747,14 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
           See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+          - `"claude-opus-5-6"`
+
+            Powerful intelligence for coding, knowledge work, and long-running agents
+
+          - `"claude-sonnet-5-6"`
+
+            Efficient model for coding and agents
+
           - `"claude-fable-5-2"`
 
             Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -6685,7 +6867,7 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
             - `"frontier_llm"`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `"reasoning_extraction"`
 
@@ -6707,19 +6889,20 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
         - `stop_reason: StopReason or null`
 
-          The reason that we stopped.
+          The reason the response stopped.
 
-          This may be one the following values:
+          Possible values:
 
-          * `"end_turn"`: the model reached a natural stopping point
-          * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-          * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-          * `"tool_use"`: the model invoked one or more tools
-          * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-          * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-          * `"model_context_window_exceeded"`: we exceeded the model's context window
+          * `"end_turn"`: The model reached a natural stopping point.
+          * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+          * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+          * `"tool_use"`: The model called one or more tools.
+          * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+          * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+          * `"model_context_window_exceeded"`: The model reached its context window limit.
+          * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-          In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+          This value is null only in the `message_start` event of a streaming response.
 
           - `"end_turn"`
 
@@ -6734,6 +6917,8 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
           - `"refusal"`
 
           - `"model_context_window_exceeded"`
+
+          - `"schema_enforcement_failed"`
 
         - `stop_sequence: string or null`
 
@@ -7931,6 +8116,14 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
         See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+        - `"claude-opus-5-6"`
+
+          Powerful intelligence for coding, knowledge work, and long-running agents
+
+        - `"claude-sonnet-5-6"`
+
+          Efficient model for coding and agents
+
         - `"claude-fable-5-2"`
 
           Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -8043,7 +8236,7 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
           - `"frontier_llm"`
 
-            The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+            The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
           - `"reasoning_extraction"`
 
@@ -8065,19 +8258,20 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
       - `stop_reason: StopReason or null`
 
-        The reason that we stopped.
+        The reason the response stopped.
 
-        This may be one the following values:
+        Possible values:
 
-        * `"end_turn"`: the model reached a natural stopping point
-        * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-        * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-        * `"tool_use"`: the model invoked one or more tools
-        * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-        * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-        * `"model_context_window_exceeded"`: we exceeded the model's context window
+        * `"end_turn"`: The model reached a natural stopping point.
+        * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+        * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+        * `"tool_use"`: The model called one or more tools.
+        * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+        * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+        * `"model_context_window_exceeded"`: The model reached its context window limit.
+        * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-        In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+        This value is null only in the `message_start` event of a streaming response.
 
         - `"end_turn"`
 
@@ -8092,6 +8286,8 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
         - `"refusal"`
 
         - `"model_context_window_exceeded"`
+
+        - `"schema_enforcement_failed"`
 
       - `stop_sequence: string or null`
 
@@ -9241,6 +9437,14 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
       See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+      - `"claude-opus-5-6"`
+
+        Powerful intelligence for coding, knowledge work, and long-running agents
+
+      - `"claude-sonnet-5-6"`
+
+        Efficient model for coding and agents
+
       - `"claude-fable-5-2"`
 
         Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -9353,7 +9557,7 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
         - `"frontier_llm"`
 
-          The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+          The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
         - `"reasoning_extraction"`
 
@@ -9375,19 +9579,20 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
 
     - `stop_reason: StopReason or null`
 
-      The reason that we stopped.
+      The reason the response stopped.
 
-      This may be one the following values:
+      Possible values:
 
-      * `"end_turn"`: the model reached a natural stopping point
-      * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-      * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-      * `"tool_use"`: the model invoked one or more tools
-      * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-      * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-      * `"model_context_window_exceeded"`: we exceeded the model's context window
+      * `"end_turn"`: The model reached a natural stopping point.
+      * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+      * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+      * `"tool_use"`: The model called one or more tools.
+      * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+      * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+      * `"model_context_window_exceeded"`: The model reached its context window limit.
+      * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-      In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+      This value is null only in the `message_start` event of a streaming response.
 
       - `"end_turn"`
 
@@ -9402,6 +9607,8 @@ curl https://api.anthropic.com/v1/messages/batches/$MESSAGE_BATCH_ID/results \
       - `"refusal"`
 
       - `"model_context_window_exceeded"`
+
+      - `"schema_enforcement_failed"`
 
     - `stop_sequence: string or null`
 

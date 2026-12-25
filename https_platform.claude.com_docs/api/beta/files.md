@@ -129,49 +129,15 @@ Upload File
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-workspace-id": optional string`
 
@@ -310,6 +276,37 @@ curl https://api.anthropic.com/v1/files \
     "type": "session"
   }
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/files \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $ANTHROPIC_AWS_API_KEY" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -F 'file=@/path/to/file'
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/files \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -F 'file=@/path/to/file'
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/files \
+    -H 'Content-Type: multipart/form-data' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY" \
+    -F 'file=@/path/to/file'
 ```
 
 ## List Files
@@ -458,49 +455,15 @@ List Files
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-workspace-id": optional string`
 
@@ -630,6 +593,33 @@ curl https://api.anthropic.com/v1/files \
   ],
   "next_page": "next_page"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/files \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/files \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/files \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY"
 ```
 
 ## Download File
@@ -762,49 +752,15 @@ Download File
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-workspace-id": optional string`
 
@@ -848,6 +804,33 @@ Each code below is the value of `error.details.error_code` in the response body.
 curl https://api.anthropic.com/v1/files/$FILE_ID/content \
     -H 'anthropic-version: 2026-10-21' \
     -H "Authorization: Bearer $ANTHROPIC_API_KEY"
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/files/$FILE_ID/content \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/files/$FILE_ID/content \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/files/$FILE_ID/content \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY"
 ```
 
 ## Get File Metadata
@@ -980,49 +963,15 @@ Get File Metadata
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-workspace-id": optional string`
 
@@ -1141,6 +1090,33 @@ curl https://api.anthropic.com/v1/files/$FILE_ID \
     "type": "session"
   }
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/files/$FILE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/files/$FILE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/files/$FILE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY"
 ```
 
 ## Delete File
@@ -1273,49 +1249,15 @@ Delete File
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-workspace-id": optional string`
 
@@ -1377,6 +1319,36 @@ curl https://api.anthropic.com/v1/files/$FILE_ID \
   "id": "file_011CNha8iCJcU1wXNR6q4V8w",
   "type": "file_deleted"
 }
+```
+
+### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/files/$FILE_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/files/$FILE_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
+### Example (Microsoft Foundry)
+
+```bash
+curl https://$ANTHROPIC_FOUNDRY_RESOURCE.services.ai.azure.com/anthropic/v1/files/$FILE_ID \
+    -X DELETE \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "api-key: $ANTHROPIC_FOUNDRY_API_KEY"
 ```
 
 ## Domain types

@@ -93,6 +93,14 @@ directly (1P) or a third-party platform (3P).
 > streams the user's audio over a WebSocket connection to `pivot.claude.ai`,
 > which forwards them to Anthropic's transcription service and returns the
 > transcribed text.
+>
+> Icon search in PowerPoint is another exception. Like dictation, it is
+> available only when users sign in with a Claude account and inference goes
+> to `api.anthropic.com`. When Claude searches Microsoft's icon library, the
+> add-in sends the search words that Claude writes to `pivot.claude.ai`,
+> which passes them to Microsoft's icon service. The words can reflect the
+> conversation or the presentation. The request to Microsoft does not include
+> the user's account or email address.
 
 ### Anthropic API (1P)
 
@@ -101,7 +109,7 @@ inference goes to `api.anthropic.com`.
 
 | Domain | Required when | Purpose |
 | - | - | - |
-| `pivot.claude.ai` | Always | Add-in host serving task pane UI, analytics, icon search, skill downloads, telemetry, and the WebSocket relay for dictation audio. |
+| `pivot.claude.ai` | Always | Add-in host serving task pane UI, analytics, icon search through Microsoft's icon service, skill downloads, telemetry, and the WebSocket relay for dictation audio. |
 | `claude.ai` | Always | Anthropic OAuth sign-in and feature-flag evaluation. |
 | `hcaptcha.com`, `*.hcaptcha.com` | Always | hCaptcha browser check on the `claude.ai` sign-in and approval pages, which open in the user's web browser. If these domains are blocked, the sign-in approval can fail with a message that the browser couldn't be verified. |
 | `assets-proxy.anthropic.com` | Always | Scripts and stylesheets for the `claude.ai` sign-in and approval pages, which open in the user's web browser. If this domain is blocked, the approval page can't finish loading, and the sign-in can't be approved. |
@@ -1754,6 +1762,7 @@ to members of an organization that
 | Connectors (S\&P, FactSet, and others) | Yes | Yes: remote MCP servers your admin configures. There's no connector directory, and users can't add their own. |
 | Working across apps | Yes | No |
 | Dictation | Yes | No |
+| Icon search in PowerPoint | Yes | No. Claude builds icons from shapes instead. |
 | Skills | Yes | Yes: built-in skills, skills your admin provides, and skills users upload. |
 | File uploads | Yes | Yes, but uploaded files aren't available to code execution. |
 | Web search | Yes | Vertex AI direct, Foundry direct, and gateways the add-in detects as routing to Vertex AI, Foundry, or the Anthropic API, where the provider allows it. The add-in checks when it connects and when you change models. Not available on Bedrock. |
@@ -1870,6 +1879,13 @@ The gateway or cloud provider encountered an internal error. Check your
 gateway logs, such as `docker logs litellm` for LiteLLM, for
 upstream provider errors. Try the request again, and contact your IT
 admin if the issue persists.
+
+### "This model requires a data retention setting"
+
+The provider refused the selected model because of your account's data
+retention setting. Amazon Bedrock calls this setting the data retention
+mode, and Vertex AI calls it data sharing. Choose another model in the
+model menu, or change the setting with your provider.
 
 ### "Enter model name" screen or "No Claude model" error
 
@@ -2091,7 +2107,7 @@ choose that model in the menu.
 
 The add-in couldn't use the MCP server from the user's machine. To read the
 error, select the + button at the bottom of the chat pane, select
-Connectors, and rest the pointer on a connector marked "Connection failed".
+Connectors, and read the error under a connector marked "Connection failed".
 
 * **The error says "Failed to fetch", "Load failed", or "timed out"**: the
   browser gave the add-in no response. Check for each of these causes:
@@ -2152,9 +2168,9 @@ prevents streaming responses from reaching the add-in.
 
 ### A feature I expected is not available
 
-Dictation and working across apps aren't available through third-party
-platforms, and connectors are limited to the MCP servers your admin
-configures. If you need these, ask your admin about signing in with a
+Dictation, working across apps, and icon search in PowerPoint aren't
+available through third-party platforms, and connectors are limited to the
+MCP servers your admin configures. If you need these, ask your admin about signing in with a
 Claude account instead. Web search and code execution depend on where
 your gateway or cloud provider sends requests; see
 [Differences from signing in with a Claude account](#differences-from-signing-in-with-a-claude-account).

@@ -51,13 +51,22 @@ Create a workload identity pool and an OpenID Connect (OIDC) provider in it with
 
 Google doesn't require an attribute condition, and nothing checks it for you. Without one, agents of every other Claude Tag organization can authenticate to your pool, because every organization's tokens come from the same issuer; see [Authorize on the subject](https://claude.com/docs/claude-tag/admins/federated-access/token-reference.md#authorize-on-the-subject). The condition on `assertion.sub` is the subject check every connection type needs. The exact form accepts only the agents you list, and the prefix form accepts every agent in your organization, because every subject carries your organization ID between `/org/` and `/agent/`.
 
-Listing exact subjects is the strongest form. The prefix form is the minimum, and it admits every agent in your organization to the pool. With the prefix form, you can still grant IAM roles only to individual agents' `principal://` members, as shown under [Grant access](#grant-access). Claude's admin settings don't show agent IDs, so you learn a subject from Cloud Audit Logs after a first exchange, and you update the condition or the grants when a Slack channel is deleted and recreated, because the new channel's agent has a new ID. A channel's agent ID can also change when it's [shared with another workspace in your Enterprise Grid](https://claude.com/docs/claude-tag/admins/federated-access/token-reference.md#subject) or stops being shared. If the ID changes, you update the condition or the grants. Before you add a subject to the condition or the grants, check that it starts with your **Subject prefix**.
+Listing exact subjects is the strongest form. The prefix form is the minimum, and it admits every agent in your organization to the pool. With the prefix form, you can still grant IAM roles only to individual agents' `principal://` members, as shown under [Grant access](#grant-access). Claude's admin settings don't show agent IDs, so you learn a subject from Cloud Audit Logs after a first exchange. When a Slack channel is deleted and recreated, the new channel's agent has a new ID. A channel's agent ID can also change when it's [shared with another workspace in your Enterprise Grid](https://claude.com/docs/claude-tag/admins/federated-access/token-reference.md#subject) or stops being shared. In either case, update the condition, the grants, and the [VPC Service Controls rules](#allow-the-connection-through-a-vpc-service-controls-perimeter) that name the agent. Before you add a subject to any of them, check that it starts with your **Subject prefix**.
 
 Mapping `attribute.org` from `assertion.tenant` is optional. The `tenant` claim carries the same organization ID as the subject, so the condition `attribute.org == "<your organization ID>"` is the prefix check in claim form. The mapping is standard Google attribute mapping.
 
 ## Grant access
 
 Choose one of the two forms. The console step "Name the service account, or leave the field empty" depends on your choice.
+
+> [!WARNING]
+>
+> In either form, don't grant the federated identity or the service account any permission that lets Claude run its own code as a service account, for example on a virtual machine. That code could obtain a Google credential that works outside Claude. Check the roles you grant for permissions such as these:
+>
+> * **`iam.serviceAccounts.actAs`**: lets Claude attach a service account to a workload it can create. The **Service Account User** role (`roles/iam.serviceAccountUser`) includes this permission. The [form with a service account](#with-a-service-account) works without it.
+> * **`aiplatform.customJobs.create`**: lets Claude run a custom training job, even without `iam.serviceAccounts.actAs`. The **Agent Platform User** role (`roles/aiplatform.user`) includes this permission and others that run code. To let Claude call models, grant a custom role with `aiplatform.endpoints.predict` instead.
+>
+> Google Cloud's basic roles **Owner**, **Editor**, **Admin**, and **Writer** include both permissions.
 
 ### Without a service account
 
@@ -111,7 +120,7 @@ In the **Service account to act as (optional)** field, enter the service account
 
 The **Block requests that mint new credentials** checkbox is selected by default. With it selected:
 
-* Claude can't use this identity to call Google endpoints that create keys, tokens, or other credentials, even if IAM would allow the call.
+* [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) refuses calls Claude makes with this identity to Google endpoints it recognizes as creating keys, tokens, or other credentials, even if IAM would allow the call. The block is best effort and doesn't replace least-privilege IAM. It may not catch some calls that create or read keys, passwords, or tokens.
 * Requests to a list of services that deal in credentials are refused entirely. See [what the credential-minting block refuses](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#what-the-credential-minting-block-refuses) on the limits page.
 * gRPC calls are refused, so tell Claude in the custom instructions to use the REST transport of client libraries such as Spanner, Bigtable, Firestore, and Pub/Sub.
 
@@ -159,16 +168,43 @@ curl -sS -o /tmp/resp.txt -w '%{http_code}' https://storage.googleapis.com/stora
 and tell me the HTTP status code it prints, then paste the contents of /tmp/resp.txt.
 ```
 
-A status of 200 with a JSON body whose `kind` is `storage#bucket` means the token exchange and the API call both worked. For log evidence, enable Data Access audit logs beforehand for the Security Token Service API, for Cloud Storage, and, with a service account, for the IAM Service Account Credentials API, because Google keeps them off by default. The Security Token Service entry records each token exchange, with Google's reason when it refuses one, which Claude's own error doesn't show. The Cloud Storage entry shows the caller as the service account, or as the federated identity with the agent's full subject.
+A status of 200 with a JSON body whose `kind` is `storage#bucket` means the token exchange and the API call both worked. For log evidence, enable Data Access audit logs beforehand for the Security Token Service API, for Cloud Storage, and, with a service account, for the IAM Service Account Credentials API, because Google keeps them off by default. The Security Token Service entry records the token exchange. If Google refuses the exchange, the entry can show the reason, which Claude's own error doesn't show. Google [doesn't log every refused exchange](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting.md#google-cloud-refuses-the-token-exchange), so a missing entry doesn't mean that no token was sent. The Cloud Storage entry shows the caller as the service account, or as the federated identity with the agent's full subject.
 
-If Claude reports that the request was refused, the two most common causes are these:
+If Claude reports that the request was refused, check these causes first:
 
 * A token refused by your provider usually means the attribute condition didn't accept it. Check the organization ID in the condition, then the issuer URL and the allowed audience.
-* A permission error on the API call means the role grant is missing or too narrow.
+* A permission error on the API call means the role grant is missing or too narrow, or a [VPC Service Controls perimeter](#allow-the-connection-through-a-vpc-service-controls-perimeter) refused the call.
 
 See [Troubleshoot federated agent access](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting.md) for the errors Claude shows and the other causes.
 
-To disconnect an identity, click **Remove** in the identity's row of the **Cloud roles** table, then **Remove role** in the confirmation. Claude stops using the identity within about a minute, in existing threads as well as new ones, and the connection is removed from its bundle. A Google credential from an earlier exchange stays valid with Google until it expires. To end the trust on the Google side as well, delete the provider or remove the IAM bindings.
+To disconnect an identity, click **Remove** in the identity's row of the **Cloud roles** table, then **Remove role** in the confirmation. Claude stops using the identity within about a minute, in existing threads as well as new ones, and the connection is removed from its bundle. A Google credential from an earlier exchange stays valid with Google until it expires. To end the trust on the Google side as well, delete the provider or remove the IAM bindings. If you added [VPC Service Controls rules](#allow-the-connection-through-a-vpc-service-controls-perimeter) for the identity, remove the ones that nothing else uses.
+
+## Allow the connection through a VPC Service Controls perimeter
+
+If a project that the connection uses is inside a [VPC Service Controls](https://docs.cloud.google.com/vpc-service-controls/docs/overview) perimeter, the perimeter can refuse Claude's requests. For each request in the table, check whether its project is inside a perimeter that restricts the API. If it is, add an [ingress rule](https://docs.cloud.google.com/vpc-service-controls/docs/ingress-egress-rules) to that perimeter.
+
+| Request | API | Project | Identity to allow |
+| :- | :- | :- | :- |
+| Exchange Claude's token | `sts.googleapis.com` | The workload identity pool's project | Any identity (`ANY_IDENTITY`) |
+| Act as the service account, if the connection names one | `iamcredentials.googleapis.com` | The service account's project | The federated identity |
+| Call a Google API | The API Claude calls, such as `storage.googleapis.com` | The project that holds the resource | The service account, or the federated identity if the connection doesn't name a service account |
+
+Use these settings in the ingress rules:
+
+* **Federated identity**: enter the same `principal://` or `principalSet://` member that you [granted access to](#grant-access). If a rule names individual agents, update it when you add an agent or [an agent's ID changes](#create-the-pool-and-provider-in-google-cloud).
+* **Source**: allow any source (an access level of `*`). An access level for [Anthropic's published IP addresses](https://claude.com/docs/claude-tag/admins/network-requirements.md) doesn't admit Claude's requests, because they reach your perimeter from inside Google Cloud. They come from more than one Google Cloud project that Anthropic owns. The projects can change without notice, so don't admit them by number.
+
+If one request uses resources both inside and outside the perimeter, such as a BigQuery job outside it that reads a dataset inside it, also add an [egress rule](https://docs.cloud.google.com/vpc-service-controls/docs/ingress-egress-rules). Allow only the identity that calls the Google API, and only the API and the outside project that the request uses. The rule lets that identity move data out of the perimeter to that project, within its IAM roles.
+
+A perimeter change can take up to 30 minutes to take effect. To confirm the rules work, ask Claude to run the request that failed.
+
+### What each VPC Service Controls ingress rule allows
+
+* **Exchange Claude's token**: anyone can send a token to any workload identity pool in the project, because Google [requires this rule to allow any identity](https://docs.cloud.google.com/iam/docs/secure-iam-vpc-sc). Each pool's provider still decides which tokens to accept. Before you add the rule, check that Claude's provider has its [attribute condition](#create-the-pool-and-provider-in-google-cloud) and that every other provider in the project accepts only tokens you trust. To keep other pools out of the rule, put Claude's pool in a project of its own.
+* **Act as the service account**: the federated identity can ask for credentials for service accounts in the project. IAM still decides which service accounts it can act as.
+* **Call a Google API**: the identity can call that API in the project. Its IAM roles still decide what it can read or change. To allow less, limit the rule to [specific methods](https://docs.cloud.google.com/vpc-service-controls/docs/supported-method-restrictions) where Google supports it.
+
+The last two rules admit the identity from any network, so the perimeter doesn't stop someone who steals its credentials. If you use a service account, don't create keys for it.
 
 ## Common errors
 
@@ -179,7 +215,7 @@ Two messages come up while connecting:
 
 For other dialog messages, see [Troubleshoot federated agent access](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting.md).
 
-If Claude reports HTTP 403 with a reason that starts with [`request blocked: federated connections work only in agent sessions (such as a Slack channel), not in personal sessions (such as a direct message)`](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting#request-blocked-federated-connections-work-only-in-agent-sessions-such-as-a-slack-channel--not-in-personal-sessions-such-as-a-direct-message), the request came from a personal session, such as a direct message with `@Claude`. A personal session runs under a person's own account. [Federated connections](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#where-federated-connections-work) work only in agent sessions, so test again from a new thread in a Slack channel where the connection [applies](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#how-scopes-inherit).
+If Claude reports HTTP 403 with a reason that starts with [`request blocked: federated connections work only in agent sessions`](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting#request-blocked-federated-connections-work-only-in-agent-sessions), the request came from a personal session, such as a direct message with `@Claude`. A personal session runs under a person's own account. [Federated connections](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#where-federated-connections-work) work only in agent sessions, so test again from a new thread in a Slack channel where the connection [applies](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#how-scopes-inherit).
 
 ## Related resources
 

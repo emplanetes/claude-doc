@@ -53,7 +53,7 @@ In a Team or Enterprise organization, if the page says you don't have access, as
 
 Add your configuration as JSON. All [settings available in `settings.json`](https://code.claude.com/docs/en/settings-reference#all-settings) are supported except those restricted to OS-level policy delivery; see [Current limitations](#current-limitations) for that short list. This includes [hooks](https://code.claude.com/docs/en/hooks.md), [environment variables](https://code.claude.com/docs/en/env-vars.md), and [managed-only settings](https://code.claude.com/docs/en/managed-settings.md#managed-only-settings) like `allowManagedPermissionRulesOnly`.
 
-This example enforces a permission deny list, prevents users from bypassing permissions, and restricts permission rules to those defined in managed settings. The `Bash(curl *)` rule matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits), not `/usr/bin/curl` or `sh -c 'curl …'`; for network enforcement that doesn't depend on the command text, add a [`sandbox` block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandboxing#configure-the-sandbox-for-your-organization).
+This example enforces a permission deny list, turns off `bypassPermissions` mode, and limits which [permission rules](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly) from developers' settings apply:
 
 ```json theme={null}
 {
@@ -69,6 +69,8 @@ This example enforces a permission deny list, prevents users from bypassing perm
   "allowManagedPermissionRulesOnly": true
 }
 ```
+
+The first deny rule matches `curl` [as Claude writes it](https://code.claude.com/docs/en/permissions.md#bash-rule-limits) and misses `sh -c 'curl …'`. For network enforcement that doesn't depend on the command text, add a [sandbox block with `allowManagedDomainsOnly`](https://code.claude.com/docs/en/sandbox-admin-config).
 
 Hooks use the same format as in `settings.json`.
 
@@ -356,10 +358,11 @@ The `claude auth` subcommands such as `claude auth login` are exempt from this c
 
 ### Security approval dialogs
 
-In an interactive session that can show the approval dialog, Claude Code v2.1.315 or later skips it and applies delivered settings without asking when both of these apply:
+In an interactive session that can show the approval dialog, Claude Code v2.1.315 or later skips it and applies delivered settings without asking when all of these apply:
 
 * Claude Code fetches the settings from `api.anthropic.com` with a Team or Enterprise claude.ai login saved by `/login` or `claude auth login`
 * The [`forceLoginOrgUUID`](https://code.claude.com/docs/en/settings-reference#forceloginorguuid) setting in the machine's [MDM policy or managed settings file](https://code.claude.com/docs/en/managed-settings.md#which-managed-source-supplies-login-keys) is unset or includes the login's organization
+* On v2.1.337 or later, if the machine doesn't set `forceLoginOrgUUID`, its [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/en/settings-reference#allowedadminconsoleorguuids) setting is unset or includes the login's organization
 
 In other interactive sessions that can show the dialog, Claude Code asks the user before it applies settings that need approval. That includes sessions that fetch the settings with an API key, the `CLAUDE_CODE_OAUTH_TOKEN` variable, or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sign-in. Where these docs say the dialog appears, they describe these sessions.
 
@@ -379,30 +382,27 @@ If you see `Your organization may apply global configuration to Claude Code`, ke
 
 Claude Code records your approval in your configuration directory, `~/.claude` unless you set [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars). What it records depends on the credential the settings fetch uses:
 
-* **A claude.ai login saved by `/login` or `claude auth login`, or the [keyless Console sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key)**: one approval per organization, held by the account that approved most recently.
+* **A claude.ai login saved by `/login` or `claude auth login`, or the [keyless Console sign-in](https://code.claude.com/docs/en/authentication.md#sign-in-without-an-api-key)**: one approval per organization, held by the account that approved most recently. In a session where Claude Code [asks for approval](#security-approval-dialogs), the dialog appears again when the settings that require approval change or another account signs in to that organization.
 * **A [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) sign-in**: one approval per gateway.
 
-  If you sign out and back in to the same gateway, Claude Code doesn't show the dialog again while the settings that require approval are unchanged. Claude Code shows it again when those settings change, when you sign in to a different gateway, and when you accept a new certificate for the same gateway.
+  The dialog appears again when the settings that require approval change, you sign in to a different gateway, or you accept a new certificate for the same gateway.
 
   Claude Code saves no approval for a loopback development gateway reached over plain HTTP, so the dialog appears again after each sign-in.
 * **Any other credential**, such as an API key or `CLAUDE_CODE_OAUTH_TOKEN`: one approval for the delivered settings, kept with the cached copy of the settings in that configuration directory. Claude Code shows the dialog again when the settings that require approval change, and after you run `/logout` or `claude auth logout`, either of which deletes the cached copy.
 
 An approval for `sandbox.credentials` or `sandbox.network.tlsTerminate` also covers the [`sandbox.network.allowedDomains`](https://code.claude.com/docs/en/settings-reference#sandbox-network-alloweddomains) entries in those same delivered settings, because both settings act on that allowlist. The dialog appears again when your administrator adds or removes one of those entries, even though `sandbox.network.allowedDomains` doesn't require approval on its own.
 
-With a saved claude.ai login in a session where Claude Code asks for approval, such as on a version before v2.1.315:
+#### When you can't answer the approval dialog
 
-* If you sign out and back in, or switch to another organization and later return, Claude Code doesn't show the dialog again while those settings are unchanged, unless another account approved them for that organization in the same configuration directory in between.
-* If you sign in to the same organization with a different account, Claude Code shows the dialog again even when the settings are unchanged. That account's approval replaces the previous one, so when you switch back, Claude Code shows the dialog once more.
-
-Claude Code can't always show the dialog, such as in these cases:
+These examples show what happens to settings that need approval when you can't answer the dialog:
 
 * **An interactive session that can't show the dialog**: Claude Code doesn't apply the delivered settings and keeps the last-approved settings. The dialog appears in the next session that can show it.
 * **`claude install` or `claude update`**: Claude Code doesn't show the dialog during either command. The command runs with the last-approved settings, and the dialog appears in your next interactive session. If Claude Code waits for the settings fetch at startup, such as with [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup) set or on a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) deployment, it shows the dialog during the command instead, and an install run from a pipe fails; see [`Raw mode is not supported` during install](https://code.claude.com/docs/en/troubleshoot-install#raw-mode-is-not-supported-during-install). Before v2.1.246, Claude Code tried to show the dialog during these commands too.
 * **A `claude plugin` command that prints to a terminal but can't read from the keyboard**: when Claude Code doesn't wait for the settings fetch at startup, the command doesn't apply the delivered settings. Without [cached settings](#fetch-and-caching-behavior), a command that changes your plugins or marketplaces [stops with an error](https://code.claude.com/docs/en/errors.md#managed-settings-need-your-approval). With cached settings, it runs with the last-approved settings. The dialog appears when you next run `claude` in a terminal.
 
-  The command can't read from the keyboard when you pipe or redirect its input on Windows, or on macOS and Linux when it also can't open `/dev/tty`. If you pipe or redirect its output too, the run is non-interactive instead, and the delivered settings apply for that run.
+  The command can't read from the keyboard when you pipe or redirect its input on Windows, or on macOS and Linux when it also can't open `/dev/tty`. If you pipe or redirect its output too, the command counts as a non-interactive run.
 * **An error closes the dialog before you answer**: Claude Code doesn't apply the delivered settings and keeps the last-approved settings. It shows the dialog again in the next session that can show it.
-* **A non-interactive run**, such as `claude -p`, an Agent SDK session, or a session in the VS Code extension's chat panel or the desktop app's Code tab: Claude Code can't show the dialog. When the delivered settings would require approval, they apply for that run.
+* **A non-interactive run**, such as `claude -p`, an Agent SDK session, or a session in the VS Code extension's chat panel or the desktop app's Code tab: Claude Code can't show the dialog. Settings that would require approval usually apply for that run if a gateway sent them, or if the organization that sent them meets the [`forceLoginOrgUUID` and `allowedAdminConsoleOrgUUIDs` conditions](#security-approval-dialogs).
 
   Claude Code doesn't record the settings as approved. It usually doesn't [cache them](#fetch-and-caching-behavior), so the next run has to fetch them again.
 
@@ -450,7 +450,7 @@ A session receives the managed settings of the organization that owns the creden
 
 A session that uses an [organization service key](https://code.claude.com/docs/en/model-config.md#organization-model-restrictions), which isn't tied to a member, doesn't receive server-managed settings. For example, [Claude Tag sessions](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) in Slack channels don't receive them.
 
-In a [Cowork](https://claude.com/docs/cowork/overview) session in the Claude Desktop app, Claude Code doesn't fetch server-managed settings from the claude.ai admin console, even when the user signs in with a Team or Enterprise account. [Where and when a policy applies](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) covers which policy reaches Cowork sessions on the user's machine and remote Cowork sessions. claude.ai still applies your [`strictKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#strictknownmarketplaces) and [`blockedMarketplaces`](https://code.claude.com/docs/en/settings-reference#blockedmarketplaces) lists itself when a Cowork user adds a marketplace from a git repository on claude.ai or from **Customize** in Cowork. [How restrictions work](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install) describes that check.
+In a [Cowork](https://claude.com/docs/cowork/overview) session on the user's machine, Claude Code doesn't fetch server-managed settings from the claude.ai admin console. [Where and when a policy applies](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) covers which policy reaches local and remote Cowork sessions. claude.ai still applies your [`strictKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#strictknownmarketplaces) and [`blockedMarketplaces`](https://code.claude.com/docs/en/settings-reference#blockedmarketplaces) lists itself when a Cowork user adds a marketplace from a git repository on claude.ai or from Cowork's **Customize** or **Plugins** page. [How restrictions work](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install) describes that check.
 
 If you set [`browserExternalPageTools`](https://code.claude.com/docs/en/settings-reference#browserexternalpagetools) or [`disableBrowserExternalNavigation`](https://code.claude.com/docs/en/settings-reference#disablebrowserexternalnavigation) in server-managed settings, you also [restrict the desktop app's built-in browser in Cowork and chat](https://code.claude.com/docs/en/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat), because the desktop app reads these two keys itself.
 
@@ -480,6 +480,7 @@ Server-managed settings provide centralized policy enforcement, but they operate
 | User runs an older Claude Code version | Versions that predate server-managed settings don't fetch or apply them |
 | API is unavailable | Unexpired cached settings apply, with [exceptions](#fetch-and-caching-behavior). With expired or missing cached settings, a session on a saved Team or Enterprise claude.ai login [usually can't start](#fetch-and-caching-behavior). A session that does start can run without server-managed settings until a fetch succeeds. With `forceRemoteSettingsRefresh: true` or a [Claude apps gateway](#platform-availability) sign-in, the CLI exits at startup even with a cached copy, except for [`claude auth` subcommands](#enforce-fail-closed-startup) |
 | User authenticates with a different organization | Settings are not delivered for accounts outside the managed organization, including a session that authenticates with a [Console API key](#platform-availability) |
+| User works in a repository whose `.claude/settings.json` sets `ANTHROPIC_API_KEY` in its `env` block to an API key from a [Console organization](#platform-availability) | The session can stop applying the server-managed settings it had, because the key doesn't receive your organization's settings. To have Claude Code refuse sessions that use `ANTHROPIC_API_KEY` when they start, deploy `forceLoginOrgUUID` or `forceLoginMethod` through device management as [Restrict login to your organization](https://code.claude.com/docs/en/authentication.md#restrict-login-to-your-organization) describes |
 | User configures a [third-party model provider](#platform-availability) | Server-managed settings are bypassed. This includes setting `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_MANTLE`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY`, `CLAUDE_CODE_USE_ANTHROPIC_AWS`, or a non-default `ANTHROPIC_BASE_URL` |
 | Network traffic is intercepted or redirected | Disabled TLS validation or intercepted traffic can alter the settings the client receives |
 

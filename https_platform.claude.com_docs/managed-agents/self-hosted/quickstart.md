@@ -54,17 +54,16 @@ If you’re an agent that runs these steps for a person:
   </Step>
 
   <Step title="Create the .env file">
-    Compose reads the stack’s secrets from a `.env` file beside `docker-compose.yml`. Create the file:
+    Compose reads the stack’s secrets from a `.env` file beside `docker-compose.yml`. If you have one from an earlier run, keep it and skip this command. Otherwise, create the file:
 
     ```bash
-    cat > .env <<EOF
+    (umask 077; set -C; cat > .env) <<EOF
     CMA_PG_USER=cma_server
     CMA_PG_PASSWORD=$(openssl rand -hex 32)
     ANTHROPIC_API_KEY=sk-ant-...
     CMA_SERVER__API_KEY=$(openssl rand -hex 32)
     CMA_STORE__CREDENTIALS_ENCRYPTION_KEY=$(openssl rand -base64 32)
     EOF
-    chmod 600 .env
     ```
 
     Open `.env` in an editor and replace `sk-ant-...` with your Developer API key. `CMA_PG_USER` names the database’s role, and the stack doesn’t start without it. The block generates the rest: the database password, the server API key that your applications send, and the key that encrypts the server’s stored secrets.
@@ -119,7 +118,7 @@ Create an agent and chat with it from your terminal with the `ant` CLI.
           ```markdown
           ---
           name: Quickstart agent
-          model: claude-opus-5-5
+          model: claude-opus-5-6
           tools:
             - type: agent_toolset_20260401
           ---
@@ -212,11 +211,24 @@ In the first terminal, run this command:
 docker compose down --remove-orphans
 ```
 
-The command deletes the containers and keeps the database. To also delete the database, with every agent, session, and session history in it, run `docker compose down --remove-orphans -v`.
+The command deletes the containers. It keeps the database and the [volumes that hold your sessions’ files](https://platform.claude.com/docs/en/managed-agents/self-hosted/sandbox-files#how-long-files-last).
+
+### Delete the data
+
+<Warning>
+  If you set your own Compose project name, export it as `COMPOSE_PROJECT_NAME`. In the second of the following commands, also replace `cma-server` after `project=` with that name. Otherwise, the commands can delete another stack’s data.
+</Warning>
+
+To permanently erase your agents, sessions, and their files, delete the database and then the session volumes:
+
+```bash
+docker compose down --remove-orphans -v
+docker volume rm $(docker volume ls -q --filter label=cma-server.project=cma-server)
+```
 
 ## Troubleshooting
 
-* **`docker compose up` stops with `required variable CMA_PG_USER is missing a value`:** On a new install, add the line `CMA_PG_USER=cma_server` to `.env`, and run `docker compose up --build -d` again. To upgrade a stack, don’t add the line. See [If the upgrade fails](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade#if-the-upgrade-fails).
+* **`docker compose up` stops with `required variable CMA_PG_USER is missing a value`:** On a new install, add the line `CMA_PG_USER=cma_server` to `.env`, and run `docker compose up --build -d` again. To upgrade a stack, don’t add the line. Instead, follow the [upgrade fix for a missing `CMA_PG_USER`](https://platform.claude.com/docs/en/managed-agents/self-hosted/troubleshooting#missing-pg-user).
 
 * **Your archive has no `compose` directory:** The archive holds an earlier release, and this page’s commands don’t match it. Ask your Anthropic account team for the current release. To move a running deployment to the current release, see [Upgrade self-hosted Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/self-hosted/upgrade).
 
@@ -227,7 +239,7 @@ The command deletes the containers and keeps the database. To also delete the da
 * **The readiness check answers `not_ready`:** In the answer, find the check with the state `failed`:
 
   * **`upstream`:** The Claude API rejected your Claude API key. Correct `ANTHROPIC_API_KEY` in `.env`, then run `docker compose up -d` again in the first terminal. If your shell also sets `ANTHROPIC_API_KEY`, Compose uses the shell’s value, so run `unset ANTHROPIC_API_KEY` first.
-  * **`database`:** Either the database rejected the server’s login, for example because of a wrong password, or an open connection to the database broke. To see which, run `docker compose logs -f cma-server` again.
+  * **`database`:** Either the database rejected the server’s login, for example because of a wrong password, or an open connection to the database broke. To see which, run `docker compose logs -f cma-server` again. If the log shows neither, check that the server can reach the database.
 
 * **The agent replies but its tool call never finishes:** No worker is polling the environment. Check the workers’ log with `docker compose logs sandbox`. A worker that can’t reach the Docker daemon’s socket exits with a message that names `CMA_DOCKER_SOCKET`. Set that variable in `.env` to your daemon’s socket path, then run `docker compose up -d` again in the first terminal.
 

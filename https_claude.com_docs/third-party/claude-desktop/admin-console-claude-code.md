@@ -38,7 +38,7 @@ While a developer is signed in to your organization from Claude Code, Claude Cod
 * It sends its model requests to your connection, which is the provider or gateway on your **Connection** page
 * It follows your console settings, and the developer's own settings files can't override them
 
-Signing in is each developer's choice. If a developer doesn't sign in, or signs in with other credentials, your settings aren't applied. The console can't require the sign-in. A small managed settings file on the developer's computer can, but that file also stops Claude Desktop from working on that computer. See [Require the sign-in with managed settings](#require-the-sign-in-with-managed-settings).
+Signing in is each developer's choice. If a developer doesn't sign in, or signs in with other credentials, your settings aren't applied in the terminal or in VS Code. The console can't require the sign-in. A small managed settings file on the developer's computer can, but that file also stops Claude Desktop from working on that computer. See [Require the sign-in with managed settings](#require-the-sign-in-with-managed-settings).
 
 While a terminal uses your connection, model requests and their content go from the developer's terminal to your provider or gateway, or to your provider's base URL if you set one. If you set an OpenTelemetry collector, the terminal also sends it telemetry, with the content that you selected. Claude Code contacts Anthropic for the sign-in, for your settings, and for a few other things, such as its own telemetry. For details, see [Where data goes](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#where-data-goes).
 
@@ -53,11 +53,11 @@ Claude Code can get settings from three places, from lowest to highest priority:
 Each developer's computer has either:
 
 * **No Claude Code managed settings**: a developer signs in, and your settings apply
-* **Claude Code managed settings**: the computer ignores your console completely. Even one setting counts, such as a proxy variable.
+* **Claude Code managed settings**: Claude Code in the terminal and in VS Code ignores your console completely. Even one setting counts, such as a proxy variable.
 
 To make a computer with managed settings follow your console, do one of these:
 
-* **Remove its Claude Code managed settings**: first move the settings into the console, and then remove all of them. After that, you deploy no Claude Code settings to the computer.
+* **Remove its Claude Code managed settings**: first [move the settings into the console](#move-your-managed-settings-into-the-console), and then [remove all of them](#remove-the-managed-settings-from-the-computers). After that, you deploy no Claude Code settings to the computer.
 * **Keep them, and name your organization in them**: do this if you need a setting that the console can't set, or if you want to require the sign-in. See [Keep managed settings beside the console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#keep-managed-settings-beside-the-console), which also covers [computers that need an API key](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#name-your-organization-on-computers-that-need-an-api-key).
 
 ## Before you start
@@ -65,7 +65,7 @@ To make a computer with managed settings follow your console, do one of these:
 Ensure that:
 
 * You're an Owner or Primary Owner of the organization
-* You saved the **Connection** page under **Organization settings > Desktop 3P**
+* You saved the **Connection** page under **Organization settings > Desktop 3P**, with a provider other than Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed)
 * Your developers are members of your organization, like your Claude Desktop users
 * Your developers have Claude Code 2.1.336 or later, and the same version of the VS Code extension. Earlier versions ignore the console or follow only part of it. In-app Google, Workforce Identity, and Entra ID sign-in need a later version, so [prepare in-app sign-in](#prepare-in-app-sign-in-to-your-cloud-provider) before developers update.
 * Developers on Claude Code's [`stable` release channel](https://code.claude.com/docs/en/setup#configure-release-channel) switch to `latest`, unless `stable` has reached the version that you need. `stable` is about a week behind `latest`. Homebrew's `claude-code` cask and the apt, dnf, and apk install commands in Claude Code's docs use `stable`.
@@ -111,7 +111,13 @@ Unlike `managed-settings.json`, the JSON takes only [a fixed list of settings](h
 
 A warning under the editor names the settings that Claude Code ignores. To see what a developer's version of Claude Code ignored, [check that your settings apply](#check-that-your-settings-apply).
 
-The JSON doesn't apply to Code sessions in Claude Desktop. Those sessions follow the fields on the **Desktop 3P** pages.
+The hooks and restrictions in the JSON also apply in Code sessions in Claude Desktop, whether or not developers sign in from Claude Code. This requires Claude Desktop 19.56994.0 or later. Before developers update, check these points:
+
+* **Hooks that you already saved**: they start to run in Code sessions. If `onFailure` is `block`, install the hook's program on every computer that runs Claude Desktop, or Claude Code blocks each tool call that the hook matches.
+* **`allowManagedHooksOnly` and `disableAllHooks`**: in Code sessions, these settings also turn off the hooks of the plugins that you deliver through Claude Desktop. To keep such a hook with `allowManagedHooksOnly`, add it to the JSON.
+* **`disableSideloadFlags`**: if this is `true` in the JSON, Code sessions start without the plugins that you deliver through Claude Desktop, so the plugins' hooks stop too
+* **Computers with Claude Code managed settings**: add `"parentSettingsBehavior": "merge"` to those settings. Otherwise, Claude Code [ignores the JSON in Code sessions](https://claude.com/docs/third-party/claude-desktop/code.md#merge-the-two-policies). If those settings also set `allowManagedHooksOnly` to `true`, add your hooks to them too, because the JSON's hooks don't run in Code sessions there.
+* **SSH and WSL sessions, and tasks and chats in the Claude tab**: they follow only the fields on the **Desktop 3P** pages
 
 > [!WARNING]
 >
@@ -256,7 +262,7 @@ These need managed settings on the computer. If you can't do without one, [keep 
 * **`requiredMinimumVersion`, `cleanupPeriodDays`, `allowedProviders`, and the managed `CLAUDE.md` text**: the console has no place for these. Claude Code also ignores anything else that isn't on [the JSON's list](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#settings-that-claude-code-applies).
 * **`strictKnownMarketplaces`, `allowManagedPermissionRulesOnly`, `sandbox.filesystem.allowManagedReadPathsOnly`, and Auto mode's deny rules (`autoMode`)**: Claude Code ignores these in the JSON. The **Auto mode rules** field, on the **Capabilities** page, applies to [tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) and Code sessions in Claude Desktop, not to Claude Code in the terminal or in VS Code.
 
-After you remove the managed settings from a computer, their rules also stop applying in Code sessions in Claude Desktop, unless a field on the **Desktop 3P** pages sets them.
+After you remove the managed settings from a computer, their rules also stop applying in Code sessions in Claude Desktop, unless a field on the **Desktop 3P** pages sets them. On Claude Desktop 19.56994.0 or later, restrictions in your JSON also keep applying in Code sessions.
 
 ## Turn on sign-in from Claude Code
 
@@ -319,7 +325,7 @@ The sign-in lasts up to about a month. When Claude Code says that your organizat
 
 Developers may also see these, or ask you about them:
 
-* **`The organization's settings won't apply on this computer`**: the computer has Claude Code managed settings, so the computer ignores your console. To fix this, [move the managed settings into the console](#move-your-managed-settings-into-the-console) and then [remove them from the computer](#remove-the-managed-settings-from-the-computers). Or add your organization's ID to the computer's managed settings as [`forceLoginOrgUUID`](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#keep-managed-settings-beside-the-console). If developers need an API key, add the ID as [`allowedAdminConsoleOrgUUIDs`](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#name-your-organization-on-computers-that-need-an-api-key) instead.
+* **`The organization's settings won't apply on this computer`**: the computer has Claude Code managed settings, so the computer ignores your console. For the ways to fix this, see [Which settings take priority](#which-settings-take-priority).
 * **Managed settings require approval**: in an interactive terminal session, Claude Code asks the developer to approve some of your settings before it uses them, such as your gateway's address or your provider's base URL. To approve, the developer selects **Yes, I trust these settings**. If they decline, Claude Code exits and asks again at the next start. `claude -p` and the VS Code extension don't ask, and they use the settings immediately.
 * **Select login method**: the developer selects **Your organization** if it's listed, and otherwise **Claude account with subscription**. Then they select your organization in the browser again.
 * **`Could not load AWS credentials`, or the same for Google Cloud or Azure**: the developer has no working credentials for your cloud provider
@@ -348,7 +354,7 @@ You can also [see which developers downloaded your settings](https://claude.com/
 
 ## Require the sign-in with managed settings
 
-The console alone can't require the sign-in. The console settings that Claude Code applies at sign-in are a client-side control, not a security boundary. If a developer signs out or never signs in, they can keep using Claude Code with their own provider, Claude login, or API key, and none of your settings apply.
+The console alone can't require the sign-in. The console settings that Claude Code applies at sign-in are a client-side control, not a security boundary. If a developer signs out or never signs in, they can keep using Claude Code with their own provider, Claude login, or API key in the terminal and in VS Code, and none of your settings apply there.
 
 > [!WARNING]
 >

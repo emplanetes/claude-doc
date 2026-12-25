@@ -14,7 +14,7 @@ agent:
 
 > Turn on PR Steward for your Claude organization: require reviews, add a repository, set spend limits, and choose when it starts and for which authors
 
-To set up [PR Steward](https://code.claude.com/docs/en/pr-steward.md), turn it on for your Claude organization and then for each repository. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
+To set up [PR Steward](https://code.claude.com/docs/en/pr-steward.md), turn it on for your Claude organization and then for each repository. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration).
 
 Once it's on in a repository, PR Steward pushes commits to pull requests there to address review feedback, and attempts to fix failing checks and resolve merge conflicts. It starts by itself or when someone asks for it, [as you choose for each repository](#choose-when-pr-steward-starts-in-each-repository).
 
@@ -24,15 +24,17 @@ Check that your organization [qualifies for PR Steward](https://code.claude.com/
 
 In your Claude organization, which you manage at [claude.ai](https://claude.ai/admin-settings), you need:
 
-* An [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control)
+* An [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration)
 * [Usage credits](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans), which pay for PR Steward's work
 * The GitHub connector, turned on at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors). With it on, people in your organization can [connect their GitHub accounts](https://code.claude.com/docs/en/web-quickstart.md#connect-github) to Claude
+
+If you have only the Claude Ship Admin permission, ask an Owner to add usage credits and turn on the GitHub connector before you start. During setup, ask that Owner to set the [monthly spend limit](#set-pr-steward’s-spend-limits) and to choose a [build environment](#set-up-pr-steward’s-build-environment) if PR Steward needs one.
 
 On GitHub, you need this access, or someone who has it:
 
 * Owner of the GitHub organization, to install the [Claude GitHub App](https://github.com/apps/claude) and [link it to your Claude organization](https://code.claude.com/docs/en/admin-setup.md#connected-github-accounts)
 * Admin of the repository, to add branch rules. A private repository also needs a [paid GitHub plan](https://docs.github.com/en/get-started/learning-about-github/githubs-plans)
-* Push access to the repository, from the GitHub account that you connect to Claude
+* Push access to each repository that you add, from the GitHub account that you connect to Claude
 
 ## Require reviews with branch rules
 
@@ -91,6 +93,8 @@ Click the **Steward** switch, then click **Turn on**.
 
 **4. Set PR Steward's monthly limit**
 
+If you have only the Claude Ship Admin permission, ask an Owner to complete this step before you continue.
+
 Go to [**Organization settings > Usage**](https://claude.ai/admin-settings/usage). Under **Services**, set the limit in the **PR Steward** row. PR Steward has no spend limit of its own until you set one.
 
 **5. Turn on PR Steward for the repository**
@@ -99,9 +103,9 @@ On the **Claude Ship** page, click **Edit** beside the repository. Set **Steward
 
 **6. Test PR Steward**
 
-Open a pull request from an account that has write access and that **Runs for** covers. Comment `@claude steward`. The `claude-pr-steward-watching` label and a comment headed **Claude PR Steward** appear.
+Open a pull request from an account that has write access and that **Runs for** covers. Comment `@claude steward`. The `claude-pr-steward-watching` label appears. Unless you [muted PR Steward](https://code.claude.com/docs/en/pr-steward-pull-requests.md#mute-pr-steward’s-comments), a comment headed **Claude PR Steward** appears too.
 
-If they don't appear, see [Troubleshoot PR Steward](https://code.claude.com/docs/en/pr-steward-troubleshooting.md).
+If the label doesn't appear, see [Troubleshoot PR Steward](https://code.claude.com/docs/en/pr-steward-troubleshooting.md).
 
 ## Roll out PR Steward to more pull requests
 
@@ -161,7 +165,7 @@ If you skip a job for any listed bot with a condition on `github.actor`, such as
 
 ### Turn on PR Steward for a bot
 
-A repository can list up to 20 bots, which are other services' accounts whose logins end in `[bot]`. Omit `claude[bot]`, because PR Steward rejects the whole list if it includes that account. Steps 2 and 3 require the [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) role.
+A repository can list up to 20 bots, which are other services' accounts whose logins end in `[bot]`. Omit `claude[bot]`, because PR Steward rejects the whole list if it includes that account. Steps 2 and 3 require the [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) role or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration).
 
 To turn on PR Steward for a bot, list the bot, check your organization's settings, and test the result:
 
@@ -264,6 +268,36 @@ Change the monthly limit in [**Organization settings > Usage**](https://claude.a
 
 With no usage credits left to spend, PR Steward doesn't start, and the **Claude Ship** page shows **Steward cannot start on pull requests**. Add usage credits or raise the limit on the **Usage** page.
 
+## Skip Code Review on PR Steward's pushes
+
+To pay for fewer reviews, you can have [Code Review](https://code.claude.com/docs/en/code-review.md) skip PR Steward's pushes with the **Skip reviews of Steward's own pushes** switch. By default, each of those pushes can start a [billed review](https://code.claude.com/docs/en/code-review-costs.md#how-often-reviews-run).
+
+> [!WARNING]
+>
+> If you skip these reviews, PR Steward's commits can merge unreviewed, because a required **Claude Code Review** check still passes. Before you skip them, [require an approval after each push with branch rules](#require-reviews-with-branch-rules). If you use [Claude Approvals](https://code.claude.com/docs/en/approvals.md), also check [whether your policy allows merges without human review](https://code.claude.com/docs/en/approvals-github-rules.md#merges-without-human-review).
+
+With Code Review and PR Steward both on, go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) and turn on the **Skip reviews of Steward's own pushes** switch in either place:
+
+* **For the organization**: find it under the **Steward** switch.
+* **For one repository**: click **Edit** beside the repository. Your choice for the repository overrides the organization's setting.
+
+When Code Review skips one of PR Steward's pushes, the check run's title is **Code review skipped: PR Steward's own push**. To review the skipped commits, comment [`@claude review`](https://code.claude.com/docs/en/code-review-pull-requests#comment-commands).
+
+### Reviews that can still run after PR Steward pushes
+
+With the **Skip reviews of Steward's own pushes** switch on, a push from PR Steward can still start a billed review, for example:
+
+* **A review is in progress**: PR Steward pushes while a review of the pull request is queued or running
+* **Someone else's commit is unreviewed**: PR Steward pushes on top of a commit that someone else pushed and that Code Review hasn't finished reviewing
+
+### Claude Approvals after Code Review skips PR Steward's push
+
+If a condition in your Claude Approvals policy uses Code Review's result, Approvals can respond to a skipped review in several ways, for example:
+
+* Count an earlier review's result, such as one that your policy's [`reuse`](https://code.claude.com/docs/en/approvals-policy#reuse) key keeps. The **Claude Approvals** check can then pass on commits that Code Review skipped.
+* Start a billed review itself.
+* Fail the **Claude Approvals** check. To give the policy a new result, comment `@claude review`.
+
 ## Set up PR Steward's build environment
 
 Choose an environment for PR Steward when it needs more to build and test your code.
@@ -276,7 +310,15 @@ With neither set, PR Steward can use your organization's [default environment](h
 
 ### Run PR Steward in a self-hosted environment
 
-For the environment that PR Steward runs in, you can select a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments). Its runners need Claude Code v2.1.317 or later. The [limits on approvals and merges](https://code.claude.com/docs/en/pr-steward-security.md#limits-on-approvals-and-merges) are described for Anthropic-hosted sessions only. On a runner without [Anthropic-managed git](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy), PR Steward pushes with the runner's own git credentials.
+For the environment that PR Steward runs in, you can select a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments). Its runners need Claude Code v2.1.317 or later.
+
+> [!NOTE]
+>
+> From [February 16, 2027](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#when-the-fallback-ends), your runners need Claude Code v2.1.345 or later to run PR Steward. Before that date, follow the steps in [Update runners for auto mode](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#update-runners-for-auto-mode). To stay at or above PR Steward's minimum version, [upgrade your runners](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#pin-the-version) as new Claude Code releases come out.
+>
+> If your runners set [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/en/env-vars) to `0`, make sure that any proxy or gateway [passes auto mode's server review through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible), then remove the variable. It's a temporary setting.
+
+The [limits on approvals and merges](https://code.claude.com/docs/en/pr-steward-security.md#limits-on-approvals-and-merges) are described for Anthropic-hosted sessions only. On a runner without [Anthropic-managed git](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy), PR Steward pushes with the runner's own git credentials.
 
 > [!WARNING]
 >
@@ -284,15 +326,9 @@ For the environment that PR Steward runs in, you can select a [self-hosted envir
 
 In a self-hosted environment, PR Steward doesn't load a `CLAUDE.md` or rules file from the runner or from the runner's checkout of the pull request. It doesn't load a [managed `CLAUDE.md`](https://code.claude.com/docs/en/memory#deploy-organization-wide-claude-md). Put what PR Steward should follow [on the repository's default branch](https://code.claude.com/docs/en/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository).
 
-> [!NOTE]
->
-> To stay at or above PR Steward's minimum version, [upgrade your runners](https://code.claude.com/docs/en/self-hosted-environments-deploy.md#pin-the-version) as new Claude Code releases come out.
->
-> If your runners set [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/en/env-vars) to `0`, make sure that any proxy or gateway [passes auto mode's server review through](https://code.claude.com/docs/en/auto-mode-classifier-billing.md#make-the-session-eligible), then remove the variable. It's a temporary setting.
-
 ### Give PR Steward credentials from a Claude Tag bundle
 
-To give PR Steward a credential, such as a login for a private package registry, keep it in a [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) and turn on the bundle for PR Steward. PR Steward can use a bundle when it runs in an Anthropic-hosted environment, which is any environment other than a [self-hosted one](#run-pr-steward-in-a-self-hosted-environment).
+To give PR Steward a credential, such as a login for a private package registry, keep it in a [Claude Tag bundle](https://claude.com/docs/claude-tag/concepts/glossary#bundle) and turn on the bundle for PR Steward. In a [self-hosted environment](#run-pr-steward-in-a-self-hosted-environment), PR Steward can use a bundle only through a [self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy). For PR Steward's pushes behind the Agent Proxy, see [Git and GitHub limits behind a self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy).
 
 To put a credential in a bundle, [set up Claude Tag](https://claude.com/docs/claude-tag/admins/setup-overview) and [create a bundle](https://claude.com/docs/claude-tag/admins/add-connections#create-a-bundle).
 

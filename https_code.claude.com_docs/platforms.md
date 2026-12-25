@@ -18,7 +18,7 @@ Claude Code runs the same underlying engine everywhere, but each surface is tune
 
 ## Where to run Claude Code
 
-Choose a platform based on how you like to work and where your project lives.
+Choose a platform based on how you like to work and where your project lives. If your code is on a remote machine, run the CLI there or start an [SSH session](https://code.claude.com/docs/en/desktop-ssh.md) from Desktop.
 
 | Platform | Best for | What you get |
 | :- | :- | :- |
@@ -29,9 +29,9 @@ Choose a platform based on how you like to work and where your project lives.
 | [Web](https://code.claude.com/docs/en/claude-code-on-the-web.md) | Long-running tasks that don't need much steering, or work that should continue when you're offline | Cloud, Anthropic-managed by default; continues after you disconnect |
 | [Mobile](https://code.claude.com/docs/en/mobile.md) | Starting and monitoring tasks while away from your computer | Cloud sessions from the Claude app for iOS and Android, [Remote Control](https://code.claude.com/docs/en/remote-control.md) for local sessions |
 
-The CLI is the most complete surface for terminal-native work: scripting and the Agent SDK are CLI-only. Desktop and the IDE extensions trade some CLI-only features for visual review and tighter editor integration. You can mix surfaces on the same project. Configuration, project memory, and MCP servers are shared across the local surfaces.
+The CLI is the most complete surface for terminal-native work: scripting and the Agent SDK are CLI-only. Desktop and the IDE extensions trade some CLI-only features for visual review and tighter editor integration. You can mix surfaces on the same project. Local sessions in the CLI, Desktop, and the IDE extensions read the same settings, `CLAUDE.md`, and `.mcp.json` files.
 
-Third-party providers work in the CLI, [VS Code](https://code.claude.com/docs/en/vs-code.md#use-third-party-providers), and [JetBrains](https://code.claude.com/docs/en/feature-availability.md#features-available-on-every-provider), which runs the CLI in your IDE's terminal. [Desktop](https://code.claude.com/docs/en/desktop.md) can [connect through an LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#desktop-app). To run Desktop's Code tab on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, use [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview).
+Third-party providers work in the CLI, [VS Code](https://code.claude.com/docs/en/vs-code.md#use-third-party-providers), and [JetBrains](https://code.claude.com/docs/en/feature-availability.md#features-available-on-every-provider), which runs the CLI in your IDE's terminal. [Desktop](https://code.claude.com/docs/en/desktop.md) can [connect through an LLM gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#desktop-app). To run Desktop's Code tab on a supported cloud provider, such as [Amazon Bedrock](https://code.claude.com/docs/en/amazon-bedrock.md) or [Claude Platform on AWS](https://code.claude.com/docs/en/claude-platform-on-aws.md), use [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview).
 
 ## Connect your tools
 
@@ -53,9 +53,10 @@ Claude Code offers several ways to work when you're not at your terminal. They d
 
 | | Trigger | Claude runs on | Setup | Best for |
 | :- | :- | :- | :- | :- |
-| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Drive a running session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
+| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Start or drive a session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
 | [Channels](https://code.claude.com/docs/en/channels.md) | Push events from a chat app like Telegram or Discord, or your own server | Your machine (CLI) | [Install a channel plugin](https://code.claude.com/docs/en/channels.md#quickstart) or [build your own](https://code.claude.com/docs/en/channels-reference.md) | Reacting to external events like CI failures or chat messages |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) | Start a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) and pick your organization's environment | Your organization's infrastructure | [Deploy runners](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md), on Team and Enterprise plans | Cloud sessions that must run inside your network |
+| [SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md) | Start a session from the **Code** tab in [Claude Desktop](https://code.claude.com/docs/en/desktop.md) and pick your remote machine | A machine that you can log in to with `ssh`, such as a dev box or a cloud VM | [Add an SSH connection](https://code.claude.com/docs/en/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | Code on a remote machine, or tasks that [can keep running](https://code.claude.com/docs/en/desktop-ssh.md#leave-a-task-running) after you close your laptop |
 | [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks.md) | Set a schedule | [CLI](https://code.claude.com/docs/en/scheduled-tasks.md), [Desktop](https://code.claude.com/docs/en/desktop-scheduled-tasks.md), or [cloud](https://code.claude.com/docs/en/routines.md) | Pick a frequency | Recurring automation like daily reviews |
 
 If you're not sure where to start, [install the CLI](https://code.claude.com/docs/en/quickstart.md) and run it in a project directory. If you'd rather not use a terminal, [Desktop](https://code.claude.com/docs/en/desktop-quickstart.md) gives you the same engine with a graphical interface.
@@ -84,5 +85,6 @@ If you're not sure where to start, [install the CLI](https://code.claude.com/doc
 ### Remote access
 
 * [Remote Control](https://code.claude.com/docs/en/remote-control.md): drive a running session from your phone or browser
+* [SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md): run Claude Code on a remote machine from the desktop app
 * [Channels](https://code.claude.com/docs/en/channels.md): push events from chat apps or your own servers into a session
 * [Scheduling options](https://code.claude.com/docs/en/scheduled-tasks.md#compare-scheduling-options): run prompts on a recurring schedule

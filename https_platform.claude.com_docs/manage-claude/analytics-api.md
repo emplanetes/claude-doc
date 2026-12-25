@@ -136,6 +136,10 @@ On `/v1/organizations/analytics/projects`, `project_id` starts with `chan_` inst
 
 **Amount fields are decimal strings in cents.** Currency amounts are returned as decimal strings such as `"41280.000000"` (which represents $412.80 USD). To convert to dollars, parse as a decimal and divide by 100. Avoid binary floating-point parsing for values that might exceed several million dollars.
 
+**Some rows have no model.** When you group a cost or usage report by `model`, rows for usage or cost that isn’t attributed to a model have `model: null`. They can have `context_window: null` too. Examples are code execution and some flat fees. Before November 1, 2026 (UTC), some of these rows have `model: "no-model"` instead. Treat both values the same.
+
+**Some rows have no product.** When you group a cost or usage report by `product`, rows for usage or cost that isn’t attributed to a known product have `product: null`. Some usage and cost from the most recent hours can be in these rows. That recent usage and cost also has no user, so `user_usage_report` and `user_cost_report` leave it out. A later data refresh assigns the product, and the user if there is one. When you request recent days again, replace your stored rows instead of merging them, so that you don’t count the same cost twice.
+
 **Rate limits apply at the organization level**, not for each key, with a default of 60 requests per minute across all endpoints in this API. If that is not sufficient for your use case, contact your Anthropic account team to discuss adjusting the limit.
 
 ## Versioning
@@ -155,6 +159,8 @@ If your organization uses [customer-managed encryption keys](https://platform.cl
 * **Code changes:** In user activity, these fields in `claude_code_metrics.core_metrics` can be zero: `lines_of_code` (lines added and removed) and `commit_count`. The `pull_request_count` field can be lower than the real number of pull requests.
 * **Skills started with a slash command:** If a user starts a skill in Claude Code or Cowork by typing a slash command, such as `/skill-name`, that use is not counted. This applies to skill usage, and to Cowork skill counts in user activity. Skills that Claude invokes without a slash command are still counted.
 
+Connector numbers can also be low. See [Cowork connector calls in cloud sessions](https://platform.claude.com/docs/en/manage-claude/analytics-api#cowork-connector-calls-in-cloud-sessions).
+
 For other analytics changes with customer-managed encryption keys, see [What CMEK covers on Claude Enterprise](https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-enterprise#turned-off-or-changed).
 
 ### Cowork connector calls in cloud sessions
@@ -163,10 +169,17 @@ Some Cowork sessions run in the cloud in Anthropic-managed environments instead 
 
 Earlier dates are not restated. If your organization runs Cowork sessions in the cloud, these counts rise on November 9, 2026, with no change in use. As a result, do not compare totals from before and after that date. The count for the most recent available day can also be low until the next day’s data arrives.
 
-The following numbers leave out most connector use in cloud sessions for all dates:
+For dates before December 14, 2026, the following numbers leave out most connector use in cloud sessions:
 
 * **Distinct connectors:** In user activity, this applies to `distinct_connectors_used_count` in the same two objects. A user can have connector calls and zero distinct connectors on the same day.
-* **Connector usage:** In [connector usage](https://platform.claude.com/docs/en/api/beta/organization/analytics/connectors/list), this applies to the Cowork numbers for each connector, such as `cowork_metrics.distinct_session_connector_used_count`. They can be lower than the call counts in user activity suggest.
+* **Connector usage:** In [connector usage](https://platform.claude.com/docs/en/api/beta/organization/analytics/connectors/list), this applies to `distinct_user_count` and `unclassified_call_count` for each connector.
+
+These dates are not restated. If your organization runs Cowork sessions in the cloud, these numbers can rise on December 14 with no change in use. `read_call_count` and `write_call_count` can fall, because some calls move to `unclassified_call_count`. Do not compare totals from before and after that date.
+
+Some numbers can be low on any date:
+
+* **Restricted organizations:** The numbers in the preceding list can be low if your organization uses [customer-managed encryption keys](https://platform.claude.com/docs/en/manage-claude/cmek). The same applies under some other data-handling restrictions. To check whether one applies to your organization, ask your Anthropic account team.
+* **Session counts:** In connector usage, `distinct_session_connector_used_count` can leave out many cloud sessions. This applies to `cowork_metrics` and `chat_cowork_unified_metrics.sessions`.
 
 ## Next steps
 

@@ -24,7 +24,7 @@ If you don't need to run the agent loop itself on your own infrastructure, consi
 
 Every hosting decision on this page follows from how the SDK runs the agent. When your code calls `query()`, the SDK spawns a separate `claude` CLI process and talks to it over stdio. That subprocess owns the shell, the working directory, and the JSONL session transcripts on local disk.
 
-![Request flow: client to your app, which spawns a claude CLI subprocess over stdio inside the container; the subprocess writes to local disk and calls api.anthropic.com over HTTPS](https://mintcdn.com/claude-code/ikqp3_70mqIahteV/images/agent-sdk/hosting-subprocess.svg?fit=max\&auto=format\&n=ikqp3_70mqIahteV\&q=85\&s=9dac857ca9d3b1410c3734900c386004)
+![Request flow: client to your app, which spawns a claude CLI subprocess over stdio inside the container; the subprocess writes to local disk and calls api.anthropic.com over HTTPS](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/agent-sdk/hosting-subprocess.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=ac9b000f48e372c99ff216f6070c0d9f)
 
 One agent session maps to one subprocess. Running N concurrent sessions takes N subprocesses, each with its own process tree and transcript file. By default they all inherit your application's working directory. When sessions need separate working directories, pass a distinct `cwd` in the options of each session's `query()` call:
 
@@ -65,7 +65,7 @@ Three kinds of agent state live on the container's filesystem by default. None o
 | State | Default location |
 | - | - |
 | Session transcripts | `~/.claude/projects/`, or the `projects/` directory under `CLAUDE_CONFIG_DIR` if set |
-| `CLAUDE.md` memory files | `~/.claude/CLAUDE.md` for the user tier and the session's working directory for the project tier |
+| `CLAUDE.md` memory files | User tier: `~/.claude/CLAUDE.md`, or `CLAUDE.md` under `CLAUDE_CONFIG_DIR` if set. Project tier: the session's working directory |
 | Working-directory artifacts | The session's working directory |
 
 To persist transcripts across hosts, configure a [`SessionStore` adapter](https://code.claude.com/docs/en/agent-sdk/session-storage). Memory files and other working-directory artifacts need their own storage strategy, such as a mounted volume or an object-store sync.
@@ -203,7 +203,7 @@ The container needs your SDK's language runtime:
 * Python 3.10+ for the Python SDK, or Node.js 18.14+ for the TypeScript SDK
 * Both the TypeScript and Python SDKs bundle a native Claude Code binary for most installs, and the spawned CLI needs no separate Node.js install. See the [quickstart's install note](https://code.claude.com/docs/en/agent-sdk/quickstart.md) for the installs that need a separate native Claude Code install.
 
-The bundled binary is pinned to the SDK package version, so updating the SDK is how you update the CLI. The SDK follows semver: take patch releases continuously and review the [TypeScript](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md) or [Python](https://github.com/anthropics/claude-agent-sdk-python/blob/main/CHANGELOG.md) changelog before taking a minor.
+The bundled binary is pinned to the SDK package version, so updating the SDK is how you update the CLI. Patch releases can include breaking changes, so review the [TypeScript](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md) or [Python](https://github.com/anthropics/claude-agent-sdk-python/blob/main/CHANGELOG.md) changelog before each update.
 
 ### Resources
 

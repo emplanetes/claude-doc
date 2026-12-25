@@ -138,6 +138,23 @@ The smallest working integration is a server that reads each request and allows 
   end
   server.start
   ```
+
+  ```rust Rust
+  // Run with: cargo run
+  // Drain the body; transcripts can be megabytes.
+  async fn verdict(_body: Bytes) -> Json<Value> {
+      Json(json!({ "action": "allow" }))
+  }
+
+  #[tokio::main]
+  async fn main() -> std::io::Result<()> {
+      let app = Router::new()
+          .fallback(post(verdict))
+          .layer(DefaultBodyLimit::max(64 * 1024 * 1024));
+      let listener = TcpListener::bind("0.0.0.0:8000").await?;
+      axum::serve(listener, app).await
+  }
+  ```
 </CodeGroup>
 
 <Note>
@@ -169,8 +186,8 @@ The request body is a JSON object with these fields:
 | `type` | string | The hook event: `"prompt"`, `"tool_call"` (see [The tool call frame](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#the-tool-call-frame)), or `"file"` (see [The file frame](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#the-file-frame)). Handle an unrecognized value gracefully (see [Forward compatibility](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#forward-compatibility)). |
 | `request_id` | string | Opaque per-frame identifier for correlation. Equals the `webhook-id` header. |
 | `tenant_id` | string or null | Opaque identifier for the organization the request belongs to. |
-| `actor` | object | The principal the request is attributed to, discriminated on `type` (`"user"` is the only value sent today): `id` (a tagged identifier, stable across requests for the same account) and `email_address` (when available). Both `id` and `email_address` can be null. |
-| `source` | object | The originating application: `application` (see [Source values](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#source-values)). |
+| `actor` | object | The principal the request is attributed to, discriminated on `type` (`"user"`; for new values, see [Forward compatibility](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#forward-compatibility)). It holds the user’s `id`, `email_address`, and `groups` (see [User groups](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#user-groups)), each of which can be null. The `id` is a tagged identifier, such as `user_01AbCd...`, that is stable across requests for the same account. |
+| `source` | object | Where the request came from: the Claude product (`application`) and the kind of app (`client`). See [Source values](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#source-values). |
 | `messages` | array | The conversation transcript up to the current model call. See [Content blocks](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#content-blocks). |
 | `session_id` | string or null | Opaque conversation identifier, when one exists. Don’t parse it. For Claude Code it is a best-effort, client-asserted session identifier. |
 | `model` | string or null | Public model identifier for this request, when available. |
@@ -186,10 +203,12 @@ An example request body:
   "actor": {
     "type": "user",
     "id": "user_01AbCdEfGhIjKlMnOpQrStUv",
-    "email_address": "alice@example.com"
+    "email_address": "alice@example.com",
+    "groups": [{ "name": "Finance" }]
   },
   "source": {
-    "application": "claude-ai"
+    "application": "claude-ai",
+    "client": "web"
   },
   "session_id": "22222222-2222-2222-2222-222222222222",
   "model": "claude-sonnet-4-5",
@@ -214,6 +233,16 @@ An example request body:
   "metadata": {}
 }
 ```
+
+### User groups
+
+`actor.groups` names the [groups](https://platform.claude.com/docs/en/manage-claude/user-management#groups-and-roles) that the user is in, whether they were created in claude.ai or provisioned by your identity provider. Handle each of these cases:
+
+* **A list of objects:** Each object gives the `name` of one group.
+* **An empty list:** The user is in no groups.
+* **Null or absent:** The groups aren’t known. Expect this on every request whose `actor.id` is null, such as a connection test and many requests from Claude Tag. It also happens when Anthropic can’t look up the groups. Don’t read it as an empty list, and give your server a default policy for it.
+
+Two groups can have the same name, and a name can change. A rule that matches a name applies to every group with that name, and stops applying to a group that is renamed.
 
 ### Content blocks
 
@@ -244,9 +273,28 @@ Transcripts are sent untruncated, so a long conversation with large attachments 
 
 ### Source values
 
+`source.application` names the Claude product, and `source.client` names the kind of app it’s used in. For example, Claude Code can be used in a command-line tool or a desktop app.
+
 `source.application` is an open string, not a closed enum. Common values are `claude-ai`, `claude-code`, and `cowork`; [connection tests](https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration) and automatic circuit-breaker [recovery checks](https://platform.claude.com/docs/en/manage-claude/inference-hooks-endpoint#circuit-breaker) use `config-test`. New values may appear, and your server must not reject a request because of one it doesn’t recognize.
 
-Treat `source.application` as advisory routing metadata, not a trust boundary: don’t rest a security-critical policy decision on it alone.
+In prompt frames and tool call frames, `source.client` normally describes the app that sent the user’s latest message in the conversation. In a file frame, it describes the app that uploaded the file. It has one of these values:
+
+| `source.client` | Meaning |
+| ----- | ----- |
+| `"mobile"` | An app on a phone or tablet. |
+| `"desktop"` | A desktop app. |
+| `"web"` | A page in a browser, including a phone’s. |
+| `"cli"` | A command-line tool. |
+| `"ide"` | A code editor extension. |
+| `null` or absent | The app isn’t known or is none of these. |
+
+When you write a rule on `source.client`, plan for these cases:
+
+* **The value can be `null` or absent for any app, including a mobile app.** It can also be `null` or absent for connection tests, scripts, and scheduled runs. Give your server a default policy for a `null` or absent value.
+* **New values might appear.** Treat one you don’t recognize as `null`.
+* **A user can control a session on their computer from a phone.** The value can then be the computer’s, such as `"cli"`.
+
+Treat `source.application` and `source.client` as advisory routing metadata, not a trust boundary. Both can depend on what the app reports about itself, which Anthropic doesn’t verify. Don’t rest a security-critical policy decision on them alone.
 
 ## The tool call frame
 
@@ -345,10 +393,12 @@ An example request body, with **Send file content** off:
   "actor": {
     "type": "user",
     "id": "user_01AbCdEfGhIjKlMnOpQrStUv",
-    "email_address": "alice@example.com"
+    "email_address": "alice@example.com",
+    "groups": [{ "name": "Finance" }]
   },
   "source": {
-    "application": "claude-ai"
+    "application": "claude-ai",
+    "client": "web"
   },
   "metadata": {},
   "file": {
@@ -497,7 +547,7 @@ Once your organization has a signing secret, every request Anthropic sends is si
 
 [Rotating the secret](https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration#rotate-your-signing-secret) is an immediate cutover, but requests signed with the previous secret can still arrive for about a minute afterward, plus anything already in flight. Have your AI security server accept signatures from both secrets during the switchover so those stragglers aren’t rejected.
 
-The following samples are server implementations, so there is no shell tab: an AI security server is a long-running HTTPS service rather than a one-shot request. Each sample uses only the language’s standard library; the [Standard Webhooks](https://www.standardwebhooks.com/) project also publishes verification libraries for most languages.
+The following samples are server implementations: an AI security server is a long-running HTTPS service rather than a one-shot request. Where a language’s standard library has HMAC, the sample uses no other library. The [Standard Webhooks](https://www.standardwebhooks.com/) project also publishes verification libraries for most languages.
 
 <CodeGroup exclude="shell">
   ```python Python
@@ -885,6 +935,54 @@ The following samples are server implementations, so there is no shell tab: an A
     end
   end
   ```
+
+  ```rust Rust
+  use std::time::{SystemTime, UNIX_EPOCH};
+
+  use base64::prelude::*;
+  use hmac::{Hmac, KeyInit, Mac};
+  use http::HeaderMap;
+  use sha2::Sha256;
+
+  const TOLERANCE_SECONDS: u64 = 300;
+
+  /// Returns true if the body was signed by Anthropic for this organization.
+  fn verify(secret: &str, headers: &HeaderMap, body: &[u8]) -> bool {
+      // HeaderMap looks names up case-insensitively.
+      let header = |name| headers.get(name)?.to_str().ok();
+      let (Some(message_id), Some(timestamp), Some(signatures)) = (
+          header("webhook-id"),
+          header("webhook-timestamp"),
+          header("webhook-signature"),
+      ) else {
+          return false; // unsigned request: not from Anthropic
+      };
+
+      let now = SystemTime::now().duration_since(UNIX_EPOCH);
+      let (Ok(now), Ok(signed_at)) = (now, timestamp.parse()) else {
+          return false;
+      };
+      if now.as_secs().abs_diff(signed_at) > TOLERANCE_SECONDS {
+          return false; // replayed, or the clocks disagree
+      }
+
+      let key = match BASE64_STANDARD.decode(secret.trim_prefix("whsec_")) {
+          Ok(key) if !key.is_empty() => key,
+          _ => return false, // misconfigured secret: reject rather than crash
+      };
+
+      let mac = Hmac::<Sha256>::new_from_slice(&key)
+          .expect("HMAC takes a key of any length")
+          .chain_update(format!("{message_id}.{timestamp}."))
+          .chain_update(body);
+
+      // verify_slice() compares in constant time.
+      signatures
+          .split_whitespace()
+          .filter_map(|candidate| BASE64_STANDARD.decode(candidate.strip_prefix("v1,")?).ok())
+          .any(|signature| mac.clone().verify_slice(&signature).is_ok())
+  }
+  ```
 </CodeGroup>
 
 ## Operational semantics
@@ -924,6 +1022,7 @@ The protocol grows without breaking correctly written servers. Your server must 
 * Unknown fields anywhere in a frame. A tool’s arguments in `input` aren’t protocol fields, so don’t skip them when you scan.
 * Unknown keys in `metadata`.
 * New `source.application` values.
+* New `source.client` values. Treat them as `null`.
 * New `actor.type` values. `actor` is a union discriminated on `type`, and `"user"` is the only kind sent today; a future kind guarantees only that `type` is present.
 * Content blocks with an unrecognized `type`.
 * A `sensitivity_labels` or `content` object with an unrecognized `type`. Treat the first as `not_checked` and the second as `not_sent`.

@@ -264,32 +264,36 @@ Claude Code resumes a session in the permission mode it was in when you do eithe
 
 ### Use a folder on your computer from a cloud session
 
-Connect your Mac or Linux computer to a cloud session so Claude can use tools and files that are only on that computer. For example, the cloud machine doesn't have Xcode, but Claude can run an Xcode build on your Mac, read the result, and keep working in the cloud.
+Connect your computer to a cloud session so Claude can use tools and files that are only on that computer. For example, Claude can run an Xcode build on your Mac, read the result, and keep working in the cloud.
 
 The session runs in the cloud but reaches your computer through Claude Desktop. Keep the app open on your computer, or the cloud session can't access your tools and files.
 
 > [!NOTE]
 >
-> You can connect a computer on Pro, Max, and Ultra plans, in sessions you start yourself outside a [project](https://code.claude.com/docs/en/claude-projects.md). Requires [Claude Desktop](https://code.claude.com/docs/en/desktop.md) v5.11492.5 or later.
+> To run the session itself on your computer and access it from other devices, see [Remote Control](https://code.claude.com/docs/en/remote-control.md).
 >
-> To run sessions on your computer and access them from other devices, use [Remote Control](https://code.claude.com/docs/en/remote-control.md) instead.
+> You can connect a computer on Pro, Max, Ultra, and Team plans, in sessions you start yourself outside a [project](https://code.claude.com/docs/en/claude-projects.md). The requirements depend on your plan:
+>
+> * **Pro, Max, and Ultra**: [Claude Desktop](https://code.claude.com/docs/en/desktop.md) v5.11492.5 or later on macOS or Linux, or v19.28495.0 or later on x64 Windows. Connecting a Windows computer is rolling out gradually.
+> * **Team**: Claude Desktop v19.28495.0 or later on macOS or Linux. An [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) also needs to turn on both the **Remote Control** and **Remote tool calling** toggles at [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code).
 
 #### Set up Claude Desktop
 
 To let cloud sessions connect to your computer, open **Settings > Code** or **Settings > Claude Code** in Claude Desktop, scroll to the **Remote Control** group, and make these changes:
 
-* Turn on the **Let your phone and claude.ai start sessions here** toggle.
-* Turn on the **Let cloud sessions run commands here in auto mode** toggle, then select the **Allow** button. You need this toggle even outside auto mode.
+* Set the **Use Remote Control from your phone and other devices** dropdown to **Continue and start new sessions** or **Only start new sessions**.
+* Under **Cloud sessions on this computer**, turn on the **Let cloud sessions use this computer** toggle, then select the **Allow** button.
 * If the folder you want Claude to work in, such as your Xcode project, isn't in the **Folders** list, select the **Add folder** button.
 
-![Claude Desktop's Settings window with Code selected in the sidebar, scrolled to the Remote Control group. The Let your phone and claude.ai start sessions here toggle and the Let cloud sessions run commands here in auto mode toggle are on. Below them, the Folders list shows one folder, MyApp, and the Add folder button.](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
+On Windows, if Claude can't use your computer, look for a line under **Folders** that says why.
 
 #### Connect a session to your computer
 
 Start a new cloud session and send a request such as "Run the Xcode build on my Mac". If Claude asks whether you trust the session's repositories, check the list and confirm. Claude then asks to use a folder on your computer. Before you select the **Allow** button, know what connecting changes:
 
 * **Which files Claude uses**: Claude uses the files in that folder, which are separate from the session's cloud copy of your repository. If the folder is a clone of a GitHub repository the session can push to, ask Claude to push its cloud changes and pull them into the folder.
-* **What Claude can reach**: commands start in the folder, but Claude can reach files outside it. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) it runs commands and edits files without asking first, and in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode) it can run commands without asking. To limit Claude, add [deny rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) to `~/.claude/settings.json` on your computer and turn on the [sandbox](https://code.claude.com/docs/en/sandboxing.md) for shell commands.
+* **What Claude can reach**: commands start in the folder, but Claude can reach files outside it. In [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) it runs commands and edits files without asking first. On macOS or Linux, it can also run commands without asking in [plan mode](https://code.claude.com/docs/en/permission-modes.md#analyze-before-you-edit-with-plan-mode).
+* **How to limit Claude**: add [deny rules](https://code.claude.com/docs/en/permissions.md#manage-permissions) to `~/.claude/settings.json` on your computer. On macOS or Linux, also turn on the [sandbox](https://code.claude.com/docs/en/sandboxing.md) for shell commands. On Windows, commands run without a sandbox.
 * **Sharing and sign-in**: you can't share the session, and it opens only on [trusted devices](https://code.claude.com/docs/en/remote-control.md#trusted-devices), so a browser or Desktop app that isn't trusted yet can ask you to sign in again. Both limits stay on the session after you disconnect.
 
 To disconnect your computer on claude.ai or in Desktop, select its label at the top of the session, then the **Disconnect** button.
@@ -298,7 +302,8 @@ To disconnect your computer on claude.ai or in Desktop, select its label at the 
 
 After Claude pushes its changes to a branch, the **Changes** card in the panel beside the chat shows the lines added and removed, such as `+42 -18`. Click the line counts on the **Changes** card to open the diff view.
 
-* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar. If you don't see either button, select **Show session rail** under **View options** in the bar's **⋯** menu.
+* To show the panel when it's hidden, click **Activity panel** or **Show session rail** in the session's title bar.
+  * If you don't see either button, open the title bar's **⋯** menu. Select **View options** or **More > View options**, then select **Show session rail**.
 * You can also [open **Changes** as a pane](https://code.claude.com/docs/en/desktop.md#arrange-your-workspace).
 
 In the diff view, you can comment on lines and compare against another branch:
@@ -328,7 +333,7 @@ Cloud sessions support [built-in commands](https://code.claude.com/docs/en/comma
 
 * **`/model`, `/effort`, `/color`, and `/rename`**: pass the value as an argument, for example `/model sonnet`, instead of opening the terminal picker or slider. The argument forms follow each command's [availability notes](https://code.claude.com/docs/en/commands.md#all-commands).
 * **`/fast`**: toggles [fast mode](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-in-cloud-sessions) for the session when fast mode is [available on your account](https://code.claude.com/docs/en/fast-mode.md#requirements). Requires Claude Code v2.1.271 or later in the session's environment.
-* **`/config`**: in your browser at claude.ai/code, opens **Settings > Code** instead of setting a value. To change a setting for a cloud session, set an [environment variable](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables) on the environment. In a session with one repository outside a [project](https://code.claude.com/docs/en/claude-projects.md)'s threads, commit the key to that repository's `.claude/settings.json` instead. [Settings in cloud sessions](https://code.claude.com/docs/en/settings.md#settings-in-cloud-sessions) lists what each session reads.
+* **`/config`**: in your browser at claude.ai/code, opens **Settings > Code**. To change a setting for a cloud session, set an [environment variable](https://code.claude.com/docs/en/cloud-environments.md#set-environment-variables) on the environment. In a [session that reads your repository's `.claude/settings.json`](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions), you can instead commit the key to that file.
 
 For context management in a cloud session outside a [project's threads](https://code.claude.com/docs/en/claude-projects.md#choose-models-and-let-claude-manage-context):
 
@@ -359,7 +364,9 @@ Select **Add** on a plugin to turn it on for your claude.ai account, where it st
 
 #### Turn off plugin suggestions
 
-To stop Claude from suggesting plugins, deny the `SearchPlugins` and `SuggestPluginInstall` tools with [permission rules](https://code.claude.com/docs/en/permissions.md#manage-permissions). In a session with one repository outside a [project](https://code.claude.com/docs/en/claude-projects.md), commit the rules to that repository's `.claude/settings.json`, listing both tool names under `permissions.deny`:
+To stop Claude from suggesting plugins, deny the `SearchPlugins` and `SuggestPluginInstall` tools with [permission rules](https://code.claude.com/docs/en/permissions.md#manage-permissions).
+
+In a [session that reads your repository's `.claude/settings.json`](https://code.claude.com/docs/en/settings#settings-in-cloud-sessions), commit the rules to that file, listing both tool names under `permissions.deny`:
 
 ```json theme={null}
 {
@@ -391,7 +398,7 @@ To see your archived sessions, go to the [archived sessions list](https://claude
 
 ### Delete sessions
 
-Deleting a session permanently removes the session and its data. This action can't be undone. Delete a session from the sidebar, from the session menu, or from the **Archived** tab if you've already archived it:
+Deleting a session permanently removes the session and its data. This action can't be undone. Delete a session from the sidebar, from the session menu, or from the archived sessions list:
 
 * **From the sidebar**: hover over the session, open its **⋯** menu, and select **Delete**
 * **From the session menu**: open a session, open the **⋯** menu next to the session title, and select **Delete**
@@ -433,6 +440,26 @@ Claude may reply to review comment threads on GitHub as part of resolving them. 
 > [!WARNING]
 >
 > If your repository uses comment-triggered automation such as Atlantis, Terraform Cloud, or custom GitHub Actions that run on `issue_comment` events, be aware that Claude can reply on your behalf, which can trigger those workflows. Review your repository's automation before enabling auto-fix, and consider disabling auto-fix for repositories where a PR comment can deploy infrastructure or run privileged operations.
+
+## Find high-value work with `/big-bets`
+
+To find the work that could make or save you the most money, run `/big-bets` at the Claude Code prompt or in a [new cloud session](https://claude.ai/code?q=/big-bets). The command starts a cloud session in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) whichever permission mode you're in, so auto mode must be available to you.
+
+`/big-bets` is in public beta on [some plans](https://code.claude.com/docs/en/feature-availability.md#availability-by-subscription-plan). It's rolling out gradually, starting with Max, Ultra, and Team, so check whether your `/` menu lists it. It's unavailable in organizations with the [HIPAA configuration](https://code.claude.com/docs/en/hipaa-setup.md#what-developers-see-in-cloud-sessions).
+
+To focus the search, add an area or idea:
+
+```text theme={null}
+/big-bets cut our cloud bill
+```
+
+The dialog that opens tells you if the run uploads your repository. After you confirm the run, Claude works in a cloud session for about an hour and publishes the results as an [artifact](https://code.claude.com/docs/en/artifacts.md). Claude might use your [connectors](https://code.claude.com/docs/en/mcp.md#how-connectors-reach-claude-code). An Enterprise [retention policy](https://code.claude.com/docs/en/artifacts.md#set-a-retention-policy) can delete the artifact. The policy [generally doesn't apply](https://support.claude.com/en/articles/10440198-custom-data-retention-controls-for-enterprise-plans) to the cloud session.
+
+Where `/big-bets` is available on Team and Enterprise, an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) turns it on or off with the **Big bets** toggle at [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code). The toggle is off by default on Enterprise. If [custom roles](https://support.claude.com/en/articles/13930452) govern your access, you also need a role with the **Big bets** permission.
+
+> [!NOTE]
+>
+> While the [**Allow self-hosted environments** setting](https://code.claude.com/docs/en/self-hosted-environments#availability-and-limitations) is on for your organization, a run that needs to upload your repository stops with `Your organization doesn’t allow this upload`. To avoid the upload, push the repository to github.com and install the [Claude GitHub App](#github-authentication-options) on it.
 
 ## Security and isolation
 
@@ -496,7 +523,7 @@ These errors come from running `claude` with [`--cloud <session-id>`](#send-foll
 
 | Message | What it means |
 | - | - |
-| `Cloud sessions aren't available with <provider>. They run on Anthropic's infrastructure and require an Anthropic account.` | Claude Code is configured for a third-party provider. The message names the provider with the label your configuration uses, such as `Amazon Bedrock` or `Google Vertex AI`. Remove that provider's configuration, for example by unsetting `CLAUDE_CODE_USE_BEDROCK`, and sign in with an Anthropic account (`claude auth login`). |
+| `Cloud sessions aren't available with <provider>.` | Claude Code is configured for a third-party provider. The message names the provider with the label your configuration uses, such as `Amazon Bedrock` or `Google Vertex AI`. Remove that provider's configuration, for example by unsetting `CLAUDE_CODE_USE_BEDROCK`, and sign in with an Anthropic account (`claude auth login`). |
 | `Cloud sessions are disabled by your organization's policy. Contact your organization admin to enable them.` | Your organization's `allow_remote_sessions` policy is off; see [Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/en/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy). If the message instead names a credential this session is using, see [Cloud sessions use your claude.ai login](https://code.claude.com/docs/en/errors.md#cloud-sessions-use-your-claude-ai-login). |
 | `Couldn't verify your organization's policy for cloud sessions. Check your network connection and try again.` | Claude Code hasn't finished loading your organization's policy, so it refuses the send rather than assume cloud sessions are allowed. Check your network connection and retry. |
 | `Cloud sessions aren't available:` followed by a cause | Loading your organization's policy failed, and the rest of the message says how. Act on the cause it names; see [Couldn't verify your organization's policy for cloud sessions](https://code.claude.com/docs/en/errors.md#couldnt-verify-your-organizations-policy-for-cloud-sessions). |
@@ -507,15 +534,16 @@ These errors come from running `claude` with [`--cloud <session-id>`](#send-foll
 
 ### Environment expired
 
-Cloud sessions stop after a period of inactivity and the session's VM is reclaimed. A session counts as inactive while it waits for you to approve an [MCP connector](https://code.claude.com/docs/en/cloud-environments.md#network-access) tool call or to sign in to an MCP server, and it can expire during that wait.
+In an Anthropic-hosted environment, a session's VM [pauses](https://code.claude.com/docs/en/cloud-environments.md#time-limits) after a period of inactivity and can later be reclaimed. A session counts as inactive while it waits for you to approve an [MCP connector](https://code.claude.com/docs/en/cloud-environments.md#network-access) tool call or to sign in to an MCP server. The session can expire during that wait.
 
-Reopen the session from [claude.ai/code](https://claude.ai/code) to provision a fresh VM:
+If the VM was reclaimed, reopen the session from [claude.ai/code](https://claude.ai/code) to provision a fresh VM:
 
 * **Restored**: your conversation history, and tracking of [MCP tasks](https://code.claude.com/docs/en/mcp.md#mcp-task-results-in-the-cloud) still running on a connector
-* **Not restored**: other background work that was still running or pending when the VM was reclaimed, including:
+* **Not restored**: other background work that was still running or pending, and files that were only on the reclaimed VM, including:
   * **Shell commands**: Claude Code tells Claude which commands stopped. Ask Claude to rerun the ones you still need.
   * **Subagents**: Claude Code tells Claude which subagents stopped, and which of those can be [resumed](https://code.claude.com/docs/en/sub-agents.md#resume-subagents) instead of started over. Ask Claude to continue their work.
   * **Session-scoped scheduled tasks**: Ask Claude to [schedule the tasks](https://code.claude.com/docs/en/scheduled-tasks.md) again, or rerun your earlier `/loop` command.
+  * **Unpushed commits and file edits**: Before you leave a session that [can push to a repository](#limitations), ask Claude to commit and push work you want to keep.
 
 ## Limitations
 

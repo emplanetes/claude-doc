@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -117,4 +119,4 @@ To switch to a self-hosted sandbox, you keep the agent, create a `self_hosted` e
 * **What is new:** A `self_hosted` environment, an environment key that you generate in the Claude Console, and a worker that you run. The [self-hosted sandboxes quickstart](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes#quickstart) covers all three.
 * **What stops working:** The features listed in [What you take on and give up with a self-hosted sandbox](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment#what-you-take-on-and-give-up-with-a-self-hosted-sandbox).
 
-If you use Managed Agents through a cloud platform, memory stores don’t carry over, and the worker doesn’t use an environment key. See [Differences on cloud platforms](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment#differences-on-cloud-platforms).
+On Claude Models on Google Cloud (Anthropic managed) and Claude Platform on AWS, memory stores don’t carry over. The worker there doesn’t use an environment key. For other differences, see [Differences on cloud platforms](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment#differences-on-cloud-platforms).

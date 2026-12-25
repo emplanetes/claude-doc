@@ -121,7 +121,7 @@ The sample writes every value as a string, including `false` and `[]`. [Value ty
 
 #### What each Claude Desktop key does
 
-The table shows what to set each key to and what Claude Desktop enforces for it. The key names link to the [configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration.md), which describes third-party deployments. Some of its keys apply only to third-party deployments, such as `coworkEgressAllowedHosts` and `otlpEndpoint`.
+The table shows what to set each key to and what Claude Desktop enforces for it. The key names link to the [configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration.md), which describes third-party deployments. Some of its keys apply only to third-party deployments, such as `allowedEgressHosts` and `otlpEndpoint`.
 
 | Key | Value | What Claude Desktop enforces |
 | :- | :- | :- |
@@ -255,7 +255,7 @@ The label is the same under either configuration, so it doesn't confirm that the
 
 The [HIPAA feature availability table](https://support.claude.com/en/articles/8114513-business-associate-agreements-baa-for-commercial-customers) lists which Cowork features are off with the earlier (local mode) configuration applied, and which ones an Owner can turn back on. For the unified configuration, see [Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731).
 
-After unified Claude is on for a member, their new tasks run in the cloud, and they can't start a new Cowork (local mode) task. To keep some members on Cowork (local mode), set their role to **Custom** and make sure every [custom role](https://support.claude.com/en/articles/13930452) they have includes Cowork and leaves out **Chat and Cowork unified**. A role on **All capabilities** or **All generally available** includes it. When an Owner turns on the **Chat and Cowork unified** toggle, the list of roles that opens selects the custom roles that can have it, so clear these members' roles before confirming.
+After unified Claude is on for a member, tasks they start in a conversation run in the cloud. If Cowork is also on for them, a new scheduled task, or a new task in an existing local project, can still run on their computer. To keep some members on Cowork (local mode), set their role to **Custom** and make sure every [custom role](https://support.claude.com/en/articles/13930452) they have includes Cowork and leaves out **Chat and Cowork unified**. A role on **All capabilities** or **All generally available** includes it. When an Owner turns on the **Chat and Cowork unified** toggle, the list of roles that opens selects the custom roles that can have it, so clear these members' roles before confirming.
 
 > [!WARNING]
 >
@@ -301,6 +301,10 @@ Claude Desktop checks for tasks to delete after it starts, and every six hours w
 * **The member is switched to your organization**: while a member stays switched to another organization, your organization's tasks stay on the computer
 * **The computer is online**: an offline computer keeps its data
 * **Claude Desktop can read `cleanupPeriodDays`**: if `managed-settings.json` can't be parsed, Claude Desktop skips the check and deletes nothing. The same happens when no managed value is set and the member's settings file can't be parsed or sets an invalid value
+
+> [!WARNING]
+>
+> With the HIPAA configuration applied, ask members to copy any work they need out of their [task folders](#where-cowork-stores-data) before you give them access to Claude Code. That includes moving them from a **Chat** seat to a **Chat + Claude Code** seat. Afterwards, their computers can permanently delete Cowork (local mode) tasks that have been inactive for longer than `cleanupPeriodDays`, which is 30 days by default.
 
 ### Offboard a member
 

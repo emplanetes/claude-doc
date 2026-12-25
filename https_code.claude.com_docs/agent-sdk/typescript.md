@@ -32,7 +32,7 @@ When you compile your application into a single-file executable with `bun build 
 
 To work around this, embed the platform binary as a file asset, extract it to a real path at startup with `extractFromBunfs()`, and pass that path to [`pathToClaudeCodeExecutable`](#options).
 
-The `extractFromBunfs()` helper requires `@anthropic-ai/claude-agent-sdk` v0.3.144 or later. The example below builds for macOS on Apple Silicon:
+The example below builds for macOS on Apple Silicon:
 
 ```typescript theme={null}
 import binPath from "@anthropic-ai/claude-agent-sdk-darwin-arm64/claude" with { type: "file" };
@@ -65,6 +65,7 @@ You can import the following exports from `/core`:
 * The same `query()`, `startup()`, `tool()`, `createSdkMcpServer()`, `resolveSettings()`, and `matchDeniedModels()` functions as the root entry
 * The alpha [`prewarm()`](#prewarm) function, in Agent SDK v0.3.314 or later
 * The [`getSessionInfo()`](#getsessioninfo) function, in Agent SDK v0.3.326 or later
+* The [alpha functions for session forks, Remote Control, and usage stats](#alpha-fork-remote-control-and-usage-functions), in Agent SDK v0.3.354 or later
 * The functions that rename, tag, archive, and delete sessions
 * The `AbortError` class, the runtime constants, and every type
 
@@ -150,7 +151,7 @@ for await (const message of warm.query("What files are here?")) {
 
 *Alpha.* Starts a Claude Code process as a spare before you know which session it will serve, so you can bind it to a session later with [`claim()`](#spareprocess). Requires TypeScript Agent SDK v0.3.282 or later.
 
-Use `prewarm()` when your application boots before the user picks a folder.
+Use `prewarm()` when your application boots before the user picks a folder. If the user can pick a folder you don't trust, see [Working directories you don't trust](https://code.claude.com/docs/en/agent-sdk/secure-deployment.md#working-directories-you-dont-trust).
 
 ```typescript theme={null}
 function prewarm(params?: {
@@ -508,6 +509,7 @@ function resolveSettings(
 | `options.settingSources` | [`SettingSource`](#settingsource)`[]` | All sources | Which filesystem sources to load. Pass `[]` to skip user, project, and local settings. [Endpoint-managed policy](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) loads in all cases. `resolveSettings()` includes server-managed settings only when you pass `options.serverManagedSettings` |
 | `options.managedSettings` | `Settings` | `undefined` | Policy-tier settings supplied by the embedding host. Follows the same rules as [`managedSettings` in `Options`](#options), except that `resolveSettings()` doesn't execute a configured [`policyHelper`](https://code.claude.com/docs/en/settings-reference#policyhelper), so the snapshot can include settings that a live session drops |
 | `options.serverManagedSettings` | `Settings` | `undefined` | Server-managed settings payload from `/api/claude_code/settings`. Non-restrictive keys pass through unfiltered |
+| `options.readRegistryPolicy` | `() => { hklm: string \| null; hkcu: string \| null } \| undefined` | `undefined` | On native Windows, a synchronous function that returns the string in the [policy registry value](https://code.claude.com/docs/en/managed-settings.md#delivery-mechanisms) named `Settings` from each hive, so the SDK doesn't start `reg.exe`. Return `null` for a hive with no value. If the function returns `undefined` or throws, the SDK starts `reg.exe`. Requires Agent SDK v0.3.345 or later |
 
 #### Return type: `ResolvedSettings`
 
@@ -546,6 +548,17 @@ function matchDeniedModels(
 ): Promise<{ denied: boolean[]; warnings: string[] }>;
 ```
 
+### Alpha functions for session forks, Remote Control, and usage stats
+
+The following alpha functions require Agent SDK v0.3.354 or later:
+
+| Function | Description |
+| :- | :- |
+| `copyTranscriptForFork()` | Copies a session's transcript for a [fork](https://code.claude.com/docs/en/agent-sdk/sessions.md#fork-to-explore-alternatives) into a writable stream that your application passes in. Use it in place of [`forkSession()`](#forksession) to keep each message's UUID |
+| `copySubagentsForFork()` | Copies subagent transcripts from a session to its fork |
+| `loadRemoteControlHost()` | Returns functions for serving local folders over [Remote Control](https://code.claude.com/docs/en/remote-control.md) from your application |
+| `readUsageStats()` | Counts sessions, messages, and tokens from local transcripts the way the [`/stats`](https://code.claude.com/docs/en/commands) command does |
+
 ## Types
 
 ### `Options`
@@ -561,7 +574,7 @@ Configuration object for the `query()` function.
 | `agentProgressSummaries` | `boolean` | `false` | When `true`, generate one-line progress summaries for subagents and forward them on [`task_progress`](#sdktaskprogressmessage) events via the `summary` field. Applies to foreground and background subagents |
 | `allowDangerouslySkipPermissions` | `boolean` | `false` | Required to switch a session that started in another permission mode to `bypassPermissions` mode through `setPermissionMode()`. See [plan mode](https://code.claude.com/docs/en/agent-sdk/permissions.md#plan-mode-plan) for how it interacts with `permissionMode: 'plan'` |
 | `allowedTools` | `string[]` | `[]` | Tools to auto-approve without prompting, apart from reads from [network paths](https://code.claude.com/docs/en/permissions.md#network-paths). This does not restrict Claude to only these tools. If you name one of the [task-tracking tools](https://code.claude.com/docs/en/agent-sdk/todo-tracking.md#model-availability) here, Claude Code also opts the session in. Other unlisted tools fall through to `permissionMode` and `canUseTool`. Use `disallowedTools` to block tools. See [Permissions](https://code.claude.com/docs/en/agent-sdk/permissions.md#allow-and-deny-rules) |
-| `askWhenAutoModeCannotCheck` | `boolean` | `false` | When [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)'s safety check doesn't run for the session, send tool calls to your `canUseTool` callback instead of denying them. Set this option only when a person answers the callback, because an allowed call runs unchecked. The tool calls stay denied if you or your administrator added [auto mode block rules](https://code.claude.com/docs/en/auto-mode-config.md#override-the-block-and-allow-rules). Requires Agent SDK v0.3.339 or later |
+| `askWhenAutoModeCannotCheck` | `boolean` | `false` | Set to `true` to get tool calls in your `canUseTool` callback instead of denials when [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode)'s safety check isn't available. Claude Code denies some itself, such as when the check times out, and denies all if the session loads any custom [auto mode block rule](https://code.claude.com/docs/en/auto-mode-config.md#override-the-block-and-allow-rules). Set this option only when a person answers the callback, because an allowed call runs unchecked. Requires Agent SDK v0.3.339 or later |
 | `betas` | [`SdkBeta`](#sdkbeta)`[]` | `[]` | Enable beta features |
 | `canUseTool` | [`CanUseTool`](#canusetool) | `undefined` | Custom permission function, invoked only when the [permission flow](https://code.claude.com/docs/en/agent-sdk/permissions.md#how-permissions-are-evaluated) falls through to a prompt. Not invoked for calls auto-approved by `allowedTools`, allow rules, or `permissionMode`. An allow rule doesn't pre-approve the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves). See [`CanUseTool`](#canusetool) for details |
 | `continue` | `boolean` | `false` | Continue the most recent conversation |
@@ -596,7 +609,7 @@ Configuration object for the `query()` function.
 | `permissionPromptToolName` | `string` | `undefined` | MCP tool name for permission prompts |
 | `permissionPrompts` | `'host' \| 'none'` | `'host'` | Who answers permission prompts: `'host'` routes them to your [`canUseTool`](#canusetool) callback or the `permissionPromptToolName` tool, and `'none'` [denies the calls that would have prompted](https://code.claude.com/docs/en/agent-sdk/permissions.md#how-permissions-are-evaluated). Requires Claude Code v2.1.259 or later |
 | `persistSession` | `boolean` | `true` | When `false`, disables session persistence to disk. Sessions cannot be resumed later |
-| `planModeInstructions` | `string` | `undefined` | Custom workflow instructions for plan mode. When `permissionMode` is `'plan'`, this string replaces the default plan-mode workflow body. The CLI still wraps it with the read-only enforcement preamble and the ExitPlanMode protocol footer |
+| `planModeInstructions` | `string` | `undefined` | Custom workflow instructions for plan mode. When `permissionMode` is `'plan'`, this string replaces the default plan-mode workflow body. The CLI adds its plan-mode preamble and a footer that tells Claude how to hand over the plan |
 | `plugins` | [`SdkPluginConfig`](#sdkpluginconfig)`[]` | `[]` | Load custom plugins from local paths. See [Plugins](https://code.claude.com/docs/en/agent-sdk/plugins.md) for details |
 | `projectConfigRoot` | `string` | `undefined` | Absolute path of the trusted checkout that `cwd` is a worktree of. Claude Code reads project settings, `.mcp.json`, and the project's `.claude/` commands, agents, skills, workflows, routines, and output styles from this directory instead of `cwd`, and sets `CLAUDE_PROJECT_DIR` to it. Hooks, helper scripts such as `apiKeyHelper`, and stdio MCP servers start with this directory as their working directory. `CLAUDE.md` files and `.claude/rules/` still load from `cwd`. Requires Claude Code v2.1.275 or later |
 | `promptSuggestions` | `boolean` | `false` | Enable prompt suggestions. After a turn, Claude Code emits a `prompt_suggestion` message carrying a predicted next user prompt. Claude Code generates no suggestion for some turns, such as while your account is close to or at its usage limit. See [When Claude Code skips suggestions](https://code.claude.com/docs/en/interactive-mode.md#when-claude-code-skips-suggestions) |
@@ -1281,7 +1294,7 @@ type SDKControlMcpReadResourceResponse = {
 
 Pass `readMcpResource()` the server name as `mcpServerStatus()` reports it and a `ui://` URI, such as the `ui.resourceUri` a tool declares in its [`_meta`](#mcpserverstatus). The call rejects for any other URI scheme, for an [SDK MCP server](#createsdkmcpserver) your application hosts itself, and for a server that isn't connected. It's available when the init message's [`capabilities`](#sdksystemmessage) include `mcp_read_resource_v1`.
 
-Each `contents` entry is one content item as the server sent it, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. `blob` holds base64 data for a binary item, and `_meta` is the item's own `_meta`, where an MCP Apps server puts the resource's `ui.csp` and `ui.permissions`.
+Each `contents` entry is one content item from the server, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. The `blob` field contains base64 data for a binary item. An MCP Apps server puts the resource's `ui.csp` and `ui.permissions` in the entry's `_meta` field.
 
 The contents are untrusted third-party HTML, so render them in a sandbox.
 
@@ -1528,6 +1541,8 @@ type McpStdioServerConfig = {
   command: string;
   args?: string[];
   env?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1538,6 +1553,8 @@ type McpSSEServerConfig = {
   type: "sse";
   url: string;
   headers?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1548,6 +1565,8 @@ type McpHttpServerConfig = {
   type: "http";
   url: string;
   headers?: Record<string, string>;
+  timeout?: number;
+  alwaysLoad?: boolean;
 };
 ```
 
@@ -1653,7 +1672,7 @@ If you omit both `canUseTool` and `permissionPromptToolName`, or set [`permissio
 In `auto`, `plan`, and `bypassPermissions` mode, a call to a tool marked [`always_ask`](#permission-policy-values) can be approved before it reaches your `canUseTool` callback.
 
 * **`auto`**: the auto mode [classifier](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) reviews the call and can allow it. To make Claude's calls reach your callback in `auto` mode, set `destructiveHint: true` in the tool's [annotations](#toolannotations)
-* **`plan`**: while [auto mode is available](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) to the session, calls to an `always_ask` tool annotated `readOnlyHint: true` go to the auto mode classifier, which can allow them. Calls to other `always_ask` tools reach your callback. To make a read-only tool's calls reach your callback too, add `destructiveHint: true` to that tool's annotations alongside `readOnlyHint: true`. Alternatively, set [`useAutoModeDuringPlan`](https://code.claude.com/docs/en/settings-reference#useautomodeduringplan) to `false`, which turns the classifier off during planning
+* **`plan`**: while [auto mode is available](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) and its [plan-mode review](https://code.claude.com/docs/en/agent-sdk/permissions.md#plan-mode-plan) is on, calls to an `always_ask` tool annotated `readOnlyHint: true` go to the auto mode classifier, which can allow them. Calls to other `always_ask` tools reach your callback. To make a read-only tool's calls reach your callback too, add `destructiveHint: true` to that tool's annotations alongside `readOnlyHint: true`
 * **`bypassPermissions`**: when the [`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/en/env-vars#variables) environment variable is `true`, as it is in a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md), the call is approved without your callback, whatever the tool's annotations. Anywhere else the call reaches your callback. To make it reach your callback in a cloud session too, run the session in `default` or `acceptEdits` mode instead
 
 Set `destructiveHint` to `true` explicitly in `auto` and `plan` mode. For `always_ask` calls, Claude Code reads an unset `destructiveHint` as `false`, although the default listed under [`ToolAnnotations`](#toolannotations) is `true`.
@@ -1784,7 +1803,7 @@ The `message` field is a [`BetaMessage`](https://platform.claude.com/docs/en/api
 * `'model_not_found'`: the selected model doesn't exist or isn't available to your account or deployment
 * `'overloaded'`: appears on [`api_retry` events](https://code.claude.com/docs/en/headless#handle-api-retries) when the API returns a 529 because the server is at capacity. When an HTTP 529 ends the turn, the assistant message carries `'server_error'`. A 429 against your quota is `'rate_limit'`
 * `'account_on_hold'`: [your account is on hold](https://code.claude.com/docs/en/errors.md#your-account-is-on-hold)
-* `'cloud_credential_error'`: Claude Code couldn't obtain usable AWS or Google Cloud credentials on the machine it runs on, so no request reached the cloud provider. The usual cause is a cloud sign-in that expired or was never completed on that machine, though a briefly unreachable credential service reports the same value. See [Could not load AWS or Google Cloud credentials](https://code.claude.com/docs/en/errors.md#could-not-load-aws-or-google-cloud-credentials). Requires TypeScript Agent SDK v0.3.267 or later, which bundles Claude Code v2.1.267
+* `'cloud_credential_error'`: Claude Code couldn't obtain usable AWS, Google Cloud, or Azure credentials on the machine it runs on. See the fixes for [AWS or Google Cloud credentials](https://code.claude.com/docs/en/errors.md#could-not-load-aws-or-google-cloud-credentials) and [Azure credentials](https://code.claude.com/docs/en/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading). Requires TypeScript Agent SDK v0.3.267 or later, which bundles Claude Code v2.1.267. For Azure, the value requires Claude Code v2.1.317 or later
 
 `aborted` is `true` when an interrupt or abort truncated the assistant message before the stream completed: the message has no `stop_reason` and the content may end mid-word. The field is absent on normally completed messages. It requires Agent SDK v0.3.214 or later.
 
@@ -1847,16 +1866,19 @@ Set `shouldQuery`, `client_composed`, or `priority` to change how Claude Code ha
 * `priority`: controls when a message you send during a running turn reaches Claude:
   * `'next'`, or no `priority` field: Claude reads the message in the same turn, as soon as the tool calls it is running finish. If the turn ends first, the message starts the next turn.
   * `'later'`: Claude Code holds the message until the turn ends and sends it as a new turn.
-  * `'now'` with [`origin: { kind: "human" }`](#sdkmessageorigin): on Claude Code v2.1.286 or later, work that can continue in the background moves there, and Claude reads the message in the same turn. Work that can move includes shell commands, subagents, and MCP tool calls. On v2.1.287 or later it also includes WebFetch and WebSearch calls. When Claude is only writing a response, or the work it is running can't move, Claude Code interrupts the turn instead and Claude reads the message next.
+  * `'now'` with a `uuid` field and [`origin: { kind: "human" }`](#sdkmessageorigin): on Claude Code v2.1.286 or later, work that can continue moves to the background. Claude then reads the message in the same turn. That work includes shell commands, subagents, MCP tool calls, and on v2.1.287 or later, WebFetch and WebSearch calls. Otherwise Claude Code interrupts the turn and Claude reads the message next.
   * `'now'` without that origin: Claude Code interrupts the turn and Claude reads the message next.
 
 This message, sent while a turn is running, asks Claude to change course without losing a shell command that is still running:
 
 ```typescript theme={null}
+import { randomUUID } from "node:crypto";
+
 const message: SDKUserMessage = {
   type: "user",
   message: { role: "user", content: "Skip the integration tests and summarize what you have so far" },
   parent_tool_use_id: null,
+  uuid: randomUUID(),
   priority: "now",
   origin: { kind: "human" },
 };
@@ -1893,7 +1915,10 @@ type SDKUserMessageReplay = {
 };
 ```
 
-A user turn injected from outside the session, one whose [`origin`](#sdkmessageorigin) kind is `peer` or `channel`, reaches the stream as a replay whether it was delivered during an active turn or started a new turn while the session was idle. Before v2.1.207, an injected turn delivered while the session was idle produced no message on the stream and only appeared when you re-read the transcript.
+To receive replays of user turns on the stream, set the [`extraArgs` option](#options) to `{ "replay-user-messages": null }`. Replays include these turns:
+
+* Messages that your app sends without `isSynthetic: true`
+* Turns whose [`origin`](#sdkmessageorigin) kind is `peer` or `channel`
 
 ### `SDKResultMessage`
 
@@ -1980,6 +2005,7 @@ type SDKResultMessage =
 
 Several fields on the result carry diagnostic detail beyond `subtype`:
 
+* `is_error`: `true` on a `success` result when the turn ended in an error such as a failed API request. See [Handle the result](https://code.claude.com/docs/en/agent-sdk/agent-loop.md#handle-the-result).
 * `api_error_status`: the HTTP status code of the API error that terminated the conversation. Absent or `null` when the turn ended without an API error.
 * `ttft_ms`: time to first token in milliseconds, measured when the first complete assistant message arrives. Present on the success arm only.
 * `ttft_stream_ms`: time in milliseconds until the first `message_start` stream event, when the response stream opens. Lower than `ttft_ms`; the gap between the two is time spent streaming the first message. Present on the success arm only.
@@ -1998,7 +2024,7 @@ Several fields on the result carry diagnostic detail beyond `subtype`:
 * `total_cost_usd`: cumulative estimated cost in USD, covering the same calls as `modelUsage` and reset at the same points. A call that resumes a session also counts the [totals restored from the session's earlier calls](https://code.claude.com/docs/en/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls). It is an estimate, not a billing statement. See [Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking.md) for accuracy caveats.
 * `queued_turn_count`: the number of messages you sent with `origin: { kind: "human" }` that are still waiting when Claude Code produced the result. See [`queued_turn_count`](#queued_turn_count) for what `0` and an absent field tell you.
 * `result_index`: where this result falls in the run's delivery order, counting from 0 across every result the process writes. Present on both arms. A result whose write fails still consumes its number, so a gap in the sequence means a result was lost. Requires Agent SDK v0.3.268 or later.
-* `credential_expires_at`: the stored claude.ai login's latest expected end, as an ISO 8601 timestamp. The login can end up to three days earlier. Absent for other credentials or when no date is known. Requires Agent SDK v0.3.318 or later.
+* `credential_expires_at`: the expected end of the stored claude.ai login or [Enterprise Admin Console sign-in](https://code.claude.com/docs/en/authentication.md#log-in-to-claude-code), whichever is first, as an ISO 8601 timestamp. The login can end up to three days before its date. Absent for other credentials or when no date is known. Requires Agent SDK v0.3.318 or later, or v0.3.347 or later for the Admin Console sign-in.
 * `startup_failure_reason`: why Claude Code refused to start, on the `error_during_execution` result it writes before exiting on a known startup failure. See [`startup_failure_reason`](#startup_failure_reason) for the values and which failures carry it. Requires Agent SDK v0.3.274 or later.
 * `terminal_reason`: why the loop ended. One of `"completed"`, `"max_turns"`, `"tool_deferred"`, `"aborted_streaming"`, `"aborted_tools"`, `"hook_stopped"`, `"stop_hook_prevented"`, `"background_requested"`, `"blocking_limit"`, `"rapid_refill_breaker"`, `"prompt_too_long"`, `"image_error"`, `"model_error"`, `"api_error"`, `"malformed_tool_use_exhausted"`, `"budget_exhausted"`, `"structured_output_retry_exhausted"`, `"tool_deferred_unavailable"`, or `"turn_setup_failed"`.
 * `fast_mode_state`: one of `"on"`, `"off"`, or `"cooldown"`.
@@ -2061,7 +2087,7 @@ Claude Code omits the field in these cases:
 * Turns that answer no message of yours, or answer a message you sent without a `uuid`
 * Results that answer no message you sent, such as the zeroed result after a crashed worker process
 
-When a [`UserPromptSubmit`](https://code.claude.com/docs/en/hooks#userpromptsubmit) hook blocks a message that starts its own turn, or stops it with `continue: false`, you still get a result for that message. It's a success result with `is_error: false` and `num_turns: 0`, its `result` is the [block message](https://code.claude.com/docs/en/hooks.md#what-a-blocked-prompt-leaves-behind) or [stop message](https://code.claude.com/docs/en/hooks.md#json-output), and it echoes the message's `uuid` under the same rules as any other result. The result has no `terminal_reason`, and nothing on it besides the `result` text says a hook ended the turn. A message that a hook blocks while another turn is running may get no result: see [`user_message_uuids`](#user_message_uuids).
+When a [`UserPromptSubmit`](https://code.claude.com/docs/en/hooks#userpromptsubmit) hook blocks a message that starts its own turn, or stops it with `continue: false`, you receive a success result with `is_error: false` and `num_turns: 0`. The result echoes the message's `uuid` as other results do. It has no `terminal_reason` field, so read the `result` field for the [block message](https://code.claude.com/docs/en/hooks.md#what-a-blocked-prompt-leaves-behind) or [stop message](https://code.claude.com/docs/en/hooks.md#json-output). For a message blocked while another turn is running, see [`user_message_uuids`](#user_message_uuids).
 
 #### `user_message_uuids`
 
@@ -2128,6 +2154,7 @@ type SDKStartupFailureReason =
   | "cli_version_too_old"
   | "bypass_root"
   | "initialize_not_first"
+  | "initialize_fields_not_delivered"
   | "org_config_required_unavailable"
   | "org_config_refused"
   | "sandbox_required_unavailable"
@@ -2157,9 +2184,10 @@ Each value names one refusal:
 | `cli_version_too_old` | This Claude Code version is below the minimum Anthropic requires |
 | `bypass_root` | Bypass permissions mode was requested while running as root |
 | `initialize_not_first` | The first line on Claude Code's stdin wasn't the expected [`initialize`](#sdkcontrolinitializeresponse) control request. In a wrapper script that starts Claude Code, pass stdin through unchanged. Requires Claude Code v2.1.317 or later |
+| `initialize_fields_not_delivered` | You set the [`settingsDelivery`](#options) option to `'initialize'` and Claude Code couldn't use the settings the SDK sent over stdin, such as when `extraArgs` also passes `--settings`. Requires Agent SDK v0.3.345 or later |
 | `org_config_required_unavailable` | The session needs the organization's policies and managed settings before it can start, and they couldn't be loaded, for example because of a network failure or an Anthropic server error. Requires Agent SDK v0.3.293 or later |
 | `org_config_refused` | Anthropic refused to provide the organization's policies and managed settings for this sign-in, for example because the sign-in expired or was revoked, or the organization doesn't allow Claude Code for this account. Requires Agent SDK v0.3.293 or later |
-| `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) is on and the sandbox can't start. The text in `errors` ends with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later |
+| `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) is on and the sandbox can't start. The text in `errors` can end with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later |
 | `config_file_invalid` | `~/.claude.json` isn't valid JSON. Claude Code leaves the file unchanged, so a retry fails the same way until someone repairs it. `errors` names the file and says how to restore or repair it. See [Configuration error in \~/.claude.json](https://code.claude.com/docs/en/errors.md#configuration-error-in-claude-json). Requires TypeScript Agent SDK v0.3.318 or later and Claude Code v2.1.318 or later |
 | `sideload_flags_disabled` | A flag or launch option violates managed [`disableSideloadFlags`](https://code.claude.com/docs/en/settings-reference#disablesideloadflags). Requires TypeScript Agent SDK v0.3.331 or later and Claude Code v2.1.331 or later |
 
@@ -2599,7 +2627,7 @@ To send text the user didn't write, such as a fetched page or another agent's ou
 | - | - |
 | `human` | Direct input from the end user. If your application forwards what the user typed as a user message, set its `origin` to `{ kind: "human" }`. Without that `origin`, Claude still reads the message as the user's, but checks that require a human-typed prompt, such as the [`ultracode` workflow keyword](https://code.claude.com/docs/en/workflows#ask-for-a-workflow-in-your-prompt), don't accept the message. |
 | `channel` | Message arriving on a [channel](https://code.claude.com/docs/en/channels.md). `server` is the source MCP server name. |
-| `peer` | Message from another Claude Code agent: an in-process [teammate](https://code.claude.com/docs/en/agent-teams.md) or a [cross-session peer](https://code.claude.com/docs/en/cross-session-messaging.md), another of your Claude Code sessions. The [desktop app](https://code.claude.com/docs/en/desktop.md#work-across-sessions), which relays such messages between your sessions, declares this kind with [`fromMode`](#peer-origin-fields). To relay another agent's output from your own application, set `isSynthetic` and `client_composed` instead. See [Peer origin fields](#peer-origin-fields) for the per-field semantics and the trust model. |
+| `peer` | Message from another Claude Code agent: an in-process [teammate](https://code.claude.com/docs/en/agent-teams.md) or [subagent](https://code.claude.com/docs/en/agent-sdk/subagents.md), or a [cross-session peer](https://code.claude.com/docs/en/cross-session-messaging.md), another of your Claude Code sessions. The [desktop app](https://code.claude.com/docs/en/desktop.md#work-across-sessions), which relays such messages between your sessions, declares this kind. To relay another agent's output from your own application, set `isSynthetic` and `client_composed` instead. See [Peer origin fields](#peer-origin-fields) for the per-field semantics and the trust model. |
 | `task-notification` | Synthetic turn injected for a delivery that arrives without a fresh user prompt, such as a finished background task; see [`SDKTaskNotificationMessage`](#sdktasknotificationmessage) for that arm. A prompt your application [declares as a scheduled run](#declare-a-scheduled-run) carries this kind too. The optional `subkind` marks what raised the notification. See [Task-notification subkinds](#task-notification-subkinds). |
 | `coordinator` | Message from a team coordinator in an [agent team](https://code.claude.com/docs/en/agent-teams.md). |
 | `auto-continuation` | Synthetic turn injected when the session continues without fresh user input, such as a command result that triggers a follow-up prompt. |
@@ -2625,15 +2653,26 @@ If your application runs prompts on its own schedule, declare each run so Claude
 
 ### Peer origin fields
 
-A `peer` origin identifies which agent sent the message: an in-process [teammate](https://code.claude.com/docs/en/agent-teams.md) sending to `main` with `SendMessage`, or a [cross-session peer](https://code.claude.com/docs/en/cross-session-messaging.md), another of your Claude Code sessions. Cross-session peers require Claude Code v2.1.224 or later on macOS and Linux; see [cross-session messaging availability](https://code.claude.com/docs/en/cross-session-messaging.md#availability) for the native Windows requirement. A cross-session peer can run on the same machine, or on [another of your machines](https://code.claude.com/docs/en/cross-session-messaging.md#message-sessions-on-other-machines) when its message arrives through [Remote Control](https://code.claude.com/docs/en/remote-control.md).
+A `peer` origin identifies which agent sent the message: an in-process [teammate](https://code.claude.com/docs/en/agent-teams.md) or [subagent](https://code.claude.com/docs/en/agent-sdk/subagents.md), or a [cross-session peer](https://code.claude.com/docs/en/cross-session-messaging.md), another of your Claude Code sessions.
 
-* `from`: the teammate's name, or the sender address for a cross-session peer. For a [one-way cross-machine message](https://code.claude.com/docs/en/cross-session-messaging.md#message-sessions-on-other-machines), the sender has no reply address and `from` is `"unknown"`. The value is sender-authored; `verifiedPeerPid` is the verified identity.
+Cross-session peers require Claude Code v2.1.224 or later on macOS and Linux; see [cross-session messaging availability](https://code.claude.com/docs/en/cross-session-messaging.md#availability) for the native Windows requirement. A cross-session peer can run on the same machine, or on [another of your machines](https://code.claude.com/docs/en/cross-session-messaging.md#message-sessions-on-other-machines) when its message arrives through [Remote Control](https://code.claude.com/docs/en/remote-control.md).
+
+* `from`: the teammate's name, the subagent's name or agent ID, or the sender address for a cross-session peer. For a [one-way cross-machine message](https://code.claude.com/docs/en/cross-session-messaging.md#message-sessions-on-other-machines), the sender has no reply address and `from` is `"unknown"`. For a cross-session peer the value is sender-authored; `verifiedPeerPid` is the verified identity.
 * `fromMode`: the sending session's permission class, `bypass` or `prompting`. Claude Code reads it in the receiving session when it applies the [inbound controls](https://code.claude.com/docs/en/cross-session-messaging.md#control-inbound-messages). Requires Agent SDK v0.3.234 or later.
-* `senderTaskId`: the teammate's task ID. Absent for a cross-session peer.
+* `senderTaskId`: the sender's agent ID, set by Claude Code. Absent for a cross-session peer.
 * `name`: the sender's display name, normalized by Claude Code: it strips Unicode control, format, surrogate, and line or paragraph separator code points, then trims the result and caps it at 64 code points with an ellipsis. Requires Claude Code v2.1.205 or later.
-* `body`: the decoded message body with the peer envelope stripped, byte-exact with what the model sees. Present for a single teammate message, absent when several are merged; for a cross-session peer, present only when the turn is exactly one peer envelope formed by Claude Code. Render `name` and `body` instead of re-parsing the message text. Before v2.1.299, merged messages kept the first message's `body`. Requires Claude Code v2.1.205 or later.
 * `fromSession`: the sender's host-openable session ID, set by the sender's host so your UI can link back to the sending session. Like `from`, it is sender-asserted: use it as a navigation target only, and don't treat it as proof of the sender's identity. Requires Claude Code v2.1.216 or later.
 * `verifiedPeerPid`: the process ID of the process that connected to this session's cross-session messaging socket, verified by the kernel and read from the connection itself, never from the payload. Use it, not `from`, to identify the sender: `from` is forgeable by any same-user process. The field is absent when Claude Code can't verify it, such as on Windows or non-socket ingress, so an absent value means the sender is unverified. For relayed traffic it identifies the relay rather than the message's author, and process IDs are recyclable, so treat it as provenance rather than an authentication token. Requires Claude Code v2.1.216 or later.
+* `body`: the text between the `<cross-session-message>` or `<agent-message>` tags in the message text, `message.content`. Requires Claude Code v2.1.205 or later. The field can be absent, and [Render a peer message](#render-a-peer-message) says what to show then.
+
+Claude can read more than the `body` field contains, because the message text can also include notes that Claude Code or the desktop app adds.
+
+#### Render a peer message
+
+To show a peer message in your app, receive it on the stream, then render it:
+
+1. Set the [`extraArgs` option](#options) to `{ "replay-user-messages": null }` to receive peer messages on the stream as [replayed user messages](#sdkusermessagereplay), with `origin` and the text in `message.content`. Without that option, you see a peer message's `origin` only on the [result](#sdkresultmessage) of a turn that the peer message started.
+2. Render the `name` and `body` fields. Without a `body` field, render the message text as plain text, with its tags and any notes. Before Claude Code v2.1.299, do the same for every peer message, since a merged turn's `body` field contains only the first message.
 
 ## Hook Types
 
@@ -2863,6 +2902,11 @@ type UserPromptSubmitHookInput = BaseHookInput & {
   hook_event_name: "UserPromptSubmit";
   prompt: string;
   session_title?: string;
+  attachments?: {
+    type: "image" | "document";
+    media_type?: string;
+    file_path?: string;
+  }[]; // requires Claude Code v2.1.348 or later
 };
 ```
 
@@ -2888,6 +2932,10 @@ type SessionStartHookInput = BaseHookInput & {
   agent_type?: string;
   model?: string;
   session_title?: string;
+  seconds_since_last_response?: number;
+  context_tokens?: number;
+  prompt_cache_likely_expired?: boolean;
+  estimated_cache_write_usd?: number;
 };
 ```
 
@@ -3946,15 +3994,22 @@ Lists the scheduled cron jobs: durable jobs from `.claude/scheduled_tasks.json` 
 
 ```typescript theme={null}
 type ScheduleWakeupInput = {
-  delaySeconds?: number;
-  reason?: string;
-  prompt?: string;
+  delaySeconds?: number; // required unless stop is true
+  reason?: string; // required unless stop is true
+  prompt?: string; // required unless stop is true
   noop?: boolean;
   stop?: boolean;
 };
 ```
 
-Schedules a one-shot wake-up that fires the given prompt after a delay. This tool backs the self-paced `/loop` command. The runtime clamps `delaySeconds` to between 60 and 3600 seconds. The `delaySeconds`, `reason`, `prompt`, and `noop` fields are required unless `stop` is true. `noop: true` reports a wake-up where nothing changed. Setting `stop: true` cancels the pending wakeup and ends the self-paced `/loop`. The `stop` field requires Claude Code v2.1.202 or later. See the [ScheduleWakeup row in the tools reference](https://code.claude.com/docs/en/tools-reference.md).
+Schedules a one-shot wake-up that fires the given prompt after a delay. This tool backs the self-paced `/loop` command. The runtime clamps `delaySeconds` to between 60 and 3600 seconds.
+
+The Boolean fields do the following when `true`:
+
+* `noop`: reports a wake-up where nothing changed.
+* `stop`: cancels the pending wakeup and ends any self-paced `/loop`. Requires Claude Code v2.1.202 or later.
+
+See the [ScheduleWakeup row in the tools reference](https://code.claude.com/docs/en/tools-reference.md).
 
 ### RemoteTrigger
 
@@ -4020,6 +4075,7 @@ type ReportFindingsInput = {
     failure_scenario: string;
     short_summary?: string;
     category?: string;
+    severity?: "important" | "pre_existing" | "nit";
     verdict?: "CONFIRMED" | "PLAUSIBLE";
     outcome?: "fixed" | "skipped" | "no_change_needed";
   }>;
@@ -4033,9 +4089,10 @@ Reports code-review findings as a structured list so Claude Code can render them
 Each finding carries these fields:
 
 * `file`: repo-relative path the finding is in. The optional `line` is the 1-indexed line it anchors to.
-* `summary`: one-sentence statement of the defect. `failure_scenario` describes the concrete inputs and state that lead to the wrong output or crash.
+* `summary`: statement of the defect. `failure_scenario` describes the concrete inputs and state that lead to the wrong output or crash.
 * `short_summary`: optional compressed label of at most 60 characters for compact display. Requires Claude Code v2.1.212 or later.
 * `category`: optional short kebab-case slug of the finding type, such as `correctness` or `test-coverage`. Requires Claude Code v2.1.199 or later.
+* `severity`: optional rating of the finding. Requires Claude Code v2.1.328 or later.
 * `verdict`: set when a verify pass ran; absent on inline-only reviews.
 * `outcome`: set only when re-reporting after applying fixes.
 
@@ -4557,6 +4614,7 @@ type GlobOutput = {
   numFiles: number;
   filenames: string[];
   truncated: boolean;
+  stoppedByMessage?: boolean; // true when a message sent to Claude stopped the search, so results may be incomplete; requires Claude Code v2.1.354 or later
   totalMatches?: number;
   countIsComplete?: boolean;
 };
@@ -4583,12 +4641,18 @@ type GrepOutput = {
   appliedLimit?: number;
   appliedOffset?: number;
   timedOut?: boolean;
+  stoppedByMessage?: boolean;
 };
 ```
 
-Returns search results. The shape varies by `mode`: file list, content with matches, or match counts. In `count` mode, `numFiles` and `numMatches` are totals over the full result set, not the paginated slice. Before v2.1.208, a `head_limit` or `offset` that truncated the listed entries also truncated those totals.
+Returns search results. The shape varies by `mode`: file list, content with matches, or the number of matching lines per file. When the `multiline` input is `true` and the pattern can match a line break, `count` mode counts matches. In `count` mode, `numFiles` and `numMatches` are totals over the full result set. Before v2.1.208, a `head_limit` or `offset` that truncated the listed entries also truncated those totals.
 
-`totalFiles` requires Claude Code v2.1.208 or later and reports the total number of results before `head_limit` and `offset` pagination in `files_with_matches` mode. `totalLines` requires Claude Code v2.1.210 or later and reports the total number of lines before pagination in `content` mode. `timedOut` requires Claude Code v2.1.317 or later and is `true` when the search ran out of time, so results may be incomplete.
+The output can also include these fields:
+
+* `totalFiles`: the total number of results before pagination, in `files_with_matches` mode. Requires Claude Code v2.1.208 or later.
+* `totalLines`: the total number of lines before pagination, in `content` mode. Requires Claude Code v2.1.210 or later.
+* `timedOut`: when `true`, the search stopped early, so results may be incomplete. Requires Claude Code v2.1.317 or later.
+* `stoppedByMessage`: `true` when a message sent to Claude stopped the search. Requires Claude Code v2.1.354 or later.
 
 ### TaskStop
 
@@ -4753,11 +4817,12 @@ type TaskCreateOutput = {
   task: {
     id: string;
     subject: string;
+    description?: string;
   };
 };
 ```
 
-Returns the created task with its assigned ID.
+Returns the created task with its assigned ID and, on Claude Code v2.1.317 or later, the description Claude Code saved. To display a new task's description, read the `task.description` field, and fall back to the streamed [`tool_use` input](https://code.claude.com/docs/en/agent-sdk/todo-tracking#monitor-todo-changes) when the field is absent.
 
 ### TaskUpdate
 
@@ -4924,6 +4989,7 @@ type CronCreateOutput = {
   durable?: boolean; // true when persisted to .claude/scheduled_tasks.json; false when session-only
   nextFireAt?: number;
   maxAgeMs?: number; // age at which a recurring job ends; requires Claude Code v2.1.330 or later
+  otherOneShots?: Array<{ id: string; humanSchedule: string; prompt: string }>; // when the new job is one-shot: up to 10 other session-only one-shot jobs that haven't fired
 };
 ```
 
@@ -4936,6 +5002,7 @@ Returns the job ID, a human-readable schedule, and the next run time. `nextFireA
 ```typescript theme={null}
 type CronDeleteOutput = {
   id: string;
+  endedLoopWakeup?: true; // present when the deleted job was a wakeup, such as one that ScheduleWakeup set; requires Claude Code v2.1.321 or later
 };
 ```
 
@@ -4973,11 +5040,18 @@ type ScheduleWakeupOutput = {
   clampedDelaySeconds: number;
   wasClamped: boolean;
   stopped?: boolean;
+  outsideLoop?: boolean;
   cancelledWakeups?: number;
 };
 ```
 
-Returns when the wake-up will fire as an epoch millisecond timestamp, the delay actually used, and whether the requested delay was clamped. The `stopped` field is `true` when the call ended the loop with `stop: true`. It requires Claude Code v2.1.202 or later. The `cancelledWakeups` field counts how many pending wakeups a `stop: true` call cancelled. A value of 0 means nothing was pending, and a recurring `/loop` cron isn't cancelled by `stop: true`. It requires Claude Code v2.1.206 or later.
+Returns the wakeup's scheduled time as an epoch millisecond timestamp, the delay used, and whether the requested delay was clamped.
+
+The output can also include these fields:
+
+* `stopped`: true when the call used `stop: true` to cancel pending wakeups instead of scheduling one. Requires Claude Code v2.1.202 or later.
+* `outsideLoop`: when true, the call set or cancelled a wakeup that isn't part of a [`/loop`](https://code.claude.com/docs/en/scheduled-tasks#let-claude-choose-the-interval). Requires Claude Code v2.1.354 or later.
+* `cancelledWakeups`: how many pending wakeups a `stop: true` call cancelled. A value of 0 means nothing was pending, and a recurring `/loop` cron isn't cancelled by `stop: true`. Requires Claude Code v2.1.206 or later.
 
 ### RemoteTrigger
 
@@ -5024,13 +5098,14 @@ type ReportFindingsOutput = {
     failure_scenario: string;
     short_summary?: string;
     category?: string;
+    severity?: "important" | "pre_existing" | "nit";
     verdict?: "CONFIRMED" | "PLAUSIBLE";
     outcome?: "fixed" | "skipped" | "no_change_needed";
   }>;
 };
 ```
 
-Returns the number of findings reported, the `level` value Claude passed, and the findings echoed back for the result body. Requires Claude Code v2.1.196 or later. The echoed `short_summary` field requires Claude Code v2.1.212 or later.
+Returns the number of findings reported, the `level` value Claude passed, and the findings echoed back for the result body. Requires Claude Code v2.1.196 or later.
 
 ### Artifact
 
@@ -5145,6 +5220,7 @@ type ReadMcpResourceDirOutput = {
     name: string;
     mimeType?: string;
   }>;
+  leftOut?: number; // how many children a large listing omits; requires Claude Code v2.1.339 or later
   error?: string;
 };
 ```
@@ -5306,9 +5382,10 @@ Available beta features that can be enabled via the `betas` option. See [Beta he
 type SdkBeta = "context-1m-2025-08-07";
 ```
 
-> [!WARNING]
->
-> On the Claude API, the `context-1m-2025-08-07` beta is retired for Claude Sonnet 4.5 and Claude Sonnet 4. If you still pass it with either model, requests that exceed the standard 200K-token context window return an error, so remove it from `betas`. To run a session with a 1M-token context window, set `model` to a model that [runs with the 1M window by default](https://code.claude.com/docs/en/model-config.md#extended-context), such as `claude-sonnet-5-5` or `claude-opus-5-5`. For a model that reaches 1M only through its `[1m]` variant, append the suffix to the model ID, as in `claude-opus-4-6[1m]`.
+To run a session with a [1M-token context window](https://code.claude.com/docs/en/model-config.md#extended-context), set the `model` option to one of the following:
+
+* A model that has that window by default, such as `claude-opus-5-5`. Its sessions [compact near 400K tokens](https://code.claude.com/docs/en/model-config.md#compaction-near-400k-on-a-1m-model) by default
+* The `[1m]` variant of a model that has one, such as `claude-opus-4-6[1m]`
 
 ### `SlashCommand`
 
@@ -5347,7 +5424,7 @@ type ModelInfo = {
 | Field | Type | Description |
 | :- | :- | :- |
 | `value` | `string` | Model identifier to pass in API calls |
-| `resolvedModel` | `string \| undefined` | The model ID that this entry's `value` resolves to, such as `claude-sonnet-5-5` for the `sonnet` alias entry. Requires Claude Code v2.1.197 or later. |
+| `resolvedModel` | `string \| undefined` | The model ID that this entry's `value` resolves to, such as `claude-haiku-5-5` for the `haiku` alias entry. Requires Claude Code v2.1.197 or later. |
 | `displayName` | `string` | Human-readable display name |
 | `description` | `string` | Description of the model's capabilities |
 | `supportsEffort` | `boolean \| undefined` | Whether this model supports effort levels |
@@ -5479,6 +5556,7 @@ type AccountInfo = {
   subscriptionType?: string;
   tokenSource?: string;
   apiKeySource?: string;
+  apiProvider?: string; // API backend, such as "firstParty" or "bedrock"
 };
 ```
 
@@ -5677,7 +5755,7 @@ interface SpawnOptions {
 >
 > To stop the process after you abort the query, pass the `signal` field as the `signal` option to Node's `spawn()`. If the process runs in a VM or container, tear down the VM or container when the signal fires or the process exits.
 >
-> This signal does not fire the instant [`Options.abortController`](#options) aborts. The SDK first closes the process's stdin and waits about two seconds so the CLI can shut down cleanly, then aborts this signal. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
+> After [`Options.abortController`](#options) aborts, the SDK closes the process's stdin so the CLI can shut down cleanly. The SDK aborts the `signal` field up to about two seconds later, or up to seven seconds later on Windows. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
 
 ### `McpSetServersResult`
 
@@ -5736,6 +5814,8 @@ type SDKStatusMessage = {
   subtype: "status";
   status: "compacting" | null;
   permissionMode?: PermissionMode;
+  compact_result?: "success" | "failed";
+  compact_error?: string;
   uuid: UUID;
   session_id: string;
 };
@@ -5779,9 +5859,11 @@ The `reason` field requires Agent SDK v0.3.273 or later. It says why a resumed C
 
 When Claude Code [moves a long MCP tool call to the background](https://code.claude.com/docs/en/mcp.md#automatic-backgrounding-of-long-tool-calls), the `tool_result` block for that call holds only a placeholder and the call's real result arrives in this notification. Match the notification to the call with `tool_use_id`. On a `completed` notification, `resource_links` lists the files the tool returned by reference as [`SDKMcpResourceLink`](#sdkmcpresourcelink) entries, with the same 50-link and 64 KiB limits as [`tool_use_result.resourceLinks`](#sdkusermessage). Claude Code omits `resource_links` when the result had no links and on notifications for tasks that aren't MCP tool calls. `resource_links` requires Agent SDK v0.3.257 or later.
 
-Claude Code prepends a notice to every task notification it sends to the model, except deliveries stamped with the [`scheduled-trigger` subkind](#task-notification-subkinds), which carry an assigned-task framing instead. The notice states that no human input has occurred, so the model doesn't treat the notification as a user instruction or approval.
+#### Task notification notices
 
-To detect a task-notification turn, check `origin.kind === "task-notification"` on the [`SDKUserMessage`](#sdkusermessage) or [`SDKResultMessage`](#sdkresultmessage) rather than matching on the notice text. Read `subkind` from the same field if you need to know what raised it. Before v2.1.205, Claude Code left the notice off notifications that arrived while the session was idle.
+Claude Code prepends a notice to task notifications that it sends to the model, saying that they're automated events. For the [`scheduled-trigger` subkind](#task-notification-subkinds), Claude Code prepends a different notice that also frames the delivery as an assigned task.
+
+To detect a task-notification turn, check `origin.kind === "task-notification"` on the [`SDKResultMessage`](#sdkresultmessage). To see what raised the notification, read the `origin.subkind` field.
 
 ### `SDKToolUseSummaryMessage`
 

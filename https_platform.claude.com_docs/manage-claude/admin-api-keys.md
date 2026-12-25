@@ -28,7 +28,7 @@ An Admin API key can’t call Claude. The Claude Console calls a Developer API k
 
 ## Claude Console organizations
 
-An individual Console account can’t create an Admin API key. To use the Admin API, set up an organization, as the Admin API page’s [Availability](https://platform.claude.com/docs/en/manage-claude/admin-api#availability) section describes. In an organization, use one of two credentials to manage the whole organization:
+An individual Console account can’t create an Admin API key. To use the Admin API, set up an organization, as the Admin API page’s [Admin API availability](https://platform.claude.com/docs/en/manage-claude/admin-api#availability) section describes. In an organization, use one of two credentials to manage the whole organization:
 
 * **A Console Admin API key** fits either an automated job with no [identity provider](https://platform.claude.com/docs/en/manage-claude/authentication#workload-identity-federation) or a tool that takes only a key. The key is a stored secret that belongs to the organization, not to a person. See [Create a key for a Claude Console organization](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization).
 * **A token with the `org:admin` scope** fits either a person at a terminal or an automated job whose platform has an identity provider. The token is short-lived and acts as a person or a service account. With only this scope, it can’t call Claude. See [Get an access token with the `org:admin` scope](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#get-a-token-with-the-org-admin-scope).
@@ -52,7 +52,7 @@ Before you start:
 
   <Step title="Create the key">
     <Warning>
-      A key that you create while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to your organization can also read that organization’s flagged messages and respond to its Safety Cases. You can’t leave this access out, so limit who can create and hold a key.
+      A key that you create while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to your organization can also read and respond to that organization’s Safety Cases. You can’t leave this access out, so limit who can create and hold a key.
     </Warning>
 
     Click **Create admin key**, name the key, select a [key expiration](https://platform.claude.com/docs/en/manage-claude/api-keys#key-expiration), and click **Add**.
@@ -75,10 +75,9 @@ A Console Admin API key manages the Claude Console organization it was created i
 | [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api) | Read your organization’s rate limits and set workspace limits |
 | [Claude Code Analytics API](https://platform.claude.com/docs/en/manage-claude/claude-code-analytics-api) | Report on Claude Code productivity |
 | [Compliance API Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) | Read organization-wide activity events |
+| [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) | Read and respond to Safety Cases if you create the key while that API is available |
 
 A Console Admin API key can also read and replace the IP allowlist through endpoints that are in beta. See [Manage the IP allowlist with the Admin API](https://platform.claude.com/docs/en/manage-claude/ip-allowlist-api).
-
-A key that you create while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to your organization also reaches that API.
 
 ## Get an access token with the `org:admin` scope
 
@@ -92,27 +91,16 @@ A person needs the admin role to sign in with the `org:admin` scope. For the rol
 You need the latest version of the `ant` CLI. To check yours, compare the output of `ant --version` with the newest release on the CLI’s [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases). To install the latest version, use one of these methods:
 
 <Tabs noDeepLinks>
+  <Tab title="curl (macOS, Linux, WSL)">
+    ```bash
+    curl -fsSL https://platform.claude.com/install/ant.sh | sh
+    ```
+  </Tab>
+
   <Tab title="Homebrew (macOS)">
     ```bash
     brew install anthropics/tap/ant
     ```
-  </Tab>
-
-  <Tab title="curl (Linux/WSL)">
-    For Linux environments, download the release binary directly.
-
-    ```bash
-    VERSION=2.20.0
-    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-    case $(uname -m) in
-      x86_64) ARCH=amd64 ;;
-      aarch64) ARCH=arm64 ;;
-    esac
-    curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-      | sudo tar -xz -C /usr/local/bin ant
-    ```
-
-    You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
   </Tab>
 
   <Tab title="go install">
@@ -130,7 +118,7 @@ You need the latest version of the `ant` CLI. To check yours, compare the output
   </Tab>
 </Tabs>
 
-On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
+On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the curl command. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
 
 Unlike a usual sign-in, which works in one workspace, an admin sign-in can make changes across your organization.
 

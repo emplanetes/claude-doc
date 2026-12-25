@@ -56,7 +56,7 @@ In a chat conversation, Claude shows the URL before the person opens the link. B
 
 * **Address**: use `https`, no user name or password, and an ASCII host name with no label that starts with `xn--`
 * **Destination**: don't link to an Anthropic site. In a chat conversation, Claude refuses links to claude.ai, claude.com, and some other Anthropic sites
-* **Waiting**: when the person continues, Claude sends the tool call again. If the work on your page isn't complete, return a tool error (a result with `isError: true`) that says what is missing. Don't return the same link request again, because the person then sees an identical request with no explanation. An `input_required` result with no `inputRequests` isn't a way to wait, because Claude calls again at once and each call uses up a [round](#design-within-the-elicitation-limits)
+* **Waiting**: when the person continues, Claude sends the tool call again. If the work on your page isn't complete, return a tool error (a result with `isError: true`) that says what is missing. Don't return the same link request again, because the person then sees an identical request with no explanation. An `input_required` result with no `inputRequests` and no [upload targets](https://claude.com/docs/connectors/building/files.md#return-an-upload-target) isn't a way to wait, because Claude calls again at once and each call uses up a [round](#design-within-the-elicitation-limits)
 
 In a chat conversation, when Claude refuses a link, the person can decline but not continue.
 

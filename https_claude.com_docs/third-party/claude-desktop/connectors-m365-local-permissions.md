@@ -45,7 +45,7 @@ Check these before you add a scope:
 
 > [!NOTE]
 >
-> Narrowing or removing `scope` shrinks what the connector requests at the next sign-in, but it does not narrow the tokens that the registration can already obtain: Microsoft Entra issues tokens carrying every scope previously consented for the app, regardless of what is requested. To revoke access, remove the consent in Entra under **Enterprise applications → your app → Permissions**.
+> Narrowing or removing `scope` shrinks what the connector requests at the next sign-in, but it does not narrow the tokens that the registration can already obtain: Microsoft Entra issues tokens carrying every scope previously consented for the app, regardless of what is requested. To revoke access, go to **Enterprise applications** in the Microsoft Entra admin center, open the connector's app, and remove the consent under **Permissions**.
 
 ### Optional read scopes
 
@@ -78,6 +78,7 @@ The connector provides these read and search tools:
 | `outlook_find_available_time` | Find open time slots for a meeting between the user and specific participants |
 | `chat_message_search` | Search Teams messages in 1:1 chats, group chats, and channels (needs `ChannelMessage.Read.All` as well as `Chat.Read`) |
 | `sharepoint_search`, `sharepoint_folder_search` | Search SharePoint and OneDrive |
+| `sharepoint_find_site` | Find a SharePoint site. Requires Claude Desktop 19.39161.0 or later |
 | `sharepoint_get_lists`, `sharepoint_get_list_items` | Find the lists and the pages library of a SharePoint site, and read a list's items |
 | `sharepoint_list_sharing_links` | List the sharing links that a file has: what each link allows, who it works for, and when it expires. The tool doesn't return a link's address |
 | `onenote_list_notebooks`, `onenote_list_pages` | List OneNote notebooks with their sections, and the pages of a section (need `Notes.Read` or `Notes.Read.All`) |
@@ -98,7 +99,7 @@ Each write tool appears only when its scope is in the entry's list, so granting 
 | Scope | What it enables |
 | - | - |
 | `Mail.Send` | Send mail, send drafts, and forward mail |
-| `Mail.ReadWrite` | Create, update, and delete drafts; trash, untrash, and delete messages; apply and remove categories on messages |
+| `Mail.ReadWrite` | Create, update, and delete drafts; trash, untrash, and delete messages; apply and remove categories on messages. In Claude Desktop 19.39161.0 or later, mark messages as read or unread |
 | `Calendars.ReadWrite` | Create, update, delete, and respond to calendar events |
 | `Files.ReadWrite.All` | Create, update, rename, move, copy, and delete files and folders the user can edit in OneDrive and SharePoint. Make a sharing link for a file. With `Sites.Read.All`, publish an HTML page on a SharePoint site and change the page later |
 | `Sites.ReadWrite.All` | Create, update, and delete items in SharePoint lists |
@@ -110,7 +111,9 @@ Each write tool appears only when its scope is in the entry's list, so granting 
 
 Sending drafts and forwarding mail also require a mail read scope (one of `Mail.Read`, `Mail.ReadWrite`, or `Mail.Read.Shared`) for the pre-send checks; the standard read set already includes one.
 
-By default, each call that Claude makes to a write tool needs approval. Administrators can change a tool's approval state with [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers).
+By default, Claude asks the user before each call to a write tool outside Auto mode. The prompt can offer [an approval for the rest of the task](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#approvals-for-built-in-tools), except for eleven tools: `outlook_delete_event`, `outlook_respond_to_event`, `outlook_set_vacation`, and the eight [send tools](#approvals-for-send-tools). Administrators can change a tool's approval state with [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers).
+
+In Claude Desktop 19.39161.1 or later, a task in Auto mode can call the other write tools without a prompt. Claude still asks the user before each call to one of the eleven tools, unless your `toolPolicy` allows the tool. To keep the prompt for another write tool, follow [Write tools in Auto mode](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#write-tools-in-auto-mode) before devices update.
 
 ### Approvals for send tools
 
@@ -122,6 +125,37 @@ In Claude Desktop 18.57950.1 or later, these rules decide whether an `allow` for
 * **An `allow` for `"*"` or for a wildcard such as `outlook_*`**: resolves to `ask` for the send tools, so each call needs approval
 
 An `allow` that you set earlier takes effect when a device updates. To keep the approval on each call, set the tool to `ask` before devices update.
+
+### Let Auto mode decide on sends and calendar changes
+
+By default, Claude asks the user before each call to a [send tool](#approvals-for-send-tools), `outlook_delete_event`, `outlook_respond_to_event`, or `outlook_set_vacation`. To let Auto mode's safety classifier decide instead, set those tools to `allow`. What an `allow` does depends on where Claude calls the tool:
+
+* **A task in Auto mode**: the classifier checks each of Claude's calls. A call that passes runs without a prompt, so Claude can send an email that nobody has read. A call that doesn't pass is refused. After the classifier refuses several calls in a row, Claude asks the user.
+* **A task in Manual or Accept edits, and every [Chat](https://claude.com/docs/third-party/claude-desktop/chat.md) conversation**: Claude calls the tool with no prompt and no check by the classifier. This applies to every user who gets the entry.
+
+> [!WARNING]
+>
+> Tasks offer Auto mode only if [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true`. If it isn't, an `allow` removes the prompt and nothing checks the calls. An `allow` also lets a [mod's own calls](https://claude.com/docs/third-party/claude-desktop/code-mods.md#tool-calls-that-a-mod-makes) to the tool run with no prompt and no check, in Auto mode too.
+
+Allow the tools by name in the connector's entry. For the send tools, the `allow` counts only from [some configuration sources](#approvals-for-send-tools). List only the tools you want this for:
+
+```json theme={null}
+{
+  "toolPolicy": {
+    "outlook_send_mail": "allow",
+    "outlook_send_draft": "allow",
+    "outlook_forward_mail": "allow",
+    "outlook_create_event": "allow",
+    "outlook_update_event": "allow",
+    "outlook_delete_event": "allow",
+    "outlook_respond_to_event": "allow",
+    "outlook_set_vacation": "allow",
+    "teams_send_chat_message": "allow",
+    "teams_send_channel_message": "allow",
+    "teams_reply_channel_message": "allow"
+  }
+}
+```
 
 ### Sharing links and SharePoint lists
 
@@ -201,9 +235,9 @@ You can list up to 48 labels. With a label list, the entry's `tenantId` must be 
 
 **3. Restart and test**
 
-The list takes effect when Claude Desktop restarts. On one device, ask Claude to read a file that carries a listed label and a file that doesn't. If the list works, Claude can't read the first file but can read the second. The connector's log, `mcp-server-office365-builtin.log`, also has a line with `"event":"local_label_policy_loaded"`, where `"labelCount"` is the number of labels you listed.
+The list takes effect when Claude Desktop restarts. On one device, ask Claude to read a file that carries a listed label and a file that doesn't. If the list works, Claude can't read the first file but can read the second. The connector's log is the file `mcp-server-office365-builtin.log` in [Claude Desktop's logs directory](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md#troubleshoot-the-local-connector) on the device. That log also has a line with `"event":"local_label_policy_loaded"`, where `"labelCount"` is the number of labels you listed.
 
-If the list isn't valid, the connector stays turned off until you fix it. If the list is in the wrong place or its field name is misspelled, nothing is blocked and managed devices show no error. In both cases, `main.log` says what is wrong. See [Troubleshoot label blocking](#troubleshoot-label-blocking).
+If the list isn't valid, the connector stays turned off until you fix it. If the list is in the wrong place or its field name is misspelled, nothing is blocked and managed devices show no error. In both cases, the file `main.log` in Claude Desktop's logs directory says what is wrong. See [Troubleshoot label blocking](#troubleshoot-label-blocking).
 
 ### What label blocking doesn't cover
 
@@ -225,7 +259,16 @@ When enabled, Claude is restricted from reaching files with specific Purview lab
 
 To find the logs, or if the connector is missing from settings, see [Troubleshoot the local connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md#troubleshoot-the-local-connector).
 
-| Symptom | Cause | Fix |
-| - | - | - |
-| Claude reads content that carries a listed sensitivity label | The list is inside `toolPolicy`, on another kind of entry, or under a misspelled field name. Or the device runs an earlier Claude Desktop version. Or Microsoft reported no label, or a different label, for the item. | Look in `main.log` for a line that names the list's field as you spelled it. Then find the `read_sensitivity_labels_observed` line (files) or the `mail_sensitivity_label_checked` line (email) in the connector's log, and compare its `observedLabelIds` with your list. If a file shows no label, check that [sensitivity labels are enabled for SharePoint and OneDrive files](https://learn.microsoft.com/en-us/purview/sensitivity-labels-sharepoint-onedrive-files). |
-| Claude can't read content that carries no listed sensitivity label | The connector couldn't read the item's label | Find the `read_blocked_by_sensitivity_label` line (files) or the `mail_blocked_by_sensitivity_label` line (email) in the connector's log. Its `code` names the cause. |
+#### Claude reads content that carries a listed sensitivity label
+
+Check for these causes:
+
+* The list is inside `toolPolicy`, on another kind of entry, or under a misspelled field name
+* The device runs an earlier Claude Desktop version
+* Microsoft reported no label, or a different label, for the item
+
+Look in `main.log` for a line that names the list's field as you spelled it. Then find the `read_sensitivity_labels_observed` line (files) or the `mail_sensitivity_label_checked` line (email) in the connector's log, and compare its `observedLabelIds` with your list. If a file shows no label, check that [sensitivity labels are enabled for SharePoint and OneDrive files](https://learn.microsoft.com/en-us/purview/sensitivity-labels-sharepoint-onedrive-files).
+
+#### The connector blocks content that carries no listed sensitivity label
+
+The connector couldn't read the item's label. Find the `read_blocked_by_sensitivity_label` line (files) or the `mail_blocked_by_sensitivity_label` line (email) in the connector's log. Its `code` names the cause.

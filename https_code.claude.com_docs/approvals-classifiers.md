@@ -209,20 +209,21 @@ List an entry under `tools` to let a run do more:
 | `labels` | Add labels that the repository already has, and remove the ones it added | 8 labels. None whose name starts with `approvals:` or `claude-` |
 | `reviewers` | Add reviewers, and remove the ones it added | 8 reviewers |
 
-Approvals holds back some of a run's `tools` in observe mode and on some pull requests:
+The tools that you list also work on [pull requests from forks and outside contributors](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors). A pull request's author can write text that steers how a run uses those tools.
 
-* **In observe mode**: a run keeps only `findings` and `code` from its `tools`. Approvals can list the findings in its own comment, and opens no new review threads. That holds while your policy file, or every rule that names the classifier and matches a changed file, says [`mode: observe`](https://code.claude.com/docs/en/approvals-policy#rule-keys).
-* **On some pull requests**: a run adds no comment, label, review thread, or GitHub review request. Examples are a pull request from a fork, and one where an author lacks write access
+In observe mode, a run keeps only `findings` and `code` from its `tools`. Approvals can list new findings in the comment that explains its verdict, in place of new review threads. That applies while your policy file, or every rule that names the classifier and matches a changed file, says [`mode: observe`](https://code.claude.com/docs/en/approvals-policy#rule-keys).
 
 #### `labels`
 
 Don't grant `labels` where a label gates a merge, a deploy, or a workflow. A label that a run adds is a real label on the pull request, and anything that reads labels can act on it.
 
+For example, once a maintainer [vouches for a fork's commit](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), the pull request's text could steer a run into adding a `safe-to-test` label that starts a workflow with your secrets.
+
 #### `reviewers`
 
 Say in your prompt whom to add, by login. Where a rule that [applies](https://code.claude.com/docs/en/approvals-policy.md#how-rules-combine-into-one-verdict) [reads the classifier's answer](#read-a-classifier’s-answer-from-a-rule), the **Claude Approvals** check can wait for their approval, on top of [`seats`](https://code.claude.com/docs/en/approvals-policy#verdict). Name people who have write access. With a policy file in a subdirectory, [list the classifier only under `advisory`](https://code.claude.com/docs/en/approvals-policy#policy-files-in-subdirectories).
 
-To drop a reviewer who can't approve, first merge a change to the prompt if it names that person, and allow five minutes. Then comment [`@claude approvals rerun`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals) on the pull request.
+To remove a reviewer who can't approve, first merge a change to the classifier's prompt so that it stops adding that person, and allow five minutes. Then comment [`@claude approvals rerun`](https://code.claude.com/docs/en/approvals-pull-requests#comment-commands-for-approvals) on the pull request.
 
 ### `budget`
 
@@ -243,10 +244,12 @@ Your rule's result can depend on when its classifier runs, what the run can read
 
 A `repo/` classifier runs on a pull request only if you name it in a matching rule: in an `if`, an override's `if`, a `reuse` condition, or `advisory`. On a [pull request from a fork](https://code.claude.com/docs/en/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors), `repo/` classifiers don't start before a maintainer vouches for the commit. For `claude/code_review`, see [when Approvals starts a review](https://code.claude.com/docs/en/approvals-setup.md#what-approvals-costs).
 
-* **What can start a run**: a pull request opens ready for review, is marked ready, or is reopened. A push that changes the diff, a change of base branch, and a [rerun of the Claude Approvals check](https://code.claude.com/docs/en/approvals-pull-requests.md#comment-commands-for-approvals) can also start one. After [your policy stops observing](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals), Approvals evaluates some open pull requests by itself, which can start a run.
+* **What can start a run**: a pull request opens ready for review, is marked ready, or is reopened. A run can also start when a push changes the diff, the pull request is retargeted, or someone [reruns the Claude Approvals check](https://code.claude.com/docs/en/approvals-pull-requests.md#comment-commands-for-approvals). After you merge a policy file change, such as one that [ends observe mode](https://code.claude.com/docs/en/approvals-setup.md#enforce-your-policy-and-require-claude-approvals), Approvals automatically evaluates some open pull requests, which can start a run on each.
 * **Which definition runs**: the default branch's copy of the definition and prompt. A pull request's own copy doesn't run. The folder's files are [protected files](https://code.claude.com/docs/en/approvals-policy.md#protected-files).
 * **A changed definition ends earlier answers**: an edit to `def.yml` or `prompt.md` counts once it's on the default branch. An open pull request keeps its check until its next evaluation, such as a push or a rerun. That evaluation drops the earlier answer, and the classifier can run again.
 * **After a push that changes the diff**: an earlier answer can count where [`reuse`](https://code.claude.com/docs/en/approvals-policy#reuse) keeps it, or where the push changes only covered files whose rules don't name the classifier
+* **After a run that read the commit messages**: any push can start another run
+* **After three answers on the same diff**: a `repo/` classifier normally repeats its last answer. To let the classifier run again, push a commit that changes the diff, or merge a change to its definition or prompt
 * **Order**: with `run: sequential`, the default, an override's classifiers normally wait for the overrides above it. With `run: parallel`, they can all start at once, which can bill runs that no verdict needed.
 
 ### What a classifier run can read and change
@@ -255,7 +258,7 @@ A `repo/` classifier's run is a Claude Code cloud session on Anthropic's infrast
 
 Check what the session can read and what it can change:
 
-* **What it can read**: the pull request's title, description, labels, author, changed files, diff, approvals, and required reviewers, the classifier's earlier runs, your policy files, and the files under `.claude/classifiers/`. With `findings` in `tools`, it reads parts of the review threads
+* **What it can read**: the pull request's title, description, labels, author, commit messages, changed files, diff, approvals, and required reviewers, the classifier's earlier runs, your policy files, and the files under `.claude/classifiers/`. With `findings` in `tools`, it reads parts of the review threads
 * **What `code` adds**: read-only copies of files at the pull request's head and on the default branch, without some files, such as `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.mcp.json`, and files whose names end in `.pdf`
 * **What it can change**: the session's GitHub access is read-only. Where [`tools`](#tools) lists an entry that writes, the run records what it asks for, and Approvals can carry it out after the run.
 

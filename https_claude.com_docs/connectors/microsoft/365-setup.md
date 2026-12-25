@@ -14,7 +14,7 @@ agent:
 
 > Set up the Microsoft 365 connector: add it for your organization, approve it in Microsoft Entra, and limit who can connect and what Claude can do.
 
-With the Microsoft 365 connector, people in your organization can ask Claude about their Outlook, SharePoint, OneDrive, and Teams content, and Claude can send mail or update files for them if you allow it. On [Team and Enterprise plans](https://claude.com/pricing), an Owner adds the connector in Claude. A Microsoft Entra Global Administrator then approves it in Microsoft. The approval can cover permissions to change content, so [choose what Claude can do](#choose-what-claude-can-do) as soon as it's approved.
+With the Microsoft 365 connector, people in your organization can ask Claude about their Outlook, SharePoint, OneDrive, and Teams content. When write tools are on, Claude can also send mail or update files for them. On [Team and Enterprise plans](https://claude.com/pricing), an Owner adds the connector in Claude. A Microsoft Entra Global Administrator then approves it in Microsoft. The approval can cover permissions to change content, so [choose what Claude can do](#choose-what-claude-can-do) as soon as it's approved.
 
 > [!NOTE]
 >
@@ -135,6 +135,12 @@ When both apps are approved, tell the Owner that people can connect.
 ## Choose what Claude can do
 
 Claude can use a Microsoft 365 tool when your tenant has approved the Microsoft permission the tool needs. On Team and Enterprise plans, you can also limit or block each tool in Claude. If you set no limit, members choose how Claude uses a tool, except where Anthropic limits or blocks it.
+
+> [!NOTE]
+>
+> Write tools let Claude change content for your members, such as by sending email or editing files. In Team and Enterprise organizations that first added the connector after November 9, 2026, write tools are on by default. If your organization added it earlier, some or all write tools may already be on. [Check each tool's setting](#set-a-limit-for-each-tool) to see which ones.
+>
+> To keep Claude read-only, set each write tool to **Blocked**, including any added later.
 
 ### Check the Microsoft permissions
 
@@ -259,7 +265,7 @@ Start a new conversation. Select **+**, find **Microsoft 365** under **Connector
 
 **3. Try a write action**
 
-If you let Claude make changes, ask Claude, "Draft an email to myself, but don't send it." Then look for the draft in Outlook.
+If write tools are on, ask Claude, "Draft an email to myself, but don't send it." Then look for the draft in Outlook.
 
 If Claude finds the document and the draft is in Outlook, send your members [Microsoft 365 connector](https://claude.com/docs/connectors/microsoft/365.md) so they can connect too. If either request fails on a Team or Enterprise plan, [check the Microsoft permissions](#check-the-microsoft-permissions).
 

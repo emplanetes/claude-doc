@@ -107,7 +107,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -129,7 +129,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   # For a rule enabled for all workspaces or more than one, set ANTHROPIC_PROFILE
   # to a federation profile that sets workspace_id.
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -167,7 +167,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   )
 
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -207,7 +207,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   });
 
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -234,7 +234,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   });
@@ -324,7 +324,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   		}),
   	)
   	message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -400,7 +400,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
           .build();
 
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello, Claude")
           .build());
@@ -450,7 +450,7 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   );
 
   $message = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
   );
@@ -486,15 +486,74 @@ Platform-native providers (AWS, Google Cloud, Kubernetes) make a token available
   )
 
   message = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{role: "user", content: "Hello, Claude"}]
   )
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  // cargo add reqwest serde --features reqwest/form,reqwest/json,serde/derive
+  use std::env;
+
+  use anthropic::{
+      ClientBuilder,
+      credentials::{IdentityToken, WorkloadIdentity},
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  const JWT_BEARER: &str = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+
+  // ...
+
+  #[derive(serde::Deserialize)]
+  struct TokenResponse {
+      access_token: String,
+  }
+
+  async fn fetch_okta_token() -> anyhow::Result<String> {
+      // Build the RFC 7523 client_assertion JWT signed with your Okta app's private key
+      let assertion = build_signed_client_assertion();
+      let response = reqwest::Client::new()
+          .post(format!("{}/v1/token", env::var("OKTA_ISSUER")?))
+          .form(&[
+              ("grant_type", "client_credentials"),
+              ("scope", "anthropic.access"),
+              ("client_assertion_type", JWT_BEARER),
+              ("client_assertion", &assertion),
+          ])
+          .send()
+          .await?;
+      let token: TokenResponse = response.error_for_status()?.json().await?;
+      Ok(token.access_token)
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::from_fn(fetch_okta_token))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello, Claude");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
-In the SDK, pass your Okta token to `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`). Where that option takes a token provider, the SDK calls the provider each time the Anthropic access token approaches expiry. The provider should return a fresh token on each call rather than caching one indefinitely. The `ant` CLI rereads `ANTHROPIC_IDENTITY_TOKEN_FILE` on each exchange, so refresh that file on a timer for long-running shells.
+In the SDK, pass your Okta token to `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`). Where that option takes a token provider, the SDK calls the provider each time the Anthropic access token approaches expiry. The provider should return a fresh token on each call rather than caching one indefinitely. The `ant` CLI rereads `ANTHROPIC_IDENTITY_TOKEN_FILE` on each exchange, so refresh that file on a timer for long-running shells.
 
 ## Verify the setup
 

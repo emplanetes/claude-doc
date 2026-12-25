@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -34,7 +36,7 @@ featureMetadata:
     Claude API: beta
     Amazon Bedrock:
       availability: beta
-      note: On Amazon Bedrock, the web fetch and web search tools are not available.
+      note: "On Amazon Bedrock, the web fetch and web search tools are not available. For web search, an agent can use AWS's Web Search Tool through Amazon Bedrock AgentCore Gateway: see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock)."
     Claude Platform on AWS: beta
 ---
 
@@ -78,7 +80,7 @@ The following example enables the toolset and disables `web_fetch`:
     -H "content-type: application/json" \
     -d '{
       "name": "Coding Assistant",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "tools": [
         {
           "type": "agent_toolset_20260401",
@@ -99,7 +101,7 @@ The following example enables the toolset and disables `web_fetch`:
       ```markdown
       ---
       name: Coding Assistant
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
           configs:
@@ -113,7 +115,7 @@ The following example enables the toolset and disables `web_fetch`:
   ```python Python
   agent = client.beta.agents.create(
       name="Coding Assistant",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "type": "agent_toolset_20260401",
@@ -128,7 +130,7 @@ The following example enables the toolset and disables `web_fetch`:
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Coding Assistant",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [
       {
         type: "agent_toolset_20260401",
@@ -144,7 +146,7 @@ The following example enables the toolset and disables `web_fetch`:
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Coding Assistant",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       Tools =
       [
           new BetaManagedAgentsAgentToolset20260401Params
@@ -162,7 +164,7 @@ The following example enables the toolset and disables `web_fetch`:
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Coding Assistant",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	Tools: []anthropic.BetaAgentNewParamsToolUnion{{
   		OfAgentToolset20260401: &anthropic.BetaManagedAgentsAgentToolset20260401Params{
@@ -184,7 +186,7 @@ The following example enables the toolset and disables `web_fetch`:
 
   var agent = client.beta().agents().create(AgentCreateParams.builder()
       .name("Coding Assistant")
-      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
       .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
           .addConfig(BetaManagedAgentsWebFetchToolConfigParams.builder()
               .enabled(false)
@@ -200,7 +202,7 @@ The following example enables the toolset and disables `web_fetch`:
 
   $agent = $client->beta->agents->create(
       name: 'Coding Assistant',
-      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
       tools: [
           BetaManagedAgentsAgentToolset20260401Params::with(
               configs: [
@@ -214,7 +216,7 @@ The following example enables the toolset and disables `web_fetch`:
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Coding Assistant",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     tools: [
       {
         type: :agent_toolset_20260401,
@@ -226,10 +228,35 @@ The following example enables the toolset and disables `web_fetch`:
   )
   ```
 
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params, BetaManagedAgentsModel,
+          BetaManagedAgentsWebFetchToolConfigParams,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+          .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+      let params = AgentCreateParams::builder()
+          .name("Coding Assistant")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_6)
+          .add_tool(toolset)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+      Ok(())
+  }
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name  = "Coding Assistant"
-    model = { id = "claude-opus-5-5" }
+    model = { id = "claude-opus-5-6" }
     tools = [
       {
         agent_toolset_20260401 = {
@@ -313,7 +340,7 @@ The `web_search` and `web_fetch` entries also accept domain lists, a cap on fetc
 
 The SDK types each `configs` (csharp, go: `Configs`) entry by tool. The type is a union with one member for each built-in tool, discriminated by `type` (csharp, go: `Type`).
 
-In Go, Java, C#, and PHP, you construct entries from typed values rather than plain dictionaries or hashes. In those SDKs, the element type of `configs` (csharp, go: `Configs`) is the union itself, so build each entry from its per-tool member type.
+If your SDK takes typed values rather than plain dictionaries or hashes, the element type of `configs` (csharp, go: `Configs`) is the union itself. Build each entry from its per-tool member type.
 
 You can omit `type` (csharp, go: `Type`) when you construct an entry, because the server infers it from `name` (csharp, go: `Name`). Responses always include it. This typing does not change the JSON that an entry serializes to. A request whose entries set only `name`, `enabled`, and `permission_policy` is valid with or without `type`.
 
@@ -334,7 +361,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
     -H "content-type: application/json" \
     -d '{
       "name": "Weather Agent",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "tools": [
         {
           "type": "custom",
@@ -361,7 +388,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
       ```markdown
       ---
       name: Weather Agent
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: custom
           name: get_weather
@@ -382,7 +409,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   ```python Python
   agent = client.beta.agents.create(
       name="Weather Agent",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "type": "custom",
@@ -403,7 +430,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Weather Agent",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [
       {
         type: "custom",
@@ -426,7 +453,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Weather Agent",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       Tools =
       [
           new BetaManagedAgentsCustomToolParams
@@ -452,7 +479,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Weather Agent",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	Tools: []anthropic.BetaAgentNewParamsToolUnion{{
   		OfCustom: &anthropic.BetaManagedAgentsCustomToolParams{
@@ -482,7 +509,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
 
   var agent = client.beta().agents().create(AgentCreateParams.builder()
       .name("Weather Agent")
-      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+      .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
       .addTool(BetaManagedAgentsCustomToolParams.builder()
           .name("get_weather")
           .description("Get current weather for a location")
@@ -505,7 +532,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
 
   $agent = $client->beta->agents->create(
       name: 'Weather Agent',
-      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
       tools: [
           BetaManagedAgentsCustomToolParams::with(
               name: 'get_weather',
@@ -522,7 +549,7 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Weather Agent",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     tools: [
       {
         type: :custom,
@@ -538,10 +565,45 @@ The following example creates an agent with one custom tool, `get_weather`, and 
   )
   ```
 
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+          BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+      },
+  };
+  use serde_json::json;
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+          "type": "object",
+          "properties": { "location": { "type": "string", "description": "City name" } },
+          "required": ["location"],
+      }))?;
+      let tool = BetaManagedAgentsCustomToolParams::builder()
+          .name("get_weather")
+          .description("Get current weather for a location")
+          .input_schema(schema)
+          .build();
+
+      let params = AgentCreateParams::builder()
+          .name("Weather Agent")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_6)
+          .add_tool(tool)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+      Ok(())
+  }
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "weather_agent" {
     name  = "Weather Agent"
-    model = { id = "claude-opus-5-5" }
+    model = { id = "claude-opus-5-6" }
     tools = [
       {
         custom = {
@@ -613,16 +675,19 @@ Agent toolset is in beta on every model.
 
 ### API support
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
 
-* Availability: Available
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | [All models](https://platform.claude.com/docs/en/models/overview) |
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) |
-| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) |
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
 
-1. On Amazon Bedrock, the web fetch and web search tools are not available.
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta<sup>1</sup> | All models |
+
+1. On Amazon Bedrock, the web fetch and web search tools are not available. For web search, an agent can use AWS’s Web Search Tool through Amazon Bedrock AgentCore Gateway: see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
 
 ### Required beta headers
 

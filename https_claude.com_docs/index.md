@@ -22,6 +22,7 @@ Claude.ai documentation
 [Teach Claude to do tasks my way Skills](https://claude.com/docs/skills/overview.md)
 [Give Claude a goal and check back Cowork](https://claude.com/docs/cowork/overview.md)
 [Put Claude to work in my Slack Claude Tag](https://claude.com/docs/claude-tag/overview.md)
+[Analyze literature and data Claude Science in Claude](https://claude.com/docs/claude-science-in-claude/overview.md)
 [Move your work to Claude Claude Science desktop app](https://claude.com/docs/claude-science/migration-faq.md)
 [Draft decks, emails, and docs Claude for M365](https://claude.com/docs/office-agents/overview.md)
 
@@ -44,6 +45,9 @@ Get Cowork ](https://claude.com/docs/cowork/overview.md)
 
 [Claude TagAdd Claude to Slack channels as a teammate your whole team can see, steer, and hand work to.
 Set up Claude Tag ](https://claude.com/docs/claude-tag/overview.md)
+
+[Claude Science in ClaudeRun literature reviews, data analyses, and computational workflows in Claude.
+Set up Claude Science ](https://claude.com/docs/claude-science-in-claude/overview.md)
 
 [Claude Science desktop appMove your work from the standalone app into Claude.
 Move your work ](https://claude.com/docs/claude-science/migration-faq.md)

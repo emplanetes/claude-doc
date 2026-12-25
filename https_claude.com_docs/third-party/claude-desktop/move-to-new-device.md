@@ -223,7 +223,7 @@ An export holds up to 20 GB of data and 5,000,000 files. Past either limit, it l
 * Plugins that you uploaded in the **Code** tab on a version before 4.23118.0. Upload them again on the new device.
 * Files that you attached to Code sessions. Attach them again on the new device.
 * On Windows, Code sessions and Code scheduled tasks whose folder is on a mapped network drive
-* Code sessions on an [SSH host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) or in Windows Subsystem for Linux (WSL). The zip file can hold copies of their conversations. If the import brings a copy, that copy is a session on the new device and isn't connected to the host or to WSL. If your organization uses Amazon Bedrock, see [Resume a session that is saved on the host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#resume-a-session-that-is-saved-on-the-host) to continue an SSH session on the new device.
+* Code sessions on an [SSH host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) or in Windows Subsystem for Linux (WSL). The zip file can hold copies of their conversations. If the import brings a copy, that copy is a session on the new device and isn't connected to the host or to WSL. If your organization uses Amazon Bedrock, see [Resume a session that is saved on the host](https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md#resume-a-session-that-is-saved-on-the-host) to continue an SSH session on the new device.
 * Claude Code sessions that you started in a terminal, and Claude Code's own settings and plugins
 
 ## Problems when you move to another device
@@ -256,7 +256,7 @@ If a move goes wrong, find the message or the problem that you see.
 
 > [accordion] The export's last screen lists Code sessions resumed from an SSH host
 >
-> Each of these sessions continues a conversation that you selected with `/resume`. An export doesn't move these sessions, but their conversations are saved on the SSH host. To continue one of these sessions on the new device, see [Resume a session that is saved on the host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#resume-a-session-that-is-saved-on-the-host). Your other sessions on an SSH host [don't move](#what-a-claude-desktop-export-moves) either.
+> Each of these sessions continues a conversation that you selected with `/resume`. An export doesn't move these sessions, but their conversations are saved on the SSH host. To continue one of these sessions on the new device, see [Resume a session that is saved on the host](https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md#resume-a-session-that-is-saved-on-the-host). Your other sessions on an SSH host [don't move](#what-a-claude-desktop-export-moves) either.
 
 > [accordion] The export's last screen lists other items, and a project's folder has symbolic links
 >
@@ -276,7 +276,7 @@ When a user chooses an export file to import, Claude Desktop unzips the file int
 2. Delete `import-bundles`, whether it's a folder, a file, or a link. If it's a link, delete only the link, not what it points to. The `import-bundles` folder holds only unzipped copies of export files. The export files themselves stay where the user saved them.
 3. Have the user open Claude Desktop and import the same export file. The app creates the folder again.
 
-If the message comes back, send the code and a [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation.md#troubleshooting) to your Anthropic representative.
+If the message comes back, send the code and a [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report) to your Anthropic representative.
 
 ### Data is missing after an import
 

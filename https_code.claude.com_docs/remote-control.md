@@ -162,13 +162,25 @@ If the connection fails in an interactive session, the indicator changes to show
 
 If `/remote-control` opens a dialog that says `Remote Control isn't connected.`, follow the step the dialog gives, such as running `/login` or selecting **Continue** and trying again.
 
+### Start a new session from your phone or browser
+
+To start a session on your computer from your phone or browser, first make a folder on that computer available:
+
+* **Desktop app**: set the [Remote Control dropdown](https://code.claude.com/docs/en/desktop.md#choose-what-remote-control-does) to **Continue and start new sessions** or **Only start new sessions**. If you don't see the dropdown, use the terminal. If your folder isn't in the **Folders** list in Desktop's settings and you [trust it](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), add the folder to the list. When you add a folder, Desktop marks it as trusted. Leave the app open.
+* **Terminal**: run `claude remote-control` in the folder and leave it running.
+
+With the computer awake, pick the folder on your other device and send your first message:
+
+* **At [claude.ai/code](https://claude.ai/code)**: open the [environment selector](https://code.claude.com/docs/en/cloud-environments.md#configure-your-environment) and select your computer or folder under **Remote Control**, or your computer under **Other machines**. If you selected a computer, click the folder shown beside the selector to choose a different folder.
+* **In the Claude app**: open the **Code** tab, tap your computer in the **Devices** list, and choose the folder.
+
 ### Connect from another device
 
 Once a Remote Control session is active, you have a few ways to connect from another device:
 
 * **Open the URL Claude Code displays** in any browser to go to [claude.ai/code](https://claude.ai/code).
 * **Scan the QR code** shown alongside the URL to open it in the Claude app. With `claude remote-control`, press spacebar to toggle the QR code display.
-* **Open [claude.ai/code](https://claude.ai/code) or the Claude app** and find the session by name in the session list. In the Claude mobile app, tap **Code** in the navigation to reach the session list. Remote Control sessions show a computer icon with a green status dot when online.
+* **Open [claude.ai/code](https://claude.ai/code) or the Claude app** and find the session by name in the session list. In the Claude mobile app, open the [Code tab](https://code.claude.com/docs/en/mobile.md#get-the-app) to reach the session list.
 
 When you connect, the device shows any subagents and workflows the session already has running in the background. Stop one of them from the device, and Claude Code stops that task on your machine.
 
@@ -192,7 +204,7 @@ A connected device shows the conversation in your terminal as it happens. These 
 * **Switching conversations with `/resume`**: the connected device doesn't receive the switched-to conversation's title or earlier history, but new messages in both directions go to and from whichever conversation is open in your terminal. To work on the original conversation from the device again, run `/resume` in your terminal and switch back to it.
 * **Pulling a session with `/teleport`**: when you pull a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md#from-cloud-to-terminal) into your terminal with `/teleport`, the connected device doesn't receive the pulled conversation's earlier history. New messages in both directions go to and from the pulled conversation, which is now the one open in your terminal.
 * **Messages from your other sessions**: with [cross-session messaging](https://code.claude.com/docs/en/cross-session-messaging.md), the same connection carries messages between your own sessions on different machines.
-* **Diff of your changes**: when the session's directory is in a git repository, a connected device's diff pane shows your changes. On a branch that has commits ahead of the repository's default branch, the pane shows the changes since the branch split from it, including your uncommitted edits. On the default branch itself, or on a branch that isn't ahead of it, the pane shows only your uncommitted changes.
+* **Diff of your changes**: when the session's directory is in a git repository, a connected device's diff pane shows your changes. On a branch that split from the repository's default branch and has commits ahead of it, the pane shows the changes since the split, including your uncommitted edits. On the default branch itself, or on a branch that isn't ahead of it, the pane shows only your uncommitted changes.
 * **Model**: when you pick a [model](https://code.claude.com/docs/en/model-config.md) from a connected device, Claude Code runs the session on that model. Requires Claude Code v2.1.238 or later. A model you pick from the device's model control applies to the current session only. When you send `/model <name>` from the device to an interactive session, Claude Code also sets your default for new sessions.
 * **Effort level**: when you set the [effort level](https://code.claude.com/docs/en/model-config.md#adjust-effort-level) from a connected device, with `/effort` or the device's effort control, Claude Code applies it to the session on your machine. If you pinned a level with `CLAUDE_CODE_EFFORT_LEVEL`, the session keeps that level. Picking a level from the effort control requires Claude Code v2.1.234 or later on your machine.
 * **Reconnecting after a connection failure**: run `/remote-control` to reconnect. If compaction rewrote the conversation or you switched conversations with `/resume` in the meantime, Claude Code archives the server session it was using. You can still find that session among your [archived sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md#find-an-archived-session) at claude.ai/code.
@@ -210,16 +222,16 @@ Claude Code declines the fork in cases such as these:
 
 ### Enable Remote Control for all sessions
 
-Remote Control only activates when you explicitly run `claude remote-control`, `claude --remote-control`, or `/remote-control`, unless auto-connect is turned on. To turn auto-connect on for every interactive session, run `/config` inside Claude Code and set **Enable Remote Control for all sessions**. The toggle takes three values:
+To auto-connect every interactive session to Remote Control, run `/config` inside Claude Code and set the **Enable Remote Control for all sessions** option to one of three values:
 
 * **`on`**: connect automatically when an interactive session starts.
 * **`off`**: turn auto-connect off in your user settings.
 * **`default`**: clear your choice and follow your organization's admin default if one is set, otherwise Claude Code's own default. When the default that applies to you is on, Claude Code asks you in a terminal session before it turns auto-connect on. If you set `DISABLE_TELEMETRY` or `DO_NOT_TRACK`, see [Auto-connect with `DISABLE_TELEMETRY` or `DO_NOT_TRACK` set](#auto-connect-with-disable-telemetry-or-do-not-track).
 
-The VS Code extension and the Desktop app also have an auto-connect toggle:
+The VS Code extension and the Desktop app also have an auto-connect setting:
 
 * **VS Code extension**: **Enable Remote Control for all sessions** in the [command menu's](https://code.claude.com/docs/en/vs-code-settings.md#command-menu) Settings section.
-* **Desktop app**: **Connect new sessions to Remote Control** in **Settings > Code** or **Settings > Claude Code**. See [Control which sessions appear on your other devices](https://code.claude.com/docs/en/desktop.md#control-which-sessions-appear-on-your-other-devices).
+* **Desktop app**: see [Control which sessions appear on your other devices](https://code.claude.com/docs/en/desktop.md#control-which-sessions-appear-on-your-other-devices).
 
 To turn auto-connect on from settings instead, set [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) to `true`. For terminal sessions, the result depends on where you set the key:
 
@@ -288,7 +300,7 @@ Trusted Devices requires a verified device before you can view or steer Remote C
 When the setting is on, interacting with a Remote Control session requires both of the following:
 
 * **An enrolled device**: each browser, phone, or desktop app a member uses for Remote Control enrolls its own credential.
-* **A recent sign-in**: the member's sign-in must be no more than 18 hours old, unless claude.ai accepts a [device-bound sign-in](#device-bound-sign-ins). Instead of signing in again each day, members confirm presence with Face ID, Touch ID, Windows Hello, or a passkey. This biometric step-up refreshes the session immediately.
+* **A recent sign-in**: the member's sign-in must be no more than 18 hours old, unless claude.ai accepts a [device-bound sign-in](#device-bound-sign-ins). To refresh their sign-in, members can sign in again or confirm presence with Face ID, Touch ID, Windows Hello, or a passkey. To confirm in a browser or the desktop app, they need a [passkey on their account](https://claude.ai/settings/account#passkey) that works on that device.
 
 Biometric checks run on the device through the operating system or browser, the same mechanism as passkey sign-in. Anthropic never receives or stores fingerprints, face data, or any other biometric information. Only the device's public key and basic metadata such as display name, platform, and enrollment time are stored.
 
@@ -296,28 +308,22 @@ The setting applies to Remote Control in Claude Code and to Computer access in [
 
 ### Enable Trusted Devices for a Team or Enterprise organization
 
-An Owner enables the setting from the claude.ai organization settings.
+An Owner can require trusted devices for every member of a Team or Enterprise organization with the **Require trusted devices** toggle. Before you turn it on, tell members how it affects their Remote Control sessions:
 
-**1. Go to the Capabilities page**
+* **New sessions**: members need an [enrolled browser, phone, or desktop app](#what-members-see) to connect to a session that starts after the toggle is on.
+* **Running sessions**: sessions that were already running aren't fully protected, and they can disconnect from Remote Control. Members who see the `Trusted devices now required` message [start a new Remote Control session](#trusted-devices-now-required).
 
-Go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities).
-
-**2. Turn on Require trusted devices**
-
-The setting applies to every member of the organization and to Remote Control sessions started after you enable it. Sessions that were already running before the toggle was turned on are not retroactively protected. Per-team or per-project scoping is not available.
-
-**3. Tell members what to expect**
-
-Members can be prompted to enroll a browser, phone, or desktop app the first time they use it to view or steer a new Remote Control session. Letting them know ahead of time avoids confusion.
+After you tell members, go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) and turn on the **Require trusted devices** toggle.
 
 ### What members see
 
 If claude.ai accepts a browser's [device-bound sign-in](#device-bound-sign-ins), the member might not be prompted in that browser.
 
-* **First use on each device**: the member is asked to enroll. If their sign-in is not recent, they sign in first through your normal flow, including SSO if configured, then confirm enrollment.
-* **Day to day**: members with an enrolled device and a recent sign-in see no prompts. When the sign-in ages past 18 hours, the next Remote Control interaction shows a single Face ID, Touch ID, Windows Hello, or passkey prompt.
-* **Unenrolled devices**: Remote Control sessions cannot be viewed or steered until the device is enrolled. Regular Claude chat on that device is unaffected.
+* **First use on each device**: the member might be prompted to sign in again through your normal flow, including SSO if configured. That sign-in enrolls the device.
+* **Day to day**: members with an enrolled device and a recent sign-in see no verification prompts. When the sign-in ages past 18 hours, the next Remote Control interaction shows a single Face ID, Touch ID, Windows Hello, or passkey prompt. In a browser or the desktop app, members without a passkey that works there sign in again instead. On a phone, members without biometrics also sign in again.
 * **No platform authenticator**: in Claude Desktop, members without Face ID, Touch ID, or Windows Hello sign in again when prompted. In a browser, they can sign in again or use a hardware security key they already [added as a passkey](https://claude.ai/settings/account#passkey).
+* **Enrollment without asking**: Claude Desktop and the mobile apps can enroll the device when the member signs in. A browser can enroll when the member opens a Remote Control session within minutes of signing in.
+* **Enrollment email**: when a device enrolls, the member gets an email with the subject `Security alert: new trusted device added to your Claude account`. If the sign-in wasn't theirs, they should [revoke the device](#revoke-a-lost-or-stolen-device). Some browsers with a [device-bound sign-in](#device-bound-sign-ins) don't trigger the email.
 * **In the terminal**: the machine running Claude Code receives its own credential automatically when the developer signs in to the CLI.
 
 ### Device-bound sign-ins
@@ -351,9 +357,10 @@ Claude Code offers several ways to work when you're not at your terminal. They d
 
 | | Trigger | Claude runs on | Setup | Best for |
 | :- | :- | :- | :- | :- |
-| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Drive a running session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
+| [Remote Control](https://code.claude.com/docs/en/remote-control.md) | Start or drive a session from [claude.ai/code](https://claude.ai/code) or the Claude mobile app | Your machine (CLI, Desktop, or VS Code) | Run [`claude remote-control` or `/remote-control`](https://code.claude.com/docs/en/remote-control#start-a-remote-control-session) | Steering in-progress work from another device |
 | [Channels](https://code.claude.com/docs/en/channels.md) | Push events from a chat app like Telegram or Discord, or your own server | Your machine (CLI) | [Install a channel plugin](https://code.claude.com/docs/en/channels.md#quickstart) or [build your own](https://code.claude.com/docs/en/channels-reference.md) | Reacting to external events like CI failures or chat messages |
 | [Self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) | Start a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) and pick your organization's environment | Your organization's infrastructure | [Deploy runners](https://code.claude.com/docs/en/self-hosted-environments-quickstart.md), on Team and Enterprise plans | Cloud sessions that must run inside your network |
+| [SSH sessions](https://code.claude.com/docs/en/desktop-ssh.md) | Start a session from the **Code** tab in [Claude Desktop](https://code.claude.com/docs/en/desktop.md) and pick your remote machine | A machine that you can log in to with `ssh`, such as a dev box or a cloud VM | [Add an SSH connection](https://code.claude.com/docs/en/desktop-ssh.md#connect-to-a-remote-machine-and-start-a-session) | Code on a remote machine, or tasks that [can keep running](https://code.claude.com/docs/en/desktop-ssh.md#leave-a-task-running) after you close your laptop |
 | [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks.md) | Set a schedule | [CLI](https://code.claude.com/docs/en/scheduled-tasks.md), [Desktop](https://code.claude.com/docs/en/desktop-scheduled-tasks.md), or [cloud](https://code.claude.com/docs/en/routines.md) | Pick a frequency | Recurring automation like daily reviews |
 
 ## Mobile push notifications
@@ -401,7 +408,7 @@ While you type in the connected terminal, Claude Code skips mobile push notifica
 * **Presence heartbeats failing**: if an interactive session disconnects with `could not reach the Remote Control server for about 30 minutes`, run `/remote-control` to reconnect.
 * **Forwarded dialogs expire**: Claude Code keeps forwarded permission prompts and `AskUserQuestion` questions open until you answer them. Some other forwarded dialogs, such as the model-choice prompt shown after a safety refusal, close after five minutes by default, and Claude Code continues with the dialog's no-action default. Set [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) to adjust or disable the deadline. Requires Claude Code v2.1.224 or later.
 * **Unanswered Fable usage-credits prompts can end the turn**: the [consent prompt](https://code.claude.com/docs/en/model-config.md#fable-and-usage-credits) can close at the [`dialogExpiry`](https://code.claude.com/docs/en/settings-reference#dialogexpiry) deadline. Claude Code then [ends the turn](https://code.claude.com/docs/en/errors.md#the-prompt-to-confirm-went-unanswered) without sending the request.
-* **Some commands are local-only**: commands that only run in the terminal interface, such as `/plugin` or `/resume`, work only from the local CLI, whether or not you pass an argument. `/claude-api` is also unavailable when you type it from mobile or web. Claude can still [load that skill on its own](https://code.claude.com/docs/en/skills.md#work-on-claude-api-projects) there. The following work from mobile and web:
+* **Some commands are local-only**: commands such as `/resume` and `/claude-api` don't work when you type them from mobile or web. Claude can still [load the `/claude-api` skill automatically](https://code.claude.com/docs/en/skills#work-on-claude-api-projects) there. The following work from mobile and web:
   * Text-output commands: `/compact`, `/clear`, `/context`, `/usage`, `/exit`, `/usage-credits`, `/recap`, and `/reload-plugins`. The `/exit` and `/reload-plugins` commands work only when the session runs in an interactive terminal.
   * `/model`, `/effort`, `/fast`, `/color`, and `/rename`: pass the value as an argument, for example `/model sonnet` or `/effort high`. From mobile and web, `/model` and `/effort` take the argument in place of the terminal picker or slider.
   * `/fast on`: if the session runs in server mode or the Desktop app, use the **Fast mode** switch in the model menu at claude.ai/code instead. Check the [cost](https://code.claude.com/docs/en/fast-mode.md#understand-the-cost-tradeoff) first, since the switch applies right away. The switch requires the session to run Claude Code v2.1.340 or later.
@@ -412,6 +419,9 @@ While you type in the connected terminal, Claude Code skips mobile push notifica
   * `/advisor`, from v2.1.260: pass the model as an argument, for example `/advisor opus`, or pass `off` to turn the advisor off. Both forms apply to the current session only and leave your saved default unchanged. With no argument, it prints the current advisor as text instead of opening the picker.
   * `/output-style`, from v2.1.269: pass the style name as an argument, for example `/output-style concise`, or run it with no argument to list the styles. From mobile and web, you can list and select only [built-in styles](https://code.claude.com/docs/en/output-styles.md#built-in-output-styles). To use a [custom style](https://code.claude.com/docs/en/output-styles.md#create-a-custom-output-style), select it in the session itself.
   * `/focus`, from v2.1.281: pass `on` or `off` as an argument, for example `/focus on`, or run it with no argument to toggle the [focus view](https://code.claude.com/docs/en/commands.md#all-commands). Both forms apply to the current session only and leave your saved selection unchanged.
+  * `/plan` and `/subtask`, from v2.1.345 with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on: pass the task as an argument, for example `/plan fix the auth bug`.
+  * [`/autofix-pr`](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests), from v2.1.345 with feature-flag fetching on: select **Start auto-fix** when the app asks, then give your instructions in the cloud session that starts.
+  * [`/ultrareview`](https://code.claude.com/docs/en/ultrareview), from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when Claude Code asks.
 
 ## Authorize a connector again from your shell
 
@@ -460,7 +470,10 @@ You're not signed in with a claude.ai account, or another credential is taking p
 * Signed out, from `claude remote-control`: `You must be logged in to use Remote Control. Remote Control is only available with claude.ai subscriptions.`
 * Signed in, but an API key or token is in use: `Remote Control requires claude.ai subscription auth.` followed by the credential in use, such as `ANTHROPIC_API_KEY is set, so this session is using API-key auth`. An `apiKeyHelper` setting and `ANTHROPIC_AUTH_TOKEN` are named the same way.
 
-Run `claude auth login` and choose the claude.ai option. If the message names `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`, remove it wherever it's set: your shell environment or the `env` block of a [settings file](https://code.claude.com/docs/en/settings-reference.md#env). If it names `apiKeyHelper`, remove that setting.
+In your shell, run `claude auth login`. If the message names another credential, remove it and restart Claude Code:
+
+* **`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`**: remove it wherever it's set, in your shell environment or the [`env` block](https://code.claude.com/docs/en/settings-reference#env) of a settings file
+* **`apiKeyHelper`**: remove that setting
 
 ### "Remote Control requires a full-scope login token"
 
@@ -519,7 +532,7 @@ Your organization's policy stopped allowing Remote Control while a session was c
 
 To find one of these sessions again, open your [archived sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md#find-an-archived-session) at claude.ai/code.
 
-Remote Control doesn't reconnect on its own. To turn it back on after your organization allows it again, run `/remote-control` in the session or `claude remote-control` in your shell. Either command fails with [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy) until Claude Code on this machine has fetched the changed policy. An open session fetches it about once an hour. To find out what is blocking Remote Control, match the full text the command prints against that entry.
+Remote Control doesn't reconnect on its own. To turn it back on after your organization allows it again, run `/remote-control` in the session or `claude remote-control` in your shell. Either command can fail with [`Remote Control is disabled by your organization's policy`](#remote-control-is-disabled-by-your-organizations-policy) until Claude Code on this machine has fetched the changed policy. An open session fetches it about once an hour.
 
 ### "Couldn't verify your organization's policy for remote control"
 

@@ -35,7 +35,7 @@
 - [Let Claude coordinate ongoing work with Projects](https_code.claude.com_docs/claude-projects.md): Hand Claude a stream of related tasks in one conversation and let it run them as parallel cloud sessions that share repositories, instructions, and memory.
 - [Claude Code on mobile](https_code.claude.com_docs/mobile.md): Start, monitor, and steer Claude Code tasks from your phone with the Claude app for iOS and Android.
 - [Use Claude Code with Chrome](https_code.claude.com_docs/chrome.md): Connect Claude Code to your Chrome browser to test web apps, debug with console logs, automate form filling, and extract data from web pages.
-- [Let Claude use your computer from the CLI](https_code.claude.com_docs/computer-use.md): Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS. Test native apps, debug visual issues, and automate GUI-only tools without leaving your terminal.
+- [Let Claude use your computer from the CLI](https_code.claude.com_docs/computer-use.md): Enable computer use in the Claude Code CLI so Claude can open apps, click, type, and see your screen on macOS.
 - [JetBrains IDEs](https_code.claude.com_docs/jetbrains.md): Use Claude Code with JetBrains IDEs including IntelliJ, PyCharm, WebStorm, and more
 - [Claude Tag](https_code.claude.com_docs/claude-tag.md): Bring Claude into your team's Slack channels with Claude Tag and find its setup and usage documentation on claude.com.
 
@@ -85,7 +85,7 @@
 - [Set up PR Steward](https_code.claude.com_docs/pr-steward-setup.md): Turn on PR Steward for your Claude organization: require reviews, add a repository, set spend limits, and choose when it starts and for which authors
 - [Work with PR Steward on a pull request](https_code.claude.com_docs/pr-steward-pull-requests.md): See what PR Steward adds to your GitHub pull request, give it instructions, start or stop it with a comment or a label, and limit what it does for you
 - [What PR Steward can access](https_code.claude.com_docs/pr-steward-security.md): Check which GitHub identity, permissions, and repositories PR Steward uses, where its sessions run, and what limits approvals and merges
-- [Troubleshoot PR Steward](https_code.claude.com_docs/pr-steward-troubleshooting.md): Fix a PR Steward that didn't start, stopped, or paused on a GitHub pull request, and resolve the messages that an Owner sees while setting it up
+- [Troubleshoot PR Steward](https_code.claude.com_docs/pr-steward-troubleshooting.md): Fix a PR Steward that didn't start, stopped, or paused on a GitHub pull request, and resolve the messages that you see while setting it up
 
 ##### Claude Approvals
 
@@ -99,7 +99,7 @@
 
 ##### /ship and /steward
 
-- [Get a pull request ready with /ship and /steward](https_code.claude.com_docs/ship-command.md): Run `/ship` to open a GitHub pull request, get a review, and have Claude work on feedback and failing checks, or `/steward` to skip the review on an open one.
+- [Get a pull request ready with /ship and /steward](https_code.claude.com_docs/ship-command.md): Run `/ship` to open a pull request, get a review, and have Claude work on feedback and failing checks, or `/steward` to skip the review on an open one.
 - [Troubleshoot /ship and /steward](https_code.claude.com_docs/ship-command-troubleshooting.md): Look up a message or a symptom from `/ship` or `/steward`: a missing command, nothing committed or pushed, a watch that didn't start, or one that stopped.
 
 ##### On-demand reviews
@@ -128,7 +128,7 @@
 - [Run agents in parallel](https_code.claude.com_docs/agents.md): Compare the ways Claude Code can take on multiple tasks at once: subagents, agent view, agent teams, dynamic workflows, and projects.
 - [Create custom subagents](https_code.claude.com_docs/sub-agents.md): Create and use specialized AI subagents in Claude Code for task-specific workflows and improved context management.
 - [Manage multiple agents with agent view](https_code.claude.com_docs/agent-view.md): Dispatch and manage many Claude Code sessions from one screen. Agent view shows what every session is doing and which ones need your input.
-- [Orchestrate teams of Claude Code sessions](https_code.claude.com_docs/agent-teams.md): Coordinate multiple Claude Code instances working together as a team, with shared tasks, inter-agent messaging, and centralized management.
+- [Orchestrate teams of Claude Code sessions](https_code.claude.com_docs/agent-teams.md): Coordinate multiple Claude Code instances working together as a team, with inter-agent messaging and centralized management.
 - [Message your other Claude Code sessions](https_code.claude.com_docs/cross-session-messaging.md): Let Claude list and message your other Claude Code sessions on this machine, and reach your sessions on other machines or in the cloud.
 - [Orchestrate subagents at scale with dynamic workflows](https_code.claude.com_docs/workflows.md): Dynamic workflows orchestrate many subagents from a script Claude writes and you can rerun. Use them for codebase audits, large migrations, and cross-checked research.
 - [Run parallel sessions with worktrees](https_code.claude.com_docs/worktrees.md): Isolate parallel Claude Code sessions in separate git worktrees so changes don't collide. Covers the `--worktree` flag, subagent isolation, `.worktreeinclude`, cleanup, and non-git VCS hooks.
@@ -188,7 +188,7 @@
 - [Plugin dependencies](https_code.claude.com_docs/plugins/dependencies.md): Declare the plugins your plugin depends on, with version ranges such as ^1.2, and see how Claude Code installs, resolves, and prunes them.
 - [Test plugins with evals](https_code.claude.com_docs/plugin-evals.md): Write eval cases for your Claude Code plugin, run them with claude plugin eval, grade the results, compare against a no-plugin baseline, and gate CI on the score.
 - [Publish and distribute a plugin](https_code.claude.com_docs/plugins/publish.md): Publish a Claude Code plugin through your own marketplace or Anthropic's directory, with a pre-release checklist and how users get updates.
-- [Measure plugin cost and usage](https_code.claude.com_docs/plugins/measure.md): Measure a Claude Code plugin's token cost, find out whether people still use it, and pick the telemetry events for organization-wide plugin questions.
+- [Measure plugin cost and usage](https_code.claude.com_docs/plugins/measure.md): Measure a Claude Code plugin's token cost, find where its usage shows up, and pick the telemetry events for organization-wide plugin questions.
 - [Recommend your plugin from your CLI](https_code.claude.com_docs/plugins/cli-hints.md): Prompt Claude Code users to install your official-marketplace plugin by emitting a claude-code-hint tag from your CLI or SDK.
 
 #### Mods
@@ -267,7 +267,7 @@
 
 - [Claude apps gateway for Amazon Bedrock, Claude Platform on AWS, Google Cloud, and Microsoft Foundry](https_code.claude.com_docs/claude-apps-gateway.md): Run Claude Code through Amazon Bedrock, Claude Platform on AWS, Google Cloud, or Microsoft Foundry behind a self-hosted gateway with SSO sign-in, per-group model access, and OTLP telemetry.
 - [Claude apps gateway configuration](https_code.claude.com_docs/claude-apps-gateway-config.md): Reference for every gateway.yaml option: listener and TLS, OIDC, session, Postgres store, Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, and Microsoft Foundry upstreams, model routing, managed policies, and telemetry.
-- [Claude apps gateway spend limits](https_code.claude.com_docs/claude-apps-gateway-spend-limits.md): Cap each developer's spend through the Claude apps gateway by day, week, or month. Set limits with an Admin API and the gateway enforces them live on every request.
+- [Claude apps gateway spend limits](https_code.claude.com_docs/claude-apps-gateway-spend-limits.md): Cap each developer's spend through the Claude apps gateway by day, week, or month. Set limits with an Admin API; the gateway enforces them live.
 - [Claude apps gateway deployment and operations](https_code.claude.com_docs/claude-apps-gateway-deploy.md): Register the gateway with your IdP, build the container, deploy on Kubernetes or Cloud Run, and operate it: health checks, secret rotation, upgrades, and security.
 - [Deploy Claude apps gateway on AWS](https_code.claude.com_docs/claude-apps-gateway-on-aws.md): A worked example of running Claude apps gateway on AWS: ECS Fargate or EKS, Amazon RDS for PostgreSQL, AWS Secrets Manager, and IAM-role auth to Amazon Bedrock.
 - [Deploy Claude apps gateway on Google Cloud](https_code.claude.com_docs/claude-apps-gateway-on-gcp.md): A worked example of running Claude apps gateway on Google Cloud: Cloud Run or GKE, Cloud SQL for PostgreSQL, Secret Manager, and service-account auth to Google Cloud's Agent Platform.
@@ -334,6 +334,17 @@
 - [Self-hosted environments reference](https_code.claude.com_docs/self-hosted-environments-reference.md): Reference for the self-hosted runner and orchestrator: CLI flags, environment variables, and Prometheus metrics.
 - [Verify session identity in self-hosted environments](https_code.claude.com_docs/self-hosted-environments-identity.md): Verify the CLAUDE_CODE_SESSION_ACCESS_TOKEN JWT so services on your network can trust requests from sessions in your self-hosted environment.
 
+##### Self-hosted Agent Proxy
+
+- [Self-hosted Agent Proxy](https_code.claude.com_docs/self-hosted-agent-proxy.md): Understand the self-hosted Agent Proxy for self-hosted sessions: how requests flow through it, where credentials come from, and its main limits.
+- [Set up the self-hosted Agent Proxy](https_code.claude.com_docs/self-hosted-agent-proxy-setup.md): Set up a self-hosted Agent Proxy on a Linux VM, place its key, and point your self-hosted runners at it.
+- [Deploy the self-hosted Agent Proxy to production](https_code.claude.com_docs/self-hosted-agent-proxy-deploy.md): Check how runners register through the self-hosted Agent Proxy, plan for open paths and GitHub limits, and run the proxy in a Kubernetes pod.
+- [Credentials for the self-hosted Agent Proxy](https_code.claude.com_docs/self-hosted-agent-proxy-credentials.md): Keep credential values on the self-hosted Agent Proxy's side with secret references, and give the proxy its own AWS or Google Cloud identity.
+- [Request hooks and redaction for the self-hosted Agent Proxy](https_code.claude.com_docs/self-hosted-agent-proxy-hooks.md): Write a request hook for the self-hosted Agent Proxy, redact header and query values in the proxy's checks, or strip headers from requests.
+- [What the self-hosted Agent Proxy sends to Anthropic](https_code.claude.com_docs/self-hosted-agent-proxy-data.md): See what a self-hosted Agent Proxy sends to Anthropic: request checks, API calls, and relayed GitHub traffic, and how to keep values out.
+- [Update and troubleshoot the self-hosted Agent Proxy](https_code.claude.com_docs/self-hosted-agent-proxy-troubleshooting.md): Update or roll back the self-hosted Agent Proxy, respond to a leaked key or exposed machine, and look up the errors the proxy shows.
+- [Self-hosted Agent Proxy reference](https_code.claude.com_docs/self-hosted-agent-proxy-reference.md): Reference for the self-hosted Agent Proxy: settings, files, service setup, ports, and network.
+
 #### Model and responses
 
 - [Model configuration](https_code.claude.com_docs/model-config.md): Configure which model Claude Code uses, effort levels, extended context, and the auto-compact window
@@ -360,7 +371,7 @@
 - [CLI reference](https_code.claude.com_docs/cli-reference.md): Reference for the Claude Code command-line interface, including commands and flags.
 - [Commands](https_code.claude.com_docs/commands.md): Reference for commands available in Claude Code, including built-in commands and bundled skills.
 - [Environment variables](https_code.claude.com_docs/env-vars.md): Reference for environment variables that control Claude Code behavior.
-- [Tools reference](https_code.claude.com_docs/tools-reference.md): Reference for the tools Claude Code can use, including permission requirements and per-tool behavior.
+- [Tools reference](https_code.claude.com_docs/tools-reference.md): Reference for the tools Claude Code can use, including permission rule formats and per-tool behavior.
 - [Interactive mode](https_code.claude.com_docs/interactive-mode.md): Reference for keyboard shortcuts, input modes, and interactive features in Claude Code sessions.
 - [Checkpointing](https_code.claude.com_docs/checkpointing.md): Track, rewind, and summarize Claude's edits and conversation to manage session state.
 - [Hooks reference](https_code.claude.com_docs/hooks.md): Reference for Claude Code hook events, configuration schema, JSON input/output formats, exit codes, async hooks, HTTP hooks, prompt hooks, and MCP tool hooks.
@@ -443,14 +454,14 @@
 
 ## Indexes
 
-- [French (227 pages)](https://code.claude.com/docs/_llms/fr.txt): Premiers pas, Développer avec Claude Code, Plugins, Administration, Configuration, Référence, SDK Agent, Ressources.
-- [German (227 pages)](https://code.claude.com/docs/_llms/de.txt): Erste Schritte, Mit Claude Code entwickeln, Plugins, Administration, Konfiguration, Referenz, Agent SDK, Ressourcen.
-- [Italian (227 pages)](https://code.claude.com/docs/_llms/it.txt): Per iniziare, Crea con Claude Code, Plugin, Amministrazione, Configurazione, Riferimento, Agent SDK, Risorse.
-- [Japanese (227 pages)](https://code.claude.com/docs/_llms/jp.txt): はじめに, Claude Code で構築, プラグイン, 管理, 設定, リファレンス, Agent SDK, リソース.
-- [Spanish (227 pages)](https://code.claude.com/docs/_llms/es.txt): Primeros pasos, Crea con Claude Code, Plugins, Administración, Configuración, Referencia, Agent SDK, Recursos.
-- [Korean (227 pages)](https://code.claude.com/docs/_llms/ko.txt): 시작하기, Claude Code로 만들기, 플러그인, 관리, 구성, 레퍼런스, Agent SDK, 리소스.
-- [Simplified Chinese (227 pages)](https://code.claude.com/docs/_llms/zh-cn.txt): 快速入门, 使用 Claude Code 构建, 插件, 管理, 配置, 参考, Agent SDK, 资源.
-- [Traditional Chinese (227 pages)](https://code.claude.com/docs/_llms/zh-tw.txt): 快速入門, 使用 Claude Code 打造, 外掛, 管理, 設定, 參考資料, Agent SDK, 資源.
-- [Russian (227 pages)](https://code.claude.com/docs/_llms/ru.txt): Начало работы, Разработка с Claude Code, Плагины, Администрирование, Конфигурация, Справочник, Agent SDK, Ресурсы.
-- [Indonesian (227 pages)](https://code.claude.com/docs/_llms/id.txt): Memulai, Membangun dengan Claude Code, Plugin, Administrasi, Konfigurasi, Referensi, Agent SDK, Sumber Daya.
-- [Brazilian Portuguese (227 pages)](https://code.claude.com/docs/_llms/pt-br.txt): Primeiros passos, Desenvolva com Claude Code, Plugins, Administração, Configuração, Referência, Agent SDK, Recursos.
+- [French (238 pages)](https://code.claude.com/docs/_llms/fr.txt): Premiers pas, Développer avec Claude Code, Plugins, Administration, Configuration, Référence, SDK Agent, Ressources.
+- [German (238 pages)](https://code.claude.com/docs/_llms/de.txt): Erste Schritte, Mit Claude Code entwickeln, Plugins, Administration, Konfiguration, Referenz, Agent SDK, Ressourcen.
+- [Italian (238 pages)](https://code.claude.com/docs/_llms/it.txt): Per iniziare, Crea con Claude Code, Plugin, Amministrazione, Configurazione, Riferimento, Agent SDK, Risorse.
+- [Japanese (238 pages)](https://code.claude.com/docs/_llms/jp.txt): はじめに, Claude Code で構築, プラグイン, 管理, 設定, リファレンス, Agent SDK, リソース.
+- [Spanish (238 pages)](https://code.claude.com/docs/_llms/es.txt): Primeros pasos, Crea con Claude Code, Plugins, Administración, Configuración, Referencia, Agent SDK, Recursos.
+- [Korean (238 pages)](https://code.claude.com/docs/_llms/ko.txt): 시작하기, Claude Code로 만들기, 플러그인, 관리, 구성, 레퍼런스, Agent SDK, 리소스.
+- [Simplified Chinese (238 pages)](https://code.claude.com/docs/_llms/zh-cn.txt): 快速入门, 使用 Claude Code 构建, 插件, 管理, 配置, 参考, Agent SDK, 资源.
+- [Traditional Chinese (238 pages)](https://code.claude.com/docs/_llms/zh-tw.txt): 快速入門, 使用 Claude Code 打造, 外掛, 管理, 設定, 參考資料, Agent SDK, 資源.
+- [Russian (238 pages)](https://code.claude.com/docs/_llms/ru.txt): Начало работы, Разработка с Claude Code, Плагины, Администрирование, Конфигурация, Справочник, Agent SDK, Ресурсы.
+- [Indonesian (238 pages)](https://code.claude.com/docs/_llms/id.txt): Memulai, Membangun dengan Claude Code, Plugin, Administrasi, Konfigurasi, Referensi, Agent SDK, Sumber Daya.
+- [Brazilian Portuguese (238 pages)](https://code.claude.com/docs/_llms/pt-br.txt): Primeiros passos, Desenvolva com Claude Code, Plugins, Administração, Configuração, Referência, Agent SDK, Recursos.

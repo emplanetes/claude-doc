@@ -5,7 +5,7 @@ description: Cache prompt prefixes with `cache_control` to cut costs and latency
 featureMetadata:
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. KV cache representations and cryptographic hashes are held in memory for the cache TTL and promptly deleted after expiry.
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. KV cache representations and cryptographic hashes are held in memory for the cache TTL and promptly deleted after expiry.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -14,8 +14,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -56,7 +58,7 @@ One way to start is with automatic caching:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -71,7 +73,7 @@ One way to start is with automatic caching:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -88,7 +90,7 @@ One way to start is with automatic caching:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -106,7 +108,7 @@ One way to start is with automatic caching:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system:
@@ -126,7 +128,7 @@ One way to start is with automatic caching:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       CacheControl = new CacheControlEphemeral(),
       System = "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -144,7 +146,7 @@ One way to start is with automatic caching:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewCacheControlEphemeralParam(),
   	System: []anthropic.TextBlockParam{
@@ -167,7 +169,7 @@ One way to start is with automatic caching:
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(CacheControlEphemeral.builder().build())
           .system("You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.")
@@ -190,7 +192,7 @@ One way to start is with automatic caching:
       messages: [
           ['role' => 'user', 'content' => "Analyze the major themes in 'Pride and Prejudice'."]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: CacheControlEphemeral::with(),
       system: 'You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.',
   );
@@ -201,7 +203,7 @@ One way to start is with automatic caching:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are an AI assistant tasked with analyzing literary works. Your goal is to provide insightful commentary on themes, characters, and writing style.",
@@ -213,6 +215,23 @@ One way to start is with automatic caching:
     ]
   )
   puts response.usage
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let system = "You are an AI assistant tasked with analyzing literary works. Your goal is to \
+      provide insightful commentary on themes, characters, and writing style.";
+  let question = MessageParam::user("Analyze the major themes in 'Pride and Prejudice'.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .cache_control(CacheControl::ephemeral())
+      .system(system)
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string(&response.usage)?);
   ```
 </CodeGroup>
 
@@ -257,6 +276,7 @@ Prompt caching has its own pricing. The following table shows the price per mill
 | Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
 | Claude Fable 5 | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
 | Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
+| Claude Opus 5.6 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.8 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
@@ -265,6 +285,7 @@ Prompt caching has its own pricing. The following table shows the price per mill
 | Claude Opus 4.5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.1 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
 | Claude Opus 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/about-claude/model-deprecations)) | $15 / MTok | $18.75 / MTok | $30 / MTok | $1.50 / MTok | $75 / MTok |
+| Claude Sonnet 5.6 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.20 / MTok | $10 / MTok |
 | Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
@@ -276,7 +297,7 @@ Prompt caching has its own pricing. The following table shows the price per mill
 
 *<sup>1 Cache hits and refreshes on Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1 are priced at 0.025x the base input price.</sup>*
 
-*<sup>2 Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
+*<sup>2 Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price.</sup>*
 
 *<sup>All other models use the standard 0.1x multiplier.</sup>*
 
@@ -309,7 +330,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are a helpful assistant that remembers our conversation.",
@@ -323,7 +344,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -342,7 +363,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a helpful assistant that remembers our conversation.",
@@ -362,7 +383,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a helpful assistant that remembers our conversation.",
@@ -383,7 +404,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       CacheControl = new CacheControlEphemeral(),
       System = "You are a helpful assistant that remembers our conversation.",
@@ -406,7 +427,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewCacheControlEphemeralParam(),
   	System: []anthropic.TextBlockParam{
@@ -431,7 +452,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(CacheControlEphemeral.builder().build())
           .system("You are a helpful assistant that remembers our conversation.")
@@ -458,7 +479,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
           ['role' => 'assistant', 'content' => 'Nice to meet you, Alex! How can I help with your ML work today?'],
           ['role' => 'user', 'content' => 'What did I say I work on?'],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: CacheControlEphemeral::with(),
       system: 'You are a helpful assistant that remembers our conversation.',
   );
@@ -469,7 +490,7 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a helpful assistant that remembers our conversation.",
@@ -480,6 +501,25 @@ Automatic caching enables prompt caching with one field. Instead of placing `cac
     ]
   )
   puts response.usage
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let messages = [
+      MessageParam::user("My name is Alex. I work on machine learning."),
+      MessageParam::assistant("Nice to meet you, Alex! How can I help with your ML work today?"),
+      MessageParam::user("What did I say I work on?"),
+  ];
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages(messages)
+      .cache_control(CacheControl::ephemeral())
+      .system("You are a helpful assistant that remembers our conversation.")
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string(&response.usage)?);
   ```
 </CodeGroup>
 
@@ -511,7 +551,7 @@ This lets you combine both approaches. For example, use an explicit breakpoint t
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 1024,
   "cache_control": { "type": "ephemeral" },
   "system": [
@@ -611,26 +651,30 @@ Adding more `cache_control` breakpoints doesn’t increase your costs; you still
 
 ### Cache limitations
 
-On the Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), and [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry), the minimum cacheable prompt length is:
+Each model has a minimum cacheable prompt length. These minimums apply wherever the model is available on the Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), and [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry):
 
-* 512 tokens for Claude Fable 5.2, [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), Claude Fable 5.1, [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Fable 5, [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), and Claude Haiku 5.5
-* 1,024 tokens for Claude Opus 4.8, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.1, Claude Opus 4, and Claude Sonnet 4
-* 2,048 tokens for [Claude Mythos Preview](https://anthropic.com/glasswing) and Claude Opus 4.7
-* 4,096 tokens for Claude Opus 4.6, Claude Opus 4.5 ([deprecated on Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations#overview)), and Claude Haiku 4.5
+| Minimum prompt length | Models |
+| ----- | ----- |
+| 512 tokens | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5<br />[Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview)<br />Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5<br />Claude Sonnet 5.6, Claude Sonnet 5.5<br />Claude Haiku 5.5 |
+| 1,024 tokens | Claude Opus 4.8, Claude Opus 4.1<br />Claude Sonnet 5, Claude Sonnet 4.6 |
+| 2,048 tokens | [Claude Mythos Preview](https://anthropic.com/glasswing)<br />Claude Opus 4.7 |
+| 4,096 tokens | Claude Opus 4.6, Claude Opus 4.5<br />Claude Haiku 4.5 |
 
-These minimums apply to each model on each of these platforms where that model is available. Claude Opus 4.1, Claude Sonnet 4, and Claude Opus 4 are retired on [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations#overview).
+Claude Opus 4.5 is deprecated on the Claude API and the other [Anthropic-operated platforms](https://platform.claude.com/docs/en/about-claude/model-deprecations#overview). Claude Opus 4.1 is retired on those platforms. Claude Models on Google Cloud (Google managed) and Amazon Bedrock set their own retirement schedules.
 
-Shorter prompts cannot be cached, even if marked with `cache_control`. Any requests to cache fewer than this number of tokens are processed without caching, and no error is returned. To check whether a prompt was cached, look at the [response usage fields](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance): if both `cache_creation_input_tokens` and `cache_read_input_tokens` are 0, the prompt was not cached (likely because it did not meet the minimum length requirement).
+AWS operates [Amazon Bedrock (`bedrock-mantle`)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock). For the minimums, failure behavior, and usage field names on Amazon Bedrock, see the [Bedrock prompt caching documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html).
 
-If your prompt falls just short of the minimum for your model and platform, expanding the cached content to reach the threshold is often worthwhile. Cache reads cost significantly less than uncached input tokens, so reaching the minimum can reduce costs for frequently reused prompts.
+#### Prompts below the minimum
 
-<Note>
-  [Amazon Bedrock (`bedrock-mantle`)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) is an AWS-operated platform. On Amazon Bedrock, see the [Bedrock prompt caching documentation](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html) for the per-model minimums, failure behavior, and usage-field names that apply.
-</Note>
+The API processes a prompt below the minimum without caching it, even if you mark it for caching, and returns no error. To check, read the [response usage fields](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance). If `cache_creation_input_tokens` (java, php: `cacheCreationInputTokens`; csharp, go: `CacheCreationInputTokens`) and `cache_read_input_tokens` (java, php: `cacheReadInputTokens`; csharp, go: `CacheReadInputTokens`) are both 0, the prompt wasn’t cached, likely because it’s too short.
 
-For concurrent requests, note that a cache entry only becomes available after the first response starts. If you need cache hits for parallel requests, wait for the first response before sending subsequent requests.
+If a prompt that you reuse often is slightly too short, consider expanding it to reach the minimum. Cache reads cost much less than uncached input tokens, so the longer prompt can cost less overall.
 
-`ephemeral` is the only supported cache type, which by default has a 5-minute lifetime.
+#### When a cache entry is available
+
+A cache entry becomes available only after the first response starts. To get cache hits on parallel requests, wait for the first response before you send the rest.
+
+An entry has a 5-minute lifetime unless you set the [1-hour duration](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#1-hour-cache-duration). The only supported cache type is `ephemeral`.
 
 ### What can be cached
 
@@ -672,16 +716,21 @@ The following table shows which parts of the cache are invalidated by different 
 | **Speed setting** | ✓ | ✘ | ✘ | Switching between [`speed: "fast"` and standard speed](https://platform.claude.com/docs/en/build-with-claude/fast-mode) invalidates system and message caches |
 | **Tool choice** | ✓ | ✓ | ✘ | Changes to the `tool_choice` parameter only affect message blocks |
 | **Images** | ✓ | ✓ | ✘ | Adding/removing images anywhere in the prompt affects message blocks |
-| **Thinking parameters** | Model-specific | Model-specific | ✘ | The thinking configuration (mode, and `budget_tokens` in extended mode) is rendered into the prompt, so changing it always invalidates message blocks; tool and system caches are also invalidated on models that render the configuration ahead of them. See [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching). |
-| **Effort setting** | Model-specific | Model-specific | ✘ | Changing the [`output_config.effort`](https://platform.claude.com/docs/en/build-with-claude/effort) value can invalidate message blocks, and on some models tool and system caches too (see [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching)). Setting effort explicitly to the model’s default is equivalent to omitting it and does not invalidate. On models that support [per-message effort](https://platform.claude.com/docs/en/build-with-claude/effort-per-message), an effort change carried in a `role: "system"` message inside `messages` leaves the cached prefix intact. |
+| **Thinking parameters** | Model-specific | Model-specific | ✘ | The thinking configuration (mode, and `budget_tokens` in extended mode) is rendered into the prompt, so changing it always invalidates message blocks; tool and system caches are also invalidated on models that render the configuration ahead of them. See [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching). |
+| **Effort setting** | Model-specific | Model-specific | ✘ | Changing the [`output_config.effort`](https://platform.claude.com/docs/en/build-with-claude/effort) value can invalidate message blocks, and on some models tool and system caches too (see [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching)). Setting effort explicitly to the model’s default is equivalent to omitting it and does not invalidate. On models that support [per-message effort](https://platform.claude.com/docs/en/build-with-claude/effort-per-message), an effort change carried in a `role: "system"` message inside `messages` leaves the cached prefix intact. |
 | **Non-tool results passed to requests with thinking** | ✓ | ✓ | Model-specific | On Claude Opus 4.5 and later Opus models, Claude Sonnet 4.6 and later Sonnet models, Claude Haiku 5.5, and every Claude Fable and Claude Mythos model, thinking blocks are preserved by default, so the cache remains valid (✓). On other models, all previously cached thinking blocks are stripped from context, and any messages that follow those thinking blocks are removed from the cache (✘). For more details, see [Caching with thinking blocks](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#caching-with-thinking-blocks). |
-| **Dropped thinking blocks** | ✓ | ✓ | ✘ | When the API drops a thinking block that isn’t [preserved](https://platform.claude.com/docs/en/build-with-claude/thinking#preserved-thinking) on that request, the cached prefix changes from that block’s position onward on that request. Blocks the receiving model can read, passed back unchanged, keep the cache intact. |
+| **Dropped thinking blocks** | ✓ | ✓ | ✘ | When the API drops a thinking block that isn’t [preserved](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking) on that request, the cached prefix changes from that block’s position onward on that request. Blocks the receiving model can read, passed back unchanged, keep the cache intact. |
 
-On models that support [mid-conversation tool changes](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes), the `inline-tools-2026-09-15` beta header lets you add a tool, or change a tool’s definition, partway through a conversation without editing `tools`. Send the definition in a `tool_addition` block in a mid-conversation system message and leave `tools` exactly as you first sent it. The cached prefix still matches, so only the appended message is processed as new input. The one exception is a `tools` array with no non-deferred tool, where the first tool defined this way costs one full cache miss on that request. See [Define tools in a message](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta).
+#### Change instructions or tools and keep the cache
 
-<Note>
-  On Claude Fable 5.2, [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), Claude Fable 5.1, [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), Claude Fable 5, [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5, you can add a new system instruction partway through a conversation without invalidating the system or message caches. Append a `{"role": "system"}` message to `messages` instead of editing the top-level `system` field, so the cached prefix stays unchanged. This feature is not available on Claude Sonnet 5. Use the top-level `system` field instead. See [Mid-conversation system messages and tool changes](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages).
-</Note>
+During a conversation, leave the tools and top-level system prompt as you first sent them, so the cached prefix still matches. To make a change on a [supported model](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#feature-availability), append a [mid-conversation system message](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) (`{"role": "system"}`):
+
+* **To add an instruction:** Send it as the message’s text.
+* **To add a tool or change its definition:** Send the definition in a `tool_addition` block. This needs the `inline-tools-2026-09-15` beta header and a [platform that accepts it](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes). [Define tools in a message](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta) has the rules, including when this causes a cache miss.
+
+On [models with preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes), editing risks more than a cache miss. If you edit the tools, the system prompt, or an earlier message, a request that sends thinking blocks back can get a 400 error.
+
+Mid-conversation system messages are not available on Claude Sonnet 5. If your model isn’t among the [models that support them](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages#feature-availability), you can [migrate to one of those models](https://platform.claude.com/docs/en/about-claude/models/migration-guide). Otherwise, edit the system prompt or tools, which invalidates the cache from that level on.
 
 ### Tracking cache performance
 
@@ -760,7 +809,7 @@ User: [Text response, cache=True]
 
 On the [models that keep earlier thinking](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#caching-with-thinking-blocks), prior thinking blocks stay in context by default and remain part of the cached prefix. On other models, all previous thinking blocks are removed from context at this point.
 
-For more detailed information, see [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching).
+For more detailed information, see [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching).
 
 ### Cache storage and sharing
 
@@ -970,7 +1019,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 0,
       "system": [
         {
@@ -985,7 +1034,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 0
   system:
     - type: text
@@ -1005,7 +1054,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
 
   # Fire this before users arrive to warm the shared system-prompt cache.
   prewarm = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=0,
       system=[
           {
@@ -1026,7 +1075,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
 
   // Fire this before users arrive to warm the shared system-prompt cache.
   const prewarm = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 0,
     system: [
       {
@@ -1048,7 +1097,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   var prewarm = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 0,
           System = new(
               [
@@ -1072,7 +1121,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   client := anthropic.NewClient()
 
   prewarm, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 0,
   	System: []anthropic.TextBlockParam{
   		{
@@ -1097,7 +1146,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   Message prewarm = client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(0)
       .systemOfTextBlockParams(List.of(TextBlockParam.builder()
           .text("You are an expert software engineer with deep knowledge of distributed systems...")
@@ -1115,7 +1164,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   $client = new Client();
 
   $prewarm = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 0,
       system: [
           [
@@ -1136,7 +1185,7 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   client = Anthropic::Client.new
 
   prewarm = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 0,
     system_: [
       {
@@ -1152,6 +1201,28 @@ Place the `cache_control` breakpoint on the last block that is shared with the f
   puts prewarm.content # []
   puts prewarm.usage
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let instructions =
+      "You are an expert software engineer with deep knowledge of distributed systems...";
+  let system = TextBlockParam::new(instructions).cache_control(CacheControl::ephemeral());
+
+  // Fire this before users arrive to warm the shared system-prompt cache.
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(0)
+      .messages([MessageParam::user("warmup")])
+      .system([system])
+      .build();
+  let prewarm = client.messages().create(params).await?;
+  if let Some(stop_reason) = &prewarm.stop_reason {
+      println!("{stop_reason}"); // max_tokens
+  }
+  println!("{:?}", prewarm.content); // []
+  println!("{:#?}", prewarm.usage);
+  ```
 </CodeGroup>
 
 The API returns an empty `content` array:
@@ -1162,7 +1233,7 @@ The API returns an empty `content` array:
   "type": "message",
   "role": "assistant",
   "content": [],
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "max_tokens",
   "stop_sequence": null,
   "usage": {
@@ -1205,7 +1276,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 0,
       "system": [
         {
@@ -1223,7 +1294,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "system": [
         {
@@ -1239,7 +1310,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   ```bash CLI
   # Warm the cache at application startup or on a scheduled interval.
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 0
   system:
     - type: text
@@ -1255,7 +1326,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
 
   # Later, when the user submits a message, the system-prompt prefix is already cached.
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   system:
     - type: text
@@ -1285,7 +1356,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   def prewarm_cache() -> None:
       """Call this at application startup or on a scheduled interval."""
       client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=0,
           system=SYSTEM_PROMPT,
           messages=[{"role": "user", "content": "warmup"}],
@@ -1295,7 +1366,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   def respond(user_message: str) -> anthropic.types.Message:
       """The real user request; benefits from a warm cache."""
       return client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=SYSTEM_PROMPT,
           messages=[{"role": "user", "content": user_message}],
@@ -1326,7 +1397,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // Call this at application startup or on a scheduled interval.
   async function prewarmCache(): Promise<void> {
     await client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 0,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: "warmup" }]
@@ -1336,7 +1407,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // The real user request; benefits from a warm cache.
   async function respond(userMessage: string): Promise<Anthropic.Message> {
     return client.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userMessage }]
@@ -1369,7 +1440,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
       await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 0,
               System = new(systemPrompt),
               Messages = [new UserMessageParam { Content = "warmup" }],
@@ -1381,7 +1452,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
       await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               System = new(systemPrompt),
               Messages = [new UserMessageParam { Content = userMessage }],
@@ -1415,7 +1486,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // Call this at application startup or on a scheduled interval.
   func prewarmCache() error {
   	_, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 0,
   		System:    systemPrompt,
   		Messages: []anthropic.MessageParam{
@@ -1428,7 +1499,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // The real user request; benefits from a warm cache.
   func respond(userMessage string) (*anthropic.Message, error) {
   	return client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		System:    systemPrompt,
   		Messages: []anthropic.MessageParam{
@@ -1467,7 +1538,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // Call this at application startup or on a scheduled interval.
   void prewarmCache() {
       client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(0)
           .systemOfTextBlockParams(systemPrompt)
           .addUserMessage("warmup")
@@ -1477,7 +1548,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   // The real user request; benefits from a warm cache.
   Message respond(String userMessage) {
       return client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .systemOfTextBlockParams(systemPrompt)
           .addUserMessage(userMessage)
@@ -1509,7 +1580,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
 
   // Call this at application startup or on a scheduled interval.
   $prewarmCache = fn () => $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 0,
       system: $systemPrompt,
       messages: [['role' => 'user', 'content' => 'warmup']],
@@ -1517,7 +1588,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
 
   // The real user request; benefits from a warm cache.
   $respond = fn (string $userMessage) => $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       system: $systemPrompt,
       messages: [['role' => 'user', 'content' => $userMessage]],
@@ -1549,7 +1620,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   # Call this at application startup or on a scheduled interval.
   def prewarm_cache(client)
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 0,
       system_: SYSTEM_PROMPT,
       messages: [{role: "user", content: "warmup"}]
@@ -1559,7 +1630,7 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   # The real user request; benefits from a warm cache.
   def respond(client, user_message)
     client.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       system_: SYSTEM_PROMPT,
       messages: [{role: "user", content: user_message}]
@@ -1574,6 +1645,52 @@ Make a pre-warm request when your application starts (or on a scheduled interval
   response.content.each do |block|
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
+  ```
+
+  ```rust Rust
+  fn system_prompt() -> TextBlockParam {
+      let instructions =
+          "You are an expert software engineer with deep knowledge of distributed systems...";
+      TextBlockParam::new(instructions).cache_control(CacheControl::ephemeral())
+  }
+
+  /// Call this at application startup or on a scheduled interval.
+  async fn prewarm_cache(client: &Client) -> anthropic::Result<()> {
+      let warmup = MessageParam::user("warmup");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(0)
+          .messages([warmup])
+          .system([system_prompt()])
+          .build();
+      client.messages().create(params).await?;
+      Ok(())
+  }
+
+  /// The real user request; benefits from a warm cache.
+  async fn respond(client: &Client, user_message: &str) -> anthropic::Result<Message> {
+      let question = MessageParam::user(user_message);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .system([system_prompt()])
+          .build();
+      Ok(client.messages().create(params).await?)
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      // Warm the cache before any user traffic arrives.
+      prewarm_cache(&client).await?;
+
+      // Later, when the user submits a message, the system-prompt prefix is already cached.
+      let response = respond(&client, "How do I implement a binary search tree?").await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1611,7 +1728,7 @@ The following code snippets showcase various prompt caching patterns. These exam
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "system": [
             {
@@ -1635,7 +1752,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       system:
         - type: text
@@ -1656,7 +1773,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=[
               {
@@ -1683,7 +1800,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         system: [
           {
@@ -1711,7 +1828,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           System = new MessageCreateParamsSystem(new List<TextBlockParam>
           {
@@ -1742,7 +1859,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	System: []anthropic.TextBlockParam{
       		{
@@ -1770,7 +1887,7 @@ The following code snippets showcase various prompt caching patterns. These exam
           AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .systemOfTextBlockParams(
                   List.of(
@@ -1804,7 +1921,7 @@ The following code snippets showcase various prompt caching patterns. These exam
                   'content' => 'What are the key terms and conditions in this agreement?'
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -1825,7 +1942,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         system_: [
           {
@@ -1846,6 +1963,26 @@ The following code snippets showcase various prompt caching patterns. These exam
         ]
       )
       puts message.usage
+      ```
+
+      ```rust Rust
+      let client = Client::from_env()?;
+
+      let agreement = "Here is the full text of a complex legal agreement: \
+          [Insert full text of a 50-page legal agreement here]";
+      let system = [
+          TextBlockParam::new("You are an AI assistant tasked with analyzing legal documents."),
+          TextBlockParam::new(agreement).cache_control(CacheControl::ephemeral()),
+      ];
+      let question = MessageParam::user("What are the key terms and conditions in this agreement?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .system(system)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{}", serde_json::to_string(&response.usage)?);
       ```
     </CodeGroup>
 
@@ -1869,7 +2006,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
     ```json
     {
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -1909,7 +2046,7 @@ The following code snippets showcase various prompt caching patterns. These exam
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "system": [
             {
@@ -1952,7 +2089,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       system:
         - type: text
@@ -1988,7 +2125,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           system=[
               {
@@ -2032,7 +2169,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         system: [
           {
@@ -2081,7 +2218,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           System = new MessageCreateParamsSystem(new List<TextBlockParam>
           {
@@ -2127,7 +2264,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	System: []anthropic.TextBlockParam{
       		{
@@ -2167,7 +2304,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
           // Create message params
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .systemOfTextBlockParams(List.of(systemPrompt))
               // First user message (without cache control)
@@ -2228,7 +2365,7 @@ The following code snippets showcase various prompt caching patterns. These exam
                   ]
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -2245,7 +2382,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         system_: [
           {
@@ -2283,6 +2420,37 @@ The following code snippets showcase various prompt caching patterns. These exam
       )
       puts message.usage
       ```
+
+      ```rust Rust
+      let client = Client::from_env()?;
+
+      let system =
+          TextBlockParam::new("...long system prompt").cache_control(CacheControl::ephemeral());
+      let answer = "Certainly! The solar system is the collection of celestial bodies that orbit \
+          our Sun. It consists of eight planets, numerous moons, asteroids, comets, and other \
+          objects. The planets, in order from closest to farthest from the Sun, are: Mercury, \
+          Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Each planet has its own \
+          unique characteristics and features. Is there a specific aspect of the solar system \
+          you'd like to know more about?";
+      let messages = [
+          // ...long conversation so far
+          MessageParam::user("Hello, can you tell me more about the solar system?"),
+          MessageParam::assistant(answer),
+          MessageParam::user([
+              TextBlockParam::new("Good to know."),
+              TextBlockParam::new("Tell me more about Mars.")
+                  .cache_control(CacheControl::ephemeral()),
+          ]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages(messages)
+          .system([system])
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{}", serde_json::to_string(&response.usage)?);
+      ```
     </CodeGroup>
 
     This example demonstrates how to use prompt caching in a multi-turn conversation.
@@ -2308,7 +2476,7 @@ The following code snippets showcase various prompt caching patterns. These exam
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "tools": [
             {
@@ -2404,7 +2572,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       tools:
         - name: search_documents
@@ -2494,7 +2662,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           tools=[
               {
@@ -2607,7 +2775,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         tools: [
           {
@@ -2728,7 +2896,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools =
           [
@@ -2852,7 +3020,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       	client := anthropic.NewClient()
 
       	response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Tools: []anthropic.ToolUnionParam{
       			{OfTool: &anthropic.ToolParam{
@@ -2965,7 +3133,7 @@ The following code snippets showcase various prompt caching patterns. These exam
               .build();
 
           MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               // Tools with cache control on the last one
               .addTool(
@@ -3126,7 +3294,7 @@ The following code snippets showcase various prompt caching patterns. These exam
                   ]
               ]
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           system: [
               [
                   'type' => 'text',
@@ -3203,7 +3371,7 @@ The following code snippets showcase various prompt caching patterns. These exam
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         tools: [
           {
@@ -3321,9 +3489,102 @@ The following code snippets showcase various prompt caching patterns. These exam
       )
       puts message.usage
       ```
+
+      ```rust Rust
+      // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+      const INSTRUCTIONS: &str = "\
+      You are a helpful research assistant with access to a document knowledge base.
+
+      # Instructions
+      - Always search for relevant documents before answering
+      - Provide citations for your sources
+      - Be objective and accurate in your responses
+      - If multiple documents contain relevant information, synthesize them
+      - Acknowledge when information is not available in the knowledge base";
+
+      const KNOWLEDGE_BASE: &str = "\
+      # Knowledge Base Context
+
+      Here are the relevant documents for this conversation:
+
+      ## Document 1: Solar System Overview
+      The solar system consists of the Sun and all objects that orbit it...
+
+      ## Document 2: Planetary Characteristics
+      Each planet has unique features. Mercury is the smallest planet...
+
+      ## Document 3: Mars Exploration
+      Mars has been a target of exploration for decades...
+
+      [Additional documents...]";
+
+      #[derive(Serialize, JsonSchema)]
+      struct SearchDocuments {
+          /// Search query
+          query: String,
+      }
+
+      #[derive(JsonSchema)]
+      struct GetDocument {
+          /// Document ID
+          doc_id: String,
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
+
+          let tools = [
+              Tool::for_type::<SearchDocuments>("search_documents")
+                  .description("Search through the knowledge base"),
+              Tool::for_type::<GetDocument>("get_document")
+                  .description("Retrieve a specific document by ID")
+                  .cache_control(CacheControl::ephemeral()),
+          ];
+
+          let system = [
+              TextBlockParam::new(INSTRUCTIONS).cache_control(CacheControl::ephemeral()),
+              TextBlockParam::new(KNOWLEDGE_BASE).cache_control(CacheControl::ephemeral()),
+          ];
+
+          let input = SearchDocuments {
+              query: "Mars rovers".into(),
+          };
+          let call = ToolUseBlockParam::builder()
+              .id("tool_1")
+              .name("search_documents")
+              .input(serde_json::to_value(input)?)
+              .build();
+          let result = "Found 3 relevant documents: Document 3 (Mars Exploration), \
+              Document 7 (Rover Technology), Document 9 (Mission History)";
+          let answer = "I found 3 relevant documents about Mars rovers. \
+              Let me get more details from the Mars Exploration document.";
+          let follow_up =
+              TextBlockParam::new("Yes, please tell me about the Perseverance rover specifically.")
+                  .cache_control(CacheControl::ephemeral());
+          let messages = [
+              MessageParam::user("Can you search for information about Mars rovers?"),
+              MessageParam::assistant([call]),
+              MessageParam::user([ContentBlockParam::tool_result("tool_1", result)]),
+              MessageParam::assistant(answer),
+              MessageParam::user([follow_up]),
+          ];
+
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages(messages)
+              .tools(tools)
+              .system(system)
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{}", serde_json::to_string(&response.usage)?);
+          Ok(())
+      }
+      ```
     </CodeGroup>
 
-    This comprehensive example demonstrates how to use all 4 available cache breakpoints to optimize different parts of your prompt:
+    This example uses all four cache breakpoints:
 
     1. **Tools cache** (cache breakpoint 1): The `cache_control` parameter on the last tool definition caches all tool definitions.
 
@@ -3333,7 +3594,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
     4. **Conversation history cache** (cache breakpoint 4): The final user message is marked with `cache_control` to enable incremental caching of the conversation as it progresses.
 
-    This approach provides maximum flexibility:
+    What the cache reuses depends on what you change:
 
     * If you append a new turn to the conversation without changing earlier content, all four cache segments are reused.
     * If you update the RAG documents but keep the same tools and instructions, the first two cache segments are reused.
@@ -3352,7 +3613,9 @@ The following code snippets showcase various prompt caching patterns. These exam
     * `cache_creation_input_tokens`: Tokens in the new user message and the previous assistant turn (the new conversation segment being cached)
     * `cache_read_input_tokens`: All previously cached tokens (tools + instructions + RAG documents + previous conversation)
 
-    This pattern is especially powerful for:
+    On [models with preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes), a request that edits earlier content can get a 400 error when it sends thinking blocks back. During a conversation on those models, [send changes in a new message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions) instead.
+
+    This pattern works well for:
 
     * RAG applications with large document contexts
     * Agent systems that use multiple tools
@@ -3363,7 +3626,7 @@ The following code snippets showcase various prompt caching patterns. These exam
 
 ## Data retention
 
-Prompt caching (both automatic and explicit) is ZDR eligible. Anthropic does not store the raw text of your prompts or Claude’s responses.
+Prompt caching (both automatic and explicit) is ZDR eligible. Anthropic does not store the raw text of your prompts or Claude’s responses unless a model’s own [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) apply, or where needed to comply with law or combat misuse.
 
 KV (key-value) cache representations and cryptographic hashes of cached content are held in memory only and are not stored at rest. Cached entries have a minimum lifetime of 5 minutes (standard) or 1 hour (extended), after which they are promptly, though not immediately, deleted.
 
@@ -3444,7 +3707,7 @@ Cache entries are isolated between organizations and, on [some platforms](https:
 
     For more details on cache invalidation, see [What invalidates the cache](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#what-invalidates-the-cache).
 
-    For more on thinking, including its interaction with tool use and prompt caching, see [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching).
+    For more on thinking, including its interaction with tool use and prompt caching, see [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching).
   </Accordion>
 
   <Accordion title="How do I enable prompt caching?">
@@ -3538,23 +3801,21 @@ Prompt caching is available or in beta, depending on the API, and eligible for z
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Opt in with `cache_control`, at the top level or on blocks.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Always on. Cache entries use a 5-minute lifetime by default, and cache reads and writes show up in the session’s usage.
 
-* Availability: Available
-* Usage: Opt in with `cache_control`, at the top level or on blocks.
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Available | All supported platforms | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Always on
-* Usage: Cache entries use a 5-minute lifetime by default, and cache reads and writes show up in the session’s usage.
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |
 
 ### Data handling
 
@@ -3562,7 +3823,7 @@ Prompt caching is available or in beta, depending on the API, and eligible for z
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | Your prompts and Claude’s outputs are not stored. KV cache representations and cryptographic hashes are held in memory for the cache TTL and promptly deleted after expiry. [Learn more](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#data-retention) | — |
 
 Applicable endpoints:

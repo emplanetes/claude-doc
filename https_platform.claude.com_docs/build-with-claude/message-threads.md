@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -74,7 +76,7 @@ This example has two turns. The helper creates a thread on the first turn and co
 
   # Create the helper. This call sends no request.
   thread = client.beta.messages.thread(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a support agent for Acme. Keep replies short.",
@@ -98,7 +100,7 @@ This example has two turns. The helper creates a thread on the first turn and co
 
   // Create the helper. This call sends no request.
   const thread = client.beta.messages.thread({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a support agent for Acme. Keep replies short."
@@ -129,7 +131,7 @@ This example has two turns. The helper creates a thread on the first turn and co
   var thread = client.Beta.Messages.Thread(
       new ThreadCreateParams
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [],
           CacheControl = new(),
@@ -162,7 +164,7 @@ This example has two turns. The helper creates a thread on the first turn and co
 
   // Create the helper. This call sends no request.
   thread := client.Beta.Messages.NewThread(anthropic.BetaMessageThreadCreateParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	System: []anthropic.BetaTextBlockParam{
@@ -203,7 +205,7 @@ This example has two turns. The helper creates a thread on the first turn and co
   // Create the helper. This call sends no request.
   var thread = client.beta().messages().thread(
       ThreadCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .system("You are a support agent for Acme. Keep replies short.")
@@ -227,7 +229,7 @@ This example has two turns. The helper creates a thread on the first turn and co
   // Create the helper. This call sends no request.
   $thread = $client->beta->messages->thread(
       maxTokens: 1024,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       cacheControl: new BetaCacheControlEphemeral(),
       system: 'You are a support agent for Acme. Keep replies short.',
   );
@@ -250,7 +252,7 @@ This example has two turns. The helper creates a thread on the first turn and co
 
   # Create the helper. This call sends no request.
   thread = client.beta.messages.thread(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a support agent for Acme. Keep replies short."
@@ -266,6 +268,10 @@ This example has two turns. The helper creates a thread on the first turn and co
     puts block.text if block.type == :text
   end
   ```
+
+  <CodeGroupItem language="Rust">
+    The Rust SDK doesn’t have a thread helper. [Send the `thread` field yourself](https://platform.claude.com/docs/en/build-with-claude/message-threads#send-the-thread-field-yourself) instead.
+  </CodeGroupItem>
 </CodeGroup>
 
 ## Send the `thread` field yourself
@@ -285,7 +291,7 @@ This example creates a thread on the first turn and continues it on the second. 
     -H "anthropic-beta: message-threads-2026-08-12" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are a support agent for Acme. Keep replies short.",
@@ -301,7 +307,7 @@ This example creates a thread on the first turn and continues it on the second. 
     -H "anthropic-beta: message-threads-2026-08-12" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "messages": [{"role": "user", "content": "How long does standard shipping usually take?"}],
@@ -312,7 +318,7 @@ This example creates a thread on the first turn and continues it on the second. 
   ```bash CLI
   # Turn 1: send the full conversation and create a thread
   ant beta:messages create --beta message-threads-2026-08-12 <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -327,7 +333,7 @@ This example creates a thread on the first turn and continues it on the second. 
   # Turn 2: send only the new message. Set message_id to the id of the turn 1 response.
   # Leave out system and tools: the thread keeps them.
   ant beta:messages create --beta message-threads-2026-08-12 <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -345,7 +351,7 @@ This example creates a thread on the first turn and continues it on the second. 
 
   # Turn 1: send the full conversation and create a thread
   first = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system="You are a support agent for Acme. Keep replies short.",
@@ -357,7 +363,7 @@ This example creates a thread on the first turn and continues it on the second. 
   # Turn 2: send only the new message and the id of the turn 1 response.
   # Leave out system and tools: the thread keeps them.
   second = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       messages=[
@@ -377,7 +383,7 @@ This example creates a thread on the first turn and continues it on the second. 
 
   // Turn 1: send the full conversation and create a thread
   const first = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: "You are a support agent for Acme. Keep replies short.",
@@ -389,7 +395,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Turn 2: send only the new message and the id of the turn 1 response.
   // Leave out system and tools: the thread keeps them.
   const second = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     messages: [{ role: "user", content: "How long does standard shipping usually take?" }],
@@ -411,7 +417,7 @@ This example creates a thread on the first turn and continues it on the second. 
   var first = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = "You are a support agent for Acme. Keep replies short.",
@@ -429,7 +435,7 @@ This example creates a thread on the first turn and continues it on the second. 
   var second = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           Messages =
@@ -457,7 +463,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Turn 1: send the full conversation and create a thread
   threadCreate := anthropic.NewBetaThreadCreateParams()
   first, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	System: []anthropic.BetaTextBlockParam{
@@ -476,7 +482,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Turn 2: send only the new message and the id of the turn 1 response.
   // Leave out System and Tools: the thread keeps them.
   second, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   	Messages: []anthropic.BetaMessageParam{
@@ -502,7 +508,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Turn 1: send the full conversation and create a thread
   var first = client.beta().messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .system("You are a support agent for Acme. Keep replies short.")
@@ -516,7 +522,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Leave out system and tools: the thread keeps them.
   var second = client.beta().messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .cacheControl(BetaCacheControlEphemeral.builder().build())
           .addUserMessage("How long does standard shipping usually take?")
@@ -535,7 +541,7 @@ This example creates a thread on the first turn and continues it on the second. 
 
   // Turn 1: send the full conversation and create a thread
   $first = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral(),
       system: 'You are a support agent for Acme. Keep replies short.',
@@ -549,7 +555,7 @@ This example creates a thread on the first turn and continues it on the second. 
   // Turn 2: send only the new message and the id of the turn 1 response.
   // Leave out system and tools: the thread keeps them.
   $second = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral(),
       messages: [
@@ -571,7 +577,7 @@ This example creates a thread on the first turn and continues it on the second. 
 
   # Turn 1: send the full conversation and create a thread
   first = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: "You are a support agent for Acme. Keep replies short.",
@@ -583,7 +589,7 @@ This example creates a thread on the first turn and continues it on the second. 
   # Turn 2: send only the new message and the id of the turn 1 response.
   # Leave out system_ and tools: the thread keeps them.
   second = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     messages: [{role: "user", content: "How long does standard shipping usually take?"}],
@@ -595,9 +601,42 @@ This example creates a thread on the first turn and continues it on the second. 
     puts block.text if block.type == :text
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  // Turn 1: send the full conversation and create a thread
+  let greeting = BetaMessageParam::user("Hi! I have a question about an order.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([greeting])
+      .cache_control(BetaCacheControl::ephemeral())
+      .system("You are a support agent for Acme. Keep replies short.")
+      .thread(BetaMessageThreadParam::create())
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12)
+      .build();
+  let first = client.beta().messages().create(params).await?;
+
+  // Turn 2: send only the new message and the id of the turn 1 response.
+  // Leave out system and tools: the thread keeps them.
+  let question = BetaMessageParam::user("How long does standard shipping usually take?");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .cache_control(BetaCacheControl::ephemeral())
+      .thread(BetaMessageThreadParam::continue_from(first.id))
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12)
+      .build();
+  let second = client.beta().messages().create(params).await?;
+  println!("{}", second.text());
+  ```
 </CodeGroup>
 
 ## What to send on each request
+
+A field’s group sets when you send it and whether it can change:
 
 | Group | Fields | Rule |
 | ----- | ----- | ----- |
@@ -609,20 +648,25 @@ The API does not store MCP server URLs, MCP authorization tokens, or the contain
 
 The SDK thread helper leaves `system` and `tools` out of continue requests for you and sends the fixed fields again on every turn.
 
-If you use [server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback), send the `fallbacks` field on every request of a thread or on none. See [Use fallbacks with a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#fallbacks).
+If you use [server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback), send the `fallbacks` field on every request of a thread or on none. See [Use fallbacks with a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#fallbacks).
+
+### Send only the new messages
+
+On a continue request, send only the new messages. They usually start with a `user` message, which holds your next user turn or the `tool_result` blocks that answer a `tool_use` in the previous response.
+
+The API doesn’t check your messages against the ones it already has. A message you send again can appear twice in the conversation, or the request can return an error. For example, a continue request that starts with the previous response returns an error.
+
+A thread is append-only, and each response `id` can be continued once. Always continue from the latest response `id` of the thread. To edit or branch an earlier message, start a new thread with a create request. To replace earlier turns with a summary, see [Compact a conversation](https://platform.claude.com/docs/en/build-with-claude/message-threads#compaction).
+
+If a response stops with [`stop_reason: "pause_turn"`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn), resume it with a continue request from that response’s `id` and an empty `messages` list (`"messages": []`). If that request returns a 404 error, replay the full conversation, including the paused response, in a new create request. Don’t send a new `user` message while the turn is paused: the API rejects it. With the SDK thread helper, call `send()` (go, csharp: `Send()`; ruby: `send_message()`) with no messages: the helper sends this request and replays on a 404 error.
+
+If the request enables Resumable Messages, which are in beta, other steps apply after a `max_tokens`, `server_timeout`, or `pause_turn` stop. Follow [Message threads](https://platform.claude.com/docs/en/build-with-claude/resumption-special-cases#message-threads) in Resumable Messages with other features.
+
+### Change a create-only or fixed field
 
 To change a create-only or fixed field, start a new thread: send the full conversation in a create request with the new values.
 
-**If you change `system` or `tools`:** On the following models, leave every `thinking` and `redacted_thinking` block out of the conversation that you send in the new create request: Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Sonnet 5.5, and Claude Haiku 5.5. The model then answers without that earlier reasoning.
-
-* **Why:** Changing `system` or `tools` makes the `thinking` and `redacted_thinking` blocks already in the conversation invalid. See [What counts as a change](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#what-counts-as-an-edit).
-* **If you send the blocks anyway:** The create request can get a 400 error (see [Thinking block bound to a different conversation](https://platform.claude.com/docs/en/api/errors#thinking-block-conversation-mismatch)). See [Which models run the prefix check](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#enforcement).
-
-Send only the new messages on a continue request. The API doesn’t check them against the messages it already has. A message you send again can appear twice in the conversation, or the request can return an error. For example, a continue request that starts with the previous response returns an error.
-
-The new messages usually start with a `user` message: your next user turn or the `tool_result` blocks that answer a `tool_use` in the previous response. If a response stops with [`stop_reason: "pause_turn"`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn), resume it with a continue request from that response’s `id` and an empty `messages` list (`"messages": []`). If that request returns a 404 error, replay the full conversation, including the paused response, in a new create request. Don’t send a new `user` message while the turn is paused: the API rejects it. With the SDK thread helper, call `send()` (go, csharp: `Send()`; ruby: `send_message()`) with no messages: the helper sends this request and replays on a 404 error.
-
-A thread is append-only, and each response `id` can be continued once. Always continue from the latest response `id` of the thread. To edit or branch an earlier message, start a new thread with a create request. To replace earlier turns with a summary, see [Compact a conversation](https://platform.claude.com/docs/en/build-with-claude/message-threads#compaction).
+If you [change `system` or `tools`](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#what-counts-as-an-edit) on a [model with preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes), the conversation’s existing `thinking` and `redacted_thinking` blocks become invalid. Sending them can return a [“bound to a different conversation” 400 error](https://platform.claude.com/docs/en/api/errors#thinking-block-conversation-mismatch), so leave them out of the create request and any later replay. The model then answers without that earlier reasoning.
 
 ## Prompt caching on a thread
 
@@ -657,22 +701,23 @@ A continue request returns a 404 error with `error.details.error_code` set to `t
 * The previous response is still generating.
 * The request comes from a different organization or workspace.
 * The request comes from a different user or service account from the one that created the thread. A thread created with a [workspace key (legacy)](https://platform.claude.com/docs/en/manage-claude/api-keys#key-types) stays with that key, so use the same key for the whole thread.
+* The request adds, changes, or leaves out a `passthrough` user profile ID compared with the create request. If that was a mistake, correct the ID and retry, because a replay [can lose earlier thinking blocks](https://platform.claude.com/docs/en/manage-claude/user-profiles/attribute-requests#if-the-id-changes-during-a-conversation).
 * The new messages add something that the stored conversation can’t take. For example, the first image in a conversation that had none can return this error. With [async tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools), so can a `tool_result` block with `status: "running"` or a later `tool_result` block for such a call. [Async tools on a message thread](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread) lists the cases.
 * The previous response contains a `compaction` block, or the new messages contain one that has a summary. See [Message threads in Compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#message-threads).
 
 To recover, follow these steps:
 
 1. If earlier messages in your own copy of the conversation carry `cache_control` breakpoints, remove them (see [Prompt caching on a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#prompt-caching)).
-2. Send the full conversation from your copy in a new create request with `system` and `tools`.
+2. Send the full conversation from your copy in a new create request with `system` and `tools`. Leave out a response that stopped with `schema_enforcement_failed`.
 3. Continue from the new response `id`.
 
-The SDK thread helper sends this create request once by itself. When it does, it leaves out the `cache_control` breakpoints of earlier turns.
+The SDK thread helper sends this create request once by itself. When it does, it leaves out the `cache_control` breakpoints of earlier turns. This request can include a response that stopped with `schema_enforcement_failed`, so see [After output that doesn’t match](https://platform.claude.com/docs/en/build-with-claude/message-threads#after-output-that-does-not-match) first.
 
 If a fallback model wrote the previous response, see [Use fallbacks with a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#fallbacks).
 
 With async tools, the new messages might have a `tool_result` block with `status: "running"` or a later block for such a call. If so, send them with the conversation in step 2 because a create request accepts every result that a request without `thread` accepts. Such a block in a later request can return the error again even right after a replay. That doesn’t always mean that the API couldn’t store the conversation: [Async tools on a message thread](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread) lists the cases.
 
-Some of these causes depend on who sends the request. To rule them out, use the same workspace and the same API key, user, or service account for every request of a thread. On Claude Platform on AWS, sign every request of a thread with credentials for the IAM role or IAM user that created the thread.
+Some of these causes depend on who sends the request. To rule them out, use the same workspace and the same API key, user, or service account for every request of a thread. Send the same `passthrough` user profile ID on all of those requests or on none. On Claude Platform on AWS, sign every request of a thread with credentials for the IAM role or IAM user that created the thread.
 
 A request for a model that does not exist also returns a 404 error, so check `error.details.error_code` before you replay.
 
@@ -684,24 +729,32 @@ When a response has `stop_reason: "refusal"`, do not continue the thread. The AP
 
 If the response contains a `compaction` block, the summary was refused and the API stored nothing, so this section doesn’t apply. See [When a thread gets no summary](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary).
 
+### After output that doesn’t match
+
+In rare cases, a response might not match your schema. On models later than Claude 5.5, it can stop with [`schema_enforcement_failed`](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed), or with an `error` event if a stream has already sent part of a strict tool call. Don’t run the response’s tool calls, and don’t continue the thread, even if the API stored the response. Do the same after a dropped stream with a strict tool or a JSON output format.
+
+Start a new thread with a create request that leaves out the response and ends with your last message. The SDK thread helper can keep the response. If its params end with that `assistant` message, remove it from `messages` before you create the new thread. See [Other helper methods](https://platform.claude.com/docs/en/build-with-claude/message-threads#sdk-helper-more).
+
 ### Use fallbacks with a thread
 
-[Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback) is available with threads on the Claude API. Decide when you create the thread: send `fallbacks` on every request of the thread or on none. The value of `fallbacks` can change between requests. A continue request that adds or drops `fallbacks` returns a 400 error with the code `thread_fingerprint_mismatch`.
+[Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback) is available with threads on the Claude API. Decide when you create the thread: send `fallbacks` on every request of the thread or on none. The value of `fallbacks` can change between requests. A continue request that adds or drops `fallbacks` returns a 400 error with the code `thread_fingerprint_mismatch`.
 
 A thread keeps one model, so the API doesn’t store a turn that a fallback model wrote. You get the response as usual, but you can’t continue from its `id`. After each response, follow these steps:
 
-1. If `stop_reason` is `"refusal"`, follow [After a refusal](https://platform.claude.com/docs/en/build-with-claude/message-threads#after-a-refusal).
+1. If `stop_reason` is `"refusal"`, follow [After a refusal](https://platform.claude.com/docs/en/build-with-claude/message-threads#after-a-refusal). If it’s `"schema_enforcement_failed"`, follow [After output that doesn’t match](https://platform.claude.com/docs/en/build-with-claude/message-threads#after-output-that-does-not-match).
 
 2. Otherwise, look for a `fallback_message` entry in `usage.iterations`. On a stream, read it from the final `message_delta` event. If there is none, continue the thread as usual.
 
 3. If there is one, a fallback model wrote the response. Send the full conversation, including that response and your next message, in a new create request. Keep the `server-side-fallback-2026-07-01` beta header on it. Choose one of these two requests:
 
-   * **The same request again.** Keep `model`, `fallbacks`, and your other parameters as they were. If the model you requested answers, the API stores the new thread. If a fallback model answers, the response has a `fallback_message` entry again and the API doesn’t store it, so repeat this step on the next turn. [Sticky routing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#sticky-routing) might send these requests straight to the fallback model, so every turn might send the full conversation. The SDK thread helper works this way.
+   * **The same request again.** Keep `model`, `fallbacks`, and your other parameters unchanged, as the SDK thread helper does. If the model you requested answers, the API stores the new thread. If a fallback model answers, repeat this step on the next turn. With [sticky routing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses#sticky-routing), you might send the full conversation on every turn.
    * **A new thread on the fallback model.** Set `model` to the `model` in that `fallback_message` entry, leave `fallbacks` out, and use parameters that this model accepts. The API stores this thread at once, and it stays on the fallback model. The fallback attempt might have run with different settings from the ones you sent, so the API might reject values copied from your first request.
 
 4. Go back to step 1 with the response to that request. When it has no `fallback_message` entry, continue the new thread from its `id`.
 
-[Sticky routing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#sticky-routing) starts after a request falls back (a create request or a request without `thread`). For about an hour, it might send later create requests for the same conversation that include `fallbacks` straight to the fallback model without trying the model you requested. The API stores none of those turns, and each answered one restarts the hour. A continue request never starts this routing and never uses it. Sticky routing doesn’t apply if your organization or workspace uses zero data retention or customer-managed encryption keys.
+[Sticky routing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses#sticky-routing) starts after a request falls back (a create request or a request without `thread`). For about an hour, it might send later create requests for the same conversation that include `fallbacks` straight to the fallback model without trying the model you requested. The API stores none of those turns, and each answered one restarts the hour. A continue request never starts this routing and never uses it. Sticky routing doesn’t apply if your organization or workspace uses zero data retention or customer-managed encryption keys.
+
+If the API can’t rebuild a thread’s conversation for a fallback model, it skips that model without an error. For example, it might skip Claude Opus 5.5 on a Claude Opus 5.6 thread or Claude Sonnet 5.5 on a Claude Sonnet 5.6 thread. If the model you requested refuses and no fallback model is left, you get that refusal. To fall back to a skipped model, send the full conversation without a thread.
 
 ## Compact a conversation
 
@@ -727,7 +780,7 @@ What the helper does for you:
 What you handle yourself:
 
 * **Fallbacks.** While the API keeps answering from a fallback model, the helper sends the full conversation in a new create request on every turn because the API stores none of those turns. The helper goes back to continue requests after a response from the model that you requested. To move the conversation to the fallback model instead, start a new thread from the params with that `model` and without `fallbacks` as in [Use fallbacks with a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#fallbacks).
-* **Dropped streams.** If a stream ends partway through a response, the helper keeps the finished blocks and any text that arrived, and the next turn sends the full conversation in a new create request. The helper doesn’t retry by itself: to re-send the interrupted turn instead, call `send()` (go, csharp: `Send()`; ruby: `send_message()`) with no messages. If the kept part ends in tool calls, answer them in your next message. If you stop reading a stream after it shows `stop_reason: "refusal"`, the helper treats that turn as a refusal.
+* **Dropped streams.** If a stream ends partway through a response, the helper keeps the finished blocks and any text that arrived, and the next turn sends the full conversation in a new create request. The helper doesn’t retry by itself: to resend the interrupted turn instead, call `send()` (go, csharp: `Send()`; ruby: `send_message()`) with no messages. If the kept part ends in tool calls, answer them in your next message. With a strict tool or a JSON output format, don’t run those calls. Follow [After output that doesn’t match](https://platform.claude.com/docs/en/build-with-claude/message-threads#after-output-that-does-not-match) instead. If you stop reading a stream after it shows `stop_reason: "refusal"`, the helper treats that turn as a refusal.
 * **Compaction at a token threshold.** After a response with `stop_reason: "compaction"`, the helper’s next turn gets a 404 error. It then replays the full conversation, including the block, in a new create request, or stops using `thread` (see **Other errors**). A replay has messages before the block, so the API might not store it. If it doesn’t, the helper replays on every turn or stops using `thread`. To send only the summary, start a new thread from the params, with `messages` set to an `assistant` message that contains only the block. First, check that the block’s `content` is not `null`. If `stop_reason` is `"refusal"`, the helper takes back the messages that you gave to that call, so include them in your next request. See [Message threads in Compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#message-threads).
 * **Other errors.** `thread_fingerprint_mismatch` and `thread_unsupported_request` errors reach your code. To carry on without `thread` after a `thread_unsupported_request` error, create the helper with `unsupported_request_behavior` (typescript, java, php: `unsupportedRequestBehavior`; go, csharp: `UnsupportedRequestBehavior`) set to `continue_unthreaded` (ruby: `:continue_unthreaded`; java: `CONTINUE_UNTHREADED`; csharp: `ContinueUnthreaded`; go: `BetaMessageThreadUnsupportedRequestBehaviorContinueUnthreaded`). With that setting, the helper also stops using `thread` when the first continue request after a replay returns `thread_not_found` again. The API might be unable to store that conversation. Without that setting, the helper replays on every turn. A tool runner that creates its own thread uses that setting by default.
 * **Async tools.** The helper’s replay resends two kinds of block as you sent them: a `tool_result` block with `status: "running"` and a later block for such a call. A call to the helper can fail before a response starts, for example, with an API error. The helper then drops the messages you gave to that call, so send them again.
@@ -762,11 +815,11 @@ In C#, the request goes out when you start to read the stream.
 
 In C#, Go, Java, and PHP, after a refusal, `thread.LastMessage` (go: `thread.LastMessage()`; java: `thread.lastMessage()`; php: `$thread->lastMessage()`) still returns the previous turn’s response or nothing on a first turn. Read the refusal from the stream’s events.
 
-**Changing fields.** An update sends nothing and applies to every later turn. Once a thread has a response, the helper refuses a turn that changes `system` or `tools`, and the API rejects a change to any other fixed field (see [What to send on each request](https://platform.claude.com/docs/en/build-with-claude/message-threads#what-to-send)). To change one of these fields, start a new thread from the params, or fork the thread and update the fork before its first turn.
+**Changing fields.** An update sends nothing and applies to every later turn. Once a thread has a response, the helper refuses a turn that changes `system` or `tools`, and the API rejects a change to any fixed field (see [What to send on each request](https://platform.claude.com/docs/en/build-with-claude/message-threads#what-to-send)). To change one of these fields, start a new thread from the params, or fork the thread and update the fork before its first turn. A fork keeps the thinking blocks. If you change `system` or `tools` on a model with preserved thinking, use the params and [leave out the thinking blocks](https://platform.claude.com/docs/en/build-with-claude/message-threads#change-a-field).
 
 **Forking.** A fork copies the conversation, the fields, and the request options, and it sends nothing. Its first turn sends the full conversation in a new create request, and the two threads are independent after that. A fork always starts from the whole conversation, not from an earlier response.
 
-**Params.** The params hold the helper’s fields and the full conversation. Pass them to the method that creates a helper to start a new thread. For example, start one with a different `system` (see [What to send on each request](https://platform.claude.com/docs/en/build-with-claude/message-threads#what-to-send)) or with `messages` cut back to drop later turns. A thread that you start from the params sends every message as you gave it, `cache_control` breakpoints included, so keep within the limit of 4 (see [Prompt caching on a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#prompt-caching)). Except in Ruby, the params leave out the request options, so pass those again.
+**Params.** The params hold the helper’s fields and the full conversation. Pass them to the method that creates a helper to start a new thread. For example, start one with a different `system` (see [Change a create-only or fixed field](https://platform.claude.com/docs/en/build-with-claude/message-threads#change-a-field)) or with `messages` cut back to drop later turns. A thread that you start from the params sends every message as you gave it, `cache_control` breakpoints included, so keep within the limit of 4 (see [Prompt caching on a thread](https://platform.claude.com/docs/en/build-with-claude/message-threads#prompt-caching)). Except in Ruby, the params leave out the request options, so pass those again.
 
 **Structured output.** Give the output format when you create the helper. A later turn can’t change it. How you get the parsed result depends on the SDK:
 
@@ -862,13 +915,11 @@ Message threads are in beta on every model.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 

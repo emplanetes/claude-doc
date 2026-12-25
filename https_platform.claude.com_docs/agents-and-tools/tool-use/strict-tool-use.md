@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: qualified
-    note: "Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. Only the JSON schema is cached, for up to 24 hours since last use. This also covers strict tool use (`strict: true` on tools), which uses the same grammar pipeline."
+    note: "Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. Only the JSON schema is cached, for up to 24 hours since last use. This also covers strict tool use (`strict: true` on tools), which uses the same grammar pipeline."
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -36,9 +38,9 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-Setting `strict: true` on a tool definition guarantees Claude’s tool inputs match your JSON Schema. This page covers why strict mode matters for agents, how to enable it, and common use cases. For the supported JSON Schema subset, see [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations). For non-strict schema guidance, see [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
+Setting `strict: true` on a tool definition makes Claude’s tool inputs follow your JSON Schema. This page covers why strict mode matters for agents, how to enable it, and common use cases. For the supported JSON Schema subset, see [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#json-schema-limitations). For non-strict schema guidance, see [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools).
 
-Strict tool use validates tool parameters, ensuring Claude calls your functions with correctly typed arguments. Use strict tool use when you need to:
+Strict tool use validates tool parameters, so your functions get correctly typed arguments. Use strict tool use when you need to:
 
 * Validate tool parameters
 * Build agentic workflows
@@ -49,13 +51,11 @@ Strict tool use validates tool parameters, ensuring Claude calls your functions 
 
 Building reliable agentic systems requires guaranteed schema conformance. Without strict mode, Claude might return incompatible types (`"2"` instead of `2`) or omit required fields, breaking your functions and causing runtime errors.
 
-Strict tool use guarantees type-safe parameters:
+Strict tool use guarantees type-safe parameters when the stop reason is `tool_use`.
 
-* Correctly typed function arguments every time
-* No need to validate and retry tool calls
-* Production-ready agents that work consistently at scale
+For example, suppose a booking system needs `passengers: int`. Without strict mode, Claude might provide `passengers: "two"` or `passengers: "2"`. With `strict: true`, the response contains `passengers: 2`.
 
-For example, suppose a booking system needs `passengers: int`. Without strict mode, Claude might provide `passengers: "two"` or `passengers: "2"`. With `strict: true`, the response always contains `passengers: 2`.
+See also [When a call doesn’t match](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#when-a-call-does-not-match) and [Structured outputs considerations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#important-considerations). If you use Claude 5.5 or an earlier model, see [Structured outputs on Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models).
 
 ## Quick start
 
@@ -66,7 +66,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "What is the weather in San Francisco?"}
@@ -96,7 +96,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -123,7 +123,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "What's the weather like in San Francisco?"}],
       tools=[
@@ -159,7 +159,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   });
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -202,7 +202,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "What's the weather like in San Francisco?" }],
       Tools = [
@@ -233,7 +233,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("What's the weather like in San Francisco?")),
@@ -290,7 +290,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage("What's the weather like in San Francisco?")
       .addTool(
@@ -315,7 +315,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       tools: [
           [
               'name' => 'get_weather',
@@ -347,7 +347,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       { role: "user", content: "What's the weather like in San Francisco?" }
@@ -377,6 +377,50 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   )
   puts message.content
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+  };
+  use schemars::JsonSchema;
+
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+      /// The unit of temperature, either 'celsius' or 'fahrenheit'
+      unit: Option<Unit>,
+  }
+
+  #[derive(JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Unit {
+      Celsius,
+      Fahrenheit,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      // strict_for_type() enables strict mode
+      let get_weather = Tool::strict_for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
+
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(get_weather)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{:#?}", response.content);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 **Response format:** Tool use blocks with validated inputs in `response.content[x].input`
@@ -391,7 +435,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
 }
 ```
 
-**Guarantees:**
+**Guarantees when the stop reason is `tool_use`:**
 
 * Tool `input` strictly follows the `input_schema`
 * Tool `name` is always valid (from provided tools or server tools)
@@ -400,7 +444,7 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
 
 <Steps>
   <Step title="Define your tool schema">
-    Create a JSON schema for your tool’s `input_schema`. The schema uses standard JSON Schema format with some limitations (see [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations)).
+    Create a JSON schema for your tool’s `input_schema`. The schema uses standard JSON Schema format with some limitations (see [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)).
   </Step>
 
   <Step title="Add strict: true">
@@ -408,11 +452,33 @@ For example, suppose a booking system needs `passengers: int`. Without strict mo
   </Step>
 
   <Step title="Handle tool calls">
-    When Claude uses the tool, the `input` field in the `tool_use` block strictly follows your `input_schema`, and the `name` is always valid.
+    When the stop reason is `tool_use`, the `input` field in the `tool_use` block strictly follows your `input_schema`, and the `name` is always valid.
   </Step>
 </Steps>
 
 The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool) and [browser use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool) toolset entries (`computer_toolset_20260801` and `browser_toolset_20260801`) don’t accept `strict: true`; a request that sets it on either entry is rejected.
+
+### When a call doesn’t match
+
+A strict tool call might not match its schema or might name a client tool that isn’t in the request. On models later than Claude 5.5, the response can then hold fewer tool calls than you expect, with no error. In rare cases, it stops with `schema_enforcement_failed`. Discard such a response, and don’t run its calls. To learn more, see [Troubleshooting structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed).
+
+Such a call can change the rest of the request:
+
+* Thinking that the response doesn’t return can count toward your output token limit, and the response might include no more thinking blocks.
+* [Compaction at a token threshold](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold) and [tool result clearing](https://platform.claude.com/docs/en/build-with-claude/context-editing) might not run again until your next request.
+* In requests that [Inference hooks](https://platform.claude.com/docs/en/manage-claude/inference-hooks) govern, the response can stop with `schema_enforcement_failed` instead of running server tools or MCP tools.
+
+A strict server tool runs only on a call that matches. Code execution is the exception.
+
+### Streaming strict tool calls
+
+A strict tool’s input can arrive all at once when the call ends or one parameter at a time. For example, the whole call arrives at the end in requests with a [JSON output format](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) and in requests that Inference hooks govern. Plan for both. The `tool_use` block starts when its first input is ready.
+
+A call can end unfinished after you’ve received part of it. Then, the block stays open: it gets no `content_block_stop` event, its input is cut short, and no block follows it. The stream ends with `stop_reason: "schema_enforcement_failed"`, an early stop such as `max_tokens`, or an `error` event. Don’t send the open block back in your next request.
+
+<Warning>
+  Run the tool calls in a response only if the stream ends with `message_stop` and the stop reason is `tool_use`. After any other stop or an `error` event, the last call might be incomplete, and even a closed block isn’t safe to run.
+</Warning>
 
 ## Common use cases
 
@@ -427,7 +493,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Search for flights to Tokyo departing June 1, 2026"}
@@ -451,7 +517,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -478,7 +544,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       ```python Python
       client = Anthropic()
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -529,7 +595,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       };
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [{ role: "user", content: "Search for flights to Tokyo departing June 1, 2026" }],
         tools: [searchFlightsTool]
@@ -547,7 +613,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Search for flights to Tokyo departing June 1, 2026" }],
           Tools = [
@@ -578,7 +644,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(anthropic.NewTextBlock("Search for flights to Tokyo departing June 1, 2026")),
@@ -635,7 +701,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Search for flights to Tokyo departing June 1, 2026")
           .addTool(
@@ -659,7 +725,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
           messages: [
               ['role' => 'user', 'content' => 'Search for flights to Tokyo departing June 1, 2026']
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: [
               [
                   'name' => 'search_flights',
@@ -688,7 +754,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           { role: "user", content: "Search for flights to Tokyo departing June 1, 2026" }
@@ -715,6 +781,42 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       )
       puts message
       ```
+
+      ```rust Rust
+      // cargo add anthropic schemars --features anthropic/schemars
+      use anthropic::{
+          Client,
+          types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+      };
+      use schemars::JsonSchema;
+
+      #[derive(JsonSchema)]
+      struct SearchFlights {
+          destination: String,
+          #[schemars(extend("format" = "date"))]
+          departure_date: String,
+          #[schemars(extend("type" = "integer", "enum" = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]))]
+          passengers: Option<i32>,
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
+
+          let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
+
+          let question = MessageParam::user("Search for flights to Tokyo departing June 1, 2026");
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .add_tool(search_flights)
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{response:#?}");
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -728,7 +830,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {"role": "user", "content": "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026"}
@@ -769,7 +871,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -804,7 +906,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       ```python Python
       client = Anthropic()
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -884,7 +986,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       ];
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -908,7 +1010,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
 
       var parameters = new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages = [new UserMessageParam { Content = "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026" }],
           Tools = [
@@ -956,7 +1058,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(anthropic.NewTextBlock("Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026")),
@@ -1032,7 +1134,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessage("Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026")
           .addTool(
@@ -1063,7 +1165,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
           messages: [
               ['role' => 'user', 'content' => 'Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026']
           ],
-          model: 'claude-opus-5-5',
+          model: 'claude-opus-5-6',
           tools: [
               [
                   'name' => 'search_flights',
@@ -1104,7 +1206,7 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       client = Anthropic::Client.new
 
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           { role: "user", content: "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026" }
@@ -1143,13 +1245,63 @@ The [computer use](https://platform.claude.com/docs/en/agents-and-tools/tool-use
       )
       puts message
       ```
+
+      ```rust Rust
+      // cargo add anthropic schemars --features anthropic/schemars
+      use anthropic::{
+          Client,
+          types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+      };
+      use schemars::JsonSchema;
+
+      #[derive(JsonSchema)]
+      struct SearchFlights {
+          origin: String,
+          destination: String,
+          #[schemars(extend("format" = "date"))]
+          departure_date: String,
+          #[schemars(extend("type" = "integer", "enum" = [1, 2, 3, 4, 5, 6]))]
+          travelers: Option<i32>,
+      }
+
+      #[derive(JsonSchema)]
+      struct SearchHotels {
+          city: String,
+          #[schemars(extend("format" = "date"))]
+          check_in: String,
+          #[schemars(extend("type" = "integer", "enum" = [1, 2, 3, 4]))]
+          guests: Option<i32>,
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
+
+          let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
+
+          let search_hotels = Tool::strict_for_type::<SearchHotels>("search_hotels");
+
+          let question = MessageParam::user(
+              "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026",
+          );
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .tools([search_flights, search_hotels])
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{response:#?}");
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Accordion>
 </AccordionGroup>
 
 ## Data retention
 
-Strict tool use compiles tool `input_schema` definitions into grammars using the same pipeline as [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Tool schemas are temporarily cached for up to 24 hours since last use. Prompts and responses are not retained beyond the API response.
+Strict tool use compiles tool `input_schema` definitions into grammars using the same pipeline as [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs). Tool schemas are temporarily cached for up to 24 hours since last use. Prompts and responses are not retained beyond the API response unless a model’s own [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) apply, or where needed to comply with law or combat misuse.
 
 Strict tool use is HIPAA eligible, but **protected health information (PHI) must not be included in tool schema definitions**. The API caches compiled schemas separately from message content, and these cached schemas do not receive the same PHI protections as prompts and responses. Do not include PHI in `input_schema` property names, `enum` values, `const` values, or `pattern` regular expressions. PHI should only appear in message content (prompts and responses), where it is protected under HIPAA safeguards.
 
@@ -1179,13 +1331,11 @@ Strict tool use is available on every model and eligible for HIPAA readiness.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Available | All supported platforms | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Data handling
 
@@ -1193,7 +1343,7 @@ Strict tool use is available on every model and eligible for HIPAA readiness.
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (qualified; excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (qualified; restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | Your prompts and Claude’s outputs are not stored. Only the JSON schema is cached, for up to 24 hours since last use. This also covers strict tool use (`strict: true` on tools), which uses the same grammar pipeline. [Learn more](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#data-retention) | PHI must not be included in JSON schema definitions; see PHI handling guidelines. [Learn more](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#phi-handling-guidelines) |
 
 Applicable endpoints:

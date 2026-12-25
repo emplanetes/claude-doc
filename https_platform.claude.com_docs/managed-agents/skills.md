@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -45,6 +47,8 @@ Skills reach your agent in two ways: attach them through the agent’s `skills` 
 * **Custom skills:** Skills you author and upload to your workspace.
 
 To learn how to author custom skills, see [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) and [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices). To upload a custom skill to your workspace, see [Create a custom skill](https://platform.claude.com/docs/en/managed-agents/skills#create-a-custom-skill).
+
+On Amazon Bedrock, agents get skills from folders, without the Skills API or a GitHub repository, as [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock#what-differs-from-the-other-guides) explains.
 
 ## Create a custom skill
 
@@ -224,6 +228,22 @@ These examples omit the optional `display_name` (java, php: `displayName`; cshar
   puts "Latest version: #{skill.latest_version_id}"
   ```
 
+  ```rust Rust
+  use anthropic::{Client, Upload};
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let files = Upload::from_dir("example_skill").await?;
+      let skill = client.skills().create(files).await?;
+
+      println!("Created skill: {}", skill.id);
+      println!("Latest version: {}", skill.latest_version_id);
+      Ok(())
+  }
+  ```
+
   ```hcl Terraform
   # Publishes skills/pr-summary/ (SKILL.md at its root) as one skill.
   # Paths are relative to skills/, so the skill's top-level directory
@@ -267,7 +287,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
     -H "anthropic-beta: managed-agents-2026-04-01" \
     --json '{
       "name": "Financial Analyst",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "system": "You are a financial analysis agent.",
       "skills": [
         {"type": "anthropic", "skill_id": "xlsx"},
@@ -285,7 +305,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
       ```markdown
       ---
       name: Financial Analyst
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       skills:
         - type: anthropic
           skill_id: xlsx
@@ -302,7 +322,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   ```python Python
   agent = client.beta.agents.create(
       name="Financial Analyst",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a financial analysis agent.",
       skills=[
           {
@@ -321,7 +341,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Financial Analyst",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a financial analysis agent.",
     skills: [
       {
@@ -343,7 +363,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Financial Analyst",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       System = "You are a financial analysis agent.",
       Skills =
       [
@@ -357,7 +377,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Financial Analyst",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	System: anthropic.String("You are a financial analysis agent."),
   	Skills: []anthropic.BetaManagedAgentsSkillParamsUnion{
@@ -381,7 +401,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   var agent = client.beta().agents().create(
       AgentCreateParams.builder()
           .name("Financial Analyst")
-          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
           .system("You are a financial analysis agent.")
           .addSkill(
               BetaManagedAgentsAnthropicSkillParams.builder()
@@ -403,7 +423,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
 
   $agent = $client->beta->agents->create(
       name: 'Financial Analyst',
-      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+      model: BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
       system: 'You are a financial analysis agent.',
       skills: [
           ['type' => 'anthropic', 'skillID' => 'xlsx'],
@@ -415,7 +435,7 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Financial Analyst",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     system_: "You are a financial analysis agent.",
     skills: [
       {type: "anthropic", skill_id: "xlsx"},
@@ -424,10 +444,37 @@ Each entry in the `skills` (csharp, go: `Skills`) array uses the following field
   )
   ```
 
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsAnthropicSkillParams,
+          BetaManagedAgentsCustomSkillParams, BetaManagedAgentsModel,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let custom_skill =
+          BetaManagedAgentsCustomSkillParams::new("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
+      let params = AgentCreateParams::builder()
+          .name("Financial Analyst")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_6)
+          .system("You are a financial analysis agent.")
+          .add_skill(BetaManagedAgentsAnthropicSkillParams::new("xlsx"))
+          .add_skill(custom_skill)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+      Ok(())
+  }
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "financial_analyst" {
     name  = "Financial Analyst"
-    model = { id = "claude-opus-5-5" }
+    model = { id = "claude-opus-5-6" }
     skills = [
       {
         anthropic = {
@@ -630,6 +677,18 @@ To load skills from a repository, create a session that mounts it. This is the s
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let repo = BetaManagedAgentsGitHubRepositoryResourceParams::new("https://github.com/org/repo")
+      .mount_path("/workspace/repo")
+      .authorization_token("ghp_your_github_token");
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_resource(repo)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 

@@ -12,8 +12,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -119,7 +121,7 @@ To get the best performance out of Claude when using tools, follow these guideli
 
 * **Design tool responses to return only high-signal information.** Return semantic, stable identifiers (for example, slugs or UUIDs) rather than opaque internal references, and include only the fields Claude needs to reason about its next step. Bloated responses waste context and make it harder for Claude to extract what matters.
 
-* **Ask for an explanation, not reasoning.** If a parameter asks Claude why it is making the call, ask for a short explanation or the supporting evidence. A parameter that asks for the model’s thinking or step-by-step reasoning might lead to a `reasoning_extraction` refusal. See [Keep reasoning in thinking blocks](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks).
+* **Ask for an explanation, not reasoning.** If a parameter asks Claude why it is making the call, ask for a short explanation or the supporting evidence. A parameter that asks for the model’s thinking or step-by-step reasoning might lead to a `reasoning_extraction` refusal. See [Reasoning extraction](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories#reasoning-extraction).
 
 <AccordionGroup>
   <Accordion title="Example of a good tool description">
@@ -181,7 +183,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -217,7 +219,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - name: get_weather
@@ -249,7 +251,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -289,7 +291,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -337,7 +339,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools = [
           new ToolUnion(new Tool()
@@ -383,7 +385,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
@@ -437,7 +439,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(Tool.builder()
               .name("get_weather")
@@ -486,7 +488,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -528,7 +530,7 @@ Add an optional `input_examples` field to your tool definition with an array of 
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -570,6 +572,48 @@ Add an optional `input_examples` field to your tool definition with an array of 
   )
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+      /// The unit of temperature
+      unit: Option<Unit>,
+  }
+
+  #[derive(JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Unit {
+      Celsius,
+      Fahrenheit,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location")
+          .input_examples([
+              json!({ "location": "San Francisco, CA", "unit": "fahrenheit" }),
+              json!({ "location": "Tokyo, Japan", "unit": "celsius" }),
+              json!({ "location": "New York, NY" }), // 'unit' is optional
+          ]);
+
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Examples are included in the prompt alongside your tool schema, showing Claude concrete patterns for well-formed tool calls. These patterns indicate when to include optional parameters, what formats to use, and how to structure complex inputs.
@@ -584,16 +628,18 @@ Examples are included in the prompt alongside your tool schema, showing Claude c
 
 ### Forcing tool use
 
-In some cases, you might want Claude to use a specific tool to answer the user’s question, even if Claude would otherwise answer directly without calling a tool. You can do this by specifying the tool in the `tool_choice` field of the request.
+Forced tool use makes Claude call a tool even when it could answer directly. To force a call, set the `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) type to `tool` (a tool that you name) or `any` (a tool that Claude picks).
 
-Not every model and setting supports forced tool use. Where it isn’t supported, `tool_choice: {"type": "any"}` and `tool_choice: {"type": "tool", "name": "..."}` fail, whereas `tool_choice: {"type": "auto"}` (the default) and `tool_choice: {"type": "none"}` still work:
+Use an [alternative to forced tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#alternatives-to-forced-tool-use) on the following models, which [return a 400 error](https://platform.claude.com/docs/en/api/errors#forced-tool-use-not-supported) for both types regardless of thinking settings:
 
-| Model or setting | Restriction | What to use instead |
-| ----- | ----- | ----- |
-| Manual [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) (`thinking: {type: "enabled"}`) | `any` and `tool` are not supported and result in an error | `auto` or `none`. [Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) itself doesn’t block forced tool use (models with thinking on by default, such as Claude Opus 5 and Claude Haiku 5.5, accept it, but a forced call skips thinking: the response starts with the tool call and has no `thinking` block); the models in the next row reject forced tool use regardless of thinking settings |
-| Claude Fable 5.2, [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1, and [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview) | `any` and `tool` return a 400 error. See [Forced tool use not supported](https://platform.claude.com/docs/en/api/errors#forced-tool-use-not-supported) | `auto` with [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) to guarantee schema-valid tool inputs, or [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) when you need a response in a fixed JSON shape. Prompting still influences which tool `auto` picks. `none` is also supported |
+* Claude Fable 5.2 and Claude Fable 5.1
+* [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) and [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview)
+* Claude Opus 5.6 and Claude Opus 5.5
+* Claude Sonnet 5.6 and Claude Sonnet 5.5
 
-On models that support it, the highlighted lines are the only difference from a standard tool use request:
+Other models accept forced tool use. It works with [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking) but returns an error with manual [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) (`thinking: {type: "enabled"}`).
+
+The following request forces a call to `get_weather` on Claude Opus 5:
 
 <CodeGroup>
   ```bash cURL
@@ -866,18 +912,49 @@ On models that support it, the highlighted lines are the only difference from a 
   )
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
+
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          .tool_choice(ToolChoice::tool("get_weather"))
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
-When working with the `tool_choice` parameter, there are four possible options:
+A forced response starts with the `tool_use` block. Claude writes no explanation first, even if you ask for one. Anthropic’s testing suggests that this doesn’t reduce performance. Claude also skips thinking, so the response has no `thinking` block.
 
-* `auto` allows Claude to determine whether to call any provided tools. This is the default value when `tools` are provided.
-* `any` tells Claude that it must use one of the provided tools, but doesn’t force a particular tool.
-* `tool` forces Claude to always use a particular tool.
-* `none` prevents Claude from using any tools. This is the default value when no `tools` are provided.
+To guarantee both a tool call and inputs that match your schema, combine `any` with [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) (`strict: true` on your tool definitions).
 
-<Note>
-  When using [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#what-invalidates-the-cache), changes to the `tool_choice` parameter will invalidate cached message blocks. Tool definitions and system prompts remain cached, but message content must be reprocessed.
-</Note>
+#### Tool choice options
+
+The `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) parameter has four options:
+
+* **`auto`:** Claude determines whether to call a tool. This is the default when you provide tools.
+* **`any`:** Claude must call one of the tools, and it picks which.
+* **`tool`:** Claude must call the tool that you name.
+* **`none`:** Claude can’t call tools. This is the default when you provide no tools.
 
 This diagram shows how the `auto`, `any`, and `tool` options work:
 
@@ -908,17 +985,15 @@ This diagram shows how the `auto`, `any`, and `tool` options work:
         * respond without calling a tool
 </Frame>
 
-When `tool_choice` is `any` or `tool`, the API makes Claude’s response start with a tool call. As a result, Claude doesn’t emit a natural-language response or explanation before `tool_use` content blocks, even if you ask it to.
+With [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#what-invalidates-the-cache), changing `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) between requests invalidates the cached messages. Tool definitions and the system prompt stay cached.
 
-Testing has shown that this should not reduce performance. If you would like the model to provide natural language context or explanations while still requesting that the model use a specific tool, you can use `{"type": "auto"}` for `tool_choice` (the default) and add explicit instructions in a `user` message. For example: `What's the weather like in London? Use the get_weather tool in your response.`
+### Alternatives to forced tool use
 
-Forcing a tool also skips thinking on every model that accepts forced tool use: the response starts with the `tool_use` block and has no `thinking` block. To let the model think before it calls the tool, use `auto` with a prompt instruction in the same way.
+Leave `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) set to `auto`, which works on every model and lets Claude think or explain before it calls a tool. Then, use the approach that fits your goal:
 
-<Tip>
-  **Guaranteed tool calls with strict tools**
-
-  On models that support forced tool use, combine `tool_choice: {"type": "any"}` with [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) to guarantee both that one of your tools is called and that the tool inputs strictly follow your schema. Set `strict: true` on your tool definitions to enable schema validation.
-</Tip>
+* **A call to a specific tool:** Ask for the tool in a `user` message, such as `What's the weather like in London? Use the get_weather tool in your response.` Claude might still answer without calling it, so check the response for a `tool_use` block.
+* **Tool inputs that match your schema:** Use [strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use).
+* **A response in a fixed JSON shape:** Use [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 
 ### Model responses with tools
 
@@ -970,20 +1045,18 @@ Custom tools are available on every model.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Define them in the request’s `tools`. Claude’s response contains `tool_use` blocks, and you send the results as `tool_result` blocks in the next request.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Declare them on the agent with `type` `"custom"`. Calls arrive as `agent.custom_tool_use` events, and you reply to an allowed call with a `user.custom_tool_result` event.
 
-* Availability: Available
-* Usage: Define them in the request’s `tools`. Claude’s response contains `tool_use` blocks, and you send the results as `tool_result` blocks in the next request.
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Available | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-* Usage: Declare them on the agent with `type` `"custom"`. Calls arrive as `agent.custom_tool_use` events, and you reply to an allowed call with a `user.custom_tool_result` event.
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |

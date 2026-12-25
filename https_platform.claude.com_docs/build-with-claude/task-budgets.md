@@ -13,8 +13,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-haiku-5-5
     - claude-opus-4-8
@@ -52,7 +54,7 @@ Add `task_budget` to `output_config` and include the beta header:
     -H "anthropic-beta: task-budgets-2026-03-13" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 128000,
       "stream": true,
       "messages": [{
@@ -68,7 +70,7 @@ Add `task_budget` to `output_config` and include the beta header:
 
   ```bash CLI
   ant beta:messages create --beta task-budgets-2026-03-13 --stream <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 128000
   messages:
     - role: user
@@ -85,7 +87,7 @@ Add `task_budget` to `output_config` and include the beta header:
   client = anthropic.Anthropic()
 
   with client.beta.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=128000,
       output_config={
           "effort": "high",
@@ -105,7 +107,7 @@ Add `task_budget` to `output_config` and include the beta header:
   const client = new Anthropic();
 
   const stream = client.beta.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 128000,
     output_config: {
       effort: "high",
@@ -125,7 +127,7 @@ Add `task_budget` to `output_config` and include the beta header:
 
   var responseUpdates = client.Beta.Messages.CreateStreaming(new MessageCreateParams
   {
-      Model = Messages::Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_6,
       MaxTokens = 128000,
       Messages = [new BetaUserMessageParam { Content = "Review the codebase and propose a refactor plan." }],
       OutputConfig = new BetaOutputConfig
@@ -144,7 +146,7 @@ Add `task_budget` to `output_config` and include the beta header:
   client := anthropic.NewClient()
 
   stream := client.Beta.Messages.NewStreaming(context.TODO(), anthropic.BetaMessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 128000,
   	Betas:     []anthropic.AnthropicBeta{"task-budgets-2026-03-13"},
   	Messages: []anthropic.BetaMessageParam{
@@ -176,7 +178,7 @@ Add `task_budget` to `output_config` and include the beta header:
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(128000L)
       .addUserMessage("Review the codebase and propose a refactor plan.")
       .outputConfig(BetaOutputConfig.builder()
@@ -205,7 +207,7 @@ Add `task_budget` to `output_config` and include the beta header:
   $client = new Client();
 
   $stream = $client->beta->messages->createStream(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 128000,
       messages: [
           ['role' => 'user', 'content' => 'Review the codebase and propose a refactor plan.'],
@@ -232,7 +234,7 @@ Add `task_budget` to `output_config` and include the beta header:
   client = Anthropic::Client.new
 
   stream = client.beta.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 128_000,
     messages: [
       { role: "user", content: "Review the codebase and propose a refactor plan." }
@@ -247,6 +249,26 @@ Add `task_budget` to `output_config` and include the beta header:
   response = stream.accumulated_message
 
   puts response.usage
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let output_config = BetaOutputConfig::new()
+      .effort(BetaEffortLevel::High)
+      .task_budget(BetaTokenTaskBudget::new(64_000));
+  let question = BetaMessageParam::user("Review the codebase and propose a refactor plan.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(128_000)
+      .messages([question])
+      .output_config(output_config)
+      .add_beta(AnthropicBeta::TaskBudgets2026_03_13)
+      .build();
+
+  let call = client.beta().messages().create_stream(params);
+  let response = call.accumulate().await?.final_message().await?;
+  println!("{:#?}", response.usage);
   ```
 </CodeGroup>
 
@@ -489,6 +511,16 @@ If your own code compacts or rewrites the message history between requests (for 
     }
   }
   ```
+
+  ```rust Rust
+  // Tokens spent before compaction, tracked client-side
+  let tokens_spent_so_far = 45_000;
+
+  let task_budget = BetaTokenTaskBudget::new(128_000).remaining(128_000 - tokens_spent_so_far);
+  let output_config = BetaOutputConfig::new()
+      .effort(BetaEffortLevel::High)
+      .task_budget(task_budget);
+  ```
 </CodeGroup>
 
 In this example, the tokens spent before compaction are the usage of all the messages you have removed from the history so far, measured as in [Measure your current usage](https://platform.claude.com/docs/en/build-with-claude/task-budgets#measure-your-current-usage). Leave out anything still present in the messages you send, including any summary you added, because the server counts those tokens itself. Update this figure only when you replace the history this way; don’t decrement it on each request. Pass the resulting `remaining` on every request, not only the one that compacts.
@@ -497,7 +529,7 @@ For loops that resend the full uncompacted history on every request, omit `remai
 
 ## Changing the budget mid-conversation
 
-`task_budget` is a request-level setting. To change the budget partway through a task, for example to extend it when the user broadens the request, set a new `task_budget` in `output_config` on the next request. Keep the caching consequence in mind: the budget value participates in the rendered prompt, so a changed value does not match cache entries created under the old one (see [Feature support](https://platform.claude.com/docs/en/build-with-claude/task-budgets#feature-support)).
+You can change the budget partway through a task, such as when the user asks for more work. On the next request, set a new `task_budget` (java, php: `taskBudget`; csharp, go: `TaskBudget`) in the top-level `output_config` (java, php: `outputConfig`; csharp, go: `OutputConfig`). The budget is part of the rendered prompt, so a changed value doesn’t match cache entries created under the old one (see [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)).
 
 ## Task budgets are advisory, not enforced
 
@@ -529,7 +561,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 4096,
       "messages": [{
         "role": "user",
@@ -540,7 +572,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 4096
   messages:
     - role: user
@@ -552,7 +584,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=4096,
       messages=[
           {"role": "user", "content": "Review the codebase and propose a refactor plan."}
@@ -567,7 +599,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 4096,
     messages: [{ role: "user", content: "Review the codebase and propose a refactor plan." }]
   });
@@ -582,7 +614,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
 
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 4096,
       Messages = [new UserMessageParam { Content = "Review the codebase and propose a refactor plan." }],
   });
@@ -595,7 +627,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 4096,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Review the codebase and propose a refactor plan.")),
@@ -613,7 +645,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(4096L)
       .addUserMessage("Review the codebase and propose a refactor plan.")
       .build();
@@ -627,7 +659,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 4096,
       messages: [
           ['role' => 'user', 'content' => 'Review the codebase and propose a refactor plan.'],
@@ -642,7 +674,7 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 4096,
     messages: [
       { role: "user", content: "Review the codebase and propose a refactor plan." }
@@ -652,41 +684,39 @@ Run a representative sample of tasks **without** `task_budget` set and record th
   # Sum output_tokens (text + thinking + tool calls) across every request in your loop.
   puts response.usage.output_tokens
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let question = MessageParam::user("Review the codebase and propose a refactor plan.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(4096)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+
+  // Sum output_tokens (text + thinking + tool calls) across every request in your loop.
+  println!("{}", response.usage.output_tokens);
+  ```
 </CodeGroup>
 
-Run this across a representative set of tasks and record the distribution. Start with the p99 of your per-task token spend to understand how providing the model with a task budget might modify the model’s behavior, then test up or down as needed.
+Start with a budget at the 99th percentile of your per-task token spend. Check how Claude’s behavior changes, and then adjust the budget up or down.
 
-The minimum accepted `task_budget.total` is **20,000 tokens** on every model that supports task budgets (see [Feature support](https://platform.claude.com/docs/en/build-with-claude/task-budgets#feature-support)). Smaller values return a 400 error.
+The minimum accepted `task_budget.total` (java, php: `taskBudget.total`; csharp, go: `TaskBudget.Total`) is **20,000 tokens** on every [supported model](https://platform.claude.com/docs/en/build-with-claude/task-budgets#feature-availability). Smaller values return a 400 error.
 
 ## Interaction with other parameters
 
 * **`max_tokens`:** Orthogonal to task budgets. `max_tokens` is a hard per-request cap on generated tokens, whereas `task_budget` is an advisory cap across the full agentic loop (potentially spanning many requests). At `xhigh` or `max` effort, set `max_tokens` to at least 64k to give Claude room to think and act on each request.
 * **[Effort](https://platform.claude.com/docs/en/build-with-claude/effort):** Effort controls how deeply Claude reasons about each step. Task budgets control how much total work Claude does across an agentic loop. The two are complementary: effort tunes depth, and task budgets tune breadth.
-* **[Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking):** Task budgets include thinking tokens in the count, so adaptive thinking scales down as the budget depletes.
+* **[Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive):** Task budgets include thinking tokens in the count, so adaptive thinking scales down as the budget depletes.
 * **[Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching):** The budget-countdown marker is injected server-side on each request, so it does not match across requests. If your client decrements `task_budget.remaining` on each follow-up request, the changed value invalidates any cache prefix that contains it. To preserve caching, set the budget once on the initial request and let the model self-regulate against the server-side countdown rather than mutating the budget client-side.
 
 ## Feature support
 
-| Model | Support |
-| ----- | ----- |
-| Claude Fable 5.2 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Mythos 5.2 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Fable 5.1 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Mythos 5.1 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Opus 5.5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Opus 5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Fable 5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Mythos 5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Sonnet 5.5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Sonnet 5 | Not supported |
-| Claude Haiku 5.5 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Opus 4.8 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Opus 4.7 | Beta (set `task-budgets-2026-03-13` header) |
-| Claude Opus 4.6 | Not supported |
-| Claude Sonnet 4.6 | Not supported |
-| Claude Haiku 4.5 | Not supported |
+Use task budgets through the Messages API with a [supported model](https://platform.claude.com/docs/en/build-with-claude/task-budgets#feature-availability) and the `task-budgets-2026-03-13` [beta header](https://platform.claude.com/docs/en/api/beta-headers).
 
-Task budgets are not supported on [Claude Code](https://code.claude.com/docs/en/overview) or Cowork surfaces. Use task budgets directly through the Messages API on a [supported model](https://platform.claude.com/docs/en/build-with-claude/task-budgets#feature-support).
+Task budgets aren’t available in [Claude Code](https://code.claude.com/docs/en/overview), [Cowork](https://claude.com/docs/cowork/overview), or [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview). To cap spend in Managed Agents, use [session budgets](https://platform.claude.com/docs/en/managed-agents/budgets).
 
 ## Next steps
 
@@ -695,7 +725,7 @@ Task budgets are not supported on [Claude Code](https://code.claude.com/docs/en/
     Control how thoroughly Claude reasons about each step of an agentic loop.
   </Card>
 
-  <Card title="Adaptive thinking" icon="brain" href="https://platform.claude.com/docs/en/build-with-claude/thinking">
+  <Card title="Adaptive thinking" icon="brain" href="https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive">
     Let Claude determine when and how much to use extended thinking.
   </Card>
 
@@ -714,23 +744,32 @@ Task budgets are in beta on select models.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Advisory: set in `output_config.task_budget`. The API does not stop Claude at the budget.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Not available. Use [Session budgets](https://platform.claude.com/docs/en/managed-agents/budgets) instead.
 
-* Availability: Available
-* Usage: Advisory: set in `output_config.task_budget`. The API does not stop Claude at the budget.
+#### Claude API
 
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
 
-* Availability: Not available
-* Usage: Use [Session budgets](https://platform.claude.com/docs/en/managed-agents/budgets) instead.
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5 |
 
 ### Required beta headers
 

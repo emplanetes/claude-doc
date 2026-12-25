@@ -48,17 +48,30 @@ For [scheduled recurring work](https://code.claude.com/docs/en/desktop-scheduled
 
 ## Start a session
 
-Before you send your first message, choose the environment, project folder, permission mode, and model in the row under the prompt box:
+Before you send your first message, choose the environment, project folder, and model in the row under the prompt box, and choose a permission mode:
 
-* **Environment**: use the environment selector, the first control in the row, to choose where Claude runs. See [environment configuration](#environment-configuration).
-  * If a new session shows no environment under the prompt box, follow the [earlier layout's steps](#check-which-layout-you-have).
+* **Environment**: use the environment selector to choose where Claude runs. See [environment configuration](#environment-configuration).
+  * If a new session shows the environment above the prompt box instead of under it, follow the [earlier layout's steps](#check-which-layout-you-have).
+  * If the prompt box is in the middle of the window, follow the [centered prompt box steps](#start-a-session-from-a-centered-prompt-box).
 * **Project folder**: click the project folder control, next to the environment selector, to choose the folder Claude works in.
   * **Cloud session**: select [repositories](#run-long-running-tasks-in-the-cloud) instead of a folder
-  * **[Saved local or SSH environment](#create-a-saved-environment)**: the environment already holds its folders, so the row shows no project folder control. To change the folders, [edit the environment](#use-edit-or-remove-a-saved-environment).
-* **Permission mode**: use the [mode selector](#choose-a-permission-mode) to choose how much autonomy Claude has. You can change the permission mode during the session.
+  * **[Saved local or SSH environment](#create-a-saved-environment)**: the environment already has its folders. To change the folders, [edit the environment](#use-edit-or-remove-a-saved-environment).
+* **Permission mode**: use the [mode selector](#choose-a-permission-mode) in the row, or the **Permission mode** option in the prompt box's **+** menu, to choose how much autonomy Claude has. You can change the permission mode during the session.
 * **Model**: pick a [model](https://code.claude.com/docs/en/model-config.md#available-models) from the model picker toward the right end of the row. You can change the model during the session.
 
 Type your task and press **Enter** to start.
+
+### Start a session from a centered prompt box
+
+If a new session shows the prompt box in the middle of the window, choose your folder and where Claude runs with the menus under the prompt box:
+
+* **Project folder**: open the folder menu, the first control, then select a recent folder or the **Open a folder** option. Repositories for cloud sessions are in the **Repositories** submenu, and saved environments are in the **Environments** submenu.
+* **Where Claude runs**: open the **Runs on** menu, the second control, then select **Local** or **Cloud**.
+  * SSH connections and WSL distributions are in the **Other machines** submenu.
+  * If you selected one folder and it's a local Git repository, the **Branch** option and **Worktree** switch are at the bottom of the **Runs on** menu.
+* **Hidden Runs on menu**: to bring it back, open the folder menu and switch away from the environment you selected:
+  * **On your computer or in the cloud**: select **Open a folder** and choose a folder
+  * **On an SSH machine or WSL distribution**: select its name under **Environments > Other machines**
 
 ## Work with code
 
@@ -69,6 +82,16 @@ Give Claude the right context, control how much it does on its own, and review w
 Type what you want Claude to do and press **Enter** to send. Claude reads your project files, makes changes, and runs commands based on your [permission mode](#choose-a-permission-mode). You can redirect Claude at any point: click the stop button to interrupt immediately, or type a correction and press **Enter** to send it without stopping the running action. Claude reads the correction as soon as the current action completes and adjusts before its next step.
 
 Click the **+** button next to the prompt box for file attachments, [skills](#use-skills), [connectors](#connect-external-tools), and [plugins](#install-plugins).
+
+### Talk to Claude in a voice call
+
+To start a voice call, click the **Talk to Claude** button if you see it in the prompt box. Claude answers out loud and passes your requests to the session. Answer permission prompts and plan approvals on screen. To hang up, click **End call**.
+
+The **Talk to Claude** button has this icon:
+
+![Talk to Claude icon: five vertical bars, tallest in the middle](https://mintcdn.com/claude-code/4KnY2PXVwLx7T7zv/images/voice-call-icon.svg?fit=max\&auto=format\&n=4KnY2PXVwLx7T7zv\&q=85\&s=43f4ee93a8165ece34f8b98e1d32860c)
+
+Voice calls are in public beta on Pro, Max, Ultra, and Team plans. If you see the same button in a cloud session at [claude.ai/code](https://claude.ai/code), it starts a call there too.
 
 ### Accept a suggested prompt
 
@@ -90,21 +113,32 @@ To give Claude a file, @mention it or attach it in the prompt box:
 
 ### Choose a permission mode
 
-Permission modes control whether Claude asks before editing files, running commands, or both. Switch permission modes from the mode selector in the row under the prompt box. To approve each change yourself, switch to Manual.
+Permission modes control whether Claude asks before editing files, running commands, or both. To approve changes yourself, switch to Manual.
 
-To set a default permission mode for new local sessions, add `permissions.defaultMode` to your [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live). A mode you pick in a local session is remembered per folder and outranks a `defaultMode` in the project's `.claude/` settings. A new local session can still start in a `defaultMode` from `~/.claude/settings.json` or managed settings, so check the selector before your first message. If you pick Plan, it applies to this session only.
+You can switch permission modes from whichever of these controls you see:
+
+* The mode selector in the row under the prompt box
+* The **Permission mode** option in the prompt box's **+** menu
+
+To set a default permission mode for new local sessions, add `permissions.defaultMode` to your [settings file](https://code.claude.com/docs/en/settings.md#where-settings-live).
+
+A mode you pick in a local session is remembered per folder and outranks a `defaultMode` in the project's `.claude/` settings. A new local session can still start in a `defaultMode` from `~/.claude/settings.json` or managed settings, so check the permission mode before your first message. If you pick Plan, it applies to this session only.
 
 | Mode | Settings key | Behavior |
 | - | - | - |
 | **Manual** | `default` | Claude asks before editing files or running commands. You see a diff and can accept or reject each change. |
 | **Accept edits** | `acceptEdits` | Claude auto-accepts file edits and common filesystem commands like `mkdir`, `touch`, and `mv`, but outside a cloud session still asks before running other terminal commands that aren't read-only. Use this when you trust file changes and want faster iteration. |
 | **Plan** | `plan` | Claude reads files and runs commands to explore, then proposes a plan before starting the work. Good for complex tasks where you want to review the approach first. |
-| **Auto** | `auto` | Claude runs without routine prompts; before actions such as shell commands and network requests run, a background classifier checks that they align with your request. Appears when [auto mode is available](#auto-mode-availability); there is no separate Settings toggle for it. |
-| **Bypass permissions** | `bypassPermissions` | Claude runs without permission prompts, except for the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves), safety classifiers when Claude [acts on external sites](#browse-external-sites), or desktop actions such as deleting a session, though not [archiving one](#work-across-sessions). Equivalent to `--dangerously-skip-permissions` in the CLI. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**. On Team and Enterprise plans there is no Settings toggle, and organization policy controls it instead. Only use this in sandboxed containers or VMs. |
+| **Auto** | `auto` | Claude runs without routine permission prompts; before actions such as most shell commands and network requests run, a background classifier checks that they align with your request. If the **Auto** option is grayed out or missing in the mode selector, see [Auto mode availability](#auto-mode-availability). |
+| **Bypass permissions** | `bypassPermissions` | Claude skips most permission prompts. Checks can still stop [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) and desktop actions such as deleting a session, though [archiving one](#work-across-sessions) runs. Equivalent to `--dangerously-skip-permissions`. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**. On Team and Enterprise plans, organization policy controls it. Only use this in sandboxed containers or VMs. |
 
-Earlier versions of the Code tab labeled these modes Ask permissions, Auto accept edits, and Plan mode.
+The mode selector lists [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) for a new local, SSH, or WSL session when you set the `permissions.defaultMode` key to `dontAsk` in one of these places:
 
-The `dontAsk` permission mode is available only in the [CLI](https://code.claude.com/docs/en/permission-modes.md#allow-only-pre-approved-tools-with-dontask-mode).
+* [Server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md)
+* [Your computer's managed settings](https://code.claude.com/docs/en/managed-settings.md#where-each-mechanism-stores-the-policy). On Windows, [keep WSL sessions on](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop) before you add a managed settings file
+* `~/.claude/settings.json`, for a local session
+
+`dontAsk` requires Claude Desktop v18.57950.0 or later in a WSL session, and v5.11492.0 or later with a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md).
 
 > [!TIP]
 >
@@ -118,13 +152,13 @@ Enterprise admins can restrict which permission modes are available. See [enterp
 
 Auto mode is available to all users on the Anthropic API and requires Claude Opus 4.6 or later, Sonnet 4.6 or later, Haiku 5.5, or a [Fable model](https://code.claude.com/docs/en/model-config.md#work-with-fable). Organization administrators can turn auto mode off with the `disableAutoMode` key in [managed settings](#managed-settings).
 
-In Enterprise deployments that route Desktop to Google Cloud's Agent Platform, auto mode is also available by default; see [Auto mode on Bedrock, Agent Platform, or Foundry](https://code.claude.com/docs/en/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry) for the supported models.
+With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) such as Amazon Bedrock, Microsoft Foundry, or Google Cloud's Agent Platform, formerly Vertex AI, auto mode is available for the same models. On those providers, Opus 4.6 and Sonnet 4.6 also require Claude Desktop v6.28899.2 or later. If the **Auto** option is grayed out with `Not available for the selected model` while Opus 4.6 or Sonnet 4.6 is selected, [check your version](#check-your-version) and update Desktop.
 
 ### Preview your app
 
 Claude can start a dev server and open it in the Browser pane to verify its changes. This works for frontend web apps as well as backend servers: Claude can test API endpoints, view server logs, and iterate on issues it finds. You can ask Claude to preview at any time.
 
-In a local session, click an HTML, PDF, or video path in the chat to open it in the Browser pane. In an SSH or WSL session, you can [preview an HTML file](#preview-html-files-in-ssh-and-wsl-sessions).
+In a local session, click a link to an HTML, PDF, or video file in Claude's reply to open it in the Browser pane. In an SSH or WSL session, you can [preview an HTML file](#preview-html-files-in-ssh-and-wsl-sessions).
 
 > [!NOTE]
 >
@@ -141,11 +175,11 @@ From the Browser pane, you can:
 
 Claude creates the initial server configuration based on your project. If your app uses a custom dev command, edit `.claude/launch.json` to match your setup. See [Configure preview servers](#configure-preview-servers) for the full reference.
 
-To clear the Browser's saved data, select **Clear browsing data** in the Browser pane's **⋯** menu. To turn **Browser tools** on or off, go to **Settings > Code**.
+To clear the Browser's saved data, select **Clear browsing data** in the Browser pane's **⋯** menu. To turn **Let Claude use the built-in browser** on or off, go to **Settings > Code** or **Settings > Claude Code**.
 
 #### Preview HTML files in SSH and WSL sessions
 
-In an [SSH](#ssh-sessions) or [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session, click an HTML file's path in the chat to preview the file in the Browser pane. If charts or tables in the preview stay empty, the notice above it tells you why:
+In an [SSH](#ssh-sessions) or [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session, click a link to an HTML file in Claude's reply to preview the file in the Browser pane. If charts or tables in the preview stay empty, the notice above it tells you why:
 
 * **The notice says that scripts don't run**: before Claude Desktop v4.23118.0, these previews didn't run scripts, so update Desktop and open the file again. If Desktop is up to date and the notice stays, restart Desktop. If it still stays, scripts may be [off for your organization](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization), so ask your administrator.
 * **The notice says nothing about scripts**: for example, `Parts may be missing here`. Scripts written in the file run, but a chart that loads its library from the web stays empty. If the notice has an **Export** button, select it and open the saved file in your browser, where content from the web loads.
@@ -189,8 +223,8 @@ The first time you click an external link in the chat, a dialog asks whether lin
 
 Claude can read and interact with external pages using the same tools it uses to [verify your app](#preview-your-app), with two additional safety checks:
 
-* When [auto mode is available](#auto-mode-availability) for the session, its safety classifiers review Claude's write actions on external pages, such as typing, in every permission mode. A flagged action is blocked, or prompts you after [repeated blocks](https://code.claude.com/docs/en/permission-modes.md#when-auto-mode-falls-back).
-* In permission modes other than Auto and Bypass permissions, a domain allowlist check also applies before Claude navigates to a new site.
+* When [auto mode is available](#auto-mode-availability) for the session, its safety classifiers review Claude's write actions on external pages, such as typing. The review applies in every permission mode, though Claude Code v2.1.345 or later [can skip it in Bypass permissions mode](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode). A flagged action is blocked, or needs your approval after [repeated blocks](https://code.claude.com/docs/en/permission-modes.md#when-auto-mode-falls-back).
+* A permission card can ask you to approve a new site before Claude uses it.
 
 #### Approve Claude's actions on a site
 
@@ -202,11 +236,13 @@ Outside Auto and Bypass permissions modes, a permission card appears before Clau
 
 Each site needs its own approval. Your local dev servers and project files don't need approval.
 
+On financial, high-risk, and internal company sites, Claude might ask for your approval even in Auto and Bypass permissions modes, sometimes for each action.
+
 Even on an approved site, Claude won't purchase items, create accounts, or bypass CAPTCHAs without your input. Browsing in the Browser pane uses the same safety model as the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome.md). See [Using Claude in Chrome safely](https://support.claude.com/en/articles/12902428-using-claude-in-chrome-safely) for how Claude handles sensitive sites and risky actions.
 
 #### Choose between the Browser and the Chrome extension
 
-The Browser pane uses a clean browser profile, separate from your personal browser, with none of your saved logins or history. Use it for building and testing your app and for sites that don't need your identity. When you want Claude to act as you in your logged-in sessions, use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome.md) instead, which shares your browser's login state.
+The Browser pane uses a browser profile separate from your personal browser. Use it for building and testing your app and for sites that don't need your identity. When you want Claude to act as you in your logged-in sessions, use the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome.md) instead, which shares your browser's login state.
 
 #### Restrict external browsing for your organization
 
@@ -251,9 +287,9 @@ In any session, you can also ask Claude in the prompt box to fix what the review
 
 To have Claude fix failing checks, or to have GitHub merge the pull request, turn on **Auto-fix** or **Merge when ready**. After you open a pull request, it appears in the **Changes** card of the [session details panel](#see-session-details) with the status of its CI checks. Open the **⋯** menu beside its title:
 
-* **Auto-fix**: in a local session, Claude also addresses new review comments that someone other than you leaves. The comment's author has to be the repository's owner, an organization member, a collaborator, or a GitHub App.
-* **Merge when ready**: turns on GitHub's auto-merge for the PR. In a local session, Desktop requests a squash merge unless the base branch uses a merge queue.
-  * **In SSH and WSL sessions**: **Merge when ready** is disabled, so turn on auto-merge for the pull request on GitHub
+* **Auto-fix**: in a local, SSH, or WSL session, Claude also addresses new review comments that someone other than you leaves. The comment's author has to have push access to the repository or be a GitHub App.
+* **Merge when ready**: turns on GitHub's auto-merge for the PR. In a local, SSH, or WSL session, Desktop requests a squash merge unless the repository disallows squash merging or the base branch uses a merge queue.
+  * **In SSH and WSL sessions**: you can turn on **Merge when ready** for pull requests on github.com that list your account as the author. For any other pull request, turn on auto-merge on GitHub.
   * **If the repository doesn't allow auto-merge**: **Merge when ready** doesn't turn on, so enable auto-merge in your [GitHub repository settings](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository) first
 * **[Earlier layout](#check-which-layout-you-have)**: once the session has a pull request, click **CI** on its status bar.
 
@@ -272,21 +308,29 @@ The Code tab is built around panes you can arrange in any layout: chat, diff, br
 To open another pane, hover over the icons at the top of the session to see each button's name, such as **Terminal** or **Show side panel**. Then follow the steps for the buttons you have:
 
 * **Show side panel** or **Hide side panel**: show the panel if it's hidden, then pick a pane from the panel's list or **+** menu.
-* **Terminal**, **Changes** for the diff view, **Browser**, and **Files**: click the pane's button. If the pane has no button, select it from **View options** in the **⋯** menu after the session title.
+* **Terminal**, **Changes** for the diff view, **Browser**, and **Files**: click the pane's button. If you don't see the button, select the pane from **View options** or **More > View options** in the **⋯** menu after the session title.
 
-To open **Background tasks** or **Plan** once the session has something to show in it, select it from the side panel or from **View options**.
+To open **Background tasks** or **Plan** once the session has something to show in it, select it from the side panel or from **View options** or **More > View options**.
 
 To work across screens, pop a pane such as the diff or terminal out into its own window, and dock it back when you're done. Claude keeps working in the main window.
 
 > [!NOTE]
 >
-> The pane layout, terminal, file editor, and view modes in this section require Claude Desktop v1.2581.0 or later. Open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows to update.
+> The pane layout, terminal, file editor, and view modes in this section require Claude Desktop v1.2581.0 or later. Open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows to update. For a Microsoft Store install, update in the Store.
 
 ### See session details
 
-The session details panel is a set of cards beside the chat that show where the session runs, what it changed, what it's running, and its context usage. The panel appears after you start a session, while the chat is wide enough for it.
+The session details panel is a set of cards beside the chat that show where the session runs, what it changed, and what it's running. The panel appears after you start a session, while the chat is wide enough for it.
 
-In a local session, if the panel's **Environment** card shows **Instructions** and **Memory**, you can view and edit the folder's [`CLAUDE.md`](https://code.claude.com/docs/en/memory#claude-md-files) and [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory). You need a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop [v18.19841.0 or later](#check-your-version). Click **Instructions** or **Memory**, or open [**Edit environment**](#use-edit-or-remove-a-saved-environment) for a saved local environment. If **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder's files.
+#### View or edit instructions and memory
+
+In a local session, if the panel's **Environment** card shows **Instructions** and **Memory**, you can view and edit the folder's [`CLAUDE.md`](https://code.claude.com/docs/en/memory#claude-md-files) and the [auto memory](https://code.claude.com/docs/en/memory.md#auto-memory) saved on your computer:
+
+* **Requirements**: a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop [v18.19841.0 or later](#check-your-version)
+* **Open them**: click **Instructions** or **Memory**, or open [**Edit environment**](#use-edit-or-remove-a-saved-environment) for a saved local environment
+* **Start from a draft**: if **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder's files
+
+In an SSH or WSL session, if the **Environment** card shows **Instructions** and **Memory**, you can view both. If either is view-only, ask Claude to change it.
 
 #### Hide or show the session details panel
 
@@ -296,9 +340,9 @@ If the panel disappears when a mod's [backdrop](https://code.claude.com/docs/en/
 
 ### Minimize a pane
 
-To keep the Terminal, Browser, [iOS Simulator](https://code.claude.com/docs/en/desktop-ios-simulator.md), or a [side chat](#ask-a-side-question-without-derailing-the-session) in view at a small size, click **Minimize** in the pane's header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) it requires v5.11492.0 or later, so [check your version](#check-your-version). The Browser pane has the button only in local sessions.
+To keep the Terminal, Browser, [iOS Simulator](https://code.claude.com/docs/en/desktop-ios-simulator.md), or a [side chat](#ask-a-side-question-without-derailing-the-session) in view at a small size, click **Minimize** in the pane's header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) it requires v5.11492.0 or later, so [check your version](#check-your-version). In a cloud session, the Browser pane doesn't have the button.
 
-The minimized pane sits in the [session details panel](#see-session-details) while that panel is on screen, and floats in a corner of the chat otherwise:
+The minimized pane appears in the [session details panel](#see-session-details) or floats in a corner of the chat:
 
 * **In the panel**: the minimized pane sits below the panel's cards, where you can't move or resize it. To float it over the chat instead, [hide the panel](#hide-or-show-the-session-details-panel).
 * **In a corner of the chat**: hover over the minimized pane to show its header. Drag the header to move it to another corner. To resize it, drag the corner of the minimized pane nearest the center of the chat.
@@ -307,7 +351,7 @@ To get the full pane back, click **Expand** in the minimized pane's header. To c
 
 ### Run commands in the terminal
 
-The integrated terminal lets you run commands alongside your session without switching to another app. To open it, [select **Terminal**](#arrange-your-workspace) or press **Ctrl+\`** on macOS or Windows. The terminal opens in your session's working directory and shares the same environment as Claude, so commands like `npm test` or `git status` see the same files Claude is editing.
+The integrated terminal lets you run commands alongside your session without switching to another app. To open it, [select **Terminal**](#arrange-your-workspace) or press **Ctrl+\`** on macOS or Windows. The terminal opens in your session's working directory, so commands like `npm test` or `git status` see the same files that Claude is editing.
 
 To open a second terminal tab, click **+** above the terminal, then select **Terminal** if a menu opens.
 
@@ -323,7 +367,8 @@ To open a file Claude mentions, click its path in the chat.
 To edit a file yourself, use the [file pane](#arrange-your-workspace):
 
 * **Local sessions**: you can edit files inside the session's working directory, except some view-only ones such as `.mcp.json` and `.claude/settings.json`. To change one, [open it in another app](#open-files-in-other-apps).
-* **Cloud, SSH, and WSL sessions**: the file pane is view-only, so ask Claude to make edits.
+* **SSH sessions on a Linux machine, and WSL sessions**: you can edit most text files too. Requires Claude Desktop v19.28495.1 or later.
+* **If the file pane is view-only**: ask Claude to edit the file. View-only cases include cloud sessions, SSH sessions on a macOS or Windows machine, and SSH or WSL sessions with a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md).
 
 #### Save edits in the file pane
 
@@ -394,12 +439,12 @@ These shortcuts apply to the Code tab. In Desktop, `Shift+Tab` doesn't cycle per
 
 You can see how full this session's context window is in either Code tab layout:
 
-* **Current layout**: the header of the **Context** card in the [session details panel](#see-session-details) shows it as a percentage. Open the card to see what is using the window by category.
+* **Current layout**: click the context meter under the prompt box to see what is using the window by category. If the [session details panel](#see-session-details) has a **Context** card, open the card instead.
 * **[Earlier layout](#check-which-layout-you-have)**: click the usage ring next to the model picker. Its popover shows your context window usage.
 
 In either layout, type `/context` in the prompt box to print a per-category breakdown of this session's context window in the chat.
 
-In both layouts, the usage ring is in the row under the prompt box. Click it to see your plan usage, which is shared across all your Claude Code surfaces.
+Click the usage ring to see your plan usage, which is shared across all your Claude Code surfaces. The ring is under the prompt box or next to your name at the bottom of the sidebar.
 
 ## Let Claude use your computer
 
@@ -413,7 +458,7 @@ Computer use lets Claude open your apps, control your screen, and work directly 
 
 Check that computer use is [on in Settings](#enable-computer-use) before you ask Claude to control your screen. On macOS, you also need to grant Accessibility and Screen Recording permissions.
 
-On macOS 15 or later, computer use can also run in the background: Claude works in the apps you've approved while you keep working.
+On macOS 15 or later, and on Windows with a Pro, Max, or Ultra plan, computer use can also run in the background in approved apps while you keep working.
 
 > [!WARNING]
 >
@@ -439,14 +484,12 @@ Make sure you have the latest version of Claude Desktop. On macOS and Windows, d
 
 On Team or Enterprise, if [your version](#check-your-version) is still below v18.33141.0, check for updates again later. If a [device policy](#device-management-policies) turns off auto-updates, ask your administrator for v18.33141.0 or later.
 
-**2. Turn on the toggle**
+**2. Turn on computer use**
 
-In the desktop app, open **Settings > Capabilities**. Under **Computer use**, turn on **Enable computer use**:
+In the desktop app, open **Settings > Capabilities**. Under **Computer use**, turn on the **Enable computer use** toggle if it's off:
 
-* **Windows**: the toggle takes effect immediately and setup is complete
+* **Windows**: setup is complete
 * **macOS**: continue to the next step
-
-If the toggle is missing or grayed out, check that you meet the [plan and platform requirements](#let-claude-use-your-computer), then update and restart the app. If you have a custom role on Enterprise, ask an Owner to give that role access to computer use.
 
 **3. Grant macOS permissions**
 
@@ -455,7 +498,9 @@ On macOS, grant two system permissions before the toggle takes effect:
 * **Accessibility**: lets Claude click, type, and scroll
 * **Screen Recording**: lets Claude see what's on your screen
 
-The Settings page shows the current status of each permission. If either is denied, click **Open System Settings** next to it.
+Click the **Open System Settings** button next to each permission you haven't granted, then allow it.
+
+If the **Enable computer use** toggle is missing or grayed out, check that you meet the [plan and platform requirements](#let-claude-use-your-computer), then update and restart the app. If you have a custom role on Enterprise, ask an Owner to give that role access to computer use.
 
 ### App permissions
 
@@ -516,9 +561,13 @@ If your organization sets [`allowManagedPermissionRulesOnly`](https://code.claud
 
 #### Run a session in its own worktree
 
-In a project that's a Git repository, turn on **Worktree** before you start a session to run it in its own [Git worktree](https://code.claude.com/docs/en/worktrees.md), an isolated copy of the project. By default, **Worktree** is off and Claude works in the project folder itself. On the [current layout](#check-which-layout-you-have), turn on **Worktree** in the [row under the prompt box](#start-a-session).
+In a project that's a Git repository, turn on **Worktree** before you start a session to run it in its own [Git worktree](https://code.claude.com/docs/en/worktrees.md), an isolated copy of the project. By default, **Worktree** is off and Claude works in the project folder itself.
 
-* **With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md)**: if the row under the prompt box shows the project folder control but not **Worktree**, click the project folder control and turn on **Worktree**
+On the [current layout](#check-which-layout-you-have), look for **Worktree** in the [row under the prompt box](#start-a-session). In these cases, you set it somewhere else:
+
+* **With the [prompt box in the middle of the window](#start-a-session-from-a-centered-prompt-box)**: open the **Runs on** menu and turn on **Worktree** at the bottom. If a saved local or SSH environment hides the menu, set **Worktree** as [that environment's default](#use-edit-or-remove-a-saved-environment).
+  * **With several folders**: select **Branch** in the **Runs on** menu, select the folder to isolate, and turn on **Worktree** at the bottom of its branch list
+* **With a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) and the prompt box not in the middle**: if the row shows the project folder control but not **Worktree**, click the project folder control and turn on **Worktree**
 * **As the default for a [saved local or SSH environment](#create-a-saved-environment)**: set **Worktree** when you create or edit the environment
 * **[Earlier layout](#check-which-layout-you-have)**: select the **worktree** checkbox beside the branch name, above the prompt box
 
@@ -535,18 +584,27 @@ To include gitignored files like `.env` in new worktrees, create a [`.worktreein
 >
 > Session isolation requires [Git](https://git-scm.com/downloads). Most Macs include Git by default. Run `git --version` in Terminal to check; if it prints a version number, Git is installed. If you run into Git errors, ask Claude in [Cowork](https://claude.com/product/cowork) to help troubleshoot your setup.
 
-### Add folders to a session
+### Add or remove folders in a session
 
 Add folders before the session starts or while it runs:
 
-* **Before a local session starts**: add the folders under **Folders** when you [create a saved environment](#create-a-saved-environment) or edit one, then [start the session from that saved environment](#use-edit-or-remove-a-saved-environment).
+* **Before a local or SSH session starts**: add the folders under **Folders** when you [create a saved environment](#create-a-saved-environment) or edit one, then [start the session from that saved environment](#use-edit-or-remove-a-saved-environment).
 * **While a local or [SSH](#ssh-sessions) session runs**: click **+** next to the prompt box and select **Add folder**. Claude works in that folder itself, with no [worktree](#run-a-session-in-its-own-worktree).
+
+To remove an added folder from a session on Claude Desktop [v18.57950.1 or later](#check-your-version), right-click its name in the **Environment** card of the [session details panel](#see-session-details) and select **Remove folder**.
+
+If you can't remove a folder, use the step for your case:
+
+* **Removal fails because the folder is inside another added folder**: remove the outer folder, then the inner one.
+* **Any other case, such as the [project folder](#start-a-session) or a cloud session's repository**: if the session's [saved environment](#use-edit-or-remove-a-saved-environment) lists the folder under **Folders**, remove it there. Then start a new session without the folder or any folder that contains it.
+
+Claude can still reach a folder you removed or didn't add, for example through a parent folder in the session, the [`permissions.additionalDirectories`](https://code.claude.com/docs/en/settings-reference#permissions-additionaldirectories) setting, or [Auto or Bypass permissions mode](#choose-a-permission-mode).
 
 ### Archive a session
 
 Before you archive a session that has a worktree, see [Keep uncommitted changes when a session is archived](#keep-uncommitted-changes-when-a-session-is-archived). To archive a session, hover over it in the sidebar, open its menu, and select **Archive**. The session moves to your [archived sessions](#organize-and-find-sessions).
 
-To have sessions archive themselves when their pull request merges or closes, turn on **Auto-archive after PR merge or close** in **Settings > Code** or **Settings > Claude Code**. Cloud sessions and sessions that are still running don't archive themselves.
+To have sessions archive themselves when their pull request merges or closes, turn on **Auto-archive sessions after PR merge or close** in **Settings > Code** or **Settings > Claude Code**. Cloud sessions and sessions that are still running don't archive themselves.
 
 #### Keep uncommitted changes when a session is archived
 
@@ -561,7 +619,8 @@ You can lose work in a session's worktree when the session is archived, so save 
 
 You group, sort, and find sessions from an icon in the sidebar's session list:
 
-* **Current layout**: hover over a heading in the session list to show the **Group and sort** icon, then click it. To find archived sessions, select **View all**, the menu's last row, then open the **Archived** tab. If you don't see an **Archived** tab, open the **Active** menu and select **Archived**.
+* **Current layout**: hover over a heading in the session list to show the **Group and sort** icon, then click it.
+  * To find archived sessions, select **View all**, then open the **Archived** tab. If you don't see that tab, open the **Active** menu and select **Archived**.
 * **[Earlier layout](#check-which-layout-you-have)**: the **Filter** icon shows without hovering. Click it to arrange the list with **Group by** or **Sort by**. To show archived sessions, select **Status**, then **Archived**.
 
 To rename a session, open it and click the session title in the title bar.
@@ -638,6 +697,17 @@ To continue a session somewhere else, open the **⋯** menu after the session ti
 * Select **Continue in cloud** to start a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can't move a session that runs over [SSH](#ssh-sessions) or in [WSL](https://code.claude.com/docs/en/desktop-wsl.md) this way.
 * Select **Open in**, then an installed editor or your file manager, to open the session's folder in that app
 
+### Move a chat to Claude Code
+
+To continue a claude.ai chat in the **Code** tab, move it to a new [local session](#start-a-session) or add it to a local session's prompt with `@`. Both options are rolling out gradually.
+
+* **Move the chat**: right-click it in the sidebar's list of chats and select **Move to Claude Code**. If the move succeeds, a new session opens and the original chat is archived. To restore it, select **Move back to Chat** in the [session menu](#continue-in-another-surface). If you move the chat back, the Code session remains.
+* **Add the chat**: type `@` in a local session's prompt box and pick the chat. The original chat stays where it is.
+
+Claude Code saves a copy of the chat on your computer, which later sessions can read. The copy can include the chat's files and tool results. Deleting the chat leaves the copy. If your organization sets a [custom data retention period](https://support.claude.com/en/articles/10440198-configure-custom-data-retention-controls-for-enterprise-plans) for chats, that period doesn't apply to the copy.
+
+To remove the copy, delete the session, on [claude.ai/code](https://claude.ai/code) too if it's listed there. Other copies may remain. Anthropic also keeps a copy of the session: see [Data usage](https://code.claude.com/docs/en/data-usage.md) for how it's used and [how to delete it](https://code.claude.com/docs/en/data-usage.md#data-retention).
+
 ### Control which sessions appear on your other devices
 
 A local session shows up on your other devices once [Remote Control](https://code.claude.com/docs/en/remote-control.md) connects it. A connected session appears in the session list at [claude.ai/code](https://claude.ai/code) and in the Claude apps on devices signed in to your claude.ai account.
@@ -645,17 +715,35 @@ A local session shows up on your other devices once [Remote Control](https://cod
 A local session connects when you turn Remote Control on for it, or when it connects automatically as it starts:
 
 * **You turn it on for that session**: with the session's **Remote Control** switch, or by typing `/remote-control` in its prompt box.
-* **It connects when it starts**: new sessions connect automatically while **Connect new sessions to Remote Control** is on in **Settings > Code** or **Settings > Claude Code**, unless [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) is `false` in managed settings. If you've never changed **Connect new sessions to Remote Control**, Desktop uses `remoteControlAtStartup` from your user or managed settings. If neither sets it, Desktop uses your organization's default or, without one, its own.
+* **It connects when it starts**: new sessions connect automatically based on the [Remote Control dropdown](#choose-what-remote-control-does), unless [`remoteControlAtStartup`](https://code.claude.com/docs/en/settings-reference#remotecontrolatstartup) is `false` in managed settings. Until you save a choice, Desktop uses `remoteControlAtStartup` from your user or managed settings.
 
 To see whether a session is connected, check the **Remote Control** switch in the **Environment** card of its [session details panel](#see-session-details).
+
+#### Choose what Remote Control does
+
+To set which sessions connect and whether other devices can start one, open **Settings > Code** or **Settings > Claude Code**.
+
+Pick a choice in the **Use Remote Control from your phone and other devices** dropdown:
+
+| Choice | New Desktop sessions connect | Desktop offers your folders to other devices for [new sessions](https://code.claude.com/docs/en/remote-control.md#start-a-new-session-from-your-phone-or-browser) |
+| :- | :- | :- |
+| **Off** | No | No |
+| **Only continue existing sessions** | Yes | No |
+| **Only start new sessions** | No | Yes |
+| **Continue and start new sessions** | Yes | Yes |
+
+If you see the **Connect new sessions to Remote Control** switch instead, turn it on or off to set whether new sessions connect.
 
 #### Keep sessions off your other devices
 
 Turn Remote Control off for one session, for sessions on this computer, or for computers you manage:
 
 * **One session**: turn off its **Remote Control** switch. In a session that connected when it started, typing `/remote-control` leaves Remote Control on and shows `Remote Control is already on. This session connected automatically when it started.` Click **Turn off** on that line to disconnect.
-* **New Desktop sessions on this computer**: turn off **Connect new sessions to Remote Control** in **Settings > Code** or **Settings > Claude Code**. If it already shows off, turn it on and then off so Desktop saves your choice. Once saved, new sessions don't connect automatically, even when `remoteControlAtStartup` or a default says to.
-* **Any session on this computer, including the CLI**: set [`disableRemoteControl`](https://code.claude.com/docs/en/settings-reference#disableremotecontrol) to `true` in `~/.claude/settings.json` to stop sessions from connecting. A session that was already connected when you saved the file stays connected until you turn Remote Control off for it.
+* **New Desktop sessions on this computer**: change the [Remote Control dropdown](#choose-what-remote-control-does) to **Off** or **Only start new sessions**, or turn off the **Connect new sessions to Remote Control** switch. If Desktop asks whether to connect new sessions, select **Keep off**. After you do, sessions you start in Desktop don't connect automatically, even when the `remoteControlAtStartup` setting says to.
+
+  If the dropdown or switch already shows **Off** or **Only start new sessions** and you've never changed either control, Desktop has no saved choice. To keep new sessions from connecting, set `remoteControlAtStartup` to `false` in `~/.claude/settings.json`, which also stops terminal sessions from connecting automatically. Where managed settings set that key to `true`, follow the **Any session on this computer** step.
+* **Folders that Desktop offers to other devices**: select **Off** or **Only continue existing sessions** in the [Remote Control dropdown](#choose-what-remote-control-does).
+* **Any session on this computer, including the CLI**: set [`disableRemoteControl`](https://code.claude.com/docs/en/settings-reference#disableremotecontrol) to `true` in `~/.claude/settings.json` to stop sessions from connecting. A session that was already connected when you saved the file can stay connected until you turn Remote Control off for it.
 * **Desktop sessions on computers you manage**: if you set `remoteControlAtStartup` to `false` in a computer's [highest-ranked MDM policy or managed settings file](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources), sessions there don't connect automatically, even when the key is `true` in [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md). Don't use a user-level `HKCU` registry value for this. People can still turn Remote Control on for a session themselves; to prevent that, use the [admin console](#admin-console-controls). Requires Claude Desktop v4.4212.0 or later.
 
 To hide a session that already appears on your other devices, archive it in Desktop. Desktop archives the session's Remote Control copy too, so it leaves the default session list on those devices. To view or delete it there, see [Archive sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md#archive-sessions).
@@ -807,7 +895,7 @@ By default, the preview opens `http://localhost:<port>`. Set `url` when your ser
 
 Localhost addresses open directly, exactly like the default port address. This includes `localhost`, any `*.localhost` subdomain, `127.0.0.1`, and `::1`. For security, a localhost `url` must be your server's origin alone, with no path or query. Its port must match the entry's port. To show a specific page, ask Claude to navigate there after the preview opens. A localhost `url` with a path, query, or mismatched port is reported as a configuration error that names the url and shows the fix.
 
-Any other address goes through the same [site approval](#browse-external-sites) as a new site Claude opens in the preview. External addresses may include paths. Choose **Always allow** to skip the prompt for that site in the future. Organization policies that restrict external sites in the preview still apply.
+Any other address goes through the same [site approval](#browse-external-sites) as a new site Claude opens in the preview. External addresses may include paths. Organization policies that restrict external sites in the preview still apply.
 
 To preview a server you already run yourself, set `url` without a command. Claude attaches the preview to your running server instead of starting one:
 
@@ -925,17 +1013,27 @@ The environment you pick when [starting a session](#start-a-session) determines 
 
 A saved environment is an entry in the [environment selector](#start-a-session) that records where Claude runs, so you can start later sessions there. A local or SSH environment also holds the folders Claude works in. Saved local and SSH environments are part of the [current layout](#check-which-layout-you-have), so if you don't see them, check which layout you have and how to get the current one.
 
+If the prompt box is in the middle of the window and you haven't started a session yet, start one in any folder first so the **Environments** submenu appears.
+
 **1. Open the New environment dialog**
 
-Open the environment selector under the prompt box and select **New environment** at the bottom of its menu.
+Open the dialog with the controls around the prompt box:
+
+* **With the prompt box in the middle of the window**, use the controls under it:
+  1. Open the folder menu, the first control.
+  2. For a local or SSH environment, if you see **Open a folder**, select it and choose your project folder. Then open the folder menu again.
+  3. In the **Environments** submenu, select the **New environment** option.
+* **With the prompt box anywhere else**: open the environment selector and select **New environment** at the bottom of its menu
 
 **2. Choose where Claude runs**
 
-Select the **Local**, **SSH**, or [**Cloud**](#cloud-sessions) tab and fill in the form on that tab. On the **SSH** tab, choose a [connection](#ssh-sessions) and a folder on the remote machine.
+In the dialog's **Runs on** dropdown, select **Your computer**, **SSH**, or [**Cloud**](#cloud-sessions). If you see tabs, select **Local**, **SSH**, or **Cloud**.
+
+For SSH, choose a [connection](#ssh-sessions) and a folder on the remote machine.
 
 **3. Save the environment**
 
-Select **Create environment**, or **Add environment** on the **Cloud** tab.
+Select **Create environment** or **Add environment**.
 
 #### Environments that Desktop creates for you
 
@@ -943,7 +1041,9 @@ If the environment selector lists local or SSH environments you didn't create, D
 
 #### Use, edit, or remove a saved environment
 
-Find the environment's entry in the [environment selector](#start-a-session):
+Saved environments are listed in the [environment selector](#start-a-session). If the prompt box is in the middle of the window, open the folder menu, the first control under the box, then the **Environments** submenu.
+
+Find the environment's entry, then use, edit, or remove it:
 
 * **Start a session**: select the entry.
 * **Edit or delete**: hover over the entry and click the gear icon. To delete a local or SSH environment, click **Delete environment** in **Edit environment**.
@@ -970,16 +1070,16 @@ Add the variables to a saved local environment and start your sessions from it. 
 
 > [!NOTE]
 >
-> If a new session shows no environment under the prompt box, you have the [earlier layout](#check-which-layout-you-have), which has no saved local environments. Use the [local environment editor](#use-the-local-environment-editor) instead.
+> If a new session shows the environment above the prompt box instead of under it, you have the [earlier layout](#check-which-layout-you-have), which has no saved local environments. Use the [local environment editor](#use-the-local-environment-editor) instead.
 
 **1. Open a local environment's form**
 
-* **To create a saved local environment**: select [**New environment**](#create-a-saved-environment) at the bottom of the environment selector's menu, then the **Local** tab
-* **To change one you already have**: in the environment selector, hover over a saved environment under **Local** and click the gear icon to open [**Edit environment**](#use-edit-or-remove-a-saved-environment)
+* **To create a saved local environment**: select [**New environment**](#create-a-saved-environment), then **Your computer** or **Local**
+* **To change one you already have**: find it in the [environment selector](#start-a-session). If the prompt box is in the middle of the window, open the folder menu, the first control under the box, then the **Environments** submenu. Hover over the environment and click the gear icon to open [**Edit environment**](#use-edit-or-remove-a-saved-environment)
 
 **2. Enter the variables**
 
-Select **Environment variables**, enter one `KEY=value` per line, and select **Done**.
+Select **Environment variables** and enter one `KEY=value` per line. If you see **Done**, select it.
 
 **3. Save the environment**
 
@@ -1039,7 +1139,7 @@ If you set `API_TIMEOUT_MS` or `ANTHROPIC_BASE_URL` and nothing changed in your 
 
 #### Turn off extended thinking
 
-[Extended thinking](https://code.claude.com/docs/en/model-config.md#extended-thinking) is enabled by default, which improves performance on complex reasoning tasks but uses additional tokens. To turn it off, set `MAX_THINKING_TOKENS` to `0` in a [saved local environment](#set-environment-variables-for-local-sessions) or the [local environment editor](#use-the-local-environment-editor). Thinking then turns off on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5, and the Fable models, which always use extended thinking.
+[Extended thinking](https://code.claude.com/docs/en/model-config.md#extended-thinking) is enabled by default, which improves performance on complex reasoning tasks but uses additional tokens. To turn it off, set `MAX_THINKING_TOKENS` to `0` in a [saved local environment](#set-environment-variables-for-local-sessions) or the [local environment editor](#use-the-local-environment-editor). Thinking then turns off on the Anthropic API for [models that allow it](https://code.claude.com/docs/en/model-config.md#where-you-cant-turn-thinking-off).
 
 On Opus 5, also select effort `high` or lower before you start the session. In the [current layout](#check-which-layout-you-have), open the model picker and select a level under **Effort**. If you started the session at a higher level, start a new one at `high` or lower.
 
@@ -1057,9 +1157,9 @@ New sessions default to the first SSH connection if one is configured. If you tr
 
 Cloud sessions continue in the background even if you close the app. Usage counts toward your [subscription plan limits](https://code.claude.com/docs/en/costs.md) with no separate compute charges.
 
-To add, edit, or [archive](https://code.claude.com/docs/en/cloud-environments.md#archive-an-environment) a cloud environment, open the [environment selector](#start-a-session):
+To add, edit, or [archive](https://code.claude.com/docs/en/cloud-environments.md#archive-an-environment) a cloud environment, open the [environment selector](#use-edit-or-remove-a-saved-environment):
 
-* **Add an environment**: select **New environment** at the bottom of the selector's menu, then the **Cloud** tab of the [**New environment** dialog](#create-a-saved-environment)
+* **Add an environment**: open the [**New environment** dialog](#create-a-saved-environment), then select **Cloud** if the dialog asks where the environment runs
 * **Edit or archive one of your own environments**: hover over it and click the gear icon
 
 See [Configure cloud environments](https://code.claude.com/docs/en/cloud-environments.md) for details on configuring network access and environment variables.
@@ -1105,11 +1205,12 @@ Managed settings override project and user settings and apply to Claude Code ses
 | Key | Description |
 | - | - |
 | `permissions.disableBypassPermissionsMode` | set to `"disable"` to prevent users from enabling Bypass permissions mode. |
-| `disableAutoMode` | set to `"disable"` to remove [Auto](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) mode from the mode selector. Also accepted under `permissions`. |
+| `disableAutoMode` | set to `"disable"` to make [Auto](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) mode unavailable in the mode selector. Also accepted under `permissions`. |
 | `autoMode` | customize what the auto mode classifier trusts and blocks across your organization. See [Configure auto mode](https://code.claude.com/docs/en/auto-mode-config.md). |
 | `model` | set a [starting model ID for new local sessions](#set-the-model-that-new-sessions-start-on) |
 | `browserExternalPageTools` | set to `"disabled"` to prevent Claude from using tools to read or act on external pages in the [Browser pane](#browse-external-sites). Users can still go to external sites themselves, and local dev server previews in the Code tab are unaffected. In [Cowork and chat](#external-browsing-settings-also-apply-to-cowork-and-chat), Claude can't use its tools on pages in the built-in browser, including localhost pages. |
 | `disableMobileSimulatorTools` | set to `true` to block Claude's tools for controlling and capturing devices in the [iOS Simulator pane](https://code.claude.com/docs/en/desktop-ios-simulator.md#turn-off-simulator-access). The pane stays usable for the user's own taps; only Claude's access is removed. The value must be the JSON boolean `true`; the string `"true"` is ignored. |
+| `allowMobileSimulatorToolsOutsideSandbox` | set to the JSON boolean `true` to keep Claude's iOS Simulator tools on where you require the sandbox in managed settings. [Set it wherever you require the sandbox](https://code.claude.com/docs/en/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox). Requires Claude Desktop v5.1231.0 or later. |
 | `disableBrowserExternalNavigation` | set to `true` to block external sites for users and Claude in the [Browser pane](#browse-external-sites). Code tab localhost previews still load. In [Cowork and chat](#external-browsing-settings-also-apply-to-cowork-and-chat), it turns off the built-in browser. HTML files that users open in Desktop's SSH and WSL sessions [don't run scripts](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). For the file pane, that requires Claude Desktop v7.37095.0 or later. The value must be the JSON boolean `true`; the string `"true"` is ignored. |
 | `disableRemotePreviewScripts` | set to `true` to [turn off scripts in HTML files](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization) that users open in Desktop's SSH and WSL sessions, without turning off external browsing. Desktop doesn't read it from the remote machine or the WSL distribution. The value must be the JSON boolean `true`; the string `"true"` is ignored. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. |
 | `sshConfigs` | pre-configure [SSH connections](https://code.claude.com/docs/en/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team) that appear in the environment selector. Users can't delete managed connections or edit anything but their own **Worktree folder**. |
@@ -1127,10 +1228,12 @@ If you turn a feature off with one of these four keys in a computer's [highest-r
 
 It stays off even when your [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) leave that key unset or allow the feature. Don't use a user-level `HKCU` registry value for this. To turn the feature back on, remove the value wherever you set it.
 
+You can't use the `env` key in managed settings to choose a provider or the session's model, or to set `CLAUDE_CODE_DISABLE_FEATURE_FLAGS`, in Desktop's local, SSH, WSL, and Cowork sessions.
+
 Which managed settings reach a Desktop session depends on where that session runs. Model restrictions such as [`availableModels`](https://code.claude.com/docs/en/model-config#restrict-model-selection) are enforced in Desktop's Claude Code sessions the same way as in the terminal CLI; see [surface coverage](https://code.claude.com/docs/en/model-config.md#surface-coverage).
 
-* **Local sessions on this machine**: a managed settings file deployed to disk applies. Managed settings pushed remotely through the admin console also reach these sessions on Anthropic's API when the session authenticates with an [eligible login](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability), following the same [settings precedence](https://code.claude.com/docs/en/settings.md#settings-precedence) as the terminal CLI.
-* **[Cloud sessions](#cloud-sessions)**: receive [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md); device-deployed files don't reach them, because they run on Anthropic-managed VMs. Sessions routed to a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) also read the managed settings file in the runner image. [How Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) says when that file applies.
+* **Local sessions on this machine**: a managed settings file deployed to disk applies. Managed settings pushed remotely through the admin console also reach these sessions on Anthropic's API when the session authenticates with an [eligible login](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability). Claude Code then by default [ignores most of the file on disk](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources).
+* **[Cloud sessions](#cloud-sessions)**: receive [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md); device-deployed files don't reach them, because they run on Anthropic-managed VMs. Sessions routed to a [self-hosted environment](https://code.claude.com/docs/en/self-hosted-environments) also read the managed settings file in the runner image. [How Claude Code combines managed sources](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) says when that file applies. Self-hosted sessions on [Amazon Bedrock or Google Cloud's Agent Platform](https://code.claude.com/docs/en/self-hosted-environments-configuration.md#what-differs-from-sessions-on-the-anthropic-api) don't receive server-managed settings.
 * **[SSH sessions](#ssh-sessions)**: the session reads the managed settings file from the remote host, unless a [higher-ranked source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) takes priority. Desktop itself reads `sshConfigs`, `sshHostAllowlist`, `disableSshSavedPasswords`, and `disableDesktopLocalSessions` on the local machine. If you deliver more than one managed source, see [`sshConfigs`](https://code.claude.com/docs/en/settings-reference#sshconfigs) for that key and [Keys that apply from server-managed settings and managed settings on a computer](#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer) for the other three.
 * **[Cowork](https://claude.com/docs/cowork/overview) sessions**: in a Cowork session on this machine, Claude Code never fetches admin-console settings, even when the user signs in with a Team or Enterprise account, and reads policy deployed to the machine unless your Claude Desktop configuration sets `requireCoworkFullVmSandbox`. Remote Cowork sessions receive neither. See [where and when a policy applies](https://code.claude.com/docs/en/managed-settings.md#where-and-when-a-policy-applies) for which device files reach Cowork, and [MCP permission rules](https://code.claude.com/docs/en/permissions.md#mcp) for how `Bash` and `WebFetch` rules apply to Cowork's tools.
 
@@ -1172,11 +1275,10 @@ An empty array counts as a list that no host matches, unlike an unset key, which
 
 **Set by admin** next to a model in the model picker means that your managed settings set it as [`model`](https://code.claude.com/docs/en/model-config#control-the-model-users-run-on). If the label shows, that model comes ahead of the user's last pick when a new local session starts, if they can select it. Users can still pick another model for a session.
 
-To stop setting the starting model:
+To stop setting the model that new sessions start on, follow these steps:
 
-1. Open **Settings > Code** or **Settings > Claude Code** on a user's computer and look under **Starting values from your organization** to see which managed source applies.
-2. Remove `model` from each managed source that sets it, and have users restart Desktop.
-3. Have each user pick a model before they send a session's first message, in each folder they use. Until then, new sessions can still start on the model you removed.
+1. Remove the `model` key from each [managed source](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) that sets it, and have users restart Claude Desktop.
+2. Have each user pick a model before they send a session's first message, in each folder they use. Until then, new sessions can still start on the model you removed.
 
 If your [organization default model](https://code.claude.com/docs/en/model-config.md#organization-default-model) overrides user selection, these sessions start on that default when the user can select it, even though your `model` takes precedence in the terminal. To let users choose, also turn off **Always start with the default model and effort level** in [**Organization settings > Models**](https://claude.ai/admin-settings/models) and in each custom role with its own default.
 
@@ -1207,7 +1309,7 @@ In a local session, these keys, among others, have a different effect or no visi
 | - | - |
 | `askUserQuestionTimeout` | the timeout doesn't apply, so a question from Claude stays open for a user to answer |
 | `awaySummaryEnabled` | the key has no effect |
-| `companyAnnouncements` | the Code tab doesn't show announcements |
+| `companyAnnouncements` | with Claude Desktop v5.1231.0 or later, users see one announcement, picked at random, the first time they open the Code tab after starting the app. The announcements come from the [managed source that applies on their computer](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources) |
 | `defaultShell` | commands that users type after `!` run in a shell that the app chooses: their login shell on macOS and Linux, PowerShell on Windows |
 | `fileSuggestion` | the `@` file picker builds its own file list and doesn't run the command you set |
 | `modelPicker` | the model picker lists the models available to each user's account. To limit them, set [`availableModels`](https://code.claude.com/docs/en/model-config#restrict-model-selection). |
@@ -1219,6 +1321,30 @@ In a local session, these keys, among others, have a different effect or no visi
 | `skipDangerousModePermissionPrompt` | the Code tab has its own confirmation for [Bypass permissions mode](#choose-a-permission-mode), and this key doesn't skip it |
 | `verbose`, `viewMode` | each user chooses the view under [**Transcript view** in the session menu](#switch-view-modes) |
 | `worktree.baseRef`, `worktree.sparsePaths`, `worktree.symlinkDirectories` | not used for the worktree that the Code tab creates for a session |
+
+#### Stop Claude from using Desktop's own tools
+
+To stop Claude from using the tools that Claude Desktop adds to Code sessions, add [deny rules](https://code.claude.com/docs/en/permissions.md#mcp) for their MCP servers to the [managed settings that reach the session](https://code.claude.com/docs/en/managed-settings.md#how-claude-code-combines-managed-sources). For an SSH session, add the rules to the managed settings that apply on the remote machine. For a WSL session, [extend your managed settings to WSL](https://code.claude.com/docs/en/admin-setup.md#wsl-sessions-in-claude-code-desktop).
+
+You can't block Desktop's own tools with [`allowedMcpServers` or `deniedMcpServers`](https://code.claude.com/docs/en/managed-mcp#how-a-server-is-evaluated).
+
+This example denies servers by the names that Claude Desktop gives them:
+
+```json theme={null}
+{
+  "permissions": {
+    "deny": [
+      "mcp__ccd_*", "mcp__terminal", "mcp__scheduled-tasks",
+      "mcp__Claude_Browser", "mcp__computer-use", "mcp__claude-in-chrome",
+      "mcp__Claude_Code_iOS_Simulator", "mcp__mcp-registry", "mcp__visualize"
+    ]
+  }
+}
+```
+
+If a machine has no managed settings yet, also set [`parentSettingsBehavior`](https://code.claude.com/docs/en/settings-reference#parentsettingsbehavior) to `"merge"`, so that Claude Code keeps applying [the policies that Desktop passes to it](https://code.claude.com/docs/en/managed-settings.md#let-an-embedding-host-add-policy). With these rules, Claude also loses the terminal CLI's built-in [`computer-use`](https://code.claude.com/docs/en/computer-use) and [`claude-in-chrome`](https://code.claude.com/docs/en/chrome) servers when the CLI reads the same settings.
+
+Desktop can add servers later. To find their names, look for `mcp_server_name` in [`tool_decision` events](https://code.claude.com/docs/en/monitoring-usage#tool-decision-event). Add a deny rule for each new Desktop server, replacing any space or `.` in its name with `_`.
 
 ### Device management policies
 
@@ -1289,7 +1415,7 @@ claude.app
 *.claudemcpcontent.com
 ```
 
-Traffic is HTTPS on port 443 unless you configure a custom port for [OTLP](https://code.claude.com/docs/en/monitoring-usage.md), an LLM gateway, or an MCP server.
+Traffic other than [voice call](#talk-to-claude-in-a-voice-call) audio is HTTPS on port 443 unless you configure a custom port for [OTLP](https://code.claude.com/docs/en/monitoring-usage.md), an LLM gateway, or an MCP server.
 
 For proxy servers, custom certificate authorities, mTLS, and the domains the standalone CLI needs, see [network configuration](https://code.claude.com/docs/en/network-config.md).
 
@@ -1336,7 +1462,7 @@ Claude Code processes your code locally in local sessions, or in cloud sessions 
 
 Desktop can be distributed through enterprise deployment tools:
 
-* **macOS**: distribute via MDM such as Jamf or Kandji using the `.dmg` installer
+* **macOS**: deploy the `.pkg` installer through your mobile device management (MDM) tool, as described in [Deploy Claude Desktop for macOS](https://support.claude.com/en/articles/12611117-deploy-claude-desktop-for-macos)
 * **Windows**: deploy via the MSIX package. See [Deploy Claude Desktop for Windows](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows) for enterprise deployment options including silent installation
 
 For the domains to allowlist in your firewall, see [network access requirements](#network-access-requirements) above. For proxy settings, custom certificate authorities, and LLM gateways, see [network configuration](https://code.claude.com/docs/en/network-config.md).
@@ -1364,19 +1490,27 @@ To run Code tab sessions on remote machines instead of on your virtual desktops,
 
 If you already use the Claude Code CLI, Desktop runs the same underlying engine with a graphical interface. You can run both at once on the same machine and project.
 
-The CLI and Desktop share configuration and project memory via CLAUDE.md files. By default, your [auto memory](https://code.claude.com/docs/en/memory.md#storage-location) notes are also available in both when you work in the same repository or folder on your computer. On Windows, notes from a [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session stay separate from notes saved outside WSL.
+The CLI and Desktop share configuration and project memory via CLAUDE.md files. By default, your [auto memory](https://code.claude.com/docs/en/memory.md#storage-location) notes are also available in both when you work in the same repository or folder on your computer. On Windows, notes from a [WSL](https://code.claude.com/docs/en/desktop-wsl.md) session usually stay separate from notes saved outside WSL.
 
-To move a CLI session into Desktop, run `/desktop` in the terminal. Claude Code saves your session, opens it in the desktop app, and exits.
+### Move a CLI session into Desktop
 
-The `/desktop` command works on macOS, Windows, and [Linux](https://code.claude.com/docs/en/desktop-linux.md) outside WSL when you sign in with a Claude subscription, with these limits:
+To move a CLI session into Desktop, run `/desktop` in the terminal with one of these sign-ins:
+
+* **Claude subscription**: Claude Code saves your session, opens it in the desktop app, and exits.
+* **Claude Console account or API key**: Claude Code asks what to open in the app, such as a copy of your session or a new session.
+
+The `/desktop` command works on macOS, Windows, and [Linux](https://code.claude.com/docs/en/desktop-linux.md) outside WSL, with these limits:
 
 * **ARM64 Windows**: requires Claude Code v2.1.334 or later.
 * **Linux**: requires Claude Code v2.1.335 or later and a graphical desktop. On Linux, the command isn't available in Docker, over SSH, or in a [background session](https://code.claude.com/docs/en/agent-view.md).
-* **API keys and cloud providers**: the command isn't available with API key authentication or on Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry.
+* **Console accounts and API keys**: requires Claude Code v2.1.347 or later, or v2.1.339 or later with [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on. With these sign-ins, the command isn't available through an [LLM gateway](https://code.claude.com/docs/en/llm-gateway).
+* **Other providers**: the command isn't available on a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) or in a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) session.
 
 To open Desktop on the current directory without starting a terminal session, run [`claude --desktop`](https://code.claude.com/docs/en/cli-reference#cli-flags) in your shell. The `--desktop` flag requires Claude Code v2.1.285 or later and has the same requirements as the `/desktop` command.
 
-To open an existing CLI session in Desktop, add `--continue` for the most recent conversation in the current directory, or `--resume` with the session ID that `/status` shows:
+With a Claude subscription, you can also open an existing CLI session. Add `--continue` for the most recent conversation in the current directory.
+
+For another session, add `--resume` with the ID that `/status` shows:
 
 ```bash theme={null}
 claude --desktop --resume <session-id>
@@ -1406,7 +1540,7 @@ This table shows the desktop app equivalent for common CLI flags.
 | - | - |
 | `--model sonnet` | Model picker in the row under the prompt box |
 | `--resume`, `--continue` | Click a session in the sidebar, or type `/resume` in the prompt box to pick up a session you started from the CLI |
-| `--permission-mode` | Mode selector in the row under the prompt box |
+| `--permission-mode` | [Mode selector](#choose-a-permission-mode) |
 | `--dangerously-skip-permissions` | Bypass permissions mode. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**; on Team and Enterprise plans, organization policy controls it |
 | `--add-dir` | [Add folders to a session](#add-folders-to-a-session) in local and SSH sessions, or select [several repositories](#run-long-running-tasks-in-the-cloud) in a cloud session |
 | `--agent` | In a new local session, type `@` and select a [user-level subagent](https://code.claude.com/docs/en/sub-agents.md#choose-the-subagent-scope) to run the whole session with that subagent's system prompt and tool restrictions. The session runs on the model in the model picker. |
@@ -1442,7 +1576,7 @@ This table compares core capabilities between the CLI and Desktop. For a full li
 
 | Feature | CLI | Desktop |
 | - | - | - |
-| Permission modes | All modes including `dontAsk` | Manual, Accept edits, Plan, and Auto. Bypass permissions can also appear on Team and Enterprise plans. To keep it off there, set `permissions.disableBypassPermissionsMode` to `"disable"` in [managed settings](#managed-settings). On Pro, Max, and Ultra plans, enable it with the Settings toggle |
+| Permission modes | All modes including `dontAsk` | Manual, Accept edits, Plan, and Auto. `dontAsk` when [you set it as the default](#choose-a-permission-mode). Bypass permissions can also appear on Team and Enterprise plans. To keep it off there, set `permissions.disableBypassPermissionsMode` to `"disable"` in [managed settings](#managed-settings). On Pro, Max, and Ultra plans, enable it with the Settings toggle |
 | [Third-party providers](https://code.claude.com/docs/en/third-party-integrations.md) | Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry | Anthropic's API by default. For gateway routing, see [connect the desktop app to a gateway](https://code.claude.com/docs/en/llm-gateway-connect.md#desktop-app). To run the Code tab on Amazon Bedrock, Google Cloud's Agent Platform, Microsoft Foundry, or a self-hosted LLM gateway, see [Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview). |
 | [MCP servers](https://code.claude.com/docs/en/mcp.md) | `claude mcp add` command or a `.mcp.json` file | Connectors UI for local and SSH sessions, or the [shared configuration files](#shared-configuration) |
 | [Plugins](https://code.claude.com/docs/en/plugins/overview.md) | `/plugin` command | Plugin manager UI |
@@ -1465,8 +1599,8 @@ The following features aren't available in Desktop, except where noted:
 * **Agent teams**: coordinated teams, where Claude as the team lead assigns tasks to teammates from a shared task list, are available in the [CLI](https://code.claude.com/docs/en/agent-teams.md), not in Desktop. For multi-agent work inside one session, use [dynamic workflows](https://code.claude.com/docs/en/workflows.md), which run in Desktop; Claude can also [message and manage your other sessions](#work-across-sessions) directly.
 * **Code Mode**: Desktop sessions start without the experimental [Code Mode](https://code.claude.com/docs/en/code-mode.md), even if you turn it on in your settings. To use it, run the CLI in a terminal.
 * **Terminal-dialog commands**: built-in commands that open an interactive panel in the terminal behave differently in the Code tab. Edit [settings files](https://code.claude.com/docs/en/settings.md) directly to manage permission rules and configuration, or run the commands from the standalone CLI.
-  * Commands with no argument form, such as `/permissions`, reply with `isn't available in this environment`.
   * `/config` opens **Settings > Code** or **Settings > Claude Code**.
+  * Some other commands, such as `/ide`, reply with `isn't available in this environment`.
 
 ## Troubleshooting
 
@@ -1483,29 +1617,30 @@ To see which version of the desktop app you're running, do the following:
 
 Click the version number to copy it to your clipboard.
 
+To update, select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows. For a Microsoft Store install, update in the Store. If your organization [turns off auto-updates](#device-management-policies), **Check for Updates…** is hidden, so ask your administrator for the update.
+
 To get new versions sooner on Claude Desktop v4.29.0 or later, set **Release channel** to **Latest**. Go to **Settings > This computer > System**, or to **Settings > Desktop app** if the menu doesn't list **This computer**. For where the setting is available and what to expect when you switch back to **Stable**, see [Choose a release channel](https://support.claude.com/en/articles/10065433-install-claude-desktop#h_ac219b3bde).
 
 #### Claude Code version in the Code tab
 
 To see which version of Claude Code a session runs, type `/status` in a local session in the **Code** tab and read the **Claude Code** row, which shows a version such as `2.1.286`.
 
-To get a newer version for local sessions, open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows, then start a new session.
+To get a newer version for local sessions, [update Desktop](#check-your-version), then start a new session.
 
 In a local session, the **Code** tab runs its own copy of Claude Code, which has its own version number. The desktop app downloads and updates that copy, so it can differ from the `claude` command in your terminal, and updating one doesn't update the other.
 
 ### Check which layout you have
 
-If a new session shows the [environment](#start-a-session) above the prompt box instead of under it, you have the earlier layout:
+If a new session shows the [environment](#start-a-session) above the prompt box instead of under it, you have the earlier layout. To move the environment under the prompt box with a [third-party provider](https://code.claude.com/docs/en/third-party-integrations.md), [update Desktop](#check-your-version) to the version for where your sessions run:
 
-* **[Desktop older than v2.37337.0](#check-your-version)**: update to get the current layout. Select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows.
-* **[Third-party provider](https://code.claude.com/docs/en/third-party-integrations.md) with sessions on your computer**: the current layout requires Claude Desktop v3.1623.0 or later, so [check your version](#check-your-version). To update, select **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows. If your organization [turns off auto-updates](#device-management-policies), **Check for Updates…** is hidden, so ask your administrator for v3.1623.0 or later.
-* **Third-party provider with sessions on your organization's infrastructure**: the current layout requires Claude Desktop v4.29.0 or later, so [check your version](#check-your-version). If you're on an older version, ask your administrator for v4.29.0 or later. If you don't know where your sessions run, ask your administrator.
+* **On your computer**: v3.1623.0 or later
+* **On your organization's infrastructure**: v4.29.0 or later, from your administrator. If you don't know where your sessions run, ask your administrator.
 
 In the earlier layout, choose the environment and any project folder or repository above the prompt box, and the permission mode and model in the row under it. The earlier layout lacks the [session details panel](#see-session-details) and [saved local and SSH environments](#create-a-saved-environment).
 
 ### 403 or authentication errors in the Code tab
 
-For a card that says `For security, Claude Code needs a recent sign-in.`, see [Claude Code needs a recent sign-in](https://code.claude.com/docs/en/errors.md#claude-code-needs-a-recent-sign-in).
+For a card titled `Sign in again to continue`, see [what to do when you're asked to sign in again](https://code.claude.com/docs/en/errors.md#claude-code-needs-a-recent-sign-in).
 
 If you see `Error 403: Forbidden` or other authentication failures when using the Code tab:
 
@@ -1521,7 +1656,7 @@ If the app opens but shows a blank or unresponsive screen:
 1. Restart the app.
 2. Check for updates, then restart when the update is ready:
    * **macOS**: select **Claude > Check for Updates…** in the menu bar
-   * **Windows**: press the **Alt** key and select **Help > Check for Updates…** in the menu
+   * **Windows**: press the **Alt** key and select **Help > Check for Updates…** in the menu, or update through the Microsoft Store if you installed the app from there
    * **Linux**: [update with apt](https://code.claude.com/docs/en/desktop-linux.md#update)
 3. On a managed network, confirm your firewall allows the CDN hosts in [network access requirements](#network-access-requirements).
 4. On Windows, check Event Viewer for crash logs under **Windows Logs → Application**.

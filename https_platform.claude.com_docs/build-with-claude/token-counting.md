@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Count tokens before sending requests.
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Count tokens before sending requests.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -83,7 +85,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "system": "You are a scientist",
       "messages": [{
         "role": "user",
@@ -94,7 +96,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   ```bash CLI
   ant messages count-tokens \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --system "You are a scientist" \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -103,7 +105,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a scientist",
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -115,7 +117,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a scientist",
     messages: [
       {
@@ -138,7 +140,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       System = "You are a scientist",
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   };
@@ -151,7 +153,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	System: anthropic.MessageCountTokensParamsSystemUnion{
   		OfString: anthropic.String("You are a scientist"),
   	},
@@ -177,7 +179,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
           AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .system("You are a scientist")
               .addUserMessage("Hello, Claude")
               .build();
@@ -195,7 +197,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
       messages: [
           ['role' => 'user', 'content' => 'Hello, Claude']
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       system: 'You are a scientist',
   );
 
@@ -206,7 +208,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     system: "You are a scientist",
     messages: [
       { role: "user", content: "Hello, Claude" }
@@ -214,6 +216,27 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{MessageCountTokensParams, MessageParam, Model},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .system("You are a scientist")
+          .messages([MessageParam::user("Hello, Claude")])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -234,7 +257,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "tools": [
         {
           "name": "get_weather",
@@ -262,7 +285,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   tools:
     - name: get_weather
       description: Get the current weather in a given location
@@ -284,7 +307,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "name": "get_weather",
@@ -311,7 +334,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [
       {
         name: "get_weather",
@@ -346,7 +369,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Tools =
       [
           new MessageCountTokensTool(new Tool()
@@ -374,7 +397,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Tools: []anthropic.MessageCountTokensToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
   			Name:        "get_weather",
@@ -426,7 +449,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
               .build();
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addTool(
                   Tool.builder()
                       .name("get_weather")
@@ -448,7 +471,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
       messages: [
           ['role' => 'user', 'content' => "What's the weather like in San Francisco?"]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -474,7 +497,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     tools: [
       {
         name: "get_weather",
@@ -498,6 +521,39 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   puts response
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::{
+      Client,
+      types::messages::{MessageCountTokensParams, MessageParam, Model, Tool},
+  };
+  use schemars::JsonSchema;
+
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
+
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .add_tool(tool)
+          .messages([question])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```json Output
@@ -516,7 +572,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
     -H "content-type: application/json" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "messages": [
       {"role": "user", "content": [
         {"type": "image", "source": {
@@ -536,7 +592,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
     -o ./vision-example.jpg
 
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   messages:
     - role: user
       content:
@@ -561,7 +617,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[
           {
               "role": "user",
@@ -591,7 +647,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   const imageData = Buffer.from(imageArrayBuffer).toString("base64");
 
   const response = await anthropic.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [
       {
         role: "user",
@@ -633,7 +689,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Messages =
       [
           new UserMessageParam
@@ -681,7 +737,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client := anthropic.NewClient()
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
   			anthropic.NewImageBlockBase64("image/jpeg", imageData),
@@ -735,7 +791,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addUserMessageOfContentBlockParams(List.of(imageBlock, textBlock))
               .build();
 
@@ -767,7 +823,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
               ]
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
   print_r($response);
   ```
@@ -785,7 +841,7 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [
       {
         role: "user",
@@ -805,6 +861,36 @@ All [active models](https://platform.claude.com/docs/en/models/overview) support
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{
+          Base64ImageSourceMediaType, ContentBlockParam, ImageBlockParam, MessageCountTokensParams,
+          MessageParam, Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      let image_url = "https://platform.claude.com/docs/images/vision-example.jpg";
+      let image_data = reqwest::get(image_url).await?.bytes().await?;
+
+      let question = MessageParam::user([
+          ImageBlockParam::from_bytes(image_data, Base64ImageSourceMediaType::Jpeg).into(),
+          ContentBlockParam::text("Describe this image"),
+      ]);
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .messages([question])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```json Output
@@ -816,9 +902,9 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 ### Count tokens in messages with thinking
 
 <Note>
-  See [Thinking and the context window](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-the-context-window) for more details.
+  See [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#context-window) for more details.
 
-  * Thinking blocks from **previous** assistant turns count toward your input tokens on models that [keep all prior turns](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-block-preservation-by-model); on models that keep only the last turn, the API strips them and they do **not** count.
+  * Thinking blocks from **previous** assistant turns count toward your input tokens on models that [keep all prior turns](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#blocks-kept-by-model); on models that keep only the last turn, the API strips them and they do **not** count.
   * **Current** assistant turn thinking **does** count toward your input tokens.
 </Note>
 
@@ -829,7 +915,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
     -H "content-type: application/json" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "thinking": {
         "type": "adaptive"
       },
@@ -862,7 +948,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   thinking:
     type: adaptive
   messages:
@@ -886,7 +972,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   client = anthropic.Anthropic()
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       thinking={"type": "adaptive"},
       messages=[
           {
@@ -918,7 +1004,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   const client = new Anthropic();
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     thinking: { type: "adaptive" },
     messages: [
       {
@@ -962,7 +1048,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Thinking = new ThinkingConfigAdaptive(),
       Messages =
       [
@@ -1003,7 +1089,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   )
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Thinking: anthropic.ThinkingConfigParamUnion{
   		OfAdaptive: &anthropic.ThinkingConfigAdaptiveParam{},
   	},
@@ -1048,7 +1134,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .thinking(ThinkingConfigAdaptive.builder().build())
               .addUserMessage("Are there an infinite number of prime numbers such that n mod 4 == 3?")
               .addAssistantMessageOfContentBlockParams(assistantBlocks)
@@ -1087,7 +1173,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
               'content' => 'Can you write a formal proof?'
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       thinking: ['type' => 'adaptive'],
   );
 
@@ -1098,7 +1184,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   client = Anthropic::Client.new
 
   response = client.messages.count_tokens(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     thinking: {
       type: "adaptive"
     },
@@ -1130,6 +1216,41 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{
+          ContentBlockParam, MessageCountTokensParams, MessageParam, Model, ThinkingBlockParam,
+          ThinkingConfigAdaptive,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let thinking = ThinkingBlockParam::builder()
+          .thinking("This is a nice number theory question. Let's think about it step by step...")
+          .signature("EuYBCkQYAiJAgCs1le6/Pol5Z4/JMomVOouGrWdhYNsH3ukzUECbB6iWrSQtsQuRHJID6lWV...")
+          .build();
+      let answer = "Yes, there are infinitely many prime numbers p such that p mod 4 = 3...";
+      let messages = [
+          MessageParam::user("Are there an infinite number of prime numbers such that n mod 4 == 3?"),
+          MessageParam::assistant([thinking.into(), ContentBlockParam::text(answer)]),
+          MessageParam::user("Can you write a formal proof?"),
+      ];
+
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .thinking(ThinkingConfigAdaptive::new())
+          .messages(messages)
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```json Output
@@ -1150,7 +1271,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
     -H "anthropic-version: 2026-10-21" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "messages": [{
       "role": "user",
       "content": [
@@ -1174,7 +1295,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 
   ```bash CLI
   ant messages count-tokens <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   messages:
     - role: user
       content:
@@ -1198,7 +1319,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
       pdf_base64 = base64.standard_b64encode(pdf_file.read()).decode("utf-8")
 
   response = client.messages.count_tokens(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       messages=[
           {
               "role": "user",
@@ -1228,7 +1349,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   const pdfBase64 = await readFile("/path/to/document.pdf", { encoding: "base64" });
 
   const response = await client.messages.countTokens({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     messages: [
       {
         role: "user",
@@ -1268,7 +1389,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
 
   var parameters = new MessageCountTokensParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       Messages =
       [
           new UserMessageParam
@@ -1301,7 +1422,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   pdfBase64 := base64.StdEncoding.EncodeToString(pdfBytes)
 
   response, err := client.Messages.CountTokens(context.TODO(), anthropic.MessageCountTokensParams{
-  	Model: anthropic.ModelClaudeOpus5_5,
+  	Model: anthropic.ModelClaudeOpus5_6,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
   			anthropic.NewDocumentBlock(anthropic.Base64PDFSourceParam{
@@ -1345,7 +1466,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
           );
 
           MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .addUserMessageOfContentBlockParams(List.of(documentBlock, textBlock))
               .build();
 
@@ -1378,7 +1499,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
               ]
           ]
       ],
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
   );
 
   echo json_encode($response);
@@ -1392,7 +1513,7 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   pdf_base64 = Base64.strict_encode64(File.binread("/path/to/document.pdf"))
 
   response = client.messages.count_tokens(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     messages: [
       {
         role: "user",
@@ -1415,6 +1536,34 @@ An embedded image block that sets [`"oversized_image": "error"`](https://platfor
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{
+          ContentBlockParam, DocumentBlockParam, MessageCountTokensParams, MessageParam, Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let pdf = tokio::fs::read("/path/to/document.pdf").await?;
+
+      let question = MessageParam::user([
+          DocumentBlockParam::from_pdf_bytes(pdf).into(),
+          ContentBlockParam::text("Please summarize this document."),
+      ]);
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .messages([question])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1488,20 +1637,21 @@ Token counting is available on select models and eligible for zero data retentio
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Not available.
 
-* Availability: Available
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Available | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | [All models](https://platform.claude.com/docs/en/models/overview) |
-| Available<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/en/models/opus-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available<sup>1</sup> | [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/en/models/opus-4-5/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview) |
 
 1. Through Amazon Bedrock’s `CountTokens` API.
-
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
-
-* Availability: Not available
 
 ### Data handling
 
@@ -1509,7 +1659,7 @@ Token counting is available on select models and eligible for zero data retentio
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | Count tokens before sending requests. | — |
 
 Applicable endpoints:

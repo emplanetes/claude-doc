@@ -135,7 +135,7 @@ These settings control where Claude opens and what the chat panel shows:
 
 ### Keyboard and session settings
 
-These settings control keyboard shortcuts and what happens to idle or interrupted sessions:
+These settings control keyboard shortcuts, notifications, and what happens to idle or interrupted sessions:
 
 | Setting | Default | Description | Minimum version |
 | :- | :- | :- | :- |
@@ -145,6 +145,7 @@ These settings control keyboard shortcuts and what happens to idle or interrupte
 | `enableReopenClosedSessionShortcut` | `true` | Use Cmd/Ctrl+Shift+T to [reopen the most recently closed Claude session tab](#vs-code-commands-and-shortcuts). | - |
 | `archiveInactiveSessions` | `14` | [Archive a session automatically](https://code.claude.com/docs/en/vs-code-guide.md#archive-or-restore-a-session) after this many days without activity: `1`, `2`, `7`, or `14`. Set `0` to turn it off | v2.1.265 |
 | `continueAfterReload` | `true` | After a window reload, Claude [continues the step that was interrupted](https://code.claude.com/docs/en/vs-code-guide.md#continue-conversations-after-a-reload) in the restored session | v2.1.274 |
+| `systemNotifications` | `false` | Get a notification from your operating system when Claude finishes or needs your answer while you're in another window. Requires the [**New Look** setting](#turn-the-new-look-on-or-off) to be on | v2.1.354 |
 
 ### Startup settings
 
@@ -155,9 +156,15 @@ These settings control how the VS Code extension starts Claude Code:
 | `environmentVariables` | `[]` | Set environment variables for chat panel sessions, as a list of objects with `name` and `value` fields |
 | `usePythonEnvironment` | `true` | Activate the workspace's Python environment when running Claude. Requires the Python extension. |
 | `disableLoginPrompt` | `false` | Skip authentication prompts (for third-party provider setups) |
-| `claudeProcessWrapper` | - | Executable used to launch the Claude process. The bundled binary path is passed as an argument when present. Set this to a separately installed `claude` binary if the extension build doesn't include one for your platform. |
+| `claudeProcessWrapper` | - | Executable used to launch the Claude process. The bundled binary path is passed as the first argument when present. Set this to a separately installed `claude` binary if the extension build doesn't include one for your platform. |
 
 If you set the [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/en/env-vars) variable in the `environmentVariables` setting, use an absolute path. The extension doesn't expand `~` and ignores a relative value.
+
+#### Run your own Claude Code binary
+
+To run your own `claude` binary in the chat panel when the VS Code extension bundles one, set `claudeProcessWrapper` to a binary from Claude Code v2.1.339 or later. Setting it also changes other behavior. For example, conversations can start in a different [permission mode](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes), and [terminal and tab access](https://code.claude.com/docs/en/vs-code-troubleshooting.md#troubleshoot-access-to-your-terminal-and-tabs) is unavailable.
+
+An earlier binary reads the bundled binary path as a prompt and can fail with `unknown option` errors. To use an earlier binary on macOS or Linux, set `claudeProcessWrapper` to an executable shell script that drops its first argument and passes the rest to that binary.
 
 ## Use the prompt box's command menu
 

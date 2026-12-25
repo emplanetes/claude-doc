@@ -27,11 +27,11 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   ## Explore Claude models
 
-  If you’re unsure which model to use, start with [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.5 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, vision, and tool use.
+  If you’re unsure which model to use, start with [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) for most workloads. Use [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) for demanding reasoning and long-horizon agentic work, or when your evals on Claude Opus 5.6 at higher effort still fall short. All current models support text and image input, text output, multilingual capabilities, and tool use. If your organization uses zero data retention, check the [data retention requirements](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) before you choose Claude Opus 5.6 or Claude Fable 5.2.
 
   * [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) (`claude-fable-5-2`) — Most capable — *For demanding reasoning and long-horizon agentic work* — $8 / input MTok, $40 / output MTok
-  * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (`claude-opus-5-5`) — Complex projects — *For long-running agentic coding and knowledge work* — $4 / input MTok, $20 / output MTok
-  * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (`claude-sonnet-5-5`) — Everyday tasks — *The best combination of speed and intelligence* — $2 / input MTok, $10 / output MTok
+  * [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (`claude-opus-5-6`) — Complex projects — *For long-running agentic coding and knowledge work* — $4 / input MTok, $20 / output MTok
+  * [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (`claude-sonnet-5-6`) — Everyday tasks — *The best combination of speed and intelligence* — $2 / input MTok, $10 / output MTok
   * [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (`claude-haiku-5-5`) — Fastest — *For high-volume, latency-sensitive tasks* — From $0.10 / input MTok, From $0.50 / output MTok
 
   [Compare models](https://platform.claude.com/docs/en/models/overview)
@@ -68,7 +68,7 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -89,7 +89,7 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   const client = new Anthropic();
   const message = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   });
@@ -112,7 +112,7 @@ description: Build with Claude models through the Messages API or Claude Managed
   var client = new AnthropicClient();
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   });
@@ -143,7 +143,7 @@ description: Build with Claude models through the Messages API or Claude Managed
   	client := anthropic.NewClient()
   	hello := anthropic.NewTextBlock("Hello, Claude")
   	params := anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages:  []anthropic.MessageParam{anthropic.NewUserMessage(hello)},
   	}
@@ -161,7 +161,7 @@ description: Build with Claude models through the Messages API or Claude Managed
   * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
 
   ```kotlin
-  implementation("com.anthropic:anthropic-java:3.22.0")
+  implementation("com.anthropic:anthropic-java:3.27.0")
   ```
 
   ```java Java
@@ -172,7 +172,7 @@ description: Build with Claude models through the Messages API or Claude Managed
   static void main() {
       var client = AnthropicOkHttpClient.fromEnv();
       var message = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessage("Hello, Claude")
           .build());
@@ -199,7 +199,7 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   $client = new Client();
   $message = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
   );
@@ -220,11 +220,41 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   client = Anthropic::Client.new
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }]
   )
   puts(message.content)
+  ```
+
+  ### Rust (beta)
+
+  * [Rust SDK docs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/rust)
+  * [crates.io](https://crates.io/crates/anthropic)
+
+  ```bash
+  cargo add anthropic
+  cargo add tokio --features macros,rt-multi-thread
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([MessageParam::user("Hello, Claude")])
+          .build();
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
   ```
 
   ### CLI
@@ -233,12 +263,12 @@ description: Build with Claude models through the Messages API or Claude Managed
   * [Releases](https://github.com/anthropics/anthropic-cli/releases)
 
   ```bash
-  brew install anthropics/tap/ant
+  curl -fsSL https://platform.claude.com/install/ant.sh | sh
   ```
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -253,7 +283,7 @@ description: Build with Claude models through the Messages API or Claude Managed
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -269,7 +299,7 @@ description: Build with Claude models through the Messages API or Claude Managed
     </HomeFeature>
 
     <HomeFeature title="Structured outputs" href="https://platform.claude.com/docs/en/build-with-claude/structured-outputs" art="structured-outputs">
-      Makes Claude’s response follow a JSON schema that you give, so the output is valid and parseable.
+      Makes Claude’s response follow a JSON schema that you give.
     </HomeFeature>
 
     <HomeFeature title="Effort" href="https://platform.claude.com/docs/en/build-with-claude/effort" art="effort">
@@ -312,11 +342,11 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   ## What’s new
 
-  * December 15, 2026: [Claude API calls from limited sandboxes](https://platform.claude.com/docs/en/release-notes/overview#managed-agents-limited-sandbox-api-calls) — The Claude API has started to reject more calls from Claude Managed Agents cloud sandboxes with limited network access, such as calls with another organization’s API key or token.
-  * December 15, 2026: [Terraform provider: arguments that take objects](https://platform.claude.com/docs/en/release-notes/overview#terraform-provider-object-arguments) — The latest Terraform provider release includes breaking changes: some arguments and attributes are now objects.
-  * December 14, 2026: [Plugins API out of beta](https://platform.claude.com/docs/en/release-notes/overview#plugins-api-out-of-beta) — The Plugins API is out of beta and no longer requires the ce-plugins-2026-09-01 beta header.
-  * December 11, 2026: [Delete projects in the new projects experience through the Compliance API](https://platform.claude.com/docs/en/release-notes/overview#compliance-api-delete-new-projects) — The Compliance API can delete projects in the new projects experience and their files.
-  * December 10, 2026: [Admin API project tags](https://platform.claude.com/docs/en/release-notes/overview#admin-api-project-tags) — You can now use the Admin API to manage the project tags that classify your Claude Enterprise organization’s usage and cost.
+  * December 22, 2026: [New null values in Claude Enterprise cost and usage reports](https://platform.claude.com/docs/en/release-notes/overview#analytics-api-rows-without-model-or-product) — Claude Enterprise cost and usage reports can now have null in model, product, and context\_window.
+  * December 22, 2026: [Claude Tag Bundle credentials and domains](https://platform.claude.com/docs/en/release-notes/overview#claude-tag-bundle-credentials-and-domains) — The Claude Tag API can now manage a Claude Tag Bundle’s service credentials and allowed or blocked domains.
+  * December 22, 2026: [Resumable Messages](https://platform.claude.com/docs/en/release-notes/overview#resumption) — We’ve launched Resumable Messages in beta with the resumption-2026-10-08 beta header.
+  * December 21, 2026: [Claude Opus 5.6](https://platform.claude.com/docs/en/release-notes/overview#claude-opus-5-6) — We’ve launched Claude Opus 5.6 (claude-opus-5-6), built for long-running agentic coding and knowledge work.
+  * December 21, 2026: [Claude Sonnet 5.6](https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-5-6) — We’ve launched Claude Sonnet 5.6 (claude-sonnet-5-6), built for well-scoped coding, agent, and enterprise workloads.
 
   [Release notes](https://platform.claude.com/docs/en/release-notes/overview)
 

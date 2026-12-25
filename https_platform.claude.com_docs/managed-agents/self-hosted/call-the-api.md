@@ -37,7 +37,7 @@ In that terminal, every `ant` command, such as `ant beta:agents list`, reaches y
 
 A session needs the ID of an agent and the ID of an environment:
 
-* **Agent:** Create one as [Create an agent](https://platform.claude.com/docs/en/managed-agents/agent-setup#create-an-agent) shows, with your client pointed at your server. If you send raw HTTP requests, replace `https://api.anthropic.com` in the URL with `$ANTHROPIC_BASE_URL`.
+* **Agent:** Create one as [Create an agent](https://platform.claude.com/docs/en/managed-agents/agent-setup#create-an-agent) shows, with your client pointed at your server. If you send raw HTTP requests, replace `https://api.anthropic.com` in the URL with `$ANTHROPIC_BASE_URL`. If your server refuses the model, see [Use a newer model](https://platform.claude.com/docs/en/managed-agents/self-hosted/inference-provider#use-a-newer-model).
 * **Environment:** The quickstart stack creates one named `compose-sandbox`, and the Helm charts create one named `default`. `ant beta:environments list` prints each environment’s name and ID. For your own workers, it’s the ID that the admin CLI printed in [Run your own workers](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api#point-a-worker-at-your-server).
 
 Put your two IDs in your shell, in place of these example IDs:
@@ -235,6 +235,29 @@ The following example creates a session and sends its first message in the same 
     ]
   )
   puts session.id
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::{BetaManagedAgentsSessionInitialEventParams, SessionCreateParams},
+  };
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      let task = "List the files in the working directory.";
+      let event = BetaManagedAgentsSessionInitialEventParams::user_message(task);
+      let params = SessionCreateParams::builder()
+          .agent(std::env::var("AGENT_ID")?)
+          .environment_id(std::env::var("ENVIRONMENT_ID")?)
+          .add_initial_event(event)
+          .build();
+      let session = client.beta().sessions().create(params).await?;
+      println!("{}", session.id);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -587,6 +610,54 @@ The following example sends a message and prints the agent’s reply. It opens t
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::events::{
+          BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+          BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+          BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+      let session_id = std::env::var("SESSION_ID")?;
+
+      let events = client.beta().sessions().events();
+      let mut stream = events.stream(&session_id).await?;
+
+      let task = "Summarize what you did in one sentence.";
+      let params = EventSendParams::builder()
+          .session_id(&session_id)
+          .add_event(BetaManagedAgentsEventParams::user_message(task))
+          .build();
+      events.send(params).await?;
+
+      while let Some(event) = stream.try_next().await? {
+          match event {
+              Event::AgentMessage(event) => {
+                  for block in event.content {
+                      if let Block::Text(block) = block {
+                          print!("{}", block.text);
+                      }
+                  }
+              }
+              Event::SessionError(event) => {
+                  let message = event.error.message().unwrap_or("unknown");
+                  println!("\n[Error: {message}]");
+              }
+              Event::SessionStatusIdle(idle)
+                  if let StopReason::RequiresAction(_) = idle.stop_reason => {}
+              Event::SessionStatusIdle(_) | Event::SessionStatusTerminated(_) => break,
+              _ => {}
+          }
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Besides printing `agent.message` text, the loop handles three events:
@@ -600,26 +671,13 @@ Besides printing `agent.message` text, the loop handles three events:
 * **A custom tool call, or a request to confirm a tool call:** Only your code can answer it. If your agent uses either, see [Answer tool calls that pause the session](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#answer-tool-calls-that-pause-the-session).
 * **A call to a tool that a worker runs, such as `bash`:** This call normally doesn’t pause the session. If no worker takes the call for about 3 minutes, the session pauses until a worker returns the result. Your code has nothing to answer then. Keep the stream open, and the turn resumes when a worker runs the call.
 
+Your server can close a stream after 10 minutes with no events, even while the agent works. The sample loop doesn’t reconnect.
+
 For the other events that a session sends, and how to reconnect without missing any, see [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming).
 
 ## Move data in and out of a session
 
-Data reaches a session and leaves it through the worker’s working directory.
-
-On the quickstart stack, each session’s container starts with an empty `/workspace` directory, apart from clones of the session’s repositories. By default, about a minute after a turn ends, the container exits, and Docker deletes it together with that directory. Anything a session must keep has to leave through a tool call, such as an upload or a `git push`, before then.
-
-A container also exits about an hour after it starts, even in the middle of a turn. No setting changes that. The turn continues in a new container, usually after a minute or two, and your client gets no event for the switch. The switch has two costs:
-
-* **Commands:** Everything that runs in the old container stops. The new container runs the interrupted tool call again from the start, but nothing restarts a command that the agent left running in the background.
-* **Files:** The new container’s `/workspace` is empty again, apart from fresh clones of the session’s repositories.
-
-In a long turn, have the agent upload or push its work as it goes, and avoid commands that cause harm if they run twice.
-
-On Kubernetes, a session keeps one pod for about an hour at most, and the turn continues in the same way. Two things differ: the new pod finds the session’s files in `/workspace`, and it starts about 6 minutes after the old pod stops.
-
-For workers that you start yourself, put input files in the working directory before you send the message that needs them. Read output files from it afterward.
-
-When you start a container for each session yourself, mount a directory that holds the session’s input files as the container’s working directory. Collect the output files from it after the container exits. See [Stage files for a session](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-per-session#stage-files-for-a-session).
+Data reaches a session and leaves it through the sandbox’s working directory or the Files API. [Sandbox files and time limit](https://platform.claude.com/docs/en/managed-agents/self-hosted/sandbox-files) explains how to move files and how long they last.
 
 ## Find more examples in the hosted guides
 
@@ -629,17 +687,17 @@ For some features, your server needs a setting first, or an example needs a chan
 
 | Task | Hosted guide | On your server |
 | ----- | ----- | ----- |
-| Set an agent’s model, system prompt, and versions | [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup) | Some fields [depend on your inference provider](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#differences-that-depend-on-your-inference-provider). |
-| Choose built-in tools, or add custom tools | [Tools](https://platform.claude.com/docs/en/managed-agents/tools) | To use the web tools, turn them on first, as [Web tools need a server setting](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#web-tools-need-a-server-setting) describes. Which ones exist depends on your inference provider. |
-| Connect an MCP server and store its token | [MCP connector](https://platform.claude.com/docs/en/managed-agents/mcp-connector) and [Authenticate with vaults](https://platform.claude.com/docs/en/managed-agents/vaults) | Add the MCP server’s host to the [allowlist for MCP servers](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry). Store the token as a `static_bearer` credential. |
-| Give an agent skills | [Skills](https://platform.claude.com/docs/en/managed-agents/skills) | Upload each skill as individual files, because your server refuses a zip archive. The [prebuilt skills](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#features-that-arent-available) in that guide’s examples aren’t available. |
+| Set an agent’s model, system prompt, and versions | [Define your agent](https://platform.claude.com/docs/en/managed-agents/agent-setup) | Some fields [depend on your inference provider](https://platform.claude.com/docs/en/managed-agents/self-hosted/inference-provider/feature-support). |
+| Choose built-in tools or add custom tools | [Tools](https://platform.claude.com/docs/en/managed-agents/tools) | To let agents search or fetch, first [turn on web tools](https://platform.claude.com/docs/en/managed-agents/self-hosted/web-tools#turn-on-web-tools). Which ones exist depends on your inference provider. |
+| Connect an MCP server and store its token | [MCP connector](https://platform.claude.com/docs/en/managed-agents/mcp-connector) and [Authenticate with vaults](https://platform.claude.com/docs/en/managed-agents/vaults) | Add the MCP server’s host to the [allowlist for MCP servers](https://platform.claude.com/docs/en/managed-agents/self-hosted/mcp-servers#allow-an-mcp-server). To [use OAuth credentials](https://platform.claude.com/docs/en/managed-agents/self-hosted/mcp-servers#oauth), add the token endpoint’s host too. |
+| Give an agent skills | [Skills](https://platform.claude.com/docs/en/managed-agents/skills) | Keep each skill’s files in one top-level folder, as in `my-skill/SKILL.md`. The [prebuilt skills](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#features-that-arent-available) in that guide’s examples aren’t available, so upload custom skills instead. |
 | Keep memory across sessions | [Using agent memory](https://platform.claude.com/docs/en/managed-agents/memory) | If you run your own workers, give them a writable `/mnt/memory` directory, as in [Memory stores in self-hosted sandboxes](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-memory). |
-| Hand work to other agents | [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration) | Replace the `multiagent_20261001` block in that guide’s examples with a [`coordinator` block](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#features-that-behave-differently). |
-| Work in a Git repository | [Accessing GitHub](https://platform.claude.com/docs/en/managed-agents/github) | List the Git host in your server’s settings, as [Git repositories need an allowlist entry](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry) describes. That guide’s example agent also needs `api.githubcopilot.com` on the allowlist for MCP servers. |
-| Have a grader check the work against a rubric | [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes) | Send the rubric as text. The Files API isn’t available, so [collect output files](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api#move-data-in-and-out-of-a-session) from the working directory. |
+| Hand work to other agents | [Multiagent orchestration](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration) | Your server’s settings can limit or turn off [dynamic workflows](https://platform.claude.com/docs/en/managed-agents/self-hosted/dynamic-workflows). |
+| Work in a Git repository | [Accessing GitHub](https://platform.claude.com/docs/en/managed-agents/github) | [Allow the Git host](https://platform.claude.com/docs/en/managed-agents/self-hosted/git-repositories#allow-a-git-host) in your server’s settings. That guide’s example agent also needs `api.githubcopilot.com` on the allowlist for MCP servers. |
+| Have a grader check the work against a rubric | [Define outcomes](https://platform.claude.com/docs/en/managed-agents/define-outcomes) | Outcomes aren’t available, and a `user.define_outcome` event gets a `400` error. Describe the task in a `user.message` event instead. |
 | Follow a session and answer its tool calls | [Session event stream](https://platform.claude.com/docs/en/managed-agents/events-and-streaming) | That guide’s first example closes the stream at any pause, so start from the loop in [Send a message and read the reply](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api#send-a-message-and-read-the-reply) instead. |
 
-[Differences from the hosted service](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences) has the full list. Check it before you move an existing application.
+[Differences from the hosted service](https://platform.claude.com/docs/en/managed-agents/self-hosted/differences) covers more features. Check it before you move an existing application.
 
 ## Run your own workers
 
@@ -667,7 +725,9 @@ The command prints the worker’s settings, the command that starts a worker, an
 export ANTHROPIC_BASE_URL='http://127.0.0.1:8400'
 export ANTHROPIC_ENVIRONMENT_ID='env_...'
 export ANTHROPIC_ENVIRONMENT_KEY='sk-ant-oat01-...'
-# then: histchars= HISTFILE=/dev/null ant beta:worker poll --workdir /workspace
+# the agent gets an unrestricted shell that runs as you and can reach anything you can
+# in a new shell, make an empty directory, cd into it, paste the three export lines, then run the next line without its #
+# mkdir -p cma-workspace && histchars= HISTFILE=/dev/null ant beta:worker poll --workdir "$PWD/cma-workspace"
 # key id: 'etok_...'  expires: '...'
 ```
 
@@ -677,7 +737,9 @@ Keep the server API key off the machines that run workers. Run workers in a cont
 
 ### Run a local experiment
 
-Run the three `export` lines in the shell where you start the worker. Then start the worker with these commands, not the printed one. The first command creates the worker’s working directory, because the worker doesn’t create it:
+The agent’s commands can read everything that you can. On the machine that runs the quickstart stack, that includes the keys in `.env`, so prefer a disposable machine.
+
+To keep the server API key out of the worker’s variables, open a new shell where `ANTHROPIC_API_KEY` isn’t set. Run the three `export` lines there. Then, start the worker with these commands, not the printed one. The first command creates the worker’s working directory, because the worker doesn’t create it:
 
 ```bash
 mkdir -p "$HOME/cma-workspace" "$HOME/.config/cma"
@@ -715,6 +777,8 @@ For an SDK worker, two more points apply:
 An image of your own needs these packages and settings:
 
 * **Packages:** Git 2.38 or later, `curl`, `jq`, and ripgrep, which the worker’s `grep` tool searches with.
+
+* **An extra package on Kubernetes:** An `nc` that supports `-z`, `-w`, and IPv6. The sandbox’s [startup checks](https://platform.claude.com/docs/en/managed-agents/self-hosted/kubernetes#startup-checks) use it.
 
 * **Shell settings:** `histchars`, `HISTFILE`, and `INPUTRC`, as in the local experiment, and `TERMINFO`. Put these lines in the Dockerfile, before any `USER` line:
 

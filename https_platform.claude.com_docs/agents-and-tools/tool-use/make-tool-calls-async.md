@@ -229,7 +229,7 @@ The following request is request 3 and contains the whole conversation. Your loo
       -H "anthropic-version: 2026-10-21" \
       -H "content-type: application/json" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "tools": [
           {
@@ -275,7 +275,7 @@ The following request is request 3 and contains the whole conversation. Your loo
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - name: run_tests
@@ -328,7 +328,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -405,7 +405,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -474,7 +474,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools =
           [
@@ -568,7 +568,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
@@ -643,7 +643,7 @@ The following request is request 3 and contains the whole conversation. Your loo
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       Message response = client.messages().create(MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addTool(Tool.builder()
               .name("run_tests")
@@ -710,7 +710,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [
           Tool::with(
@@ -772,7 +772,7 @@ The following request is request 3 and contains the whole conversation. Your loo
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -831,6 +831,65 @@ The following request is request 3 and contains the whole conversation. Your loo
   response.content.each do |block|
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct RunTests {
+      package: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let run_tests = Tool::for_type::<RunTests>("run_tests")
+          .description("Run the test suite of one package. A run takes minutes.");
+      let tools: [ToolUnion; 2] = [run_tests.into(), WaitTool20261101::new().into()];
+
+      let run_tests_call = ToolUseBlockParam::builder()
+          .id("toolu_01")
+          .name("run_tests")
+          .input(json!({ "package": "api" }))
+          .build();
+      // The first result, sent at once: the call is running
+      let first_result = ToolResultBlockParam::new("toolu_01")
+          .content("Started job 12. The tests are still running.")
+          .status(ToolResultBlockParamStatus::Running);
+      let wait_call = ToolUseBlockParam::builder()
+          .id("toolu_02")
+          .name("wait")
+          .input(json!({}))
+          .build();
+      let wait_turn: [ContentBlockParam; 2] = [
+          TextBlockParam::new("The tests are running.").into(),
+          wait_call.into(),
+      ];
+      // Sent when the tests finished: the answer to wait and the late result
+      let late_results = [
+          ToolResultBlockParam::new("toolu_02").content("A result arrived."),
+          ToolResultBlockParam::new("toolu_01").content("227 passed, 1 failed: test_login"),
+      ];
+
+      let messages = [
+          MessageParam::user("Run the tests of the api package and tell me what failed."),
+          MessageParam::assistant([run_tests_call]),
+          MessageParam::user([first_result]),
+          MessageParam::assistant(wait_turn),
+          MessageParam::user(late_results),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages(messages)
+          .tools(tools)
+          .build();
+      let response = client.messages().create(params).await?;
+
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 

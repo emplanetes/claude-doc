@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -57,7 +59,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 65536,
       "tools": [
         {
@@ -92,7 +94,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
 
   ```bash CLI
   ant messages create --stream <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 65536
   tools:
     - name: make_file
@@ -121,7 +123,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
 
   with client.messages.stream(
       max_tokens=65536,
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       tools=[
           {
               "name": "make_file",
@@ -165,7 +167,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
   const client = new Anthropic();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 65536,
     tools: [
       {
@@ -214,7 +216,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 65536,
       Tools =
       [
@@ -299,7 +301,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
   }
 
   stream := client.Messages.NewStreaming(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 65536,
   	Tools:     []anthropic.ToolUnionParam{{OfTool: &makeFileTool}},
   	Messages: []anthropic.MessageParam{
@@ -355,7 +357,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(65536L)
       .addTool(makeFileTool)
       .addUserMessage("Can you write a long poem and make a file called poem.txt?")
@@ -394,7 +396,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
 
   $stream = $client->messages->createStream(
       maxTokens: 65536,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'make_file',
@@ -453,7 +455,7 @@ The following example turns on fine-grained streaming for a `make_file` tool and
   client = Anthropic::Client.new
 
   stream = client.messages.stream(
-    model: Anthropic::Models::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Models::Model::CLAUDE_OPUS_5_6,
     max_tokens: 65_536,
     tools: [
       {
@@ -493,6 +495,51 @@ The following example turns on fine-grained streaming for a `make_file` tool and
     puts "Complete tool input: #{block.input}" if block.type == :tool_use
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct MakeFile {
+      /// The filename to write text to
+      filename: String,
+      /// An array of lines of text to write to the file
+      lines_of_text: Vec<String>,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let make_file = Tool::for_type::<MakeFile>("make_file")
+          .description("Write text to a file")
+          .eager_input_streaming(true);
+
+      let question = MessageParam::user("Can you write a long poem and make a file called poem.txt?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(65536)
+          .messages([question])
+          .add_tool(make_file)
+          .build();
+
+      let mut stream = client.messages().create_stream(params).accumulate().await?;
+      while let Some(event) = stream.try_next().await? {
+          if let MessageStreamEvent::ContentBlockDelta(event) = event
+              && let ContentBlockDelta::InputJson(delta) = event.delta
+          {
+              print!("{}", delta.partial_json);
+              std::io::stdout().flush()?;
+          }
+      }
+      let final_message = stream.final_message().await?;
+
+      println!();
+      for call in final_message.tool_uses() {
+          println!("Complete tool input: {}", call.input);
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Each input fragment arrives the moment Claude writes it, and the fragments join into the full tool input, so the poem arrives piece by piece:
@@ -504,13 +551,15 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
 Without `eager_input_streaming`, the API buffers and validates each parameter value before streaming it back, so nothing prints for a large parameter until Claude has finished generating it. With it, fragments arrive from the moment Claude starts the parameter, and they are typically longer, with fewer mid-word breaks.
 
+The input of a [strict tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use) can arrive in larger parts or all at once at the end of the call. This happens even with fine-grained streaming on. The call’s block can stay open with its input cut short, so run the tool only when the stop reason is `tool_use`. Don’t send an open block back in your next request. See [Streaming strict tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls).
+
 ## Accumulating tool input deltas
 
 The accumulation contract is the same as for standard tool-use streaming, so this section applies with and without `eager_input_streaming`. See [Input JSON delta](https://platform.claude.com/docs/en/build-with-claude/streaming#input-json-delta) in Streaming messages for the event format. Fine-grained tool streaming changes what you can assume about the result: the server streams fragments without validating them, so the accumulated string might not be valid JSON.
 
 When a `tool_use` content block streams, the initial `content_block_start` event contains `input: {}` (an empty object). This is a placeholder. The actual input arrives as a series of `input_json_delta` events, each carrying a `partial_json` string fragment. To assemble the full input, concatenate these fragments and parse the result when the block closes.
 
-Where your SDK provides an accumulator helper (as the Python, TypeScript, Go, Java, and Ruby tabs in the previous example do), it handles this for you. Use the manual pattern when your SDK has no helper or when you want full control over how the input is assembled.
+Where your SDK provides an accumulator helper, it handles this for you. Use the manual pattern when your SDK has no helper or when you want full control over how the input is assembled.
 
 The accumulation contract:
 
@@ -537,7 +586,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
   tool_inputs: dict[int, str] = {}  # index -> accumulated JSON string
 
   with client.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -577,7 +626,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
   const toolInputs = new Map<number, string>();
 
   const stream = client.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -630,7 +679,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools =
       [
@@ -699,7 +748,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
   toolInputs := map[int64]string{} // content block index -> accumulated JSON
 
   stream := client.Messages.NewStreaming(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{{
   		OfTool: &anthropic.ToolParam{
@@ -764,7 +813,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
       .build();
 
   MessageCreateParams createParams = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(weatherTool)
       .addUserMessage("Weather in Paris?")
@@ -823,7 +872,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
 
   $stream = $client->messages->createStream(
       maxTokens: 1024,
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       tools: [
           [
               'name' => 'get_weather',
@@ -874,7 +923,7 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
   tool_inputs = {} # index -> accumulated JSON string
 
   stream = client.messages.stream_raw(
-    model: Anthropic::Models::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Models::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -914,10 +963,66 @@ The type mismatch between the initial `input: {}` (object) and `partial_json` (s
     end
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      city: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let get_weather = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get current weather for a city")
+          .eager_input_streaming(true);
+
+      let question = MessageParam::user("Weather in Paris?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(get_weather)
+          .build();
+
+      let mut tool_inputs = HashMap::new(); // index -> accumulated JSON string
+
+      let mut stream = client.messages().create_stream(params).await?;
+      while let Some(event) = stream.try_next().await? {
+          match &event {
+              MessageStreamEvent::ContentBlockStart(event)
+                  if let ContentBlockStartEventContentBlock::ToolUse(_) = &event.content_block =>
+              {
+                  tool_inputs.insert(event.index, String::new());
+              }
+              MessageStreamEvent::ContentBlockDelta(event)
+                  if let ContentBlockDelta::InputJson(delta) = &event.delta
+                      && let Some(raw_input) = tool_inputs.get_mut(&event.index) =>
+              {
+                  raw_input.push_str(&delta.partial_json);
+              }
+              MessageStreamEvent::ContentBlockStop(event)
+                  if let Some(raw_input) = tool_inputs.get(&event.index) =>
+              {
+                  match serde_json::from_str::<Value>(raw_input) {
+                      Ok(parsed) => println!("Tool input: {parsed}"),
+                      // The accumulated string is not guaranteed to be valid JSON.
+                      // See "Handling invalid JSON in tool responses" on this page.
+                      Err(_) => println!("Invalid tool input: {raw_input}"),
+                  }
+              }
+              _ => {}
+          }
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 <Tip>
-  Reacting to fragments and assembling them are separate concerns. The first example reacts to each fragment as it arrives and still hands assembly to the SDK in the tabs that use an accumulator helper. Use the manual pattern when you are not using an accumulator helper or when you want full control over assembly.
+  Reacting to fragments and assembling them are separate concerns. The first example reacts to each fragment as it arrives and, where it uses an accumulator helper, leaves assembly to the SDK.
 </Tip>
 
 ## Handling invalid JSON in tool responses
@@ -945,6 +1050,8 @@ Return the wrapper, serialized to a string, as the `content` of a [tool result](
   Build the wrapper with your JSON library rather than by concatenating strings, so quotes and other special characters in the invalid input are escaped correctly.
 </Note>
 
+This section doesn’t apply to a [strict tool call whose block stays open](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#streaming-strict-tool-calls). Leave that call out of your next request.
+
 ## Next steps
 
 <CardGroup cols={2}>
@@ -971,13 +1078,11 @@ Fine-grained tool streaming is available on every model and eligible for zero da
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Data handling
 
@@ -985,7 +1090,7 @@ Fine-grained tool streaming is available on every model and eligible for zero da
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 
 Applicable endpoints:
 

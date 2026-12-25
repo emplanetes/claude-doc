@@ -126,6 +126,10 @@ On Pro, Max, and Ultra plans, the dialog can appear when you resume a long conve
 * **Resume**: keep working in the saved conversation.
 * **Start a new conversation**: switch to work that doesn't need the saved conversation. To reopen it later, run [`/resume`](#use-the-session-picker) at the prompt. The estimate doesn't apply to your first message in the new conversation. If the option says that Claude can look up this conversation, you can still refer to earlier work in the new conversation.
 
+> [!NOTE]
+>
+> If you see a different dialog with a **Resume from summary** option, select that option to use less of your limit by continuing from a saved [background summary](https://code.claude.com/docs/en/settings-reference.md#precomputecompactionenabled). If you select **Don't ask again** in that dialog, you also turn off the "Resume this conversation?" dialog.
+
 ### Where the session picker looks
 
 Claude Code stores sessions per project directory. By default the session picker shows:
@@ -187,7 +191,10 @@ Once you name a session through a CLI route or from claude.ai, return to it with
 
 Sessions you don't name still get two labels that Claude Code assigns. Only the generated title works as a resume handle:
 
-* Default display name: interactive sessions you don't name still get a default display name when they start. The default combines the working directory's name with a two-character suffix, for example `my-app-3f`, and identifies the session in listings of running sessions, such as [agent view](https://code.claude.com/docs/en/agent-view.md) and `claude agents --json` output.
+* Default display name: the working directory's name plus a two-character suffix, for example `my-app-3f`, given to an interactive session when it starts. You see that name in listings of running sessions, such as [`claude agents --json`](https://code.claude.com/docs/en/agent-view#list-sessions-as-json) output, until a name you set or a generated title replaces it. Before v2.1.341, the default display name stays until you name the session or accept a plan.
+
+  In v2.1.349 or later with Remote Control on, you see an untitled session listed under the name that claude.ai and the Claude app show, such as `mac-quiet-otter`.
+
 * Generated title: if you don't name a session, Claude Code generates a session title for it. The title is a short summary of your first prompt, written by a background request to the small/fast model, normally a Haiku-class model. A `claude -p` run you start directly from a shell or script doesn't get one.
 
   If you set [`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](https://code.claude.com/docs/en/env-vars#variables) to `1`, terminal and Agent SDK sessions don't get this title.
@@ -208,11 +215,22 @@ Run `/resume` inside a session, or `claude --resume` with no arguments, to open 
 | `Ctrl+A` | Show sessions from all projects on this machine. Press again to return to the current repository |
 | `Ctrl+W` | Show sessions from all worktrees of the current repository. Press again to return to the current worktree. Only shown in multi-worktree repositories |
 | `Ctrl+B` | Filter to sessions from the current git branch. Press again to show all branches |
+| `Ctrl+E` | [Archive or unarchive](#archive-a-session) the highlighted session, if the keyboard hints show `ctrl+e` |
+| `Ctrl+S` | Show or hide [archived sessions](#archive-a-session), if the keyboard hints show `ctrl+s` |
 | `Esc` | Exit the session picker or search mode |
 
 Each session's row is labeled with the first of these that exists: the name you set, the AI-generated session title, a conversation summary, or one of your prompts.
 
 Sessions created with `/branch` or `--fork-session` get their own session IDs and appear as separate rows.
+
+### Archive a session
+
+You can archive a session to hide it from the [session picker](#use-the-session-picker) if you see `ctrl+e` in the picker's keyboard hints:
+
+* **Archive a session**: highlight it and press `Ctrl+E`.
+* **Bring a session back**: press `Ctrl+S` to show archived sessions, then highlight the session and press `Ctrl+E`.
+
+With [feature-flag fetching](https://code.claude.com/docs/en/env-vars.md#features-that-need-feature-flag-fetching) on, `claude --continue` skips a session you archive from the picker until you bring it back or send it a message. Claude Code still deletes the archived session's transcript under the [retention sweep rules](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically).
 
 ## Branch a session
 
@@ -314,7 +332,7 @@ Three rules apply when you set it:
 * **Use 1-64 letters, digits, hyphens, or underscores**: don't use a Windows device name such as `con`. Claude Code ignores any other value and uses the derived name.
 * **Set it in the shell environment that starts `claude`**: Claude Code reads it once at startup from that environment, so an `env` block in a settings file can't set it.
 
-Once you've named a config directory's project directory, keep launching with that name. If you start Claude Code with the same `CLAUDE_CONFIG_DIR` but without `CLAUDE_CODE_PROJECT_DIR_NAME`, it reads and writes the derived directory again. The sessions stored under your name stay on disk: press `Ctrl+A` in the [session picker](#use-the-session-picker) to list sessions from every project directory under that config directory, the pinned one included, and whichever way you launch, [`claude --resume <session-id>`](#resume-a-session) finds a session stored under either name.
+Set the same `CLAUDE_CODE_PROJECT_DIR_NAME` value each time you start Claude Code with that `CLAUDE_CONFIG_DIR`. If you omit it, Claude Code reads and writes the directory with the derived name again. To list the interactive sessions stored under the name you chose, press `Ctrl+A` in the [session picker](#use-the-session-picker). To resume a session stored under either name, run [`claude --resume <session-id>`](#resume-a-session).
 
 ## See also
 

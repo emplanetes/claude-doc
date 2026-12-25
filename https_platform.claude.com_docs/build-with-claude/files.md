@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -174,6 +176,15 @@ Upload a file to reference in future API calls:
   file_id = file.id
   puts file_id
   ```
+
+  ```rust Rust
+  let upload = Upload::from_path("/path/to/document.pdf")
+      .await?
+      .content_type("application/pdf");
+  let uploaded = client.files().upload(upload).await?;
+  let file_id = uploaded.id;
+  println!("{file_id}");
+  ```
 </CodeGroup>
 
 The response from uploading a file includes:
@@ -208,7 +219,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {
@@ -233,7 +244,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
   ```bash CLI
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -249,7 +260,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -272,7 +283,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -301,7 +312,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -325,7 +336,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
   ```go Go
   msg, err := client.Messages.New(context.Background(),
   	anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(
@@ -345,7 +356,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
   ```java Java
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(List.of(
           ContentBlockParam.ofText(TextBlockParam.builder()
@@ -379,7 +390,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $response;
@@ -387,7 +398,7 @@ Once uploaded, reference the file by passing the `id` from the upload response a
 
   ```ruby Ruby
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -407,6 +418,20 @@ Once uploaded, reference the file by passing the `id` from the upload response a
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let question = MessageParam::user([
+      ContentBlockParam::text("Please summarize this document for me."),
+      DocumentBlockParam::from_file_id(&file_id).into(),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -480,7 +505,7 @@ The following examples read a text file and send its contents as plain text:
     -H "anthropic-version: 2026-10-21" \
     -d @- <<EOF
   {
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "max_tokens": 1024,
     "messages": [
       {
@@ -498,7 +523,7 @@ The following examples read a text file and send its contents as plain text:
 
   ```bash CLI
   # The "@./path" reference inlines the file contents directly into the field.
-  ant messages create --model claude-opus-5-5 --max-tokens 1024 <<'YAML'
+  ant messages create --model claude-opus-5-6 --max-tokens 1024 <<'YAML'
   messages:
     - role: user
       content:
@@ -519,7 +544,7 @@ The following examples read a text file and send its contents as plain text:
       text_content = f.read()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -552,7 +577,7 @@ The following examples read a text file and send its contents as plain text:
   const textContent = await fs.readFile("document.txt", "utf-8");
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -583,7 +608,7 @@ The following examples read a text file and send its contents as plain text:
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam
       {
@@ -617,7 +642,7 @@ The following examples read a text file and send its contents as plain text:
   }
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock(
@@ -643,7 +668,7 @@ The following examples read a text file and send its contents as plain text:
   String textContent = Files.readString(Path.of("document.txt"));
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024L)
       .addUserMessage(
           """
@@ -687,7 +712,7 @@ The following examples read a text file and send its contents as plain text:
               ]
           ]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   foreach ($message->content as $block) {
@@ -704,7 +729,7 @@ The following examples read a text file and send its contents as plain text:
   text_content = File.read("document.txt")
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -728,6 +753,34 @@ The following examples read a text file and send its contents as plain text:
   message.content.each do |block|
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      // ...
+      let client = Client::from_env()?;
+
+      // Read the text file
+      let text_content = tokio::fs::read_to_string("document.txt").await?;
+
+      let question = MessageParam::user(format!(
+          "\
+  Here's the document content:
+
+  {text_content}
+
+  Please summarize this document."
+      ));
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -806,6 +859,13 @@ Retrieve a list of your uploaded files. The endpoint is paginated: each request 
   files = client.files.list
   puts files
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let files = client.files().list(FileListParams::new()).await?;
+  println!("{files:#?}");
+  ```
 </CodeGroup>
 
 To check a known set of files in one request instead of paging, pass up to 100 file IDs as `ids[]` query parameters. An `ids[]` request differs from a paged list in three ways:
@@ -868,6 +928,11 @@ Retrieve information about a specific file:
   file = client.files.retrieve_metadata(file_id)
   puts file
   ```
+
+  ```rust Rust
+  let file = client.files().retrieve_metadata(&file_id).await?;
+  println!("{file:#?}");
+  ```
 </CodeGroup>
 
 #### Delete a file
@@ -914,6 +979,10 @@ Delete a file from your workspace:
 
   ```ruby Ruby
   client.files.delete(file_id)
+  ```
+
+  ```rust Rust
+  client.files().delete(&file_id).await?;
   ```
 </CodeGroup>
 
@@ -991,6 +1060,12 @@ Download files that [skills](https://platform.claude.com/docs/en/build-with-clau
 
   IO.copy_stream(file_content, "downloaded_file.txt")
   ```
+
+  ```rust Rust
+  let file_content = client.files().download(&file_id).await?;
+
+  file_content.save_to("downloaded_file.txt").await?;
+  ```
 </CodeGroup>
 
 <Note>
@@ -1064,7 +1139,7 @@ The Files API is out of beta and needs no beta header. Migrating off `files-api-
 
 To migrate:
 
-1. **Remove the beta header.** Drop `anthropic-beta: files-api-2025-04-14` from your requests. With the SDK, call `client.files` (csharp, go: `client.Files`; java: `client.files()`; php: `$client->files`) instead of `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`); keeping `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`) works only on the [SDK releases that no longer send the header](https://platform.claude.com/docs/en/build-with-claude/files#sdk-beta-namespace). Earlier releases send it from `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`) even when you pass no beta names.
+1. **Remove the beta header.** Drop `anthropic-beta: files-api-2025-04-14` from your requests. With the SDK, call `client.files` (csharp, go: `client.Files`; java, rust: `client.files()`; php: `$client->files`) instead of `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`); keeping `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`) works only on the [SDK releases that no longer send the header](https://platform.claude.com/docs/en/build-with-claude/files#sdk-beta-namespace). Earlier releases send it from `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`) even when you pass no beta names.
 2. **Update pagination.** Replace `after_id`/`before_id` loops with the `page`/`next_page` cursor, or use the SDK auto-pagination helpers shown in [Managing files](https://platform.claude.com/docs/en/build-with-claude/files#managing-files).
 3. **Read `expires_at`.** The field appears only without the header; `null` means the file has no expiration (see [File expiration](https://platform.claude.com/docs/en/build-with-claude/files#file-expiration)).
 
@@ -1088,6 +1163,7 @@ The table also gives each SDK’s namespace names and where the beta namespace t
 | Java | `client.files()` | `client.beta().files()` | 2.59.0 | `.addBeta()` |
 | PHP | `$client->files` | `$client->beta->files` (classes in `Anthropic\Beta`) | 0.45.0 | `betas` |
 | Ruby | `client.files` | `client.beta.files` | 1.67.0 | `betas` |
+| Rust | `client.files()` | `client.beta().files()` | 0.1.0, the first release | `.add_beta()` |
 
 For a Files feature that’s in beta, use the beta namespace and pass the feature’s beta as the table shows. For example, under a Managed Agents beta header, `scope_id` limits a file list to the files of one session. To use `scope_id`, see [Listing and downloading session files](https://platform.claude.com/docs/en/managed-agents/files#listing-and-downloading-session-files).
 
@@ -1156,23 +1232,21 @@ The Files API is available on every model.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Refer to an uploaded file by its `file_id` in a `document`, `image` or `container_upload` block.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Mount uploaded files in the session’s sandbox as session resources (read-only, under `/mnt/session/uploads`), or refer to a `file_id` in an `image` or `document` block of a `user.message` event. Files the agent writes to `/mnt/session/outputs/` can be downloaded with the Files API.
 
-* Availability: Available
-* Usage: Refer to an uploaded file by its `file_id` in a `document`, `image` or `container_upload` block.
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Available | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-* Usage: Mount uploaded files in the session’s sandbox as session resources (read-only, under `/mnt/session/uploads`), or refer to a `file_id` in an `image` or `document` block of a `user.message` event. Files the agent writes to `/mnt/session/outputs/` can be downloaded with the Files API.
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |
 
 ### Data handling
 

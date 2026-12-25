@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -812,6 +814,79 @@ Returning search results from your custom tools lets you build dynamic RAG appli
     puts final_response
   end
   ```
+
+  ```rust Rust
+  // Define a knowledge base search tool
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  #[derive(Deserialize, JsonSchema)]
+  struct SearchKnowledgeBase {
+      /// The search query
+      query: String,
+  }
+
+  // Function to handle the tool call
+  fn search_knowledge_base(query: &str) -> Vec<SearchResultBlockParam> {
+      // Your search logic here
+      // Returns search results in the correct format
+      let text = "To configure the product, navigate to Settings > Configuration. The default \
+          timeout is 30 seconds, but can be adjusted between 10-120 seconds based on your \
+          needs.";
+      let product_guide = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/product-guide")
+          .title("Product Configuration Guide")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
+
+      let text = "If you encounter timeout errors, first check the configuration settings. \
+          Common causes include network latency and incorrect timeout values.";
+      let troubleshooting = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/troubleshooting")
+          .title("Troubleshooting Guide")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
+
+      vec![product_guide, troubleshooting]
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
+          .description("Search the company knowledge base for information");
+
+      // Create a message with the tool
+      let question = MessageParam::user("How do I configure the timeout settings?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5)
+          .max_tokens(1024)
+          .messages([question.clone()])
+          .add_tool(knowledge_base_tool)
+          .tool_choice(ToolChoiceTool::new("search_knowledge_base").disable_parallel_tool_use(true))
+          .build();
+      let response = client.messages().create(params).await?;
+
+      // When Claude calls the tool, provide the search results.
+      let tool_use = response.tool_uses().next();
+      if let Some(call) = tool_use {
+          let SearchKnowledgeBase { query } = call.parse_input()?;
+          let tool_result = call.result(search_knowledge_base(&query));
+
+          // Send Claude's turn back, then the tool result
+          let messages = [question, response.into(), MessageParam::user([tool_result])];
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5)
+              .max_tokens(1024)
+              .messages(messages)
+              .build();
+          let final_response = client.messages().create(params).await?;
+          println!("{final_response:#?}");
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## Method 2: Search results as top-level content
@@ -832,7 +907,7 @@ You can also provide search results directly in user messages. This is useful fo
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {
@@ -878,7 +953,7 @@ You can also provide search results directly in user messages. This is useful fo
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -919,7 +994,7 @@ You can also provide search results directly in user messages. This is useful fo
 
   # Provide search results directly in the user message
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -966,7 +1041,7 @@ You can also provide search results directly in user messages. This is useful fo
 
   // Provide search results directly in the user message
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1014,7 +1089,7 @@ You can also provide search results directly in user messages. This is useful fo
   // Provide search results directly in the user message
   var response = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -1049,7 +1124,7 @@ You can also provide search results directly in user messages. This is useful fo
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -1091,7 +1166,7 @@ You can also provide search results directly in user messages. This is useful fo
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addUserMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofSearchResult(
@@ -1175,7 +1250,7 @@ You can also provide search results directly in user messages. This is useful fo
               ]
           ]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($message, JSON_PRETTY_PRINT);
@@ -1185,7 +1260,7 @@ You can also provide search results directly in user messages. This is useful fo
   client = Anthropic::Client.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -1225,6 +1300,45 @@ You can also provide search results directly in user messages. This is useful fo
   )
 
   puts message
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let text = "All API requests must include an API key in the Authorization header. Keys can \
+      be generated from the dashboard. Rate limits: 1000 requests per hour for standard tier, \
+      10000 for premium.";
+  let api_reference = SearchResultBlockParam::builder()
+      .source("https://docs.company.com/api-reference")
+      .title("API Reference - Authentication")
+      .content([text])
+      .citations(CitationsConfigParam::new().enabled(true))
+      .build();
+
+  let text = "To get started: 1) Sign up for an account, 2) Generate an API key from the \
+      dashboard, 3) Install our SDK, 4) Initialize the client with your API key.";
+  let quickstart = SearchResultBlockParam::builder()
+      .source("https://docs.company.com/quickstart")
+      .title("Getting Started Guide")
+      .content([text])
+      .citations(CitationsConfigParam::new().enabled(true))
+      .build();
+
+  // Provide search results directly in the user message
+  let prompt = "Based on these search results, how do I authenticate API requests and what are \
+      the rate limits?";
+  let question = MessageParam::user([
+      api_reference.into(),
+      quickstart.into(),
+      ContentBlockParam::text(prompt),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -1348,7 +1462,7 @@ The following example replays a complete conversation. The first user message ca
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -1429,7 +1543,7 @@ The following example replays a complete conversation. The first user message ca
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - name: search_knowledge_base
@@ -1506,7 +1620,7 @@ The following example replays a complete conversation. The first user message ca
   # Replay a conversation that provides search results both ways: the first
   # user message carries a pre-fetched result, and the tool result returns another
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[knowledge_base_tool],
       messages=[
@@ -1592,7 +1706,7 @@ The following example replays a complete conversation. The first user message ca
   // Replay a conversation that provides search results both ways: the first
   // user message carries a pre-fetched result, and the tool result returns another
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [knowledgeBaseTool],
     messages: [
@@ -1665,7 +1779,7 @@ The following example replays a complete conversation. The first user message ca
   // user message carries a pre-fetched result, and the tool result returns another
   var response = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Tools =
       [
@@ -1760,7 +1874,7 @@ The following example replays a complete conversation. The first user message ca
   // Replay a conversation that provides search results both ways: the first
   // user message carries a pre-fetched result, and the tool result returns another
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools:     []anthropic.ToolUnionParam{knowledgeBaseTool},
   	Messages: []anthropic.MessageParam{
@@ -1835,7 +1949,7 @@ The following example replays a complete conversation. The first user message ca
       // Replay a conversation that provides search results both ways: the first
       // user message carries a pre-fetched result, and the tool result returns another
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024L)
           .addTool(knowledgeBaseTool)
           .addUserMessageOfContentBlockParams(List.of(
@@ -1965,7 +2079,7 @@ The following example replays a complete conversation. The first user message ca
               ]
           ]
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($response, JSON_PRETTY_PRINT);
@@ -1989,7 +2103,7 @@ The following example replays a complete conversation. The first user message ca
   # Replay a conversation that provides search results both ways: the first
   # user message carries a pre-fetched result, and the tool result returns another
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [knowledge_base_tool],
     messages: [
@@ -2053,6 +2167,72 @@ The following example replays a complete conversation. The first user message ca
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  #[derive(Serialize, JsonSchema)]
+  struct SearchKnowledgeBase {
+      /// The search query
+      query: String,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
+          .description("Search the company knowledge base for information");
+
+      let text = "Acme Dashboard is a monitoring tool for distributed systems. It supports \
+          real-time alerting and custom metric dashboards.";
+      let overview = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/overview")
+          .title("Product Overview")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
+
+      let text = "Acme Dashboard is available on the Starter plan at $10 per user per month and \
+          the Enterprise plan with custom pricing.";
+      let pricing = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/pricing")
+          .title("Pricing Plans")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
+
+      let input = SearchKnowledgeBase {
+          query: "Acme Dashboard pricing plans".into(),
+      };
+      let tool_use_id = "toolu_01A09q90qw90lq917835lq9";
+      let tool_use = ToolUseBlockParam::builder()
+          .id(tool_use_id)
+          .name("search_knowledge_base")
+          .input(serde_json::to_value(input)?)
+          .build();
+
+      // Replay a conversation that provides search results both ways: the first
+      // user message carries a pre-fetched result, and the tool result returns another
+      let question = "What does Acme Dashboard do, and what plans is it available on?";
+      let messages = [
+          MessageParam::user([overview.into(), ContentBlockParam::text(question)]),
+          MessageParam::assistant([
+              ContentBlockParam::text("Let me check the pricing information."),
+              tool_use.into(),
+          ]),
+          MessageParam::user([ContentBlockParam::tool_result(tool_use_id, [pricing])]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_tool(knowledge_base_tool)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -2215,23 +2395,21 @@ Search results are available on every model and eligible for zero data retention
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Send `search_result` blocks in a tool result or directly in a user message.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Accepted only in tool results, such as a `user.custom_tool_result` event, not in `user.message` events. Each `search_result` block must include `citations`. Set `enabled` to `true`. Even so, `agent.message` events don’t include citations.
 
-* Availability: Available
-* Usage: Send `search_result` blocks in a tool result or directly in a user message.
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Available | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-* Usage: Accepted only in tool results, such as a `user.custom_tool_result` event, not in `user.message` events. Each `search_result` block must include `citations`. Set `enabled` to `true`. Even so, `agent.message` events don’t include citations.
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |
 
 ### Data handling
 
@@ -2239,7 +2417,7 @@ Search results are available on every model and eligible for zero data retention
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 
 Applicable endpoints:
 

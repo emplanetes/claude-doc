@@ -16,7 +16,7 @@ agent:
 
 > **Who this is for:** Organization owners who need to review the seat tiers available to their organization or define their own.
 
-A **seat tier** bundles together which Claude models a user may access and how much they may spend in a given period. Every user sits on exactly one tier (or is unassigned), and the tier they hold controls their day-to-day limits. The **Tiers** page lists every tier available to your organization. To open it, go to **People > Tiers** in the [organization admin portal](https://claude.com/docs/government/org-admin/overview.md#who-can-access-it). Tenant administrators reach that portal through **Switch to org view** in the tenant view's footer.
+A **seat tier** bundles together which Claude models a user may access and how much they may spend in a given period. Every user sits on exactly one tier (or is unassigned). The **Tiers** page lists the tiers available to your organization. A switch below the list also shows the tiers that your organization has no seats on. To open the page, go to **People > Tiers** in the [organization admin portal](https://claude.com/docs/government/org-admin/overview.md#who-can-access-it). Tenant administrators reach that portal through **Switch to org view** in the tenant view's footer.
 
 > [!NOTE]
 >

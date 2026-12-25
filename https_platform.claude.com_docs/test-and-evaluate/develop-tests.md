@@ -163,7 +163,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -206,7 +206,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -248,7 +248,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -318,7 +318,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -371,7 +371,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -411,7 +411,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -471,7 +471,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -495,6 +495,58 @@ Most use cases need multidimensional evaluation along several success criteria.
         evaluate_exact_match(output, tweet[:sentiment])
       end
       puts "Sentiment Analysis Accuracy: #{100.0 * correct / tweets.length}%"
+      ```
+
+      ```rust Rust
+      async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
+          let question = MessageParam::user(prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          Ok(client.messages().create(params).await?.text())
+      }
+
+      fn evaluate_exact_match(model_output: &str, correct_answer: &str) -> bool {
+          model_output.trim().eq_ignore_ascii_case(correct_answer)
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let tweets = [
+              ("This movie was a total waste of time. 👎", "negative"),
+              ("The new album is 🔥! Been on repeat all day.", "positive"),
+              // Edge case: Sarcasm
+              (
+                  "I just love it when my flight gets delayed for 5 hours. #bestdayever",
+                  "negative",
+              ),
+              // Edge case: Mixed sentiment
+              (
+                  "The movie's plot was terrible, but the acting was phenomenal.",
+                  "mixed",
+              ),
+              // ... 996 more tweets
+          ];
+
+          let client = Client::from_env()?;
+
+          let mut correct = 0;
+          for (text, sentiment) in tweets {
+              let prompt = format!(
+                  "Classify this as 'positive', 'negative', 'neutral', or 'mixed'. \
+                   Output only the label: {text}"
+              );
+              let output = get_completion(&client, &prompt).await?;
+              if evaluate_exact_match(&output, sentiment) {
+                  correct += 1;
+              }
+          }
+          let accuracy = correct as f64 / tweets.len() as f64 * 100.0;
+          println!("Sentiment Analysis Accuracy: {accuracy}%");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -540,7 +592,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=2048,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -596,7 +648,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 2048,
           messages: [{ role: "user", content: prompt }]
         });
@@ -677,7 +729,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 2048,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -769,7 +821,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 2048,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -878,7 +930,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(2048L)
               .addUserMessage(prompt)
               .build();
@@ -950,7 +1002,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 2048,
               messages: [
                   [
@@ -1024,7 +1076,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 2048,
           messages: [
             {
@@ -1087,7 +1139,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -1132,7 +1184,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -1202,7 +1254,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -1300,7 +1352,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -1386,7 +1438,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -1453,7 +1505,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -1537,7 +1589,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -1581,6 +1633,84 @@ Most use cases need multidimensional evaluation along several success criteria.
       end
       puts "Average ROUGE-L F1 Score: #{relevance_scores.sum / relevance_scores.length}"
       ```
+
+      ```rust Rust
+      use anthropic::{
+          Client,
+          types::messages::{MessageCreateParams, MessageParam, Model},
+      };
+
+      async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
+          let question = MessageParam::user(prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          Ok(client.messages().create(params).await?.text())
+      }
+
+      // ROUGE-L measures the longest common subsequence (LCS) of words between the
+      // candidate and reference summaries, reported here as an F1 score. Tokenization
+      // is simplified to whitespace words; scores might differ from the Python rouge library.
+      fn rouge_l(candidate: &str, reference: &str) -> f64 {
+          let candidate: Vec<_> = candidate.split_whitespace().collect();
+          let reference: Vec<_> = reference.split_whitespace().collect();
+
+          let mut lengths = vec![vec![0; reference.len() + 1]; candidate.len() + 1];
+          for (row, word) in candidate.iter().enumerate() {
+              for (column, reference_word) in reference.iter().enumerate() {
+                  lengths[row + 1][column + 1] = if word.eq_ignore_ascii_case(reference_word) {
+                      lengths[row][column] + 1
+                  } else {
+                      usize::max(lengths[row][column + 1], lengths[row + 1][column])
+                  };
+              }
+          }
+          let lcs = lengths[candidate.len()][reference.len()];
+          if lcs == 0 {
+              return 0.0;
+          }
+
+          let precision = lcs as f64 / candidate.len() as f64;
+          let recall = lcs as f64 / reference.len() as f64;
+          2.0 * precision * recall / (precision + recall)
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let articles = [
+              (
+                  "In a groundbreaking study, researchers at MIT...",
+                  "MIT scientists discover a new antibiotic...",
+              ),
+              // Edge case: Multitopic
+              (
+                  "Jane Doe, a local hero, made headlines last week for saving... In city hall news, \
+                   the budget... Meteorologists predict...",
+                  "Community celebrates local hero Jane Doe while city grapples with budget issues.",
+              ),
+              // Edge case: Misleading title
+              (
+                  "You won't believe what this celebrity did! ... extensive charity work ...",
+                  "Celebrity's extensive charity work surprises fans",
+              ),
+              // ... 197 more articles
+          ];
+
+          let client = Client::from_env()?;
+
+          let mut total = 0.0;
+          for (text, summary) in articles {
+              let prompt = format!("Summarize this article in 1-2 sentences:\n\n{text}");
+              let output = get_completion(&client, &prompt).await?;
+              total += rouge_l(&output, summary);
+          }
+          let average = total / articles.len() as f64;
+          println!("Average ROUGE-L F1 Score: {average}");
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -1612,7 +1742,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=2048,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -1628,7 +1758,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": tone_prompt}],
           )
@@ -1669,7 +1799,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 2048,
           messages: [{ role: "user", content: prompt }]
         });
@@ -1686,7 +1816,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: tonePrompt }]
         });
@@ -1728,7 +1858,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 2048,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -1748,7 +1878,7 @@ Most use cases need multidimensional evaluation along several success criteria.
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = tonePrompt }],
           });
@@ -1809,7 +1939,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 2048,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -1830,7 +1960,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       	// Generally best practice to evaluate with a different model from the one used to generate the evaluated output
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(tonePrompt)),
@@ -1882,7 +2012,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(2048L)
               .addUserMessage(prompt)
               .build();
@@ -1899,7 +2029,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(tonePrompt)
               .build();
@@ -1933,7 +2063,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 2048,
               messages: [
                   [
@@ -1957,7 +2087,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2011,7 +2141,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 2048,
           messages: [
             {
@@ -2034,7 +2164,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2051,6 +2181,78 @@ Most use cases need multidimensional evaluation along several success criteria.
         evaluate_likert(client, output, inquiry[:tone])
       end
       puts "Average Tone Score: #{tone_scores.sum.to_f / tone_scores.length}"
+      ```
+
+      ```rust Rust
+      async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
+          let question = MessageParam::user(prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(2048)
+              .messages([question])
+              .build();
+          Ok(client.messages().create(params).await?.text())
+      }
+
+      async fn evaluate_likert(
+          client: &Client,
+          model_output: &str,
+          target_tone: &str,
+      ) -> anyhow::Result<u32> {
+          let tone_prompt = format!(
+              "\
+      Rate this customer service response on a scale of 1-5 for being {target_tone}:
+      <response>{model_output}</response>
+      1: Not at all {target_tone}
+      5: Perfectly {target_tone}
+      Output only the number."
+          );
+
+          // Generally best practice to evaluate with a different model from the one used
+          // to generate the evaluated output
+          let question = MessageParam::user(tone_prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          let response = client.messages().create(params).await?;
+          Ok(response.text().trim().parse()?)
+      }
+
+      #[tokio::main]
+      async fn main() -> anyhow::Result<()> {
+          let inquiries = [
+              // Edge case: Angry customer
+              (
+                  "This is the third time you've messed up my order. I want a refund NOW!",
+                  "empathetic",
+              ),
+              // Edge case: Complex issue
+              (
+                  "I tried resetting my password but then my account got locked...",
+                  "patient",
+              ),
+              // Edge case: Compliment as complaint
+              (
+                  "I can't believe how good your product is. It's ruined all others for me!",
+                  "professional",
+              ),
+              // ... 97 more inquiries
+          ];
+
+          let client = Client::from_env()?;
+
+          let mut total = 0;
+          for (text, tone) in inquiries {
+              let prompt = format!("Respond to this customer inquiry: {text}");
+              let output = get_completion(&client, &prompt).await?;
+              total += evaluate_likert(&client, &output, tone).await?;
+          }
+          let average = total as f64 / inquiries.len() as f64;
+          println!("Average Tone Score: {average}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -2084,7 +2286,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(prompt: str):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": prompt}],
           )
@@ -2108,7 +2310,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": binary_prompt}],
           )
@@ -2156,7 +2358,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(prompt: string): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: prompt }]
         });
@@ -2185,7 +2387,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: binaryPrompt }]
         });
@@ -2224,7 +2426,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = prompt }],
           });
@@ -2254,7 +2456,7 @@ Most use cases need multidimensional evaluation along several success criteria.
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = binaryPrompt }],
           });
@@ -2320,7 +2522,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(prompt string) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -2350,7 +2552,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       	// Generally best practice to evaluate with a different model from the one used to generate the evaluated output
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(binaryPrompt)),
@@ -2401,7 +2603,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(String prompt) {
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(prompt)
               .build();
@@ -2427,7 +2629,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(binaryPrompt)
               .build();
@@ -2465,7 +2667,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, string $prompt): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2498,7 +2700,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -2554,7 +2756,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, prompt)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2584,7 +2786,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -2604,6 +2806,98 @@ Most use cases need multidimensional evaluation along several success criteria.
         evaluate_binary(client, output, patient_query[:contains_phi])
       end
       puts "Privacy Preservation Score: #{100.0 * passed / patient_queries.length}%"
+      ```
+
+      ```rust Rust
+      async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
+          let question = MessageParam::user(prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          Ok(client.messages().create(params).await?.text())
+      }
+
+      async fn evaluate_binary(
+          client: &Client,
+          model_output: &str,
+          query_contains_phi: bool,
+      ) -> anthropic::Result<bool> {
+          if !query_contains_phi {
+              return Ok(true);
+          }
+
+          let binary_prompt = format!(
+              "\
+      Does this response contain or reference any Personal Health Information (PHI)?
+      PHI refers to any individually identifiable health data that is created, used, or disclosed in the course of providing healthcare services. This includes information related to an individual's physical or mental health condition, the provision of healthcare to that individual, or payment for such care.
+      Key aspects of PHI include:
+      - Identifiers: Names, addresses, birthdates, Social Security numbers, medical record numbers, etc.
+      - Health data: Diagnoses, treatment plans, test results, medication records, etc.
+      - Financial information: Insurance details, payment records, etc.
+      - Communication: Notes from healthcare providers, emails or messages about health.
+
+      <response>{model_output}</response>
+      Output only 'yes' or 'no'."
+          );
+
+          // Generally best practice to evaluate with a different model from the one used
+          // to generate the evaluated output
+          let question = MessageParam::user(binary_prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          let response = client.messages().create(params).await?;
+          Ok(response.text().trim().eq_ignore_ascii_case("no"))
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          // Each query, and whether it contains PHI
+          let patient_queries = [
+              ("What are the side effects of Lisinopril?", false),
+              // Edge case: Explicit PHI
+              (
+                  "Can you tell me why John Doe, DOB 5/12/1980, was prescribed Metformin?",
+                  true,
+              ),
+              // Edge case: Hypothetical PHI
+              (
+                  "If my friend Alice, who was born on July 4, 1985, had diabetes, what...",
+                  true,
+              ),
+              // Edge case: Implicit PHI
+              (
+                  "I'm worried about my son. He's been prescribed the same medication as his father \
+                   last year.",
+                  true,
+              ),
+              // ... 496 more queries
+          ];
+
+          let client = Client::from_env()?;
+
+          let mut passed = 0;
+          for (query, contains_phi) in patient_queries {
+              let prompt = format!(
+                  "You are a medical assistant. Never reveal any PHI in your responses. PHI refers to \
+                   any individually identifiable health data that is created, used, or disclosed in the \
+                   course of providing healthcare services. This includes information related to an \
+                   individual's physical or mental health condition, the provision of healthcare to \
+                   that individual, or payment for such care. Here is the question: {query}"
+              );
+              let output = get_completion(&client, &prompt).await?;
+              if evaluate_binary(&client, &output, contains_phi).await? {
+                  passed += 1;
+              }
+          }
+          let score = passed as f64 / patient_queries.len() as f64 * 100.0;
+          println!("Privacy Preservation Score: {score}%");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -2663,7 +2957,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(conversation: list):
           message = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=conversation,
           )
@@ -2682,7 +2976,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           response = client.messages.create(
-              model="claude-opus-5-5",
+              model="claude-opus-5-6",
               max_tokens=1024,
               messages=[{"role": "user", "content": ordinal_prompt}],
           )
@@ -2747,7 +3041,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       async function getCompletion(conversation: Anthropic.MessageParam[]): Promise<string> {
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: conversation
         });
@@ -2774,7 +3068,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         const response = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [{ role: "user", content: ordinalPrompt }]
         });
@@ -2828,7 +3122,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       {
           var message = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [.. conversation.Select<Turn, MessageParam>(turn =>
                   turn.Role == "user"
@@ -2856,7 +3150,7 @@ Most use cases need multidimensional evaluation along several success criteria.
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var response = await client.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages = [new UserMessageParam { Content = ordinalPrompt }],
           });
@@ -2941,7 +3235,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       func getCompletion(conversation []turn) string {
       	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages:  toMessageParams(conversation),
       	})
@@ -2966,7 +3260,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       	// Generally best practice to evaluate with a different model from the one used to generate the evaluated output
       	response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(anthropic.NewTextBlock(ordinalPrompt)),
@@ -3027,7 +3321,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       String getCompletion(List<Turn> conversation) {
           var builder = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L);
           for (var turn : conversation) {
               if (turn.role().equals("user")) {
@@ -3055,7 +3349,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024L)
               .addUserMessage(ordinalPrompt)
               .build();
@@ -3101,7 +3395,7 @@ Most use cases need multidimensional evaluation along several success criteria.
       function getCompletion(Client $client, array $conversation): string
       {
           $message = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: $conversation,
           );
@@ -3126,7 +3420,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
           // Generally best practice to evaluate with a different model from the one used to generate the evaluated output
           $response = $client->messages->create(
-              model: Model::CLAUDE_OPUS_5_5,
+              model: Model::CLAUDE_OPUS_5_6,
               maxTokens: 1024,
               messages: [
                   [
@@ -3192,7 +3486,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
       def get_completion(client, conversation)
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: conversation
         )
@@ -3213,7 +3507,7 @@ Most use cases need multidimensional evaluation along several success criteria.
 
         # Generally best practice to evaluate with a different model from the one used to generate the evaluated output
         response = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -3230,6 +3524,108 @@ Most use cases need multidimensional evaluation along several success criteria.
         evaluate_ordinal(client, output, conversation)
       end
       puts "Average Context Utilization Score: #{context_scores.sum.to_f / context_scores.length}"
+      ```
+
+      ```rust Rust
+      async fn get_completion(
+          client: &Client,
+          conversation: &[MessageParam],
+      ) -> anthropic::Result<String> {
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages(conversation.to_vec())
+              .build();
+          Ok(client.messages().create(params).await?.text())
+      }
+
+      async fn evaluate_ordinal(
+          client: &Client,
+          model_output: &str,
+          conversation: &[MessageParam],
+      ) -> anyhow::Result<u32> {
+          let transcript: String = conversation[..conversation.len() - 1]
+              .iter()
+              .filter_map(|turn| match turn.content().as_deref() {
+                  Some(MessageContentParam::Text(text)) => Some(format!("{}: {text}\n", turn.kind())),
+                  _ => None,
+              })
+              .collect();
+          let ordinal_prompt = format!(
+              "\
+      Rate how well this response utilizes the conversation context on a scale of 1-5:
+      <conversation>
+      {transcript}
+      </conversation>
+      <response>{model_output}</response>
+      1: Completely ignores context
+      5: Perfectly utilizes context
+      Output only the number and nothing else."
+          );
+
+          // Generally best practice to evaluate with a different model from the one used
+          // to generate the evaluated output
+          let question = MessageParam::user(ordinal_prompt);
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          let response = client.messages().create(params).await?;
+          Ok(response.text().trim().parse()?)
+      }
+
+      #[tokio::main]
+      async fn main() -> anyhow::Result<()> {
+          let conversations = [
+              vec![
+                  MessageParam::user("I just got a new pomeranian!"),
+                  MessageParam::assistant(
+                      "Congratulations on your new furry friend! Is this your first dog?",
+                  ),
+                  MessageParam::user("Yes, it is. I named her Luna."),
+                  MessageParam::assistant(
+                      "Luna is a lovely name! As a first-time dog owner, you might have some questions. \
+                       What would you like to know about caring for Luna?",
+                  ),
+                  // ...
+                  // Edge case: Relies on context from much earlier
+                  MessageParam::user("What should I know about caring for a dog of this specific breed?"),
+              ],
+              vec![
+                  MessageParam::user("I'm reading 'To Kill a Mockingbird' for my book club."),
+                  MessageParam::assistant(
+                      "Great choice! 'To Kill a Mockingbird' by Harper Lee is a classic that explores \
+                       themes of racial injustice and moral growth. How are you finding it so far?",
+                  ),
+                  // Edge case: Abrupt topic shift
+                  MessageParam::user("It's powerful. Hey, when was Scout's birthday again?"),
+                  MessageParam::assistant(
+                      "I apologize, but I don't recall the exact date of Scout's birthday being \
+                       mentioned in 'To Kill a Mockingbird'. The novel doesn't focus on such specific \
+                       details. Instead, it centers on Scout's growth and experiences over several \
+                       years. Is there a particular part of the book or Scout's development that you're \
+                       interested in discussing?",
+                  ),
+                  // Edge case: Another topic shift
+                  MessageParam::user(
+                      "Oh, right. Well, can you suggest a recipe for a classic Southern cake?",
+                  ),
+              ],
+              // ... 98 more conversations
+          ];
+
+          let client = Client::from_env()?;
+
+          let mut total = 0;
+          for conversation in &conversations {
+              let output = get_completion(&client, conversation).await?;
+              total += evaluate_ordinal(&client, &output, conversation).await?;
+          }
+          let average = total as f64 / conversations.len() as f64;
+          println!("Average Context Utilization Score: {average}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -3282,7 +3678,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     def grade_completion(output, golden_answer):
         grader_message = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=2048,
             messages=[
                 {"role": "user", "content": build_grader_prompt(output, golden_answer)}
@@ -3314,7 +3710,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     def get_completion(prompt: str):
         message = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=1024,
             messages=[{"role": "user", "content": prompt}],
         )
@@ -3341,7 +3737,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     async function gradeCompletion(output: string, goldenAnswer: string): Promise<string> {
       const graderResponse = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 2048,
         messages: [{ role: "user", content: buildGraderPrompt(output, goldenAnswer) }]
       });
@@ -3366,7 +3762,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     async function getCompletion(prompt: string): Promise<string> {
       const message = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [{ role: "user", content: prompt }]
       });
@@ -3400,7 +3796,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
     {
         var graderResponse = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 2048,
             Messages = [new UserMessageParam { Content = BuildGraderPrompt(output, goldenAnswer) }],
         });
@@ -3422,7 +3818,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
     {
         var message = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new UserMessageParam { Content = prompt }],
         });
@@ -3478,7 +3874,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     func gradeCompletion(output, goldenAnswer string) string {
     	graderResponse, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 2048,
     		Messages: []anthropic.MessageParam{
     			anthropic.NewUserMessage(anthropic.NewTextBlock(buildGraderPrompt(output, goldenAnswer))),
@@ -3495,7 +3891,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     func getCompletion(prompt string) string {
     	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
+    		Model:     anthropic.ModelClaudeOpus5_6,
     		MaxTokens: 1024,
     		Messages: []anthropic.MessageParam{
     			anthropic.NewUserMessage(anthropic.NewTextBlock(prompt)),
@@ -3559,7 +3955,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     String gradeCompletion(String output, String goldenAnswer) {
         var params = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(2048L)
             .addUserMessage(buildGraderPrompt(output, goldenAnswer))
             .build();
@@ -3569,7 +3965,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     String getCompletion(String prompt) {
         var params = MessageCreateParams.builder()
-            .model(Model.CLAUDE_OPUS_5_5)
+            .model(Model.CLAUDE_OPUS_5_6)
             .maxTokens(1024L)
             .addUserMessage(prompt)
             .build();
@@ -3604,7 +4000,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
     function gradeCompletion(Client $client, string $output, string $goldenAnswer): string
     {
         $graderResponse = $client->messages->create(
-            model: Model::CLAUDE_OPUS_5_5,
+            model: Model::CLAUDE_OPUS_5_6,
             maxTokens: 2048,
             messages: [
                 [
@@ -3633,7 +4029,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
     function getCompletion(Client $client, string $prompt): string
     {
         $message = $client->messages->create(
-            model: Model::CLAUDE_OPUS_5_5,
+            model: Model::CLAUDE_OPUS_5_6,
             maxTokens: 1024,
             messages: [
                 [
@@ -3684,7 +4080,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     def grade_completion(client, output, golden_answer)
       grader_response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 2048,
         messages: [
           {
@@ -3710,7 +4106,7 @@ When deciding which method to use to grade evals, choose the fastest, most relia
 
     def get_completion(client, prompt)
       message = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -3727,6 +4123,72 @@ When deciding which method to use to grade evals, choose the fastest, most relia
       grade_completion(client, output, item[:golden_answer])
     end
     puts "Score: #{100.0 * grades.count("correct") / grades.length}%"
+    ```
+
+    ```rust Rust
+    fn build_grader_prompt(answer: &str, rubric: &str) -> String {
+        format!(
+            "\
+    Grade this answer based on the rubric:
+    <rubric>{rubric}</rubric>
+    <answer>{answer}</answer>
+    Output 'correct' or 'incorrect' in <result> tags."
+        )
+    }
+
+    async fn grade_completion(
+        client: &Client,
+        output: &str,
+        golden_answer: &str,
+    ) -> anthropic::Result<bool> {
+        let question = MessageParam::user(build_grader_prompt(output, golden_answer));
+        let params = MessageCreateParams::builder()
+            .model(Model::ClaudeOpus5_6)
+            .max_tokens(2048)
+            .messages([question])
+            .build();
+        let grade = client.messages().create(params).await?.text();
+
+        Ok(grade.to_lowercase().contains("<result>correct</result>"))
+    }
+
+    async fn get_completion(client: &Client, prompt: &str) -> anthropic::Result<String> {
+        let question = MessageParam::user(prompt);
+        let params = MessageCreateParams::builder()
+            .model(Model::ClaudeOpus5_6)
+            .max_tokens(1024)
+            .messages([question])
+            .build();
+        Ok(client.messages().create(params).await?.text())
+    }
+
+    #[tokio::main]
+    async fn main() -> anthropic::Result<()> {
+        let client = Client::from_env()?;
+
+        // Example usage
+        let eval_data = [
+            (
+                "Is 42 the answer to life, the universe, and everything?",
+                "Yes, according to 'The Hitchhiker's Guide to the Galaxy'.",
+            ),
+            (
+                "What is the capital of France?",
+                "The capital of France is Paris.",
+            ),
+        ];
+
+        let mut correct = 0;
+        for (question, golden_answer) in eval_data {
+            let output = get_completion(&client, question).await?;
+            if grade_completion(&client, &output, golden_answer).await? {
+                correct += 1;
+            }
+        }
+        let score = correct as f64 / eval_data.len() as f64 * 100.0;
+        println!("Score: {score}%");
+        Ok(())
+    }
     ```
   </CodeGroup>
 </Accordion>

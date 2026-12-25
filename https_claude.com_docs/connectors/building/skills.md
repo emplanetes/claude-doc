@@ -14,7 +14,7 @@ agent:
 
 > Serve skills from your MCP server to Claude with the Skills extension: capabilities, skill entries, frontmatter rules, limits, scanning, and testing.
 
-Skills over MCP lets your MCP server give Claude [skills](https://claude.com/docs/skills/overview.md). It's in beta and uses the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
+Skills over MCP lets your MCP server give Claude [skills](https://claude.com/docs/skills/overview.md). It uses the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
 
 This page is for MCP server developers. Start with [Declare the Skills extension](#declare-the-skills-extension).
 
@@ -26,16 +26,16 @@ This page is for MCP server developers. Start with [Declare the Skills extension
 
 Your skills load in these apps:
 
-* **Claude Code**: v2.1.331 or later, in the [supported setups](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers)
+* **Claude Code**: in the [supported setups](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers). Skills from a connector added on claude.ai require v2.1.347 or later. Skills from other servers require v2.1.331 or later.
 * **Chats in Claude**: from [connectors](https://claude.com/docs/connectors/getting-started.md), on the web and in the desktop and mobile apps, on Pro, Max, Ultra, Team, and Enterprise plans
 
 These chats don't load skills:
 
 * Chats outside the [unified Claude experience](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude), which combines chat and Cowork. If the message box offers a choice of **Chat** or **Cowork**, the account doesn't have it.
 * Chats without a [supported model](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported), and most chats with **Auto** selected in the model picker
-* Chats in an organization with a compliance setting such as HIPAA or zero data retention
+* Chats in an organization with a compliance setting such as HIPAA
 
-For members who sign in on a Team or Enterprise plan, the organization must [turn skills on](https://code.claude.com/docs/en/mcp#turn-on-skills-for-an-organization) before Claude can load them. During the beta, Anthropic keeps skills off for some connectors. Claude can [ask the user](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills) before it loads a skill.
+For members who sign in on a Team or Enterprise plan, the organization must [turn skills on](https://code.claude.com/docs/en/mcp#turn-on-skills-for-an-organization) before Claude can load them. Anthropic keeps skills off for some connectors. Claude can [ask the user](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills) before it loads a skill.
 
 Chats and [Claude Code setups](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported) that can't load skills can still get your tool list. If a tool does the same job as a skill, keep the tool in `tools/list`. Accept calls to it even when a request declares the extension.
 
@@ -53,30 +53,7 @@ Serve [MCP revision 2026-07-28](https://modelcontextprotocol.io/specification/20
 }
 ```
 
-The TypeScript SDK (`@modelcontextprotocol/server` 2.5.0) can serve skills for you. It declares the extension, computes the digests, and answers `skills/list`, `skills/get`, and `resources/read`. This example serves each folder in `./skills` that has a `SKILL.md`:
-
-```ts theme={null}
-import { createServer } from "node:http";
-import { localhostHostValidation, localhostOriginValidation, toNodeHandler } from "@modelcontextprotocol/node";
-import { McpServer, createMcpHandler } from "@modelcontextprotocol/server";
-import { loadSkills } from "@modelcontextprotocol/server/ext/skills/node";
-
-const skills = await loadSkills("./skills");
-const handler = createMcpHandler(() => {
-  const server = new McpServer({ name: "docs", version: "1.0.0" });
-  skills.attach(server);
-  return server;
-});
-
-const serve = toNodeHandler(handler);
-const hostOk = localhostHostValidation();
-const originOk = localhostOriginValidation();
-createServer((req, res) => {
-  if (hostOk(req, res) && originOk(req, res)) serve(req, res);
-}).listen(3000, "127.0.0.1");
-```
-
-The example also needs `@modelcontextprotocol/node`, and accepts only local requests at `http://127.0.0.1:3000/mcp`. After you edit a skill, restart the server or call `skills.reload()`. The SDK marks `attach()` as experimental.
+The TypeScript SDK (`@modelcontextprotocol/server` 2.5.0) can serve skills for you. It declares the extension, computes the digests, and answers `skills/list`, `skills/get`, and `resources/read`. To set it up, follow the [SDK's skills guide](https://ts.sdk.modelcontextprotocol.io/v2/servers/skills).
 
 Serve with `createMcpHandler` or `serveStdio`. If you call `server.connect()` with a Streamable HTTP or stdio transport, your server refuses `server/discover`, and Claude lists no skills.
 
@@ -137,7 +114,7 @@ Stay within these limits:
 
 ### Limits on scanned skills
 
-Anthropic [scans skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills) from [directory](https://claude.com/docs/connectors/directory.md) connectors, and from custom connectors in Enterprise organizations that have security scanning turned on. When you change, add, or remove a file, the skill gets a new version. When Claude tries to load that version, the scan starts and fetches the listed files from your server. Claude can't load the version until it passes. A scan can take several minutes.
+Anthropic [scans skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills) from [directory](https://claude.com/docs/connectors/directory.md) connectors, and from custom connectors in Enterprise organizations that have security scanning turned on. When you change, add, or remove a file, the skill gets a new version. When Claude tries to load that version, the scan starts and fetches the listed files from your server. Claude can't load the version until the scan finishes, and the scan can block it. A scan can take several minutes.
 
 Keep scanned skills within these limits:
 
@@ -166,7 +143,7 @@ At the Claude Code prompt, enter `/mcp`, select **docs**, and look for **Protoco
 
 **3. Load a skill**
 
-At the Claude Code prompt, enter `/docs:<skill>`. A failed check names the size, checksum (`digest`), or header (frontmatter). After a fix or an edit, enter `/mcp`, select **docs**, then **Reconnect**.
+At the Claude Code prompt, enter `/docs:<skill>`. A failed check names the size, checksum (`digest`), or header (frontmatter). After a fix or an edit, restart your server. Then enter `/mcp`, select **docs**, and select **Reconnect**.
 
 **4. Test as a connector**
 

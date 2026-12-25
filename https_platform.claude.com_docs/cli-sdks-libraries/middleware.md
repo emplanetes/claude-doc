@@ -11,8 +11,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -64,7 +66,7 @@ Middleware runs on each attempt to send a request, so each of the SDK’s automa
 
 You can write each middleware as a function. The function’s parameters include the outgoing request and the next handler. The next handler is the next middleware. For the last middleware, the next handler sends the request with the HTTP client.
 
-Call `call_next(request)` (typescript: `next(request)`; csharp: `next(request, cancellationToken)`; go: `next(req)`; java: `nextClient.execute(request, requestOptions)`; php: `$next($request)`; ruby: `call_next.call(request)`) to forward the request to the next handler. Return that call’s response or a replacement for it. Anything before that call runs on the way out; anything after that call runs on the way back.
+Call `call_next(request)` (typescript: `next(request)`; csharp: `next(request, cancellationToken)`; go: `next(req)`; java: `nextClient.execute(request, requestOptions)`; php: `$next($request)`; ruby: `call_next.call(request)`; rust: `next.run(request)`) to forward the request to the next handler. Return that call’s response or a replacement for it. Anything before that call runs on the way out; anything after that call runs on the way back.
 
 <CodeGroup exclude="shell">
   <CodeGroupItem language="cURL">
@@ -232,9 +234,32 @@ Call `call_next(request)` (typescript: `next(request)`; csharp: `next(request, c
 
   client = Anthropic::Client.new(middleware: [logging_middleware])
   ```
+
+  ```rust Rust
+  use anthropic::{ClientBuilder, middleware};
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let logging = middleware::from_fn(async |request, next| {
+          // Before the request
+          println!("-> {} {}", request.method(), request.uri());
+
+          // Forward the request to the next handler
+          let response = next.run(request).await?;
+
+          // After the request
+          println!("<- {}", response.status());
+
+          Ok(response)
+      });
+
+      let client = ClientBuilder::from_env().middleware(logging).build()?;
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
-To register more than one middleware, pass all the middleware when you create the client (for example, `middleware=[first, second]` (typescript, ruby: `middleware: [first, second]`; csharp: `Handlers = [first, second]`; go: `option.WithMiddleware(first, second)`; java: `.addInterceptor(first).addInterceptor(second)`; php: `'middleware' => [$first, $second]`)).
+To register more than one middleware, pass all the middleware when you create the client (for example, `middleware=[first, second]` (typescript, ruby: `middleware: [first, second]`; csharp: `Handlers = [first, second]`; go: `option.WithMiddleware(first, second)`; java: `.addInterceptor(first).addInterceptor(second)`; php: `'middleware' => [$first, $second]`; rust: `.middleware(first).middleware(second)`)).
 
 ### Adding middleware for one request
 
@@ -257,7 +282,7 @@ You can add middleware to one request without changing the client. In this examp
   # In the copy, the client's middleware comes first, and the added middleware comes last.
   # The copy shares the client's HTTP client, so don't close the copy.
   message = client.with_middleware(timing_middleware).messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -270,7 +295,7 @@ You can add middleware to one request without changing the client. In this examp
   // middleware list. The SDK doesn't replace the client's middleware.
   const message = await client.messages.create(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     },
@@ -290,7 +315,7 @@ You can add middleware to one request without changing the client. In this examp
         )
         .Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1024,
             Messages = [new UserMessageParam { Content = "Hello, Claude" }],
         });
@@ -308,7 +333,7 @@ You can add middleware to one request without changing the client. In this examp
     // For this request, the SDK adds timingMiddleware to the end of the client's
     // middleware list. The SDK doesn't replace the client's middleware.
     message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    	Model:     anthropic.ModelClaudeOpus5_5,
+    	Model:     anthropic.ModelClaudeOpus5_6,
     	MaxTokens: 1024,
     	Messages: []anthropic.MessageParam{
     		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -335,7 +360,7 @@ You can add middleware to one request without changing the client. In this examp
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello, Claude")
       .build();
@@ -357,7 +382,7 @@ You can add middleware to one request without changing the client. In this examp
   $message = $client->messages->create(
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       requestOptions: ['middleware' => [$timingMiddleware]],
   );
   ```
@@ -368,11 +393,26 @@ You can add middleware to one request without changing the client. In this examp
   # For this request, the SDK adds timing_middleware to the end of the client's
   # middleware list. The SDK doesn't replace the client's middleware.
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     request_options: { middleware: [timing_middleware] }
   )
+  ```
+
+  ```rust Rust
+  let client = ClientBuilder::from_env().middleware(logging).build()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+
+  // For this request, the SDK adds `timing` to the end of the client's middleware
+  // list. The SDK doesn't replace the client's middleware.
+  let message = client.messages().create(params).middleware(timing).await?;
   ```
 </CodeGroup>
 
@@ -401,7 +441,7 @@ A custom HTTP client doesn’t bypass middleware. A request reaches the HTTP cli
 
 The SDK includes a refusal-fallback middleware. When Claude declines a request sent through `client.beta.messages` (csharp, go: `client.Beta.Messages`; java: `client.beta().messages()`; php: `$client->beta->messages`) (`stop_reason: "refusal"`), this middleware automatically sends the request again to a fallback model. That second request passes through only the middleware registered after the refusal-fallback middleware. On a streaming request, the refusal-fallback middleware can return a refusal to your code without sending the request again, even when a fallback model remains. The refusal-fallback middleware runs only if you register it.
 
-[Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) lists the models whose safety classifiers can decline requests. [Client-side fallback with the SDK middleware](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#client-side-fallback) covers setup and gives examples for each language.
+[Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback) lists the models whose safety classifiers can decline requests. [Client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback) covers setup and gives examples for each language.
 
 ## Availability
 
@@ -409,19 +449,17 @@ SDK middleware is available or in beta, depending on the API.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Runs on your SDK client’s calls to the Managed Agents API. It does not see the model calls the agent makes inside its loop.
 
-* Availability: Available
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-* Usage: Runs on your SDK client’s calls to the Managed Agents API. It does not see the model calls the agent makes inside its loop.
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |

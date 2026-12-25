@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -100,7 +102,7 @@ Reference the PDF by its URL:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{
         "role": "user",
@@ -121,7 +123,7 @@ Reference the PDF by its URL:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -138,7 +140,7 @@ Reference the PDF by its URL:
   ```python Python
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -164,7 +166,7 @@ Reference the PDF by its URL:
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -204,7 +206,7 @@ Reference the PDF by its URL:
   // Create a message with document and text content blocks
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -226,7 +228,7 @@ Reference the PDF by its URL:
   client := anthropic.NewClient()
 
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -260,7 +262,7 @@ Reference the PDF by its URL:
 
   // Create a message with document and text content blocks
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -301,7 +303,7 @@ Reference the PDF by its URL:
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -311,7 +313,7 @@ Reference the PDF by its URL:
   anthropic = Anthropic::Client.new
 
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -332,6 +334,23 @@ Reference the PDF by its URL:
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+  let question = MessageParam::user([
+      DocumentBlockParam::from_pdf_url(pdf_url).into(),
+      ContentBlockParam::text("What are the key findings in this document?"),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let message = client.messages().create(params).await?;
+  println!("{:#?}", message.content);
+  ```
 </CodeGroup>
 
 The response returns Claude’s analysis as text blocks in `content`, with token consumption in `usage`:
@@ -341,7 +360,7 @@ The response returns Claude’s analysis as text blocks in `content`, with token
   "id": "msg_01Hfp8YuFjQ55VgWbpdHDehB",
   "type": "message",
   "role": "assistant",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "content": [
     {
       "type": "text",
@@ -355,6 +374,8 @@ The response returns Claude’s analysis as text blocks in `content`, with token
   }
 }
 ```
+
+An organization admin can [turn off PDFs by URL](https://platform.claude.com/docs/en/build-with-claude/vision#turn-off-images-and-pdfs-by-url) in the Claude Console. A request that references a PDF by URL then fails with the error code `organization_media_urls_disabled`. Send the PDF [as base64 data](https://platform.claude.com/docs/en/build-with-claude/pdf-support#option-2-base64-encoded-pdf-document) or [by `file_id`](https://platform.claude.com/docs/en/build-with-claude/pdf-support#option-3-files-api) instead.
 
 #### Option 2: Base64-encoded PDF document
 
@@ -370,7 +391,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
 
   # Create a JSON request file using the pdf_base64.txt content
   jq -n --rawfile PDF_BASE64 pdf_base64.txt '{
-    "model": "claude-opus-5-5",
+    "model": "claude-opus-5-6",
     "max_tokens": 1024,
     "messages": [{
       "role": "user",
@@ -398,7 +419,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   ```
 
   ```bash CLI
-  ant messages create --model claude-opus-5-5 --max-tokens 1024 <<'YAML'
+  ant messages create --model claude-opus-5-6 --max-tokens 1024 <<'YAML'
   messages:
     - role: user
       content:
@@ -429,7 +450,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   # Send to Claude using base64 encoding
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -467,7 +488,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   // Send the API request with base64-encoded PDF
   const anthropic = new Anthropic();
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -513,7 +534,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   // Create a message with document and text content blocks
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -552,7 +573,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   // Send to Claude using base64 encoding
   client := anthropic.NewClient()
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -603,7 +624,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
 
   // Create a message with document and text content blocks
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -661,7 +682,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -681,7 +702,7 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
   # Send to Claude using base64 encoding
   anthropic = Anthropic::Client.new
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -703,6 +724,34 @@ Send the PDF as base64-encoded data in the request itself. Most of the following
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      // First, load the PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // Alternative: Load from a local file
+      // let pdf_data = tokio::fs::read("document.pdf").await?;
+
+      // Send to Claude using base64 encoding
+      let question = MessageParam::user([
+          DocumentBlockParam::from_pdf_bytes(pdf_data).into(),
+          ContentBlockParam::text("What are the key findings in this document?"),
+      ]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let message = client.messages().create(params).await?;
+      println!("{:#?}", message.content);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 #### Option 3: Files API
@@ -723,7 +772,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{
         "role": "user",
@@ -748,7 +797,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   # Then use the file_id from the upload response in your message
   ant messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -771,7 +820,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   # Use the uploaded file in a message
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -805,7 +854,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   // Use the uploaded file in a message
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -847,7 +896,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
   // Use the uploaded file in a message
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -887,7 +936,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   // Use the uploaded file in a message
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -917,7 +966,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   // Use the uploaded file in a message
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -973,7 +1022,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -991,7 +1040,7 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
 
   # Use the uploaded file in a message
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -1008,6 +1057,29 @@ For PDFs you’ll use repeatedly, or when you want to avoid encoding overhead, u
   )
 
   puts(message.content)
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  // Upload the PDF file
+  let upload = Upload::from_path("/path/to/document.pdf")
+      .await?
+      .content_type("application/pdf");
+  let file = client.files().upload(upload).await?;
+
+  // Use the uploaded file in a message
+  let question = MessageParam::user([
+      DocumentBlockParam::from_file_id(&file.id).into(),
+      ContentBlockParam::text("What are the key findings in this document?"),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let message = client.messages().create(params).await?;
+  println!("{:#?}", message.content);
   ```
 </CodeGroup>
 
@@ -1073,7 +1145,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   curl -sL "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf" |
     base64 | tr -d '\n' |
     jq -Rs '{
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{
         role: "user",
@@ -1096,7 +1168,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -1126,7 +1198,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   # Create a message with the cached document
   client = anthropic.Anthropic()
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -1164,7 +1236,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   // Create a message with the cached document
   const anthropic = new Anthropic();
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -1201,7 +1273,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
 
   var message = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages =
       [
@@ -1240,7 +1312,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   // Create a document block with cache control
   client := anthropic.NewClient()
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -1286,7 +1358,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   String pdfBase64 = Base64.getEncoder().encodeToString(response.body());
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -1348,7 +1420,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo $message;
@@ -1365,7 +1437,7 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
   anthropic = Anthropic::Client.new
 
   message = anthropic.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -1391,6 +1463,31 @@ Cache PDFs with [prompt caching](https://platform.claude.com/docs/en/build-with-
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      // First, load the PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // Create a message with the cached document
+      let document =
+          DocumentBlockParam::from_pdf_bytes(pdf_data).cache_control(CacheControl::ephemeral());
+      let prompt = "Which model has the highest human preference win rates across each use-case?";
+      let question = MessageParam::user([document.into(), ContentBlockParam::text(prompt)]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let message = client.messages().create(params).await?;
+      println!("{:#?}", message.content);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 #### Process document batches
@@ -1406,7 +1503,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
     {
       "custom_id": "my-first-request",
       "params": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [{
           "role": "user",
@@ -1428,7 +1525,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
     {
       "custom_id": "my-second-request",
       "params": {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [{
           "role": "user",
@@ -1462,7 +1559,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
   requests:
     - custom_id: my-first-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
@@ -1478,7 +1575,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
                   across each use-case?
     - custom_id: my-second-request
       params:
-        model: claude-opus-5-5
+        model: claude-opus-5-6
         max_tokens: 1024
         messages:
           - role: user
@@ -1510,7 +1607,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
           {
               "custom_id": "my-first-request",
               "params": {
-                  "model": "claude-opus-5-5",
+                  "model": "claude-opus-5-6",
                   "max_tokens": 1024,
                   "messages": [
                       {
@@ -1536,7 +1633,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
           {
               "custom_id": "my-second-request",
               "params": {
-                  "model": "claude-opus-5-5",
+                  "model": "claude-opus-5-6",
                   "max_tokens": 1024,
                   "messages": [
                       {
@@ -1580,7 +1677,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
       {
         custom_id: "my-first-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [
             {
@@ -1606,7 +1703,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
       {
         custom_id: "my-second-request",
         params: {
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1024,
           messages: [
             {
@@ -1652,7 +1749,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
               CustomID = "my-first-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages =
                   [
@@ -1675,7 +1772,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
               CustomID = "my-second-request",
               Params = new()
               {
-                  Model = Model.ClaudeOpus5_5,
+                  Model = Model.ClaudeOpus5_6,
                   MaxTokens = 1024,
                   Messages =
                   [
@@ -1720,7 +1817,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
   		{
   			CustomID: "my-first-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				Messages: []anthropic.MessageParam{
   					anthropic.NewUserMessage(
@@ -1735,7 +1832,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
   		{
   			CustomID: "my-second-request",
   			Params: anthropic.MessageBatchNewParamsRequestParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
+  				Model:     anthropic.ModelClaudeOpus5_6,
   				MaxTokens: 1024,
   				Messages: []anthropic.MessageParam{
   					anthropic.NewUserMessage(
@@ -1782,7 +1879,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
               .customId("my-first-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessageOfContentBlockParams(
                           List.of(
@@ -1811,7 +1908,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
               .customId("my-second-request")
               .params(
                   BatchCreateParams.Request.Params.builder()
-                      .model(Model.CLAUDE_OPUS_5_5)
+                      .model(Model.CLAUDE_OPUS_5_6)
                       .maxTokens(1024)
                       .addUserMessageOfContentBlockParams(
                           List.of(
@@ -1857,7 +1954,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
           [
               'customID' => 'my-first-request',
               'params' => [
-                  'model' => Model::CLAUDE_OPUS_5_5,
+                  'model' => Model::CLAUDE_OPUS_5_6,
                   'maxTokens' => 1024,
                   'messages' => [
                       [
@@ -1883,7 +1980,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
           [
               'customID' => 'my-second-request',
               'params' => [
-                  'model' => Model::CLAUDE_OPUS_5_5,
+                  'model' => Model::CLAUDE_OPUS_5_6,
                   'maxTokens' => 1024,
                   'messages' => [
                       [
@@ -1927,7 +2024,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
       {
         custom_id: "my-first-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -1953,7 +2050,7 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
       {
         custom_id: "my-second-request",
         params: {
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1024,
           messages: [
             {
@@ -1981,6 +2078,48 @@ Use the [Message Batches API](https://platform.claude.com/docs/en/build-with-cla
 
   puts(message_batch)
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      // First, load the PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // Create a batch of requests that use the document
+      let prompts = [
+          (
+              "my-first-request",
+              "Which model has the highest human preference win rates across each use-case?",
+          ),
+          (
+              "my-second-request",
+              "Extract 5 key insights from this document.",
+          ),
+      ];
+      let requests = prompts.map(|(custom_id, prompt)| {
+          let question = MessageParam::user([
+              DocumentBlockParam::from_pdf_bytes(&pdf_data).into(),
+              ContentBlockParam::text(prompt),
+          ]);
+          let params = BatchCreateRequestParams::builder()
+              .model(Model::ClaudeOpus5_6)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
+          BatchCreateRequest::builder()
+              .custom_id(custom_id)
+              .params(params)
+              .build()
+      });
+
+      let message_batch = client.messages().batches().create(requests).await?;
+      println!("{message_batch:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Batches process asynchronously. To check progress and retrieve results once processing ends, see [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing).
@@ -2007,30 +2146,40 @@ PDF support is available on every model and eligible for zero data retention and
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Always on.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Always on.
 
-* Availability: Always on
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| Available<sup>1</sup> | [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
-| Available<sup>2</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy) |
-| Available<sup>2</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Available | All models |
 
-1. `file_id` sources need a Hosted on Anthropic deployment.
-2. Base64 sources only.
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
-
-* Availability: Always on
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| Available<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available<sup>1</sup> | All models |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Available<sup>1</sup> | All models |
 
 1. Base64 sources only.
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available<sup>1</sup> | All models |
+
+1. Base64 sources only.
+
+#### [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available<sup>1</sup> | All models |
+
+1. `file_id` sources need a Hosted on Anthropic deployment.
 
 ### Data handling
 
@@ -2038,7 +2187,7 @@ PDF support is available on every model and eligible for zero data retention and
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | — | HIPAA eligibility applies to PDFs sent inline through the Messages API, not through the Files API. |
 
 Applicable endpoints:

@@ -180,7 +180,7 @@ Authenticate with an [Admin API key](https://platform.claude.com/docs/en/manage-
 
 On Claude Models on Google Cloud (Anthropic managed) and Claude Platform on AWS, use the platform’s base URL and credentials instead. See the Admin API page’s [Cloud platforms](https://platform.claude.com/docs/en/manage-claude/admin-api#cloud-platforms) section.
 
-The following examples read the Admin API key from the `ANTHROPIC_API_KEY` environment variable. The SDK exposes these endpoints under `client.organization.workspaces` (csharp, go: `client.Organization.Workspaces`; java: `client.organization().workspaces()`; php: `$client->organization->workspaces`).
+The following examples read the Admin API key from the `ANTHROPIC_API_KEY` environment variable. The SDK exposes these endpoints under `client.organization.workspaces` (csharp, go: `client.Organization.Workspaces`; java, rust: `client.organization().workspaces()`; php: `$client->organization->workspaces`).
 
 Create a workspace:
 
@@ -275,6 +275,17 @@ Create a workspace:
 
   puts "id: #{workspace.id}"
   puts "name: #{workspace.name}"
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = Client::from_env()?;
+
+  let params = WorkspaceCreateParams::new("Production");
+  let workspace = client.organization().workspaces().create(params).await?;
+
+  println!("id: {}", workspace.id);
+  println!("name: {}", workspace.name);
   ```
 </CodeGroup>
 
@@ -393,6 +404,18 @@ List workspaces:
     puts "#{workspace.id}: #{workspace.name}"
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let params = WorkspaceListParams::new().limit(10).include_archived(false);
+  let mut workspaces = client.organization().workspaces().list(params).auto_pager();
+
+  // Automatically fetches more pages as needed, so `limit` sets the page size, not the total.
+  while let Some(workspace) = workspaces.try_next().await? {
+      println!("{}: {}", workspace.id, workspace.name);
+  }
+  ```
 </CodeGroup>
 
 Archive a workspace:
@@ -481,6 +504,21 @@ Archive a workspace:
 
   puts "id: #{workspace.id}"
   puts "archived_at: #{workspace.archived_at}"
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let workspace = client
+      .organization()
+      .workspaces()
+      .archive("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .await?;
+
+  println!("id: {}", workspace.id);
+  if let Some(archived_at) = &workspace.archived_at {
+      println!("archived_at: {archived_at}");
+  }
   ```
 </CodeGroup>
 
@@ -622,6 +660,34 @@ Add a member to a workspace:
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{NoBillingWorkspaceRole, members::MemberAddParams},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let params = MemberAddParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .add(params)
+          .await?;
+
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Update a member’s role:
@@ -755,6 +821,34 @@ Update a member’s role:
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let params = MemberUpdateParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(WorkspaceRole::WorkspaceAdmin)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .update(params)
+          .await?;
+
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 Remove a member from a workspace:
@@ -860,6 +954,23 @@ Remove a member from a workspace:
 
   puts "user_id: #{removed_member.user_id}"
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let params = MemberRemoveParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .build();
+  let removed_member = client
+      .organization()
+      .workspaces()
+      .members()
+      .remove(params)
+      .await?;
+
+  println!("user_id: {}", removed_member.user_id);
+  ```
 </CodeGroup>
 
 For complete parameter details, see the [Workspace Members API reference](https://platform.claude.com/docs/en/api/organization/workspaces/members/retrieve).
@@ -916,7 +1027,7 @@ The following examples send a Messages API request and read the workspace ID fro
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -926,7 +1037,7 @@ The following examples send a Messages API request and read the workspace ID fro
   # --debug prints the HTTP response, including the Anthropic-Workspace-Id
   # header, to stderr
   ant --debug messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -935,7 +1046,7 @@ The following examples send a Messages API request and read the workspace ID fro
   client = anthropic.Anthropic()
 
   response = client.messages.with_raw_response.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
   )
@@ -948,7 +1059,7 @@ The following examples send a Messages API request and read the workspace ID fro
 
   const { response } = await client.messages
     .create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     })
@@ -961,7 +1072,7 @@ The following examples send a Messages API request and read the workspace ID fro
 
   using var response = await client.WithRawResponse.Messages.Create(new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }]
   });
@@ -976,7 +1087,7 @@ The following examples send a Messages API request and read the workspace ID fro
   _, err := client.Messages.New(
   	context.Background(),
   	anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -992,8 +1103,6 @@ The following examples send a Messages API request and read the workspace ID fro
   ```
 
   ```java Java
-  import com.anthropic.client.AnthropicClient;
-  import com.anthropic.client.okhttp.AnthropicOkHttpClient;
   import com.anthropic.core.http.HttpResponseFor;
   import com.anthropic.models.messages.Message;
   import com.anthropic.models.messages.MessageCreateParams;
@@ -1004,7 +1113,7 @@ The following examples send a Messages API request and read the workspace ID fro
 
       HttpResponseFor<Message> response = client.messages().withRawResponse().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .addUserMessage("Hello, Claude")
               .build()
@@ -1019,7 +1128,7 @@ The following examples send a Messages API request and read the workspace ID fro
   $client = new Client();
 
   $response = $client->messages->raw->create([
-      'model' => Model::CLAUDE_OPUS_5_5,
+      'model' => Model::CLAUDE_OPUS_5_6,
       'maxTokens' => 1024,
       'messages' => [['role' => 'user', 'content' => 'Hello, Claude']],
   ]);
@@ -1040,12 +1149,27 @@ The following examples send a Messages API request and read the workspace ID fro
   end
 
   client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     request_options: { middleware: [read_workspace_id] }
   )
   puts "Workspace ID: #{workspace_id}"
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let message = client.messages().create(params).await?;
+  if let Some(workspace_id) = message.request_workspace_id() {
+      println!("Workspace ID: {workspace_id}");
+  }
   ```
 </CodeGroup>
 
@@ -1074,11 +1198,11 @@ Workspace limits can keep a workspace below your organization’s limits, but th
 * **Spend limits:** Cap monthly spending for a workspace. To set these, go to [Spend limits in the Claude Console](https://platform.claude.com/spending/spend-limits) (`platform.claude.com/spending/spend-limits`). Under **Workspace limits**, select the workspace from the dropdown menu. Then click **Set limit** or **Adjust limit** next to **Monthly spend limit**. If Anthropic bills your organization directly, you can also set up email alerts for when spending reaches an amount you choose: click **Add notification** or **Edit** next to **Email notifications**.
 * **Rate limits:** Limit requests per minute, input tokens per minute, or output tokens per minute. To set these, go to [Rate limits in the Claude Console](https://platform.claude.com/spending/rate-limits), select the workspace from the **Workspace** dropdown menu, and click **Edit** next to a model.
 
-<Note>
-  - A spend limit on the default workspace is not available on [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) or [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws).
-  - If not set, workspace limits match the organization’s limits.
-  - Organization-wide limits always apply, even if workspace limits add up to more.
-</Note>
+Workspace limits follow these rules:
+
+* If not set, workspace limits match the organization’s limits.
+* Organization-wide limits always apply, even if workspace limits add up to more.
+* Spend limits are not available for the default workspace on [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#spend-limits) or [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#spend-limits).
 
 A spend limit on the default workspace might not count or stop some usage in that workspace. This includes usage from the Claude Console (such as playground) and from Claude Managed Agents sessions. It also includes Claude Code or Claude Desktop usage when a member signs in with a Claude Console account and uses the default workspace. Your organization’s [spend limit](https://platform.claude.com/docs/en/api/rate-limits#setting-your-own-spend-limit) applies to all of this usage.
 
@@ -1239,6 +1363,46 @@ Track usage and costs by workspace using the [Usage and Cost Analytics API](http
   page.auto_paging_each do |row|
     puts "#{row.starting_at} #{row.group.workspace_id}: #{row.usage.total_tokens}"
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client, Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsTimeBucketWidth,
+          usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+          .group_by([BetaAnalyticsUsageGroupBy::WorkspaceId])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
+
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.workspace_id.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 

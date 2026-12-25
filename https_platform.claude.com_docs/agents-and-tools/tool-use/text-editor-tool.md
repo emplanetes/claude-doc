@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Client-side tool run in your environment.
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Client-side tool run in your environment.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -66,7 +68,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -86,7 +88,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: text_editor_20250728, name: str_replace_based_edit_tool, max_characters: 10000}' \
     --message '{role: user, content: There is a syntax error in my primes.py file. Can you help me fix it?}'
@@ -96,7 +98,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[
           {
@@ -120,7 +122,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -146,7 +148,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728 { MaxCharacters = 10000 }],
           Messages =
@@ -166,7 +168,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{
@@ -195,7 +197,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
               .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addTool(editorTool)
           .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -210,7 +212,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [ToolTextEditor20250728::with(maxCharacters: 10000)],
       messages: [
@@ -228,7 +230,7 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [
       {
@@ -246,6 +248,21 @@ You can optionally specify a `max_characters` parameter to control truncation wh
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let question =
+      MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .add_tool(ToolTextEditor20250728::new().max_characters(10000))
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -421,7 +438,7 @@ First, your application provides Claude with the text editor tool and a prompt t
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -440,7 +457,7 @@ First, your application provides Claude with the text editor tool and a prompt t
 
   ```bash CLI
   ant messages create \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --tool '{type: text_editor_20250728, name: str_replace_based_edit_tool}' \
     --message '{role: user, content: There is a syntax error in my primes.py file. Can you help me fix it?}'
@@ -450,7 +467,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -468,7 +485,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -493,7 +510,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -513,7 +530,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -538,7 +555,7 @@ First, your application provides Claude with the text editor tool and a prompt t
           ToolTextEditor20250728.builder().build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addTool(editorTool)
           .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -553,7 +570,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -571,7 +588,7 @@ First, your application provides Claude with the text editor tool and a prompt t
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -584,6 +601,21 @@ First, your application provides Claude with the text editor tool and a prompt t
 
   puts response
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let question =
+      MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .add_tool(ToolTextEditor20250728::new())
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 Claude uses the text editor tool first to view the file:
@@ -591,7 +623,7 @@ Claude uses the text editor tool first to view the file:
 ```json Output
 {
   "id": "msg_01XAbCDeFgHiJkLmNoPQrStU",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "tool_use",
   "role": "assistant",
   "content": [
@@ -621,7 +653,7 @@ Your application should then read the file and return its contents to Claude:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -668,7 +700,7 @@ Your application should then read the file and return its contents to Claude:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - type: text_editor_20250728
@@ -733,7 +765,7 @@ Your application should then read the file and return its contents to Claude:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -776,7 +808,7 @@ Your application should then read the file and return its contents to Claude:
   const anthropic = new Anthropic();
 
   const response = await anthropic.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -830,7 +862,7 @@ Your application should then read the file and return its contents to Claude:
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -881,7 +913,7 @@ Your application should then read the file and return its contents to Claude:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -915,7 +947,7 @@ Your application should then read the file and return its contents to Claude:
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(ToolTextEditor20250728.builder().build())
       .addUserMessage("There's a syntax error in my primes.py file. Can you help me fix it?")
@@ -960,7 +992,7 @@ Your application should then read the file and return its contents to Claude:
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -1003,7 +1035,7 @@ Your application should then read the file and return its contents to Claude:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -1041,6 +1073,71 @@ Your application should then read the file and return its contents to Claude:
 
   puts response
   ```
+
+  ```rust Rust
+  const PRIMES_PY: &str = r#"1: def is_prime(n):
+  2:     """Check if a number is prime."""
+  3:     if n <= 1:
+  4:         return False
+  5:     if n <= 3:
+  6:         return True
+  7:     if n % 2 == 0 or n % 3 == 0:
+  8:         return False
+  9:     i = 5
+  10:     while i * i <= n:
+  11:         if n % i == 0 or n % (i + 2) == 0:
+  12:             return False
+  13:         i += 6
+  14:     return True
+  15:
+  16: def get_primes(limit):
+  17:     """Generate a list of prime numbers up to the given limit."""
+  18:     primes = []
+  19:     for num in range(2, limit + 1)
+  20:         if is_prime(num):
+  21:             primes.append(num)
+  22:     return primes
+  23:
+  24: def main():
+  25:     """Main function to demonstrate prime number generation."""
+  26:     limit = 100
+  27:     prime_list = get_primes(limit)
+  28:     print(f"Prime numbers up to {limit}:")
+  29:     print(prime_list)
+  30:     print(f"Found {len(prime_list)} prime numbers.")
+  31:
+  32: if __name__ == "__main__":
+  33:     main()"#;
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let reply = "I'll help you fix the syntax error in your primes.py file. First, let me take \
+          a look at the file to identify the issue.";
+      let call = ToolUseBlockParam::builder()
+          .id("toolu_01AbCdEfGhIjKlMnOpQrStU")
+          .name("str_replace_based_edit_tool")
+          .input(json!({ "command": "view", "path": "primes.py" }))
+          .build();
+      let result = ContentBlockParam::tool_result(&call.id, PRIMES_PY);
+      let messages = [
+          MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?"),
+          MessageParam::assistant([ContentBlockParam::text(reply), call.into()]),
+          MessageParam::user([result]),
+      ];
+
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_tool(ToolTextEditor20250728::new())
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 <Tip>
@@ -1054,7 +1151,7 @@ Claude identifies the syntax error and uses the `str_replace` command to fix it:
 ```json Output
 {
   "id": "msg_01VwXyZAbCdEfGhIjKlMnO",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "tool_use",
   "role": "assistant",
   "content": [
@@ -1086,7 +1183,7 @@ Your application should then make the edit and return the result:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "tools": [
         {
@@ -1131,7 +1228,7 @@ Your application should then make the edit and return the result:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   tools:
     - type: text_editor_20250728
@@ -1165,7 +1262,7 @@ Your application should then make the edit and return the result:
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       tools=[{"type": "text_editor_20250728", "name": "str_replace_based_edit_tool"}],
       messages=[
@@ -1210,7 +1307,7 @@ Your application should then make the edit and return the result:
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     tools: [
       {
@@ -1262,7 +1359,7 @@ Your application should then make the edit and return the result:
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Tools = [new ToolTextEditor20250728()],
           Messages =
@@ -1312,7 +1409,7 @@ Your application should then make the edit and return the result:
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Tools: []anthropic.ToolUnionParam{
   		{OfTextEditor20250728: &anthropic.ToolTextEditor20250728Param{}},
@@ -1351,7 +1448,7 @@ Your application should then make the edit and return the result:
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addTool(ToolTextEditor20250728.builder().build())
       // Previous messages would go here
@@ -1406,7 +1503,7 @@ Your application should then make the edit and return the result:
   $client = new Client();
 
   $response = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       tools: [new ToolTextEditor20250728()],
       messages: [
@@ -1451,7 +1548,7 @@ Your application should then make the edit and return the result:
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     tools: [{type: "text_editor_20250728", name: "str_replace_based_edit_tool"}],
     messages: [
@@ -1491,6 +1588,42 @@ Your application should then make the edit and return the result:
 
   puts response
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let reply = "I found the syntax error in your primes.py file. In the `get_primes` function, \
+      there is a missing colon (:) at the end of the for loop line. Let me fix that for you.";
+  let input = json!({
+      "command": "str_replace",
+      "path": "primes.py",
+      "old_str": "    for num in range(2, limit + 1)",
+      "new_str": "    for num in range(2, limit + 1):",
+  });
+  let call = ToolUseBlockParam::builder()
+      .id("toolu_01PqRsTuVwXyZAbCdEfGh")
+      .name("str_replace_based_edit_tool")
+      .input(input)
+      .build();
+  let result = ContentBlockParam::tool_result(
+      &call.id,
+      "Successfully replaced text at exactly one location.",
+  );
+  let messages = [
+      // Previous messages...
+      MessageParam::assistant([ContentBlockParam::text(reply), call.into()]),
+      MessageParam::user([result]),
+  ];
+
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages(messages)
+      .add_tool(ToolTextEditor20250728::new())
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 Finally, Claude provides a complete explanation of the fix:
@@ -1498,7 +1631,7 @@ Finally, Claude provides a complete explanation of the fix:
 ````json Output
 {
   "id": "msg_01IjKlMnOpQrStUvWxYzAb",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "stop_reason": "end_turn",
   "role": "assistant",
   "content": [
@@ -1670,6 +1803,30 @@ The tool type is `type: "text_editor_20250728"` for Claude 4 and later models.
         end
       end
       ```
+
+      ```rust Rust
+      // cargo add serde --features derive
+      #[derive(Deserialize)]
+      struct EditorInput {
+          command: String,
+          path: String,
+      }
+
+      fn handle_editor_tool(call: &ToolUseBlock) -> Result<String, String> {
+          let EditorInput {
+              command,
+              path: file_path,
+          } = call.parse_input().map_err(|error| error.to_string())?;
+
+          match command.as_str() {
+              "view" => todo!("Read and return file contents"),
+              "str_replace" => todo!("Replace text in file"),
+              "create" => todo!("Create new file"),
+              "insert" => todo!("Insert text at location"),
+              _ => Err(format!("Error: Unknown command {command}")),
+          }
+      }
+      ```
     </CodeGroup>
   </Step>
 
@@ -1791,6 +1948,23 @@ The tool type is `type: "text_editor_20250728"` for Claude 4 and later models.
 
         {type: "tool_result", tool_use_id: block.id, content: handle_editor_tool(block.input)}
       end
+      ```
+
+      ```rust Rust
+      // Process tool use in Claude's response
+      let tool_results: Vec<_> = response
+          .tool_uses()
+          .map(|call| {
+              // Run the tool based on command
+              let result = handle_editor_tool(call);
+
+              // One tool_result for each tool_use block, all returned in the next user message
+              match result {
+                  Ok(output) => call.result(output),
+                  Err(error) => call.error_result(error),
+              }
+          })
+          .collect();
       ```
     </CodeGroup>
   </Step>
@@ -1996,6 +2170,23 @@ When using the text editor tool, various errors might occur. Here is guidance on
         backup_path
       end
       ```
+
+      ```rust Rust
+      // cargo add uuid --features v4
+
+      /// Creates a backup of a file before editing.
+      fn backup_file(file_path: &Path, backup_dir: &Path) -> io::Result<Option<PathBuf>> {
+          if !file_path.exists() {
+              return Ok(None);
+          }
+
+          // Keep backup_dir outside the directories that Claude can edit
+          let file_name = file_path.file_name().unwrap_or_default().display();
+          let backup_path = backup_dir.join(format!("{}-{file_name}", Uuid::new_v4()));
+          fs::copy(file_path, &backup_path)?;
+          Ok(Some(backup_path))
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -2143,6 +2334,22 @@ When using the text editor tool, various errors might occur. Here is guidance on
         end
       end
       ```
+
+      ```rust Rust
+      /// Replaces text only if there's exactly one match.
+      fn safe_replace(file_path: &Path, old_text: &str, new_text: &str) -> io::Result<String> {
+          let content = fs::read_to_string(file_path)?;
+
+          match content.matches(old_text).count() {
+              0 => Ok("Error: No match found".to_string()),
+              1 => {
+                  fs::write(file_path, content.replace(old_text, new_text))?;
+                  Ok("Successfully replaced text".to_string())
+              }
+              count => Ok(format!("Error: Found {count} matches")),
+          }
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -2282,6 +2489,29 @@ When using the text editor tool, various errors might occur. Here is guidance on
         "Verification failed: #{e.message}"
       end
       ```
+
+      ```rust Rust
+      /// Runs tests or checks after making changes.
+      fn verify_changes(file_path: &str) -> String {
+          if !file_path.ends_with(".py") {
+              return "No checks defined for this file type".to_string();
+          }
+
+          // For Python files, check for syntax errors
+          // -I stops Python from importing files in the working directory
+          let check = Command::new("python3")
+              .args(["-I", "-m", "py_compile", file_path])
+              .output();
+          match check {
+              Ok(output) if output.status.success() => "Syntax check passed".to_string(),
+              Ok(output) => format!(
+                  "Verification failed: {}",
+                  String::from_utf8_lossy(&output.stderr)
+              ),
+              Err(error) => format!("Verification failed: {error}"),
+          }
+      }
+      ```
     </CodeGroup>
   </Accordion>
 </AccordionGroup>
@@ -2345,13 +2575,11 @@ Text editor tool is available on every model and eligible for zero data retentio
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Data handling
 
@@ -2359,7 +2587,7 @@ Text editor tool is available on every model and eligible for zero data retentio
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 | Details | Client-side tool run in your environment. | — |
 
 Applicable endpoints:

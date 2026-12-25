@@ -14,13 +14,18 @@ agent:
 
 > Build, test, and export a Claude Desktop on 3P configuration from inside the app, with validation and per-provider guidance
 
-The in-app configuration window is the recommended way to configure Claude Desktop for third-party inference. It validates values as you enter them, shows exactly which fields your inference provider requires, and computes the network egress allowlist for your settings. The **Test connection** button sends a test request to your endpoint, except with some credential kinds of the **Vertex AI** provider, where you [check the connection by sending a message](https://claude.com/docs/third-party/claude-desktop/vertex.md#check-the-connection-to-google-cloud).
+The in-app configuration window is the recommended way to configure Claude Desktop for third-party inference. It validates values as you enter them, shows exactly which fields your inference provider requires, and computes the network egress allowlist for your settings. The **Test connection** button sends a test request to your endpoint, except with [some credential kinds of the **Vertex AI** provider](https://claude.com/docs/third-party/claude-desktop/vertex.md#check-the-connection-to-google-cloud) and with [in-app Google sign-in for Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md#configure-the-app). In those cases, check the connection by sending a message.
 
 ## Open the configuration window
 
 From the macOS menu bar (or on Windows and Linux, the application menu ☰ in the top-left of the sign-in screen), go to **Help → Troubleshooting → Enable Developer Mode**, then **Developer → Configure Third-Party Inference…**.
 
-If the **Developer** menu is gone after the app relaunches into a third-party configuration, for example after **Apply Changes**, go to **Help → Troubleshooting → Enable Developer Mode** again. Developer mode then stays on. If the configuration sets [`developerModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#developermodeenabled) to `false`, neither the **Enable Developer Mode** item nor the **Developer** menu appears.
+Once you start Claude Desktop on a configuration that you applied, you can reopen the window in one of these ways:
+
+* **Account menu**: open your account menu at the bottom of the sidebar and click **Setup**. The menu lists **Setup** unless a managed profile or a bootstrap server supplies the configuration.
+* **Developer menu**: go to **Developer → Configure Third-Party Inference…**. If the **Developer** menu is gone, go to **Help → Troubleshooting → Enable Developer Mode** again. Developer Mode then stays on.
+
+If the configuration sets [`developerModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#developermodeenabled) to `false`, neither the **Enable Developer Mode** item nor the **Developer** menu appears.
 
 To turn Developer mode off again, go to **Developer → Open Developer Config File**, change `"allowDevTools": true` to `false` in the file that opens (or delete the file), save it, then quit and reopen Claude Desktop. The **Developer** menu is gone on the next launch.
 

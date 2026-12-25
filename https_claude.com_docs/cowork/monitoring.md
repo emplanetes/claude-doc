@@ -64,6 +64,8 @@ If the URL doesn't meet these requirements, Cowork sessions that run in the clou
 
 For cloud sessions, make your collector available on port 443, the port that an `https://` URL uses when it names no port. If the URL names another port, such as `:4318`, events from cloud sessions can fail to reach your collector. If your collector listens on another port, put a load balancer or reverse proxy that listens on port 443 in front of it. Then enter the URL of that load balancer or reverse proxy in the **OTLP endpoint** field in **Organization settings > Data and privacy**.
 
+If a firewall in front of your collector filters requests by IP address, allow all of [Anthropic's outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses).
+
 > [!WARNING]
 >
 > Because your collector is reachable from the public internet, configure it to require authentication. Use a credential that can only send events, and enter it as a header in the **OTLP headers** field in **Organization settings > Data and privacy**.
@@ -120,7 +122,7 @@ The table shows what events carry on current versions of Claude Desktop, for a C
 | `otlpContentCapture` on the device | Content that events carry |
 | - | - |
 | Not set | No content. Events carry metadata only |
-| Set to a list of [categories](https://claude.com/docs/third-party/claude-desktop/telemetry.md#content-capture) | By default, the content in the listed categories, and model response text when `userPrompts` is listed |
+| Set to a list of [categories](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#content-capture) | By default, the content in the listed categories, and model response text when `userPrompts` is listed |
 | Set to an empty list, `[]` | No content. Events carry metadata only |
 
 On first-party deployments, some older versions of Claude Desktop send user prompt text, model response text, and the [`toolDetails` content](#security-and-privacy) when the key isn't set.
@@ -201,7 +203,7 @@ To trace all activity triggered by a single prompt, filter your events by a spec
 
 To order a session's events, sort by `event.timestamp` and use `event.sequence` to order events that share a timestamp. A session can stop running between prompts, for example when a task sits idle or Claude Desktop restarts. When the session resumes, it keeps its [`session.id`](#standard-attributes) and `event.sequence` starts over. A later event in the session can therefore carry a lower value than an earlier one, or repeat one.
 
-On third-party deployments, you can additionally enable OpenTelemetry trace export with the [`otlpTracesEnabled`](https://claude.com/docs/third-party/claude-desktop/telemetry#traces-beta) setting (beta). When it is enabled, events emitted while a prompt is processed also carry `trace_id` and `span_id`, linking them to the session's trace spans for end-to-end correlation in your observability backend.
+On third-party deployments, you can additionally enable OpenTelemetry trace export with the [`otlpTracesEnabled`](https://claude.com/docs/third-party/claude-desktop/telemetry-export#traces-beta) setting (beta). When it is enabled, events emitted while a prompt is processed also carry `trace_id` and `span_id`, linking them to the session's trace spans for end-to-end correlation in your observability backend.
 
 ### Standard attributes
 
@@ -220,7 +222,7 @@ Events include these attributes:
 
 > [!NOTE]
 >
-> The account attributes (`organization.id`, `user.account_uuid`, `user.account_id`, and `user.email`) appear on first-party deployments only. On [third-party deployments](https://claude.com/docs/third-party/claude-desktop/overview.md) these attributes are absent; instead, the export carries the signed-in user's identity as the `enduser.id` resource attribute, described under [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution). The `process.owner` resource attribute (the operating-system login name) is standard OpenTelemetry process metadata and is present on all deployments.
+> The account attributes (`organization.id`, `user.account_uuid`, `user.account_id`, and `user.email`) appear on first-party deployments only. On [third-party deployments](https://claude.com/docs/third-party/claude-desktop/overview.md) these attributes are absent; instead, the export carries the signed-in user's identity as the `enduser.id` resource attribute, described under [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#user-attribution). The `process.owner` resource attribute (the operating-system login name) is standard OpenTelemetry process metadata and is present on all deployments.
 
 ### User attributes in cloud sessions
 
@@ -410,7 +412,7 @@ All events are exported with the following resource attributes:
 | `host.arch` | Host architecture (e.g., `arm64`) |
 | `os.type` | Operating system type (e.g., `darwin`) |
 | `os.version` | Operating system version string |
-| `enduser.id` | The signed-in user's identity, on third-party deployments only. Controlled by the [`endUserAttribution`](https://claude.com/docs/third-party/claude-desktop/configuration#enduserattribution) setting; see [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution). |
+| `enduser.id` | The signed-in user's identity, on third-party deployments only. Controlled by the [`endUserAttribution`](https://claude.com/docs/third-party/claude-desktop/configuration#enduserattribution) setting; see [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#user-attribution). |
 | `process.owner` | Operating-system login name |
 
 ## Security and privacy

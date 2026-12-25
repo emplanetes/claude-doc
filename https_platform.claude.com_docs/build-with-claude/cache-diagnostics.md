@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: qualified
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. A fingerprint of cryptographic hashes and token-count estimates is retained briefly to allow comparison against the next request.
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Your prompts and Claude's outputs are not stored. A fingerprint of cryptographic hashes and token-count estimates is retained briefly to allow comparison against the next request.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -55,7 +57,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant analyzing a large document. <document>...</document>",
@@ -70,7 +72,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "cache_control": {"type": "ephemeral"},
       "system": "You are an AI assistant analyzing a large document. <document>...</document>",
@@ -86,7 +88,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   ```bash CLI
   # Turn 1: establish the cache and opt in to diagnostics
   ant beta:messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -100,7 +102,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
   # Turn 2: pass the id from the turn 1 response as previous_message_id
   ant beta:messages create <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -124,7 +126,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
   # Turn 1: opt in with previous_message_id=None
   r1 = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -134,7 +136,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
   # Turn 2: reference the previous response id
   r2 = client.beta.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -162,7 +164,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
   // Turn 1: opt in with previous_message_id: null
   const r1 = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -172,7 +174,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
   // Turn 2: reference the previous response id
   const r2 = await client.beta.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -205,7 +207,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   var r1 = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -217,7 +219,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   var r2 = await client.Beta.Messages.Create(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -251,7 +253,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   }
 
   r1, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -267,7 +269,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   }
 
   r2, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -307,7 +309,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
       var r1 = client.beta().messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .cacheControl(BetaCacheControlEphemeral.builder().build())
               .system(system)
@@ -319,7 +321,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
 
       var r2 = client.beta().messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(1024)
               .cacheControl(BetaCacheControlEphemeral.builder().build())
               .system(system)
@@ -351,7 +353,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   $system = 'You are an AI assistant analyzing a large document. <document>...</document>';
 
   $r1 = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -362,7 +364,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   );
 
   $r2 = $client->beta->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -387,7 +389,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   SYSTEM = "You are an AI assistant analyzing a large document. <document>...</document>"
 
   r1 = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -398,7 +400,7 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
   )
 
   r2 = client.beta.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -419,6 +421,53 @@ Include the `diagnostics` object on every turn. The object is the opt-in: the AP
     puts "cache_miss_reason: #{type}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client, Nullable,
+      types::{
+          beta::messages::{
+              BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
+          },
+          messages::Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+
+      // Turn 1: opt in with a previous_message_id of null
+      let question = BetaMessageParam::user("Summarize section 1.");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .cache_control(BetaCacheControl::ephemeral())
+          .system(system)
+          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(Nullable::Null))
+          .build();
+      let first = client.beta().messages().create(&params).await?;
+
+      // Turn 2: reference the previous response id
+      let params = params
+          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
+          .add_message(first)
+          .add_message(BetaMessageParam::user("Now summarize section 2."));
+      let second = client.beta().messages().create(params).await?;
+
+      match second.diagnostics {
+          None => println!("No divergence detected."),
+          Some(diagnostics) => match diagnostics.cache_miss_reason {
+              None => println!("Comparison still pending."),
+              Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
+          },
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## Streaming
@@ -434,7 +483,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "stream": true,
       "cache_control": {"type": "ephemeral"},
@@ -452,7 +501,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   # Turn 2: stream. With --stream the CLI emits each SSE event as one JSON object.
   # diagnostics arrives on the message_start event.
   ant beta:messages create --stream <<YAML
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   cache_control:
     type: ephemeral
@@ -472,7 +521,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   ```python Python
   # Turn 2: stream, referencing the previous response id
   with client.beta.messages.stream(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       cache_control={"type": "ephemeral"},
       system=SYSTEM,
@@ -499,7 +548,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
 
   ```typescript TypeScript
   const stream = client.beta.messages.stream({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
@@ -537,7 +586,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   var stream = client.Beta.Messages.CreateStreaming(
       new()
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           CacheControl = new(),
           System = system,
@@ -579,7 +628,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   ```go Go
   // Turn 2: stream, referencing the previous response id
   stream := client.Beta.Messages.NewStreaming(ctx, anthropic.BetaMessageNewParams{
-  	Model:        anthropic.ModelClaudeOpus5_5,
+  	Model:        anthropic.ModelClaudeOpus5_6,
   	MaxTokens:    1024,
   	CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   	System:       system,
@@ -618,7 +667,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   ```java Java
   // Turn 2: stream, referencing the previous response id
   var params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .cacheControl(BetaCacheControlEphemeral.builder().build())
       .system(system)
@@ -653,7 +702,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   ```php PHP
   // Turn 2: stream, referencing the previous response id
   $stream = $client->beta->messages->createStream(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       cacheControl: new BetaCacheControlEphemeral,
       system: $system,
@@ -691,7 +740,7 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   ```ruby Ruby
   # Turn 2: stream, referencing the previous response id
   stream = client.beta.messages.stream(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     cache_control: {type: "ephemeral"},
     system_: SYSTEM,
@@ -719,6 +768,32 @@ In streaming responses, `diagnostics` appears on the `message_start` event.
   in {cache_miss_reason: {type:}}
     puts "cache_miss_reason: #{type}"
   end
+  ```
+
+  ```rust Rust
+  // Turn 2: stream, referencing the previous response id
+  let params = params
+      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
+      .add_message(first)
+      .add_message(BetaMessageParam::user("Now summarize section 2."));
+  let call = client.beta().messages().create_stream(params);
+  let mut stream = call.accumulate().await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
+  println!();
+  let second = stream.final_message().await?;
+
+  match second.diagnostics {
+      None => println!("No divergence detected."),
+      Some(diagnostics) => match diagnostics.cache_miss_reason {
+          None => println!("Comparison still pending."),
+          Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
+      },
+  }
   ```
 </CodeGroup>
 
@@ -751,7 +826,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
       messages.append({"role": "user", "content": user_message})
 
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           cache_control={"type": "ephemeral"},
           system=SYSTEM,
@@ -787,7 +862,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
     messages.push({ role: "user", content: prompt });
 
     const response: BetaMessage = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       cache_control: { type: "ephemeral" },
       system: SYSTEM,
@@ -826,7 +901,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
       var response = await client.Beta.Messages.Create(
           new()
           {
-              Model = Messages::Model.ClaudeOpus5_5,
+              Model = Messages::Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               CacheControl = new(),
               System = system,
@@ -867,7 +942,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
   	messages = append(messages, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(prompt)))
 
   	response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  		Model:        anthropic.ModelClaudeOpus5_5,
+  		Model:        anthropic.ModelClaudeOpus5_6,
   		MaxTokens:    1024,
   		CacheControl: anthropic.BetaCacheControlEphemeralParam{},
   		System:       system,
@@ -910,7 +985,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
 
           var response = client.beta().messages().create(
               MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .maxTokens(1024)
                   .cacheControl(BetaCacheControlEphemeral.builder().build())
                   .system(system)
@@ -947,7 +1022,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
       $messages[] = ['role' => 'user', 'content' => $userMsg];
 
       $response = $client->beta->messages->create(
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
           maxTokens: 1024,
           cacheControl: new BetaCacheControlEphemeral,
           system: $system,
@@ -976,7 +1051,7 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
     messages << {role: "user", content: user_msg}
 
     response = client.beta.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 1024,
       cache_control: {type: "ephemeral"},
       system_: SYSTEM,
@@ -991,6 +1066,52 @@ In a multi-turn conversation, carry the latest response `id` forward as `previou
     messages << {role: "assistant", content: response.content}
     prev_id = response.id
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client, Nullable,
+      types::{
+          beta::messages::{
+              BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
+          },
+          messages::Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+      let questions = ["Summarize section 1.", "Now section 2.", "Now section 3."];
+
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([])
+          .cache_control(BetaCacheControl::ephemeral())
+          .system(system)
+          .build();
+      let mut previous_id = Nullable::Null;
+
+      for (turn, question) in (1..).zip(questions) {
+          params = params
+              .add_message(BetaMessageParam::user(question))
+              .diagnostics(BetaDiagnosticsParam::new().previous_message_id(previous_id));
+          let response = client.beta().messages().create(&params).await?;
+
+          if let Some(diagnostics) = &response.diagnostics
+              && let Some(reason) = &diagnostics.cache_miss_reason
+          {
+              println!("Turn {turn} cache_miss_reason: {}", reason.kind());
+          }
+
+          previous_id = Nullable::Some(response.id.clone());
+          params = params.add_message(response);
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1087,17 +1208,13 @@ Cache diagnostics are available on every model.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Not available.
 
-* Availability: Available
+#### Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
-
-* Availability: Not available
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Data handling
 
@@ -1105,7 +1222,7 @@ Cache diagnostics are available on every model.
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (qualified; excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Not eligible |
+| Status | Eligible (qualified; restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Not eligible |
 | Details | Your prompts and Claude’s outputs are not stored. A fingerprint of cryptographic hashes and token-count estimates is retained briefly to allow comparison against the next request. [Learn more](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics#data-retention) | — |
 
 Applicable endpoints:

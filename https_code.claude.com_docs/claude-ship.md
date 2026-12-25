@@ -32,7 +32,7 @@ To turn on the agents, go to [Set up Claude Ship](#set-up-claude-ship).
 
 This diagram shows each agent's part in a pull request, and the parts that stay with you and GitHub:
 
-![Diagram of a pull request with all three Claude Ship agents on: Code Review finds problems, PR Steward pushes fixes, and a fix can start another review. Claude Approvals applies your policy, and the merge follows your branch rules.](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/claude-ship-overview.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=6c972cdcb9dfc1c7a9a54e421bcf35a5)
+![Diagram of a pull request with all three Claude Ship agents on: Code Review finds problems, PR Steward pushes fixes, and a fix can start another review. Claude Approvals applies your policy, and the merge follows your branch rules.](https://mintcdn.com/claude-code/gL7ZNMqlDOLl_1GR/images/claude-ship-overview.svg?fit=max\&auto=format\&n=gL7ZNMqlDOLl_1GR\&q=85\&s=a124a17e9398c54813ed77f2147a1d41)
 
 > [!NOTE]
 >
@@ -44,7 +44,7 @@ This diagram shows each agent's part in a pull request, and the parts that stay 
 
 ### PR Steward pushes fixes
 
-[PR Steward](https://code.claude.com/docs/en/pr-steward.md) works on failing checks, merge conflicts, and review comments from people and from review bots such as Code Review. It pushes commits with its fixes.
+[PR Steward](https://code.claude.com/docs/en/pr-steward.md) works on failing checks, merge conflicts, and review comments from human reviewers and from review bots such as Code Review. It pushes commits with its fixes.
 
 Steward is designed not to approve or merge pull requests. Use branch protection to require the approvals you want before anything merges. See [Limits on approvals and merges](https://code.claude.com/docs/en/pr-steward-security.md#limits-on-approvals-and-merges).
 
@@ -58,7 +58,7 @@ Steward is designed not to approve or merge pull requests. Use branch protection
 
 ## Set up Claude Ship
 
-Go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) for Claude Ship's settings. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control).
+Go to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship) for Claude Ship's settings. You need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](#delegate-claude-ship-administration).
 
 Turn on one agent at a time in one repository, in this order:
 
@@ -71,6 +71,28 @@ Turn on one agent at a time in one repository, in this order:
 Code Review's settings moved to [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship).
 
 Once `.claude/approvals.yml`, a Claude Approvals policy file, is on the default branch, automatic reviews normally stop on a pull request unless a matching rule names the `claude/code_review` [classifier](https://code.claude.com/docs/en/approvals-classifiers.md). That applies to enforced policies and in observe mode. To keep automatic reviews, [add the classifier to a rule](https://code.claude.com/docs/en/approvals-policy.md#advisory).
+
+## Delegate Claude Ship administration
+
+On the Enterprise plan, an Owner can let other members manage Claude Ship by giving them the **Claude Ship Admin** permission.
+
+Claude Ship admins can set up and manage Code Review, PR Steward, and Claude Approvals for all repositories and view their analytics. They can't add [usage credits](#plans-and-billing) or change organization spend limits with this permission.
+
+To make a member a Claude Ship admin, follow these steps:
+
+**1. Create a role**
+
+In [**Organization settings > Roles**](https://claude.ai/admin-settings/roles), add a role. Under **Admin permissions**, set **Claude Ship Admin** to **Can manage**.
+
+Under **Capabilities**, leave on only the features that the member uses in their own work, then save.
+
+**2. Assign the role**
+
+In [**Groups**](https://claude.ai/admin-settings/groups), add a group with that role and the member.
+
+**3. Change the member's role to Custom**
+
+In [**Members**](https://claude.ai/admin-settings/members), or your identity provider if it manages roles, set the member's role to **Custom**. They lose their built-in role, such as User or Admin.
 
 ## Plans and billing
 

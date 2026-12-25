@@ -131,49 +131,15 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-user-profile-id": optional string`
 
@@ -1324,23 +1290,29 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 Create a cache control breakpoint at this content block.
 
-              - `content: optional string or array of BetaTextBlockParam`
+              - `content: optional string or array of BetaMCPToolResultContentParam`
 
                 - `string`
 
-                - `BetaMCPToolResultBlockParamContent = array of BetaTextBlockParam`
+                - `BetaMCPToolResultBlockParamContent = array of BetaMCPToolResultContentParam`
 
-                  - `type: "text"`
+                  - `BetaTextBlockParam object`
 
-                  - `text: string`
+                  - `BetaMCPToolResultImageBlockParam object`
 
-                    minLength: 1
+                    An image from an MCP tool's result, sent back from an earlier response.
 
-                  - `cache_control: optional BetaCacheControlEphemeral or null`
+                    - `type: "image"`
 
-                    Create a cache control breakpoint at this content block.
+                    - `source: BetaBase64ImageSource`
 
-                  - `citations: optional array of BetaTextCitationParam or null`
+                      The image's media type and base64 data.
+
+                      - `BetaBase64ImageSource object`
+
+                    - `transformations: optional BetaImageTransformationsParam or null`
+
+                      Configures the transformations the server applies to this image before the model observes it.
 
               - `is_error: optional boolean`
 
@@ -1398,7 +1370,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                   instead be a reference to a tool defined earlier in `messages`, or a
                   `tool_definition` object that carries an inline tool definition in
                   `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                  definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                  definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                   offered to the model from this point in the conversation onward.
 
                   - `type: "tool_addition"`
@@ -1442,7 +1414,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                       A tool defined by value: `definition` is a `tools` entry (any kind
                       `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                      also requires the `mcp-client-2026-09-15` beta.
+                      also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                       - `type: "tool_definition"`
 
@@ -3194,6 +3166,14 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                             See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                            - `"claude-opus-5-6"`
+
+                              Powerful intelligence for coding, knowledge work, and long-running agents
+
+                            - `"claude-sonnet-5-6"`
+
+                              Efficient model for coding and agents
+
                             - `"claude-fable-5-2"`
 
                               Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -3520,7 +3500,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               instead be a reference to a tool defined earlier in `messages`, or a
               `tool_definition` object that carries an inline tool definition in
               `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-              definition also requires the `mcp-client-2026-09-15` beta. The tool is
+              definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
               offered to the model from this point in the conversation onward.
 
             - `BetaRequestToolRemovalBlock object`
@@ -3643,7 +3623,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               instead be a reference to a tool defined earlier in `messages`, or a
               `tool_definition` object that carries an inline tool definition in
               `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-              definition also requires the `mcp-client-2026-09-15` beta. The tool is
+              definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
               offered to the model from this point in the conversation onward.
 
             - `BetaRequestToolRemovalBlock object`
@@ -4045,7 +4025,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `"drop_block"`
 
-            - `display: optional "summarized" or "omitted" or "updates" or null`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles" or null`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=http#controlling-thinking-display).
 
@@ -4054,6 +4034,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
           - `BetaThinkingConfigDisabled object`
 
@@ -4071,7 +4053,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Controls for block binding: what happens when a thinking block this request sends back fails the conversation check. `null`, absent or an empty object means every default.
 
-            - `display: optional "summarized" or "omitted" or "updates" or null`
+            - `display: optional "summarized" or "omitted" or "updates" or "titles" or null`
 
               Controls how thinking content appears in the response. When set to `summarized`, thinking is returned normally. When set to `omitted`, thinking content is redacted but a signature is returned for multi-turn continuity. The default depends on the model; see [Controlling thinking display](https://platform.claude.com/docs/en/build-with-claude/thinking?sdk_languages=http#controlling-thinking-display).
 
@@ -4080,6 +4062,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
               - `"omitted"`
 
               - `"updates"`
+
+              - `"titles"`
 
       - `"default"`
 
@@ -4122,6 +4106,32 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `output_config: optional BetaOutputConfig`
 
       Configuration options for the model's output, such as the output format.
+
+    - `resumption: optional BetaResumptionParam or null`
+
+      With `{"type": "enabled"}`, a response that stops at `max_tokens`, the server timeout, `pause_turn` or a refusal leaves any incomplete block out of `content`, and `stop_details.resumption` says whether a token continues the turn. After a refusal, the token is for another model. `{"type": "disabled"}`, the default, returns no token.
+
+      - `BetaResumptionEnabled object`
+
+        Pause the turn at a limit.
+
+        - `type: "enabled"`
+
+        - `token: optional string or null`
+
+          The token in `stop_details.resumption` of the response that this request continues.
+
+      - `BetaResumptionDisabled object`
+
+        End the response at a limit.
+
+        - `type: "disabled"`
+
+    - `server_timeout_minutes: optional number or null`
+
+      How many minutes the server works on the request: an integer from 15 to 60. The default is 60. The value is an upper bound and is not precise. A request that is still running at the timeout ends in a `timeout_error`. With `resumption` enabled, it ends with `stop_reason: "server_timeout"` instead, unless it has no new output or the server cannot stop it cleanly. A client that enables `resumption` can set its own timeout to the same value.
+
+      minimum: 15, maximum: 60
 
     - `service_tier: optional "auto" or "standard_only"`
 
@@ -4622,4 +4632,59 @@ curl https://api.anthropic.com/v1/messages/batches \
   "results_url": "https://api.anthropic.com/v1/messages/batches/msgbatch_013Zva2CMHLNnXjNJJKqJ2EF/results",
   "type": "message_batch"
 }
+```
+
+## Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/messages/batches \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -d '{
+          "requests": [
+            {
+              "custom_id": "my-custom-id-1",
+              "params": {
+                "max_tokens": 1024,
+                "messages": [
+                  {
+                    "content": "Hello, world",
+                    "role": "user"
+                  }
+                ],
+                "model": "claude-opus-5-5"
+              }
+            }
+          ]
+        }'
+```
+
+## Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/workspaces/$ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID/invoke/v1/messages/batches \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "requests": [
+            {
+              "custom_id": "my-custom-id-1",
+              "params": {
+                "max_tokens": 1024,
+                "messages": [
+                  {
+                    "content": "Hello, world",
+                    "role": "user"
+                  }
+                ],
+                "model": "claude-opus-5-5"
+              }
+            }
+          ]
+        }'
 ```

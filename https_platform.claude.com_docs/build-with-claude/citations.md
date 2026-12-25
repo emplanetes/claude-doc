@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -15,8 +15,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -53,7 +55,7 @@ The following example shows how to enable citations on a plain text document wit
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {
@@ -82,7 +84,7 @@ The following example shows how to enable citations on a plain text document wit
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -105,7 +107,7 @@ The following example shows how to enable citations on a plain text document wit
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -134,7 +136,7 @@ The following example shows how to enable citations on a plain text document wit
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -168,7 +170,7 @@ The following example shows how to enable citations on a plain text document wit
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -201,7 +203,7 @@ The following example shows how to enable citations on a plain text document wit
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -248,7 +250,7 @@ The following example shows how to enable citations on a plain text document wit
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -289,7 +291,7 @@ The following example shows how to enable citations on a plain text document wit
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($response, JSON_PRETTY_PRINT);
@@ -299,7 +301,7 @@ The following example shows how to enable citations on a plain text document wit
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -326,6 +328,26 @@ The following example shows how to enable citations on a plain text document wit
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let document = DocumentBlockParam::from_text("The grass is green. The sky is blue.")
+      .title("My Document")
+      .context("This is a trustworthy document.")
+      .citations(CitationsConfigParam::new().enabled(true));
+  let question = MessageParam::user([
+      document.into(),
+      ContentBlockParam::text("What color is the grass and sky?"),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -482,7 +504,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {
@@ -509,7 +531,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
   ```
 
   ```bash CLI
-  ant messages create --model claude-opus-5-5 --max-tokens 1024 <<'YAML'
+  ant messages create --model claude-opus-5-6 --max-tokens 1024 <<'YAML'
   messages:
     - role: user
       content:
@@ -536,7 +558,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
   )  # Minimum cacheable length
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -573,7 +595,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
     "This is a very long document with thousands of words..." + " ... ".repeat(1000); // Minimum cacheable length
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -611,7 +633,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -644,7 +666,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
   	strings.Repeat(" ... ", 1000) // Minimum cacheable length
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -690,7 +712,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -735,7 +757,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($response, JSON_PRETTY_PRINT);
@@ -750,7 +772,7 @@ The citation blocks generated in responses cannot be cached directly, but the so
     " ... " * 1000 # Minimum cacheable length
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -776,6 +798,29 @@ The citation blocks generated in responses cannot be cached directly, but the so
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  // Long document content (for example, technical documentation)
+  let padding = " ... ".repeat(1000); // Minimum cacheable length
+  let long_document = format!("This is a very long document with thousands of words...{padding}");
+
+  let document = DocumentBlockParam::from_text(long_document)
+      .citations(CitationsConfigParam::new().enabled(true))
+      .cache_control(CacheControl::ephemeral()); // Cache the document content
+  let question = MessageParam::user([
+      document.into(),
+      ContentBlockParam::text("What does this document say about API features?"),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -835,7 +880,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {
@@ -860,7 +905,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
 
       ```bash CLI
       ant messages create <<YAML
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -880,7 +925,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
 
       ```python Python
       cited_response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -903,7 +948,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
 
       ```typescript TypeScript
       const citedResponse = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -931,7 +976,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
       var citedResponse = await client.Messages.Create(
           new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages =
               [
@@ -958,7 +1003,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
       ```go Go
       citedMsg, err := client.Messages.New(context.Background(),
       	anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(
@@ -984,7 +1029,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
 
       ```java Java
       MessageCreateParams citedParams = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofDocument(DocumentBlockParam.builder()
@@ -1023,7 +1068,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
                   ],
               ],
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
 
       echo $citedResponse;
@@ -1031,7 +1076,7 @@ Plain text documents are automatically chunked into sentences. You can provide t
 
       ```ruby Ruby
       cited_response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -1054,6 +1099,24 @@ Plain text documents are automatically chunked into sentences. You can provide t
       )
 
       puts cited_response
+      ```
+
+      ```rust Rust
+      let document = DocumentBlockParam::from_file_id(&file_id)
+          .title("Document Title")
+          .context("Context about the document that will not be cited from")
+          .citations(CitationsConfigParam::new().enabled(true));
+      let question = MessageParam::user([
+          document.into(),
+          ContentBlockParam::text("Summarize this document."),
+      ]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let cited_response = client.messages().create(params).await?;
+      println!("{cited_response:#?}");
       ```
     </CodeGroup>
   </Tab>
@@ -1090,7 +1153,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
         -H "anthropic-version: 2026-10-21" \
         -d @- <<EOF
       {
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 1024,
         "messages": [
           {
@@ -1120,7 +1183,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -1147,7 +1210,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       ).decode()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -1178,7 +1241,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       const pdfBase64 = Buffer.from(await readFile("/path/to/document.pdf")).toString("base64");
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -1214,7 +1277,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       var response = await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages =
               [
@@ -1250,7 +1313,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       pdfBase64 := base64.StdEncoding.EncodeToString(pdfBytes)
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(
@@ -1294,7 +1357,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessageOfContentBlockParams(
               List.of(
@@ -1341,7 +1404,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
                   ],
               ],
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
 
       echo json_encode($response, JSON_PRETTY_PRINT);
@@ -1353,7 +1416,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       pdf_base64 = Base64.strict_encode64(File.binread("/path/to/document.pdf"))
 
       response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -1381,6 +1444,28 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       puts response
       ```
+
+      ```rust Rust
+      let client = Client::from_env()?;
+
+      let pdf = tokio::fs::read("/path/to/document.pdf").await?;
+
+      let document = DocumentBlockParam::from_pdf_bytes(pdf)
+          .title("Document Title")
+          .context("Context about the document that will not be cited from")
+          .citations(CitationsConfigParam::new().enabled(true));
+      let question = MessageParam::user([
+          document.into(),
+          ContentBlockParam::text("Summarize this document."),
+      ]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      ```
     </CodeGroup>
   </Tab>
 
@@ -1392,7 +1477,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
         -H "x-api-key: $ANTHROPIC_API_KEY" \
         -H "anthropic-version: 2026-10-21" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {
@@ -1420,7 +1505,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```bash CLI
       ant messages create <<'YAML'
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -1442,7 +1527,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       client = anthropic.Anthropic()
 
       response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -1470,7 +1555,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       const client = new Anthropic();
 
       const response = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -1503,7 +1588,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       var response = await client.Messages.Create(
           new()
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages =
               [
@@ -1536,7 +1621,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       client := anthropic.NewClient()
 
       response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-      	Model:     anthropic.ModelClaudeOpus5_5,
+      	Model:     anthropic.ModelClaudeOpus5_6,
       	MaxTokens: 1024,
       	Messages: []anthropic.MessageParam{
       		anthropic.NewUserMessage(
@@ -1577,7 +1662,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
           .build();
 
       MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessageOfContentBlockParams(
               List.of(
@@ -1619,7 +1704,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
                   ],
               ],
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
 
       echo json_encode($response, JSON_PRETTY_PRINT);
@@ -1629,7 +1714,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       client = Anthropic::Client.new
 
       response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -1656,6 +1741,27 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       puts response
       ```
+
+      ```rust Rust
+      let client = Client::from_env()?;
+
+      let url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let document = DocumentBlockParam::from_pdf_url(url)
+          .title("Document Title")
+          .context("Context about the document that will not be cited from")
+          .citations(CitationsConfigParam::new().enabled(true));
+      let question = MessageParam::user([
+          document.into(),
+          ContentBlockParam::text("Summarize this document."),
+      ]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      ```
     </CodeGroup>
   </Tab>
 
@@ -1669,7 +1775,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
         -H "anthropic-version: 2026-10-21" \
         -H "content-type: application/json" \
         -d '{
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 1024,
           "messages": [
             {
@@ -1694,7 +1800,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```bash CLI
       ant messages create <<YAML
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       max_tokens: 1024
       messages:
         - role: user
@@ -1714,7 +1820,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```python Python
       cited_response = client.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=1024,
           messages=[
               {
@@ -1737,7 +1843,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```typescript TypeScript
       const citedResponse = await client.messages.create({
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         max_tokens: 1024,
         messages: [
           {
@@ -1765,7 +1871,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       var citedResponse = await client.Messages.Create(
           new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
+              Model = Model.ClaudeOpus5_6,
               MaxTokens = 1024,
               Messages =
               [
@@ -1792,7 +1898,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       ```go Go
       citedMsg, err := client.Messages.New(context.Background(),
       	anthropic.MessageNewParams{
-      		Model:     anthropic.ModelClaudeOpus5_5,
+      		Model:     anthropic.ModelClaudeOpus5_6,
       		MaxTokens: 1024,
       		Messages: []anthropic.MessageParam{
       			anthropic.NewUserMessage(
@@ -1818,7 +1924,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```java Java
       MessageCreateParams citedParams = MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(1024)
           .addUserMessageOfContentBlockParams(List.of(
               ContentBlockParam.ofDocument(DocumentBlockParam.builder()
@@ -1857,7 +1963,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
                   ],
               ],
           ],
-          model: Model::CLAUDE_OPUS_5_5,
+          model: Model::CLAUDE_OPUS_5_6,
       );
 
       echo $citedResponse;
@@ -1865,7 +1971,7 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
 
       ```ruby Ruby
       cited_response = client.messages.create(
-        model: Anthropic::Model::CLAUDE_OPUS_5_5,
+        model: Anthropic::Model::CLAUDE_OPUS_5_6,
         max_tokens: 1024,
         messages: [
           {
@@ -1888,6 +1994,24 @@ Claude can’t cite images, so it can’t cite a PDF that is a scan of a documen
       )
 
       puts cited_response
+      ```
+
+      ```rust Rust
+      let document = DocumentBlockParam::from_file_id(&file_id)
+          .title("Document Title")
+          .context("Context about the document that will not be cited from")
+          .citations(CitationsConfigParam::new().enabled(true));
+      let question = MessageParam::user([
+          document.into(),
+          ContentBlockParam::text("Summarize this document."),
+      ]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let cited_response = client.messages().create(params).await?;
+      println!("{cited_response:#?}");
       ```
     </CodeGroup>
   </Tab>
@@ -1917,7 +2041,7 @@ Custom content documents give you control over citation granularity. In the docu
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [
         {
@@ -1948,7 +2072,7 @@ Custom content documents give you control over citation granularity. In the docu
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 1024
   messages:
     - role: user
@@ -1974,7 +2098,7 @@ Custom content documents give you control over citation granularity. In the docu
   client = anthropic.Anthropic()
 
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[
           {
@@ -2005,7 +2129,7 @@ Custom content documents give you control over citation granularity. In the docu
   const client = new Anthropic();
 
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 1024,
     messages: [
       {
@@ -2041,7 +2165,7 @@ Custom content documents give you control over citation granularity. In the docu
   var response = await client.Messages.Create(
       new()
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 1024,
           Messages =
           [
@@ -2078,7 +2202,7 @@ Custom content documents give you control over citation granularity. In the docu
   client := anthropic.NewClient()
 
   response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(
@@ -2133,7 +2257,7 @@ Custom content documents give you control over citation granularity. In the docu
       .build();
 
   MessageCreateParams params = MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessageOfContentBlockParams(
           List.of(
@@ -2178,7 +2302,7 @@ Custom content documents give you control over citation granularity. In the docu
               ],
           ],
       ],
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
   );
 
   echo json_encode($response, JSON_PRETTY_PRINT);
@@ -2188,7 +2312,7 @@ Custom content documents give you control over citation granularity. In the docu
   client = Anthropic::Client.new
 
   response = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [
       {
@@ -2217,6 +2341,27 @@ Custom content documents give you control over citation granularity. In the docu
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let source = ContentBlockSource::new(["First chunk", "Second chunk"]);
+  let document = DocumentBlockParam::new(source)
+      .title("Document Title")
+      .context("Context about the document that will not be cited from")
+      .citations(CitationsConfigParam::new().enabled(true));
+  let question = MessageParam::user([
+      document.into(),
+      ContentBlockParam::text("Summarize this document."),
+  ]);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -2374,17 +2519,13 @@ Citations are available on every model and eligible for zero data retention and 
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Not available.
 
-* Availability: Available
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
-
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
-
-* Availability: Not available
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Data handling
 
@@ -2392,7 +2533,7 @@ Citations are available on every model and eligible for zero data retention and 
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Eligible |
 
 Applicable endpoints:
 

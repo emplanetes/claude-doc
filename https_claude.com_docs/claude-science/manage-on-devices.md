@@ -16,7 +16,7 @@ agent:
 
 > [!WARNING]
 >
-> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
+> Claude Science has moved from the standalone Claude Science desktop app into Claude. Access to the standalone app ended on December 16, 2026, except on Enterprise, where it ends on January 8, 2027. **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
 
 The Claude Science desktop app stores member content locally. This page covers what IT and endpoint teams need to know: where the app writes data, how to deploy configuration with device management, what changes when Claude Science opens in its own window on a Mac, what telemetry is sent, and what members see when Anthropic requires an update.
 
@@ -58,6 +58,8 @@ To set configuration keys organization-wide, deploy the per-member config.toml (
 | `auto_update = false` under `[update]` | Turns off the background check for updates. On a Mac where Claude Science opens in its own window, the key requires version 0.1.69 or later. A member can still check for and install an update from inside Claude Science. |
 | `enabled = false` under `[sandbox.network]` | Blocks network access from the app's local code-execution sandbox. The similarly named `network_isolated` key under `[sandbox]` doesn't control this. |
 
+Put `disable_telemetry` and `data_dir` at the top of the file, above the first line in square brackets, such as `[update]`. Below such a line, Claude Science ignores them and shows no message. Moving a `data_dir` line up from below such a line doesn't move work already on the computer, so members can stop seeing it in Claude Science.
+
 The [configuration file reference](https://claude.com/docs/claude-science/configuration-file-reference.md) documents the network-related keys and their defaults, and [Use Claude Science on a corporate network](https://claude.com/docs/claude-science/corporate-networks.md) covers the proxy, TLS-inspection, and mirror settings.
 
 ## Macs where Claude Science opens in its own window
@@ -85,7 +87,7 @@ When the app runs into an error, it also sends an error report to the error-repo
 
 To turn telemetry and error reports off on managed devices, use either of:
 
-Set disable\_telemetry = true in config.toml (deployable through MDM).\
+Set disable\_telemetry = true at the top of config.toml, above the first line in square brackets (deployable through MDM).\
 Set the DO\_NOT\_TRACK environment variable (for example to 1) where the app reads it at launch. See [How the environment variables reach the app](https://claude.com/docs/claude-science/corporate-networks.md#how-the-environment-variables-reach-the-app).
 
 Both are device-level settings. There's no per-member or per-organization telemetry toggle in Organization settings.

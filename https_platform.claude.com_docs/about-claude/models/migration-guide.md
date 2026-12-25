@@ -5,13 +5,13 @@ description: Guides for migrating to the latest Claude models from previous Clau
 ---
 
 * [Claude Fable 5.2 and Claude Mythos 5.2 migration guide](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide)
-* [Claude Opus 5.5 migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide)
-* [Claude Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide)
+* [Claude Opus 5.6 migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)
+* [Claude Sonnet 5.6 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide)
 * [Claude Haiku 5.5 migration guide](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide)
 
 ## Get help
 
 * Check the [API overview](https://platform.claude.com/docs/en/api/overview) for detailed specifications.
-* Review [model capabilities](https://platform.claude.com/docs/en/models/overview) for performance comparisons.
+* Review [Models overview](https://platform.claude.com/docs/en/models/overview) for performance comparisons.
 * Review [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) for API updates.
 * Contact support if you encounter any issues during migration.

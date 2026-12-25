@@ -248,7 +248,7 @@ Configure this via `/config` → **Auto-update channel**, or add it to your [set
 }
 ```
 
-With this setting, a native installation updates to the stable version even when that version is older than yours. To avoid the downgrade, also [pin a minimum version](#pin-a-minimum-version).
+If you choose the stable channel, a native installation can move down to a version that's older than yours. To avoid the downgrade, also [pin a minimum version](#pin-a-minimum-version).
 
 A newly launched model can require a Claude Code version newer than the stable channel serves. To run the model now, move to the latest channel.
 
@@ -509,7 +509,7 @@ When home directories live on network storage, such as an NFS home mounted on se
 * **Delete an old version only when no machine can still be running it**: a machine can't see processes running on other machines, so checking for running processes before you delete isn't enough.
 * **Turn off Claude Code's own updates**: set [`DISABLE_UPDATES`](https://code.claude.com/docs/en/env-vars) and install new versions with your own tooling. Otherwise an auto-update of an npm installation on one machine runs the same in-place upgrade and removes the binary that sessions on other machines are running. Setting `DISABLE_AUTOUPDATER` alone isn't enough, because users can still run `claude update` and `claude install`. See [Disable auto-updates](#disable-auto-updates).
 
-The native installer deletes old versions from `~/.local/share/claude/versions/` on its own, which matters when that directory is on shared storage. Besides the version the launcher points to and any version a session on the same machine is running, it keeps the two newest versions and deletes the rest.
+The native installer deletes old versions from `~/.local/share/claude/versions/` on its own, which matters when that directory is on shared storage. Besides the version the launcher points to and any version a session on the same machine is running, it keeps the two newest versions and can delete the rest.
 
 A session on another machine that is running a deleted version loses its binary. With a [custom launcher](#custom-launchers), Claude Code keeps every installed version and leaves cleanup to you.
 
@@ -597,6 +597,15 @@ In addition to the signed manifest, individual binaries carry platform-native co
 * **macOS**: signed by "Anthropic PBC" and notarized by Apple. Verify with `codesign --verify --verbose ./claude`.
 * **Windows**: signed by "Anthropic, PBC". Verify with `Get-AuthenticodeSignature .\claude.exe`.
 * **Linux**: binaries are not individually code-signed. If you download directly from the `claude-code-releases` bucket or use the native installer, verify integrity with the manifest signature above. If you install with [apt, dnf, or apk](#install-with-linux-package-managers), your package manager verifies signatures automatically using the repository signing key.
+
+#### Allowlist Claude Code in macOS endpoint security software
+
+If endpoint security software blocks Claude Code on macOS, allowlist it by its Team ID and signing identifier so your allowlist rule keeps matching after an update. The Claude Code CLI and the binary bundled in the [VS Code extension](https://code.claude.com/docs/en/vs-code.md) are both signed with these values:
+
+* **Team ID**: `Q6L2SF6YDW`, which other Anthropic apps such as Claude Desktop also use
+* **Signing identifier**: `com.anthropic.claude-code`
+
+If your rule matches a file hash or an exact path, an update can break it. Each release has a new hash, and the native installer, Homebrew, and the VS Code extension put each version's binary at a new path.
 
 ## Uninstall Claude Code
 

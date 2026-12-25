@@ -18,7 +18,12 @@ The unified HIPAA configuration is an organization setting on Claude Enterprise 
 
 Applying the unified HIPAA configuration doesn't turn on cloud sessions, cloud scheduled tasks, or Remote Control. Your BAA covers cloud sessions, cloud scheduled tasks, and Remote Control only after the unified HIPAA configuration is applied and an Owner has the feature turned on.
 
-Some organizations have [the earlier HIPAA configuration](#check-which-configuration-is-applied) for Claude Code (local mode) and Cowork (local mode) instead. On this page, "the HIPAA configuration" means either one. Cloud sessions, cloud scheduled tasks, and Remote Control aren't available under the earlier one.
+Instead of the unified configuration, your organization might have one of these:
+
+* **[The earlier HIPAA configuration](https://support.claude.com/en/articles/17318731#h_0661d987dc)** for Claude Code (local mode) and Cowork (local mode): cloud sessions, cloud scheduled tasks, and Remote Control aren't available under it
+* **[HIPAA enabled for chat only](https://support.claude.com/en/articles/17318731#h_8fa7e371d8)**: no HIPAA configuration is applied to Claude Code or Cowork. See [Healthcare compliance (BAA)](https://code.claude.com/docs/en/legal-and-compliance.md#healthcare-compliance-baa) for when your BAA extends to Claude Code.
+
+To find out whether the unified one is applied, see [Check which configuration is applied](#check-which-configuration-is-applied). On this page, "the HIPAA configuration" means the unified one or the earlier one.
 
 > [!NOTE]
 >
@@ -32,16 +37,16 @@ Some organizations have [the earlier HIPAA configuration](#check-which-configura
 
 This page is for the IT or security administrator who prepares developers' computers, and for the Owner who turns on cloud features. The Primary Owner of your Claude organization applies the configuration itself. [Unified Claude Coverage for HIPAA customers](https://support.claude.com/en/articles/17318731) explains what your BAA includes, which settings turn off, and how to apply the configuration.
 
-If members of your organization also use Cowork, follow [Set up Cowork (local mode) for a HIPAA-ready organization](https://claude.com/docs/cowork/hipaa-setup) as well. It covers the Claude Desktop policy and Cowork's local data.
+If members of your organization also use Cowork, follow [Set up Cowork (local mode) for a HIPAA-ready organization](https://claude.com/docs/cowork/hipaa-setup) as well.
 
 The table shows when to do each part of the setup:
 
 | When | What to do |
 | :- | :- |
-| Before the configuration is applied | [Prepare computers](#prepare-computers-before-the-hipaa-configuration-is-applied): back up local work, check how developers connect, update the apps, allow network access, deploy managed settings, and restrict Claude Desktop sign-in. Read [what applying the unified configuration changes](#what-applying-the-unified-configuration-changes) |
-| After it's applied | [Confirm the configuration on a computer](#confirm-the-configuration-on-a-computer): check Claude Code's footer, `/status`, and that the Code tab is still on in Claude Desktop, since applying the configuration can turn it off. Then [check which cloud features stayed on](#what-applying-the-unified-configuration-changes) |
+| Before the configuration is applied | [Prepare computers](#prepare-computers-before-the-hipaa-configuration-is-applied), starting with a [backup of local work](#back-up-local-work). Read [what applying the unified configuration changes](#what-applying-the-unified-configuration-changes) |
+| After it's applied | [Confirm the configuration on a computer](#confirm-the-configuration-on-a-computer), then [check which cloud features stayed on](#what-applying-the-unified-configuration-changes) |
 | At least 1 hour after it's applied | [Turn on cloud sessions and Remote Control](#turn-on-cloud-sessions-and-remote-control), if your organization plans to use them |
-| Ongoing | [Manage local session data](#manage-local-session-data) |
+| Ongoing | [Manage local session data](#manage-local-session-data). Before you give a member access to Claude Code, [have them back up local work](#back-up-local-work) |
 
 ## Prepare computers before the HIPAA configuration is applied
 
@@ -52,6 +57,10 @@ We recommend you start with the tasks in this section and complete them before t
 Ask developers to back up [local work](#manage-local-session-data) before you [deploy managed settings](#deploy-managed-settings). After the configuration is applied, their computers can permanently delete work that has been idle for 30 days, or for the cleanup period you or the developer set. That covers Code tab sessions, Cowork (local mode) tasks, and Claude Code transcripts and prompt history. This can start within minutes of the app next opening.
 
 If your organization already has the earlier (local mode) configuration, moving to the unified one doesn't delete local work. The cleanup that already runs on developers' computers continues.
+
+> [!WARNING]
+>
+> With the HIPAA configuration applied, ask members to back up local work before you give them access to Claude Code. That includes moving them from a **Chat** seat to a **Chat + Claude Code** seat. Afterwards, their computers can permanently delete work that has been idle for 30 days, or for the cleanup period that's set.
 
 ### Check how developers sign in and connect
 
@@ -95,11 +104,11 @@ To read the installed Claude Desktop version, see [Check your version](https://c
 
 #### What developers see on an older version
 
-For organizations with the HIPAA configuration, Anthropic's servers reject requests from versions older than the minimum version. Anthropic raises the minimum version over time, and there's nothing for you to configure.
+For organizations with the HIPAA configuration, Anthropic's servers reject requests from versions older than the minimum version. Anthropic raises the minimum version over time.
 
 | App | What a developer sees on an older version |
 | :- | :- |
-| Claude Code | Each request fails with an [`API Error`](https://code.claude.com/docs/en/errors#claude-code-does-not-support-this-model) that says the version is older than the minimum version your organization's policy requires |
+| Claude Code | Each request fails with an [`API Error`](https://code.claude.com/docs/en/errors#claude-code-does-not-support-this-model) that names the minimum version and the version the developer is on |
 | Claude Desktop | An **Update required** dialog that tells the developer to update Claude Desktop to continue using the **Code** tab |
 
 To keep developers on a supported version, [keep Claude Code updated](https://code.claude.com/docs/en/setup.md#update-claude-code). For Claude Desktop, see [Update Claude Desktop](https://claude.com/docs/cowork/hipaa-setup#update-claude-desktop).
@@ -226,17 +235,26 @@ An Owner can turn on cloud sessions, cloud scheduled tasks, and Remote Control o
 
 ### Check which configuration is applied
 
-Have an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) open [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) and look below the **HIPAA configuration** row:
+To find out whether the unified configuration is applied, have an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) open [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) and look below the **HIPAA configuration** row:
 
 * **A Unified HIPAA configuration row with a check mark and no button**: it's applied.
 * **A row whose title ends in HIPAA configuration, with an Apply button**: it isn't applied yet. Only the Primary Owner can apply it, and you can't undo it. If the button is grayed out for the Primary Owner, have them hover over it to see why.
-* **Neither of these, or a button that says only Apply HIPAA configuration**: contact your Anthropic account team, or [Anthropic Support](https://support.claude.com) if you don't have one. A button that says only **Apply HIPAA configuration** means the unified configuration isn't applied, and clicking it doesn't apply it. If there's no such row or button at all, the **Data and privacy** page doesn't show whether it's applied.
+* **A button that says only Apply HIPAA configuration**: the unified configuration isn't applied, and clicking the button doesn't apply it. Contact your Anthropic account team, or [Anthropic Support](https://support.claude.com) if you don't have one.
+* **None of these**: ask your account team or Anthropic Support whether it's applied.
 
 ### What applying the unified configuration changes
 
-Applying the configuration can turn off cloud sessions, cloud scheduled tasks, and Remote Control. Any that were already on and available to your members can stay on, so check all three after you apply. **Cloud sessions** and **Remote Control** are at [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code), and **Scheduled tasks** is at [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities). Turn off any that your policies don't allow.
+Applying the configuration can turn off cloud sessions, cloud scheduled tasks, and Remote Control. Any that were already on and available to your members can stay on. After you apply, check all three toggles and turn off any that your policies don't allow:
 
-The built-in GitHub integration turns off. Network egress turns off unless an Owner accepted its terms and that acceptance is on record. If it stayed on, review the rows under **Allow network egress** at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), because sessions in personal environments use them. Sessions and scheduled runs that started before, or just after, the configuration is applied aren't stopped. They can keep their earlier network access.
+* **Cloud sessions** and **Remote Control**: at [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)
+* **Scheduled tasks**: at [**Organization settings > Capabilities > Automation**](https://claude.ai/admin-settings/capabilities)
+
+Applying the configuration also changes GitHub and network access:
+
+* **GitHub**: the built-in GitHub integration turns off at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors), so developers can't connect a github.com account. Cloud sessions and cloud scheduled tasks can still clone and fetch with an account that a developer connected before you applied the configuration. They can also push to non-public repositories in your organization's [linked GitHub accounts](https://code.claude.com/docs/en/admin-setup.md#connected-github-accounts) if the [Claude GitHub App](https://github.com/apps/claude) has access to them.
+* **Network egress**: network egress turns off unless an Owner accepted its terms and that acceptance is on record. If it stayed on, review the rows under **Allow network egress** at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), because sessions in personal environments use them.
+
+Sessions and scheduled runs that started before, or just after, the configuration is applied aren't stopped. They can keep their earlier network access.
 
 > [!WARNING]
 >
@@ -244,53 +262,54 @@ The built-in GitHub integration turns off. Network egress turns off unless an Ow
 
 ### Turn on cloud sessions and Remote Control
 
-Turn on only what your policies allow. Wait at least 1 hour after the configuration is applied. While the hour runs, the **Unified HIPAA configuration** row on the **Data and privacy** page shows when it ends.
+Work through the steps in this section in order with an Owner. Turn on only what your policies allow. Wait at least 1 hour after the configuration is applied. While the hour runs, the **Unified HIPAA configuration** row on the **Data and privacy** page shows when it ends.
 
 If your organization has Zero Data Retention for Claude Code, Anthropic turns it off automatically, usually about an hour after you apply. Until then, cloud sessions, cloud scheduled tasks, and Remote Control stay unavailable, and the row shows **Cloud features aren't available yet** instead of an end time. Start the steps once that message is gone. Contact your Anthropic account team if it's still there a day after you apply.
 
-After the wait, work through these steps with an Owner:
+#### Turn on feature toggles
 
-**1. Turn on cloud sessions and Remote Control**
+[After the wait](#turn-on-cloud-sessions-and-remote-control), have an Owner go to [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) and turn on **Cloud sessions**. Then turn on **Remote Control** if you want it, which needs cloud sessions on.
 
-Go to [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code) and turn on **Cloud sessions**. Then turn on **Remote Control** if you want it, which needs cloud sessions on.
+#### Decide on GitHub and network access
 
-**2. Decide on GitHub and network access**
+Review your own network policy before you decide on GitHub and network access. Both can open an outbound path from cloud sessions, and your BAA doesn't cover data that leaves through them. If you leave GitHub off, sessions can [still use GitHub accounts that developers connected before you applied the configuration](#what-applying-the-unified-configuration-changes). Skip any of the next four steps that you don't need.
 
-Review your own network policy first. Both can open an outbound path from cloud sessions, and your BAA doesn't cover data that leaves through them. Skip any of the next three steps that you decide against. If **Allow network egress** stayed on at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), turn it off or change rows you no longer want. Sessions in personal environments, and code execution in chat and Cowork, use them.
+**1. Check network egress that stayed on**
 
-**3. If you want GitHub, turn it back on**
+If **Allow network egress** stayed on at [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), turn it off or change rows you no longer want. Sessions in personal environments, and code execution in chat and Cowork, use them.
+
+**2. If you want GitHub, turn it back on**
 
 If developers need to connect a github.com account, turn GitHub back on at [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) and accept the notice.
 
-**4. If sessions push, link your GitHub organization**
+**3. If sessions push, link your GitHub organization**
 
-If you turned GitHub on and want sessions to push, link your GitHub organization at [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control). Whoever makes the link must be an owner of that GitHub organization. The GitHub organization needs the Claude GitHub App installed, with access to each repository that sessions push to.
+To let sessions push to a GitHub organization that isn't linked yet, link it at [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) while GitHub is turned on under **Connectors**. Whoever makes the link must be an owner of that GitHub organization. The GitHub organization needs the Claude GitHub App installed, with access to each repository that sessions push to.
 
-**5. If sessions need more domains, allow them**
+**4. If sessions need more domains, allow them**
 
-If cloud sessions need a domain, such as a package registry, have an Owner allow it. Each developer then does one last step. See [Network access with the unified HIPAA configuration](https://code.claude.com/docs/en/cloud-environments.md#network-access-with-the-unified-hipaa-configuration).
+If cloud sessions need a domain, such as a package registry, have an Owner follow [Network access with the unified HIPAA configuration](https://code.claude.com/docs/en/cloud-environments.md#network-access-with-the-unified-hipaa-configuration).
 
-**6. Add the permissions to custom roles**
+#### Add permissions to custom roles
 
 If your organization uses [custom roles](https://support.claude.com/en/articles/13930452), add the permissions at [**Organization settings > Roles**](https://claude.ai/admin-settings/roles), so that members with those roles can use the features. Remote Control needs both the cloud sessions permission and the **Claude Code remote control** permission. Scheduled tasks have their own permission.
 
-**7. Decide on scheduled tasks**
+#### Decide on scheduled tasks
 
 While the **Scheduled tasks** toggle is on, developers' cloud scheduled tasks run, even with **Cloud sessions** off. Any that came due while the toggle was off runs once, from seconds to about an hour after you turn it on.
 
-Go to [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities). If you want [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), turn on **Scheduled tasks**. Otherwise, make sure it's off.
+Set the **Scheduled tasks** toggle at [**Organization settings > Capabilities > Automation**](https://claude.ai/admin-settings/capabilities):
 
-**8. Have developers review their scheduled tasks**
+* **If you want [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md)**: turn it on
+* **Otherwise**: make sure it's off
 
-If the **Scheduled tasks** toggle is on, ask developers right away to [review their cloud scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks), and to pause or delete any they no longer want. An Owner can't do it for them, because each developer sees only their own tasks, and only while the toggle is on. On the web, the task list also needs **Cloud sessions** on.
+If the **Scheduled tasks** toggle is on, ask developers right away to [review their cloud scheduled tasks](https://code.claude.com/docs/en/routines.md#edit-and-control-scheduled-tasks), and to pause or delete any they no longer want. Each developer sees only their own tasks, and only while the toggle is on. On the web, the task list also needs **Cloud sessions** on.
 
-**9. Remove the Remote Control key from managed settings**
+#### Update managed settings and restart Claude Code
 
 To allow Remote Control, remove [`disableRemoteControl`](https://code.claude.com/docs/en/settings-reference#disableremotecontrol) from your managed settings if it's set to `true` there, as it is in the [`settings-hipaa.json` example](https://github.com/anthropics/claude-code/tree/main/examples/settings). If you copied the key into server-managed settings, remove it there too.
 
-**10. Restart Claude Code**
-
-Ask developers to restart Claude Code so it picks up the changes.
+When you finish, ask developers to restart Claude Code so it picks up the changes.
 
 ### What developers see in cloud sessions
 
@@ -300,10 +319,10 @@ These limits apply even after an Owner turns cloud sessions on:
 | :- | :- |
 | A push to a github.com repository is refused | The repository is public, or no Claude GitHub App installation that your organization linked under **Git providers** covers it |
 | A cloud session can't reach a domain | An Owner sets which domains cloud sessions can reach. [Ask an Owner to allow the domain](https://code.claude.com/docs/en/cloud-environments.md#network-access-with-the-unified-hipaa-configuration) by its exact name. Cloud sessions skip wildcard entries and internal names, such as names ending in `.internal` or `.local` |
-| `claude --cloud` refuses to upload a local repository | Uploading a local repository is off. Start the session from a GitHub repository instead |
+| `claude --cloud` refuses to upload a local repository | Uploading a local repository is off. To start the session from GitHub, the developer [connects GitHub](https://code.claude.com/docs/en/web-quickstart.md#connect-github) if they haven't, which needs an Owner to [turn GitHub on](#decide-on-github-and-network-access). Then have the Claude GitHub App installed on the repository and push the branch |
 | `/web-setup` is unavailable | Quick setup is off. Developers connect GitHub in the browser instead |
 | The WebFetch tool is unavailable | WebFetch is off in cloud sessions too |
-| [Code Review](https://code.claude.com/docs/en/code-review.md), [ultrareview](https://code.claude.com/docs/en/ultrareview.md), and [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) are unavailable | No setting turns them on |
+| [`/big-bets`](https://code.claude.com/docs/en/claude-code-on-the-web#big-bets), [Code Review](https://code.claude.com/docs/en/code-review.md), [ultrareview](https://code.claude.com/docs/en/ultrareview.md), and [self-hosted environments](https://code.claude.com/docs/en/self-hosted-environments) are unavailable | No setting turns them on |
 | A cloud session can't be shared | Session sharing is off until an Owner turns on **Share cloud sessions** at [**Organization settings > Data and privacy**](https://claude.ai/admin-settings/data-privacy-controls) |
 
 ## What developers see in Claude Code
@@ -316,7 +335,6 @@ With the HIPAA configuration applied, some Claude Code features are off or behav
 | `--cloud`, `/teleport`, and [Remote Control](https://code.claude.com/docs/en/remote-control.md) are refused | [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md) and Remote Control are off. An Owner can turn them on once the [unified HIPAA configuration](#cloud-sessions-and-remote-control-under-the-hipaa-configuration) is applied |
 | `/feedback` and `/bug` are unavailable | Feedback submission is off |
 | Claude can't publish an [artifact](https://code.claude.com/docs/en/artifacts.md) | Artifact publishing is off |
-| MCP tools load into context upfront | [MCP tool search](https://code.claude.com/docs/en/mcp.md#configure-tool-search) is off. Neither `ENABLE_TOOL_SEARCH` nor managed settings turns it back on |
 | An MCP server or hook that reads `ANTHROPIC_API_KEY` stops authenticating | Claude Code [removes Anthropic credentials](#anthropic-credentials-in-commands-hooks-and-mcp-servers) from the processes it starts |
 | Restrictions remain after `/login` to a different organization | The HIPAA status lasts until Claude Code restarts |
 
@@ -326,7 +344,34 @@ With the HIPAA configuration applied, Claude Code removes the credentials it use
 
 The HIPAA configuration doesn't remove cloud provider or GitHub credentials, so a command that pushes to GitHub or calls another service still works with that developer's access. Your BAA with Anthropic doesn't cover the data it sends there. See the [Implementation Guide](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide) for the full list of Eligible Services.
 
-To limit which commands and hosts Claude can use, see [permission rules](https://code.claude.com/docs/en/permissions.md) and the [sandbox](https://code.claude.com/docs/en/sandboxing.md).
+## Restrict what Claude Code can reach from a developer's computer
+
+By default, programs that Claude Code starts on a developer's computer can reach the same files and services the developer can.
+
+These programs include:
+
+* Shell commands that Claude runs
+* Hooks and local MCP servers, including ones that come from a plugin
+* Programs that a [mod](https://code.claude.com/docs/en/plugins/mods/overview.md) starts
+
+Those programs keep the developer's access when you [block a connector](https://code.claude.com/docs/en/mcp.md#organization-controls-on-connector-tools) and while [WebFetch is off](https://code.claude.com/docs/en/tools-reference.md#webfetch-availability). For example, after you block the Slack connector, Claude can't use that connector, but a shell command or hook can still connect to Slack.
+
+To limit what runs and which hosts shell commands can connect to, set these restrictions in [managed settings](#deploy-managed-settings):
+
+| To restrict | Setting |
+| :- | :- |
+| Which commands Claude runs | [Permission rules](https://code.claude.com/docs/en/permissions.md#managed-settings) |
+| Which hosts sandboxed shell commands connect to | [Required Bash sandboxing](https://code.claude.com/docs/en/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings), with a [locked list of allowed hosts](https://code.claude.com/docs/en/sandbox-admin-config.md#keep-developers-from-widening-the-policy) |
+| Hooks and mods that developers and their plugins add | The [`allowManagedHooksOnly`](https://code.claude.com/docs/en/settings-reference#allowmanagedhooksonly) key. Check [what still runs](https://code.claude.com/docs/en/settings-reference.md#what-runs-under-allowmanagedhooksonly) when it's set |
+| Which MCP servers load | [Managed MCP configuration](https://code.claude.com/docs/en/managed-mcp.md), such as an allowlist of servers |
+| Where developers install plugins from | [Marketplace allowlist or blocklist](https://code.claude.com/docs/en/plugins/org.md#restrict-what-users-can-install) |
+
+Blocking a connector or requiring the sandbox leaves gaps such as these:
+
+* **Plugins with their own MCP server**: blocking a connector doesn't block a plugin that includes its own server for the same service. To block those, [restrict MCP servers](https://code.claude.com/docs/en/managed-mcp.md#policy-based-control-with-allowlists-and-denylists) in the managed settings you install on each computer.
+* **Programs outside the sandbox**: hooks, local MCP servers, and mods [run outside the sandbox](https://code.claude.com/docs/en/sandbox-reference.md#what-runs-outside-the-sandbox), and by default developers can exclude commands from it. Bash sandboxing [isn't a security boundary](https://code.claude.com/docs/en/sandboxing.md).
+
+To limit anything else that runs on a developer's computer, use your device management and firewall tools.
 
 ## Manage local session data
 
@@ -357,23 +402,37 @@ On Windows, `~` means `%USERPROFILE%`.
 
 ### Delete session data right away
 
-If your organization needs a developer's session data removed before the retention sweep deletes it, you can remove most of it with one command. Sign in to the computer as that developer, open any shell, and run the command for the installed Claude Code version.
+If your organization needs a developer's session data removed before the [retention sweep](#claude-code-data) deletes it, you can remove most of it with the [`claude purge`](https://code.claude.com/docs/en/claude-directory#clear-local-data) command.
 
-On Claude Code v2.1.288 or later, run `claude purge`:
+The purge deletes the following data:
+
+* Transcripts and auto memory in `~/.claude/projects/`
+* Entries in the `tasks/`, `debug/`, and `file-history/` folders in `~/.claude/`
+* Prompt history in `~/.claude/history.jsonl`
+* Project entries in `~/.claude.json`
+
+Before you purge, sign in to the computer as that developer, quit Claude Desktop completely, and exit every Claude Code session running in a terminal or editor. New prompts typed in a session that's still open in a terminal are saved after the purge.
+
+In each environment where the developer uses Claude Code, such as Windows and WSL, run these commands to stop [background sessions](https://code.claude.com/docs/en/agent-view.md#manage-sessions-from-the-shell) and then purge the data:
 
 ```bash theme={null}
+claude daemon stop --any
 claude purge --all --yes
 ```
 
-On v2.1.126 through v2.1.287, run `claude project purge`, which takes the same flags:
+To see the deletion plan and confirm it first, omit the `--yes` flag.
 
-```bash theme={null}
-claude project purge --all --yes
-```
+> [!NOTE]
+>
+> The `claude purge` command requires Claude Code v2.1.288 or later. On v2.1.126 through v2.1.287, run `claude project purge --all --yes` as the second command.
 
-Either command deletes every project's transcripts and auto memory, the entries in `tasks/`, `debug/`, and `file-history/`, `history.jsonl`, and the project entries in `~/.claude.json`. Without `--yes`, it prints the plan and asks first.
+The purge leaves other data that can contain session content, so check these places too:
 
-The purge leaves other paths that can hold session content, such as pasted text in `paste-cache/`. [Clear local data](https://code.claude.com/docs/en/claude-directory.md#clear-local-data) lists the paths you can delete by hand. To clear a computer completely, for example before you reassign it, [wipe it](#offboard-a-developer).
+* **Background session folders in `~/.claude/jobs/`**: run [`claude rm <id>`](https://code.claude.com/docs/en/agent-view#manage-sessions-from-the-shell) for each session, where `<id>` is the folder's name. If Claude Code [refuses to delete the session](https://code.claude.com/docs/en/agent-view.md#delete-a-session-after-claude-code-refuses), its folder remains.
+* **The Claude Desktop data folder and Cowork data**: see [Code tab data](#code-tab-data) and [Cowork data](#cowork-data) for their locations.
+* **Other paths, such as pasted text in `~/.claude/paste-cache/`**: [Clear local data](https://code.claude.com/docs/en/claude-directory.md#clear-local-data) lists the paths you can delete yourself.
+
+To clear a computer completely, for example before you reassign it, [wipe it](#offboard-a-developer).
 
 ### Offboard a developer
 

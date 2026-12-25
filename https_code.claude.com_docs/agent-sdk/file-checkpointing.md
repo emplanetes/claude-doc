@@ -28,7 +28,7 @@ When you enable file checkpointing, the SDK creates backups of files before modi
 >
 > File rewinding restores files on disk to a previous state. It does not rewind the conversation itself. The conversation history and context remain intact after calling `rewindFiles()` (TypeScript) or `rewind_files()` (Python).
 
-When you rewind to a checkpoint, Claude Code deletes the files it created and restores the files it modified to their content at that point. Claude Code skips a tracked path that is a symlink, hard link, or other non-regular file. It also skips a tracked file whose parent directory no longer resolves to its checkpoint-time location, or whose backup it can't read safely. [`RewindFilesResult`](https://code.claude.com/docs/en/agent-sdk/typescript#rewindfilesresult) counts every skipped path in its `skippedLinks` field. Skipping requires Claude Code v2.1.216 or later; before v2.1.216, a rewind wrote and deleted through links at tracked paths.
+When you rewind to a checkpoint, Claude Code deletes the files it created and restores the files it modified to their content at that point. Claude Code skips some files, such as symlinks, hard links, files whose parent directory now resolves to another location, and files whose backup it can't read safely. [`RewindFilesResult`](https://code.claude.com/docs/en/agent-sdk/typescript#rewindfilesresult) counts skips of these kinds in its `skippedLinks` field. Skipping requires Claude Code v2.1.216 or later.
 
 ## Implement checkpointing
 
@@ -155,7 +155,7 @@ The lead example under [Implement checkpointing](#implement-checkpointing) also 
 
 **2. Capture checkpoint UUID and session ID**
 
-With the `replay-user-messages` option set, the user message for each prompt that starts a turn has a UUID that serves as a checkpoint. User messages that carry tool results have a UUID too, but it isn't a checkpoint.
+With the `replay-user-messages` option set, each [replayed prompt](https://code.claude.com/docs/en/agent-sdk/typescript.md#sdkusermessagereplay) that your app sends to start a turn has a UUID that serves as a checkpoint. User messages that carry tool results have a UUID too, but it isn't a checkpoint.
 
 For most use cases, capture the first user message UUID (`message.uuid`); rewinding to it restores the tracked files to their original state. To store multiple checkpoints and rewind to intermediate states, see [Multiple restore points](#multiple-restore-points).
 

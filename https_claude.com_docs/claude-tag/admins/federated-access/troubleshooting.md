@@ -40,14 +40,14 @@ Most dialog messages say what to do. The table adds what the message doesn't. Th
 | A dialog message containing "isn't enabled for your organization yet", or **Federated agent access** is missing under **Claude Tag** in the left navigation | Federated agent access isn't available to organizations whose compliance configuration excludes it. The navigation item is also hidden from channel managers and from admins whose Claude Tag permission covers specific channels only, because connecting a system needs full Claude Tag management permission. | Ask an organization Owner, or an admin with full Claude Tag management permission, to open the page. If it's missing for them too, your organization's compliance configuration excludes the feature. |
 | "This organization has reached its limit of 5 gateways. Remove one to connect another." or, in the **Connect an authorization server** dialog, "…limit of 5 registered gateways, which includes token endpoints." | An organization can register 5 addresses. An authorization server's audience address, its **Issuer URL** value or its token endpoint, is also registered as a gateway, so it counts toward the same 5 and appears in the **Gateways** table marked "Used by a connected authorization server. Manage it from the Authorization servers section." An address is either a gateway or a token endpoint in your organization, not both. | In the **Gateways** table, click **Remove** in the row of a gateway you no longer use. To free an authorization server's row, click **Remove** in the server's row of the **Authorization servers** table first, then remove its address from the **Gateways** table. See [Removing and reconnecting a gateway](#removing-and-reconnecting-a-gateway). |
 | "This gateway is already registered. Close this dialog and pick it from the list to add it to a bundle." | The address is already registered in your organization, and the dialog couldn't load its row to continue. This message is rare: entering a registered address normally runs the connection check again without changing the stored result, then moves on to the bundle step. | Click **Cancel**, then click **Add to bundle** (**Add to another bundle** on a row already in one) in the gateway's row of the **Gateways** table. |
-| "This role is already connected in the bundle `<bundle>`." or "This token endpoint is already connected in the bundle `<bundle>`." | An AWS role or token endpoint can be connected in only one bundle, and this one already is. | To use the connection in more channels, apply that bundle in more places instead. To move it, delete the connection from its bundle, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes. Then connect it again from its own dialog and pick the new bundle. |
+| "This role is already connected in the bundle `<bundle>`." or "This token endpoint is already connected in the bundle `<bundle>`." | An AWS role or token endpoint can be connected in only one bundle, and this one already is. | To use the connection in more channels, apply that bundle in more places instead. To move a role, delete the connection from its bundle, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes. Then connect it again from its own dialog and pick the new bundle. To move a token endpoint, follow [Change the allowed API paths or scope](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope) and choose the new bundle. |
 | "`<name>` already covers `<host>` in this bundle, so Claude would never use this connection for the hosts they share. Change the hosts or choose another bundle." in the **Connect a Google Cloud identity** dialog | Another Google Cloud connection in the bundle you chose already has that host under **Allowed hosts**, whatever its provider or service account. Claude uses the first connection in a bundle whose hosts match a request, so the new connection would never be used for the shared host. A wildcard such as `*.googleapis.com` covers every subdomain but not `googleapis.com` itself. The dialog won't connect until the overlap is gone. | Remove the shared host from the new connection's **Allowed Google hosts**, or choose another bundle. To give the host to the new connection instead, first narrow the existing one's **Allowed hosts** in its **Edit connection** dialog, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes. |
 | "Couldn't connect the gateway. Try again.", "Couldn't add the gateway to the bundle.", "Couldn't connect the role. Try again.", "Couldn't connect the identity. Try again.", "Couldn't register the authorization server. Try again.", or "Couldn't connect the authorization server. Try again." | The request failed for a reason the dialog doesn't name, most often a temporary one. | Try once more. If the message persists, contact your Anthropic account team with the details under [Contact Anthropic](#contact-anthropic). |
 | "The issuer URL must be an https URL on the same host as the token endpoint. Leave it empty to use the token endpoint as the audience." in the **Connect an authorization server** dialog | The **Issuer URL** value must be an HTTPS URL on the same host as the token endpoint, or empty. The token is only ever presented to that server, so its audience must name that server. | Enter the issuer identifier your authorization server uses, on the token endpoint's host, or clear the field to use the token endpoint as the audience. |
-| "This token endpoint is already connected. Manage it from the Authorization servers section." in the **Connect an authorization server** dialog | An authorization server with this token endpoint is already connected in one of your organization's bundles, and a server can be connected only once. The dialog checks this before it registers anything. | To use the server in more channels, apply its bundle in more places. To connect it again, remove it first: in the **Authorization servers** table, click **Remove** in the server's row. |
+| "This token endpoint is already connected. Manage it from the Authorization servers section." in the **Connect an authorization server** dialog | An authorization server with this token endpoint is already connected in one of your organization's bundles, and a server can be connected only once. The dialog checks this before it registers anything. | To use the server in more channels, apply its bundle in more places. To connect it again, follow [Change the allowed API paths or scope](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope). |
 | "That address is already connected as a gateway. Enter your authorization server's own addresses, or remove the gateway first." in the **Connect an authorization server** dialog | The token endpoint, or the **Issuer URL** value, is the address of a gateway connected in one of your organization's bundles. One address can't be both, because a token sent to the gateway could be replayed to the server as a grant. | Enter the token endpoint and issuer identifier your authorization server publishes. To use that address for the server instead, remove the gateway first: delete the gateway's connection from its bundle, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes. Then, in the **Gateways** table under **Federated agent access**, click **Remove** in the gateway's row. |
 | "That address is registered by a connected authorization server. Enter your gateway's address, or remove the server first." in the **Connect a gateway** dialog | The address you entered is a connected authorization server's token endpoint or audience, for example a server whose **Issuer URL** is the bare host `https://auth.example.com`. One address can't be both, because a token sent to the gateway could be replayed to that server as a grant. | Enter the host your gateway answers on. To use that address for a gateway instead, remove the server first: in the **Authorization servers** table, click **Remove** in the server's row. |
-| "That address is already a connected authorization server's audience. Enter this server's own issuer URL." in the **Connect an authorization server** dialog | The **Issuer URL** value (or the token endpoint, when **Issuer URL** is empty) is already another connected authorization server's audience or token endpoint. Two servers can't share an audience, because a token minted for one would be valid at the other. | In the **Issuer URL** field, enter the issuer identifier this server publishes. If the other server holds this identifier by mistake, remove that server first: in the **Authorization servers** table, click **Remove** in its row, then connect it again with its own issuer URL. |
+| "That address is already a connected authorization server's audience. Enter this server's own issuer URL." in the **Connect an authorization server** dialog | The **Issuer URL** value (or the token endpoint, when **Issuer URL** is empty) is already another connected authorization server's audience or token endpoint. Two servers can't share an audience, because a token minted for one would be valid at the other. | In the **Issuer URL** field, enter the issuer identifier this server publishes. If the other server holds this identifier by mistake, [remove that server and connect it again](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope), entering its own issuer URL instead of its old audience. |
 | "The address is too long. Issuer URLs have at most 256 characters." under the **Issuer URL** field of the **Connect an authorization server** dialog | The **Issuer URL** field accepts at most 256 characters, the same limit as the **Token endpoint** field. | Check that the field holds only the issuer identifier, for example `https://auth.example.com`, and not a longer value pasted by mistake. |
 | "Couldn't check the addresses against your gateways and servers. Close this dialog and try again." in the **Connect an authorization server** dialog, or "Couldn't check the address against your authorization servers. Close this dialog and try again." in the **Connect a gateway** dialog | Before it registers an address, each dialog loads your organization's existing connections to check that the address doesn't clash with a connected gateway or authorization server. That list didn't load, and the dialog doesn't register an address it couldn't check. | Close the dialog and open it again. If the message persists, reload the page, then contact your Anthropic account team with the details under [Contact Anthropic](#contact-anthropic). |
 | An address-field message such as "Enter only the host, like [https://gateway.example.com](https://gateway.example.com), with no path, port or trailing slash.", "Enter a host name, not an IP address.", "That is an Anthropic address. Enter your own gateway's host name.", "That host name only works inside a private network. Enter a host name that is reachable from the internet.", or "That host is reserved for cloud token exchange. Enter your own gateway's host name." | A gateway address is an HTTPS host only, with a domain name of at least two labels. A token endpoint may have a path, but no port, query, fragment, or sign-in details. Neither can be an IP address, a private-network name, an Anthropic-owned host, or a host cloud providers use for token exchange. | Enter the public address the service answers on, for example `https://gateway.example.com` or `https://auth.example.com/oauth2/token`. The console can't register a private address even with the check skipped. |
@@ -56,7 +56,7 @@ Most dialog messages say what to do. The table adds what the message doesn't. Th
 
 **What you see**
 
-The **Connect a gateway** dialog shows "The check didn't pass. Claude couldn't reach the gateway, or the gateway didn't reject a token whose subject isn't your organization while accepting one that is. Fix the gateway and run the check again, or skip the check and record why."
+The **Connect a gateway** dialog shows "The check didn't pass. Claude couldn't reach the gateway, or the gateway didn't reject a token whose subject isn't your organization while accepting one that is. Fix the gateway and run the check again. Skip the check only if the gateway can't be reached from the internet yet or can't accept the test token yet. If the gateway might accept tokens for a subject outside your organization, fix it before you connect it."
 
 **What it means**
 
@@ -75,7 +75,7 @@ The check sends an empty `POST` to the address itself, with nothing added after 
 
 A 503 from the gateway usually means it can't reach `https://identity.anthropic.com` to fetch the keys. For a gateway that rejects every token, [Your gateway rejects every token](#your-gateway-rejects-every-token) lists each setting to compare. If you deployed [Anthropic's sample gateway](https://github.com/anthropics/claude-tag-wif-gateway-sample), its `config.yaml` must carry your real organization ID in the control-subject entry.
 
-If the gateway can't be fixed right away, select the **Skip the check** option, enter a **Reason for skipping**, and click **Connect without the check**. To run the check later, remove the gateway and connect it again; see [Removing and reconnecting a gateway](#removing-and-reconnecting-a-gateway).
+Skip the check only if the gateway can't be reached from the internet yet or can't accept a token for your **Control subject** yet. If the gateway might accept tokens for a subject outside your organization, fix it before you connect it. To skip the check, select the **Skip the check** option, enter a **Reason for skipping**, and click **Connect without the check**. To run the check later, remove the gateway and connect it again; see [Removing and reconnecting a gateway](#removing-and-reconnecting-a-gateway).
 
 ### Removing and reconnecting a gateway
 
@@ -89,11 +89,11 @@ When a request can't be sent with a federated credential, it fails with an HTTP 
 
 Messages that begin "request blocked" come with HTTP 403. The request was refused on purpose, and retrying won't help. A 503 is temporary. A 502 usually means AWS, Google Cloud, or your authorization server refused the token exchange. A response from your gateway or from the cloud API itself reaches Claude as is, so those show as whatever status the other side returned.
 
-### request blocked: federated connections work only in agent sessions (such as a Slack channel), not in personal sessions (such as a direct message)
+### request blocked: federated connections work only in agent sessions
 
 **What you see**
 
-Claude's request got HTTP 403 with this reason, or with `request blocked: this credential only works in channel sessions, not personal ones`, which means the same thing.
+Claude's request got HTTP 403 with a reason that starts with `request blocked: federated connections work only in agent sessions`, or with `request blocked: this credential only works in channel sessions, not personal ones`, which means the same thing.
 
 **What it means**
 
@@ -139,11 +139,27 @@ Claude's request got HTTP 403 with the reason "request blocked: this credential 
 
 **What it means**
 
-The Google Cloud identity was connected with **Block requests that mint new credentials** selected, and Claude tried to call a Google endpoint that creates keys, tokens, or other credentials. The block worked as intended.
+The Google Cloud identity was connected with **Block requests that mint new credentials** selected, and Claude sent a request that [the block refuses](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#what-the-credential-minting-block-refuses), such as one that creates keys, tokens, or other credentials.
 
 **How to resolve**
 
-Usually nothing: the block worked. If Claude needs that call, review the identity's IAM permissions first, because the block is a safeguard on top of IAM and not a replacement for it. The setting is chosen when the identity is connected, so in the **Cloud roles** table, click **Remove** in the identity's row, and connect the identity again with the **Block requests that mint new credentials** checkbox cleared.
+If Claude doesn't need the request, you don't have to change anything. If Claude needs it, and it doesn't create or read credentials or change who has access, ask Claude to send it [in a form that the block allows](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#what-the-credential-minting-block-refuses), such as separate calls instead of a batch, or REST instead of gRPC.
+
+If Claude needs any other call that the block refuses, review the identity's IAM permissions first, because the block is a safeguard on top of IAM and not a replacement for it. The setting is chosen when the identity is connected, so in the **Cloud roles** table, click **Remove** in the identity's row, and connect the identity again with the **Block requests that mint new credentials** checkbox cleared.
+
+### Claude says a POST with a form body was refused
+
+**What you see**
+
+Claude's request got HTTP 403 with a reason that begins "request blocked: this credential has restrict\_credential\_minting set, so a POST with a form body is refused".
+
+**What it means**
+
+The Google Cloud identity was connected with **Block requests that mint new credentials** selected, and Claude sent a `POST` labeled as a form. `curl -d` does that unless the command sets another `Content-Type`.
+
+**How to resolve**
+
+Ask Claude to send the body as JSON with the header `Content-Type: application/json`, or with the body's real content type.
 
 ### request blocked: this Google credential only works for requests to Google API hosts
 
@@ -171,7 +187,25 @@ The authorization server connection's allowed hosts cover the token endpoint's o
 
 **How to resolve**
 
-Open the connection's **Edit connection** dialog, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes, and set **Allowed hosts** to only the APIs Claude calls with the returned token, for example `api.example.com`, with no wildcard that covers the token endpoint's host. If the API and the token endpoint share a host, use a different host for one of them, or [remove the server](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#remove-the-server) and connect it again with **Allowed API paths** listed.
+Open the connection's **Edit connection** dialog, as [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab) describes, and set **Allowed hosts** to only the APIs Claude calls with the returned token, for example `api.example.com`, with no wildcard that covers the token endpoint's host. If the API and the token endpoint share a host, use a different host for one of them, or [remove the server and connect it again](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope) with **Allowed API paths** listed.
+
+### request blocked: this credential lists allowed API paths
+
+**What you see**
+
+Claude's request got HTTP 403 with the reason "request blocked: this credential lists allowed API paths, and this path is not under one of them or could not be read safely".
+
+**What it means**
+
+The request's path isn't under any of the authorization server connection's **Allowed API paths**, or contains something that [**Allowed API paths** can't contain](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#authorization-servers). Capitalization must match, and `*` matches only a literal `*`, so a listed path of `/*` doesn't cover `/graphql`.
+
+**How to resolve**
+
+Compare the path Claude used with the **Allowed API paths** in your own records.
+
+* **Claude used the wrong path**: have Claude use one under a listed path.
+* **Claude needs a path that isn't listed**: [change the allowed API paths](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope). Changing **Path prefixes** in the **Edit connection** dialog doesn't add the path.
+* **The path contains something that can't be listed, or is in the token endpoint's folder**: have Claude use another path, or put the API on a different host and [connect the server again](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md#change-the-allowed-api-paths-or-scope) with **Allowed API hosts** that don't cover the token endpoint's host.
 
 ### credential injection temporarily unavailable; retry the request
 
@@ -181,21 +215,21 @@ Claude's request got HTTP 503 with this reason, or with "injection capacity exce
 
 **What it means**
 
-Something was briefly unavailable. Anthropic's identity service, your cloud provider's token exchange, or your authorization server answered with a server error (5xx) or 429, or timed out, or a failure moments earlier is still being backed off.
+Something was briefly unavailable. Anthropic's identity service, your cloud provider's token exchange, or your authorization server answered with a server error (5xx) or 429, or timed out, or a failure moments earlier is still being backed off. Your organization can also have reached its [limit on new identity tokens](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#identity-token).
 
 **How to resolve**
 
-Ask Claude to retry. If one connection keeps failing this way, check that your authorization server or cloud provider is reachable and healthy, then contact your Anthropic account team with the details under [Contact Anthropic](#contact-anthropic).
+Ask Claude to retry after a minute. If one connection keeps failing this way, check that your authorization server or cloud provider is reachable and healthy, then contact your Anthropic account team with the details under [Contact Anthropic](#contact-anthropic).
 
 ### injection failed
 
 **What you see**
 
-Claude's request got HTTP 502 with a reason that begins `injection failed ("<connection name>")`. For an AWS connection whose reason continues past the connection name, see [An AWS request fails after a successful sign-in](#an-aws-request-fails-after-a-successful-sign-in) instead.
+Claude's request got HTTP 502 with a reason that begins `injection failed ("<connection name>")`. For an AWS connection whose reason continues past the connection name, see [An AWS request fails after a successful sign-in](#an-aws-request-fails-after-a-successful-sign-in) instead, unless the reason says `no identity token was issued`.
 
 **What it means**
 
-Most often, the system Claude's identity token was presented to refused the exchange. AWS refused `AssumeRoleWithWebIdentity`, Google Cloud's token exchange refused the token, or your authorization server answered the grant with an error. Claude's reply doesn't say why; for a refused exchange, your own logs do.
+Most often, the system Claude's identity token was presented to refused the exchange. AWS refused `AssumeRoleWithWebIdentity`, Google Cloud's token exchange refused the token, or your authorization server answered the grant with an error. Claude's reply doesn't say why; for a refused exchange, your own logs can.
 
 **How to resolve**
 
@@ -204,10 +238,10 @@ Look up the refusal where it happened and fix the configuration it names.
 | Connection | Where to look | Entry |
 | :- | :- | :- |
 | AWS role | CloudTrail, the `AssumeRoleWithWebIdentity` event for the role | [AWS refuses AssumeRoleWithWebIdentity](#aws-refuses-assumerolewithwebidentity) if the event failed. [An AWS request fails after a successful sign-in](#an-aws-request-fails-after-a-successful-sign-in) if the event succeeded, or there is no new event. |
-| Google Cloud identity | Cloud Audit Logs, the Security Token Service API entry for the token exchange and, if you named a service account, the IAM Service Account Credentials API entry | [Google Cloud refuses the token exchange](#google-cloud-refuses-the-token-exchange) |
+| Google Cloud identity | Cloud Audit Logs, the Security Token Service API entry for the token exchange and, if you named a service account, the IAM Service Account Credentials API entry. If you use VPC Service Controls, also check the Policy Denied audit log. | [Google Cloud refuses the token exchange](#google-cloud-refuses-the-token-exchange) |
 | Authorization server | Your server's log for the `POST` to the token endpoint | [Your authorization server rejects the grant](#your-authorization-server-rejects-the-grant) |
 
-Allow for log delivery delay before concluding there was no attempt. For an AWS role, no new event can also mean Claude reused credentials from an earlier sign-in. See [An AWS request fails after a successful sign-in](#an-aws-request-fails-after-a-successful-sign-in). Otherwise, if your logs show no attempt at the time of the request, the token wasn't issued. [Contact Anthropic](#contact-anthropic) with the details listed there. A gateway connection doesn't produce this error. Your gateway's own response reaches Claude, so Claude reports the status your gateway returned, usually 401 or 403; see [Your gateway rejects every token](#your-gateway-rejects-every-token).
+Allow for log delivery delay before concluding there was no attempt. For an AWS role, no new event can also mean Claude reused credentials from an earlier sign-in. See [An AWS request fails after a successful sign-in](#an-aws-request-fails-after-a-successful-sign-in). For a Google Cloud identity, no entry can also mean that Google refused the exchange without logging it. See [Google Cloud refuses the token exchange](#google-cloud-refuses-the-token-exchange). Otherwise, if your logs show no attempt at the time of the request, the token wasn't issued. [Contact Anthropic](#contact-anthropic) with the details listed there. If your gateway refuses the token, its own response reaches Claude, so Claude reports the status your gateway returned, usually 401 or 403; see [Your gateway rejects every token](#your-gateway-rejects-every-token).
 
 ### An AWS request fails after a successful sign-in
 
@@ -243,15 +277,42 @@ The token exchange worked and Claude called the API with the exchanged credentia
 
 * **A missing permission.** The role or identity lacks permission for that action.
 * **A Google API that needs an OAuth scope of its own.** For Google Cloud, the exchange always requests the `https://www.googleapis.com/auth/cloud-platform` scope, and there's no setting to change it. Google Cloud APIs accept that scope, and IAM decides what the credential can do on those APIs. APIs that need an OAuth scope of their own, such as the Google Drive, Calendar, and Gmail APIs, answer 403 for insufficient scopes whatever IAM allows.
+* **A VPC Service Controls perimeter.** Google's error says `Request is prohibited by organization's policy`.
 
-If the 403 comes from a Google Cloud API, such as Cloud Storage, the OAuth scope isn't the cause, so check the permission. If the 403 comes from an API that needs an OAuth scope of its own, such as the Google Drive, Calendar, or Gmail API, the cause is the OAuth scope.
+If the 403 comes from a Google Cloud API, such as Cloud Storage, the OAuth scope isn't the cause, so check the permission or the perimeter. If the 403 comes from an API that needs an OAuth scope of its own, such as the Google Drive, Calendar, or Gmail API, the cause is the OAuth scope.
 
 **How to resolve**
 
 * **A missing permission.** Grant the IAM permission to the AWS role, the Google Cloud service account, or the federated identity when no service account is named. For AWS, a 403 also makes Claude assume the role again on the next request, so a fix takes effect on the next try.
 * **A Google API that needs an OAuth scope of its own.** A federated connection can't reach that API. To connect Google Drive, Calendar, or Gmail another way, see [Choose OAuth or a service account](https://claude.com/docs/claude-tag/admins/connections/google.md#choose-oauth-or-a-service-account). If a channel gets both that connection and the federated connection, keep the two from covering the same host; see [Which credential wins](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#which-credential-wins).
+* **A VPC Service Controls perimeter.** [Add an ingress rule](https://claude.com/docs/claude-tag/admins/federated-access/gcp.md#allow-the-connection-through-a-vpc-service-controls-perimeter) for the API.
+
+If the role or identity already has the permission, check whether [Claude's requests arrive with no token](#requests-from-claude-arrive-with-no-token).
 
 ## Rejections in your own logs
+
+### Requests from Claude arrive with no token
+
+**What you see**
+
+Your gateway or API gets requests from Claude with no token, or AWS or Google Cloud refuses them because they carry no valid credentials. Other kinds of request to the same host can still work, for example `POST` when `GET` fails.
+
+**What it means**
+
+An [allowed domain](https://claude.com/docs/claude-tag/admins/add-connections.md#add-a-domain) also covers the host, including through a wildcard or a `*` entry. A domain entry attaches no credential, and Agent Proxy uses it instead of the federated connection for the requests it allows when either of these is true:
+
+* **Narrower scope**: the domain entry applies at a narrower [scope](https://claude.com/docs/claude-tag/concepts/glossary.md#scope) than the connection, such as the channel when the connection applies to the workspace
+* **Same scope, added first**: both apply at the same scope, and the domain entry was added before the connection
+
+A bundle that reaches the channel through a [channel rule](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#attach-a-bundle-to-channels-by-name) counts as applied at the channel.
+
+A request also goes out with no token when the connection doesn't cover it and the channel's [environment](https://claude.com/docs/claude-tag/concepts/glossary.md#environment) allows the host.
+
+**How to resolve**
+
+Remove the domain entry, or change it so that it no longer covers the connection's hosts. The connection allows the requests it covers without a domain entry. If no domain entry covers the host, check the connection's **Allowed hosts**, **Methods**, and **Path prefixes**.
+
+To keep an entry that covers other hosts too, such as `*`, apply the connection's bundle at the entry's scope or a narrower one. Then remove the entry and add it again with the same settings, so that the connection is the older of the two.
 
 ### Your gateway rejects every token
 
@@ -281,7 +342,7 @@ Requests within a few minutes of each other carry a token with the same `jti`. A
 
 **What it means**
 
-This is normal. Claude reuses one token for a session's requests to the same gateway for about five minutes, or until your gateway answers 401, and then requests a new one. A plain 403 from your gateway doesn't refresh the token. Exchanges are different: AWS, Google Cloud, and an authorization server each see a token once per exchange.
+This is normal. Claude reuses a token for a session's requests to the same gateway for about five minutes, or until your gateway answers 401 to it. A plain 403 from your gateway doesn't refresh the token. A busy session can use many tokens at the same time, so you also see new token IDs within those minutes. Exchanges are different: Google Cloud and an authorization server each see a token once per exchange.
 
 **How to resolve**
 
@@ -291,7 +352,7 @@ Don't do per-request replay detection at a gateway. Rely on the signature, audie
 
 **What you see**
 
-One of two things. The connection check passed, but Claude's requests from a channel get 403 from your gateway. Or a gateway mapping, AWS trust policy condition, or Google Cloud IAM binding that matched a full subject ending in `/agent/cagt_...` stopped matching. That can happen after the Slack channel is deleted and recreated, or after it's shared with another workspace in your Enterprise Grid or stops being shared.
+One of two things. The connection check passed, but Claude's requests from a channel get 403 from your gateway. Or a gateway mapping, AWS trust policy condition, Google Cloud IAM binding, or VPC Service Controls rule that matched a full subject ending in `/agent/cagt_...` stopped matching. That can happen after the Slack channel is deleted and recreated, or after it's shared with another workspace in your Enterprise Grid or stops being shared.
 
 **What it means**
 
@@ -331,11 +392,15 @@ Claude reports `injection failed ("<connection name>")` with HTTP 502. Google's 
 
 **What it means**
 
-The workload identity pool's provider or attribute condition doesn't accept the token, or the federated identity can't act as the service account you named.
+The workload identity pool's provider or attribute condition doesn't accept the token, the federated identity can't act as the service account you named, or a VPC Service Controls perimeter refused the request.
 
 **How to resolve**
 
-Google records the reason in your Cloud Audit Logs. The Security Token Service API entry covers the token exchange, and, if you named a service account, the IAM Service Account Credentials API entry covers the impersonation. Both are Data Access audit logs, which Google keeps off by default, as described under [Verify the connection](https://claude.com/docs/claude-tag/admins/federated-access/gcp.md#verify-the-connection). If the logs were on and show no entry at the time of the request, the token wasn't issued; see [injection failed](#injection-failed). Otherwise, work through the checks in order.
+Google can record the reason in your Cloud Audit Logs. The Security Token Service API entry covers the token exchange, and, if you named a service account, the IAM Service Account Credentials API entry covers the impersonation. Both are Data Access audit logs, which Google keeps off by default, as described under [Verify the connection](https://claude.com/docs/claude-tag/admins/federated-access/gcp.md#verify-the-connection).
+
+If a VPC Service Controls perimeter refused the request, the refusal is in the Policy Denied audit log of the project that holds the pool or the service account. To fix it, [add an ingress rule](https://claude.com/docs/claude-tag/admins/federated-access/gcp.md#allow-the-connection-through-a-vpc-service-controls-perimeter).
+
+Google [doesn't log every refused exchange](https://docs.cloud.google.com/iam/docs/audit-logging/examples-workload-identity), so a missing entry doesn't mean that the token wasn't issued. If the logs don't show the reason, work through the checks in order. If every check passes, [contact Anthropic](#contact-anthropic).
 
 | Check | What to confirm |
 | :- | :- |
@@ -360,6 +425,7 @@ Your server didn't accept Claude's identity token as a JWT bearer assertion.
 | Grant shape | The token endpoint accepts `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer` with the token in `assertion`, plus `resource` and `scope` if you set them, as a form-encoded `POST` with `Accept: application/json`. No `client_id` or client secret is sent, so the endpoint must accept the grant without client authentication. |
 | Audience | The token's `aud` is your authorization server's issuer identifier exactly as you entered it when connecting the server, or the token endpoint URL exactly as registered if you left the issuer identifier empty, as a one-element array. The **Audience** row of the **Connect an authorization server** dialog shows the value. |
 | Issuer and keys | As for a gateway: issuer `https://identity.anthropic.com/agents`, keys from its discovery document, ES256 only. |
+| Token type | Your server must accept both `oauth-wag+jwt` and `JWT` as the token's `typ` header. Some libraries reject `oauth-wag+jwt` unless you configure them to allow it. |
 | Subject | Your server must accept only your own agents' full subjects, or at minimum require the **Subject prefix** shown in the **Connect an authorization server** dialog (or pin `iss` and `tenant`, which is the same check). The console's connection check doesn't run for token endpoints, so nothing tests this check for you. |
 | Response | A JSON body with `access_token`, `expires_in`, and, if `token_type` is present, the value `Bearer`. An `expires_in` under 5 minutes or over 1 day, or a missing one, makes Claude exchange a fresh token on every request, which shows in your log as one grant per request. |
 

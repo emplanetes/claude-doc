@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -96,7 +98,7 @@ Then, install the chart:
 ```bash
 helm install cma \
   oci://us-docker.pkg.dev/anthropic-public-registry/sandboxes/charts/cma-sandboxes \
-  --version 0.1.1 \
+  --version 0.1.2 \
   --namespace cma \
   -f cma-values.yaml \
   --wait
@@ -118,9 +120,13 @@ To give your agents more tools, such as Python or Git, build both images from th
 
 By default, the chart’s network policies let a sandbox reach the public IPv4 internet. They block private address ranges, the cloud metadata server, and the addresses in `egress.clusterCIDRs`. A prompt-injected agent can send what it reads to any address that its sandbox can reach. [Network egress](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md#network-egress) in the install guide has the details.
 
-* **GKE with Dataplane V2:** Set `egress.mode` to `fqdnGke` to limit connections to port 443 on the hosts in `egress.fqdnGke.hosts`. Keep `api.anthropic.com` in that list, and add every host that your agents’ commands need. Unlike the default, this mode has no list of blocked ranges. It allows whatever address a listed host’s name resolves to, so list only hosts whose DNS you trust. A sandbox can still send data out inside DNS lookups.
+* **GKE with Dataplane V2:** Set `egress.mode` to `fqdnGke` to limit connections to port 443 on the hosts in `egress.fqdnGke.hosts`. Keep `api.anthropic.com` in that list unless sandboxes call the API through a proxy, and add every host that your agents’ commands need. Unlike the default, this mode has no list of blocked ranges. It allows whatever address a listed host’s name resolves to, so list only hosts whose DNS you trust. A sandbox can still send data out inside DNS lookups.
 * **Other clusters and GKE without Dataplane V2:** The default is the only mode.
 * **Every cluster:** Network policies don’t cover the ports that the cluster’s own nodes listen on. See [Node isolation you own](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md#node-isolation-you-own) in the install guide.
+
+A sandbox can also send data out through `api.anthropic.com`. Code in the sandbox can call the API with a Developer API key of its own. It can then use features that contact other servers, such as the [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector). The chart limits which hosts a sandbox can reach, not what it sends to them, so it doesn’t prevent this.
+
+To prevent it, put a proxy outside each sandbox that forwards only that session’s calls to the API. Block every other route to the API. For an example that uses a spawn script, see the [NVIDIA OpenShell sandbox example](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/self-hosted-sandboxes/openshell).
 
 ## Launch sandboxes with a spawn script
 
@@ -133,7 +139,7 @@ A poller on the host claims work and calls your script once for each work item. 
     <File filename="Dockerfile">
       ```dockerfile
       FROM your-base-image
-      ARG ANT_VERSION=2.20.0
+      ARG ANT_VERSION=2.24.0
       ARG TARGETARCH
       RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo amd64) && \
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_${ARCH}.tar.gz" \
@@ -401,6 +407,10 @@ To claim work from your own code instead of `ant beta:worker poll --on-work`, us
   <CodeGroupItem language="Ruby">
     The Ruby SDK does not have a helper that polls for work. To claim work from your own code, call the [Environments Work endpoints](https://platform.claude.com/docs/en/api/beta/environments/work) to poll for an item and acknowledge it.
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    The Rust SDK does not have a helper that polls for work. To claim work from your own code, call the [Environments Work endpoints](https://platform.claude.com/docs/en/api/beta/environments/work) to poll for an item and acknowledge it.
+  </CodeGroupItem>
 </CodeGroup>
 
 ## Run the SDK worker inside the sandbox
@@ -509,6 +519,10 @@ Replace the `ant beta:worker run` entrypoint with an SDK entrypoint when the san
   <CodeGroupItem language="Ruby">
     The Ruby SDK does not have `EnvironmentWorker`.
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    The Rust SDK does not have `EnvironmentWorker`.
+  </CodeGroupItem>
 </CodeGroup>
 
 ## Stage files for a session
@@ -604,6 +618,15 @@ The cURL sample reads an access token from `ANTHROPIC_AUTH_TOKEN`. To get one, s
     environment_id: environment.id,
     metadata: {input_file: "s3://my-bucket/data.csv"}
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .metadata([("input_file", "s3://my-bucket/data.csv")])
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 

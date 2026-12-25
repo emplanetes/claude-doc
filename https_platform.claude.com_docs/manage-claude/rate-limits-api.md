@@ -25,7 +25,7 @@ Use this API to:
 
 Authenticate with an [Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys) or an OAuth token with the `org:admin` scope. You can also use a personal or service account key scoped to the organization. A personal or service account key has the permissions of its user or service account. Keys scoped to a single workspace, including workspace keys, don’t work. See the Admin API page’s [Authentication](https://platform.claude.com/docs/en/manage-claude/admin-api#authentication) section.
 
-The SDK’s default client and the CLI read the Admin API key from the `ANTHROPIC_API_KEY` environment variable. The SDK exposes these endpoints as `client.organization.rate_limits` (typescript: `client.organization.rateLimits`; csharp, go: `client.Organization.RateLimits`; java: `client.organization().rateLimits()`; php: `$client->organization->rateLimits`) and `client.organization.workspaces.rate_limits` (typescript: `client.organization.workspaces.rateLimits`; csharp, go: `client.Organization.Workspaces.RateLimits`; java: `client.organization().workspaces().rateLimits()`; php: `$client->organization->workspaces->rateLimits`). The comments in each list example say whether it fetches more pages or reads only the first.
+The SDK’s default client and the CLI read the Admin API key from the `ANTHROPIC_API_KEY` environment variable. The SDK exposes these endpoints as `client.organization.rate_limits` (typescript: `client.organization.rateLimits`; csharp, go: `client.Organization.RateLimits`; java: `client.organization().rateLimits()`; php: `$client->organization->rateLimits`; rust: `client.organization().rate_limits()`) and `client.organization.workspaces.rate_limits` (typescript: `client.organization.workspaces.rateLimits`; csharp, go: `client.Organization.Workspaces.RateLimits`; java: `client.organization().workspaces().rateLimits()`; php: `$client->organization->workspaces->rateLimits`; rust: `client.organization().workspaces().rate_limits()`). The comments in each list example say whether it fetches more pages or reads only the first.
 
 ## Quick start
 
@@ -156,6 +156,30 @@ List the rate limits configured for your organization:
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = Client::from_env()?;
+
+  let params = RateLimitListParams::new();
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // Automatically fetches more pages as needed.
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -305,7 +329,32 @@ For complete parameter details and response schemas, see the [Organization Rate 
     end
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let params = RateLimitListParams::new();
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // Automatically fetches more pages as needed.
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
+  ```
 </CodeGroup>
+
+An entry can cover models that its `display_name` doesn’t name. In this response, Claude Opus 5.6 and Claude Opus 5.5 share the first entry’s limits:
 
 ```json
 {
@@ -318,7 +367,7 @@ For complete parameter details and response schemas, see the [Organization Rate 
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         { "type": "requests_per_minute", "value": 4000 },
         { "type": "input_tokens_per_minute", "value": 10000000 },
@@ -365,20 +414,20 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
 <CodeGroup>
   ```bash cURL
   # Returns one page, which holds every entry when `limit` is omitted.
-  curl "https://api.anthropic.com/v1/organizations/rate_limits?model=claude-opus-5-5" \
+  curl "https://api.anthropic.com/v1/organizations/rate_limits?model=claude-opus-5-6" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
   # Automatically fetches more pages as needed.
-  ant organization:rate-limits list --model claude-opus-5-5
+  ant organization:rate-limits list --model claude-opus-5-6
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  rate_limits = client.organization.rate_limits.list(model="claude-opus-5-5")
+  rate_limits = client.organization.rate_limits.list(model="claude-opus-5-6")
 
   # Automatically fetches more pages as needed.
   for entry in rate_limits:
@@ -392,7 +441,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
   const client = new Anthropic();
 
   const rateLimits = await client.organization.rateLimits.list({
-    model: "claude-opus-5-5"
+    model: "claude-opus-5-6"
   });
 
   // Automatically fetches more pages as needed.
@@ -410,7 +459,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
 
   var rateLimits = await client.Organization.RateLimits.List(new()
   {
-      Model = "claude-opus-5-5"
+      Model = "claude-opus-5-6"
   });
 
   // Automatically fetches more pages as needed.
@@ -429,7 +478,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
   client := anthropic.NewClient()
 
   rateLimits := client.Organization.RateLimits.ListAutoPaging(context.Background(), anthropic.OrganizationRateLimitListParams{
-  	Model: anthropic.String(anthropic.ModelClaudeOpus5_5),
+  	Model: anthropic.String(anthropic.ModelClaudeOpus5_6),
   })
 
   // Automatically fetches more pages as needed.
@@ -457,7 +506,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = RateLimitListParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5.asString())
+          .model(Model.CLAUDE_OPUS_5_6.asString())
           .build();
       var rateLimits = client.organization().rateLimits().list(params);
 
@@ -480,7 +529,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
   $client = new Client();
 
   $rateLimits = $client->organization->rateLimits->list(
-      model: Model::CLAUDE_OPUS_5_5->value,
+      model: Model::CLAUDE_OPUS_5_6->value,
   );
 
   // Reads only the first page, which holds every entry when `limit` is omitted.
@@ -496,7 +545,7 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  rate_limits = client.organization.rate_limits.list(model: Anthropic::Model::CLAUDE_OPUS_5_5)
+  rate_limits = client.organization.rate_limits.list(model: Anthropic::Model::CLAUDE_OPUS_5_6)
 
   # Reads only the first page, which holds every entry when `limit` is omitted.
   rate_limits.data.each do |entry|
@@ -506,6 +555,29 @@ Pass any model ID or alias as the `model` query parameter to return only the ent
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let params = RateLimitListParams::new().model(Model::ClaudeOpus5_6.as_str());
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // Automatically fetches more pages as needed.
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -668,6 +740,29 @@ For complete parameter details and response schemas, see the [Workspace Rate Lim
     end
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let mut rate_limits = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .list("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .auto_pager();
+
+  // Automatically fetches more pages as needed.
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
+  ```
 </CodeGroup>
 
 ```json
@@ -682,7 +777,7 @@ For complete parameter details and response schemas, see the [Workspace Rate Lim
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         {
           "type": "requests_per_minute",
@@ -898,6 +993,32 @@ To read a workspace’s applicable limits in one request, add the optional `incl
     end
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let params =
+      RateLimitListParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").include_inherited(true);
+  let mut rate_limits = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // Automatically fetches more pages as needed.
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          let source = limit.source.kind();
+          println!("  {}: {} ({source})", limit.limit_type, limit.value);
+      }
+  }
+  ```
 </CodeGroup>
 
 ```json
@@ -912,7 +1033,7 @@ To read a workspace’s applicable limits in one request, add the optional `incl
         "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
         "display_name": "Claude Opus 5.5"
       },
-      "models": ["claude-opus-5-5"],
+      "models": ["claude-opus-5-5", "claude-opus-5-6"],
       "limits": [
         {
           "type": "requests_per_minute",
@@ -1001,25 +1122,7 @@ The request body has a `limits` array of one or more `{type, value}` entries, ea
 * A `value` of `null` clears the override, so the workspace inherits the organization’s value again. Clearing a limiter type that has no override changes nothing.
 * Limiter types that the request doesn’t name keep their current values.
 
-You can set these limiter types: `requests_per_minute`, `input_tokens_per_minute`, `output_tokens_per_minute`, `input_tokens_per_minute_cache_aware`, `tokens_per_minute`, `tokens_per_day`, `tool_uses_per_second`, and, where the list endpoints show them for your organization, the [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) limits `fast_itpmca` (input tokens per minute, cache-aware) and `fast_otpm` (output tokens per minute). Which of them a group accepts depends on its `group.type`:
-
-* `model_group`: every type except `tool_uses_per_second`
-* `web_search`: `tool_uses_per_second` only
-* `batch`: `requests_per_minute` only
-
-You can clear any of the limiter types listed earlier on any of these groups. The list endpoints can return limiter types that you can’t set, such as `enqueued_batch_requests`; sending one returns a 400 error.
-
-The API stores a value above the organization’s limit for the same limiter type, but it enforces the lower of the two. The response’s `org_limit` shows the organization’s value.
-
-Changes take effect within about an hour. Until a change takes effect, the workspace’s requests are still limited by the previous values.
-
-The API checks the whole request before it changes anything, so an invalid entry fails the request with a 400 error and changes nothing. If a request passes validation, the API then applies the entries one at a time. If applying one fails, the request returns an error and the entries before it stay applied. Each entry sets or clears an absolute value, so you can safely send the same request again. A resend replaces any change that someone else made in between to the limiter types it names.
-
-<Note>
-  Setting workspace rate limits is not available on [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws).
-</Note>
-
-Raise the workspace’s requests per minute for the Claude Opus 5.5 group to 2,000 and clear its input tokens per minute override:
+The following request updates a workspace’s limits for the Claude Opus 5.5 group, which also covers Claude Opus 5.6. It raises requests per minute to 2,000 and clears the override for input tokens per minute:
 
 <CodeGroup>
   ```bash cURL
@@ -1203,6 +1306,34 @@ Raise the workspace’s requests per minute for the Claude Opus 5.5 group to 2,0
     puts "#{limit.type}: #{limit.value}"
   end
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?;
+
+  let requests = WorkspaceRateLimitUpdateValue::builder()
+      .limit_type(WorkspaceRateLimitType::RequestsPerMinute)
+      .value(2000)
+      .build();
+  let input_tokens = WorkspaceRateLimitUpdateValue::builder()
+      .limit_type(WorkspaceRateLimitType::InputTokensPerMinute)
+      .value(None)
+      .build();
+  let params = RateLimitUpdateParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .rate_limit_id("rlt_01NwFawrTvAijwqn8AjKVBPS")
+      .limits([requests, input_tokens])
+      .build();
+  let entry = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .update(params)
+      .await?;
+
+  for limit in entry.limits {
+      println!("{}: {}", limit.limit_type, limit.value);
+  }
+  ```
 </CodeGroup>
 
 The response is the group’s entry, in the shape of one entry in the workspace list endpoint’s `data` list. Its `limits` lists the workspace’s overrides on that group after the change: a cleared limiter type isn’t listed, and `limits` is empty when no override remains. The response includes the request’s changes even when a list request made right afterward doesn’t show them yet.
@@ -1217,7 +1348,7 @@ The response is the group’s entry, in the shape of one entry in the workspace 
     "id": "rlg_01Hq7YkP3mZ9dTwRx4cVbN2s",
     "display_name": "Claude Opus 5.5"
   },
-  "models": ["claude-opus-5-5"],
+  "models": ["claude-opus-5-5", "claude-opus-5-6"],
   "limits": [
     {
       "type": "requests_per_minute",
@@ -1229,7 +1360,29 @@ The response is the group’s entry, in the shape of one entry in the workspace 
 }
 ```
 
+Changes take effect within about an hour. Until a change takes effect, the workspace’s requests are still limited by the previous values.
+
+Setting workspace rate limits is not available on [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws).
+
+#### Limiter types and values
+
+The limiter types that you can set for a group depend on its `group.type`:
+
+* `model_group`: `requests_per_minute`, `input_tokens_per_minute`, `output_tokens_per_minute`, `input_tokens_per_minute_cache_aware`, `tokens_per_minute`, and `tokens_per_day`
+* `web_search`: `tool_uses_per_second` only
+* `batch`: `requests_per_minute` only
+
+A `model_group` also accepts [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode) limits, where the list endpoints show them for your organization. Their types are `fast_itpmca` (input tokens per minute, cache-aware) and `fast_otpm` (output tokens per minute).
+
+You can clear any limiter type listed earlier on any of these groups. The list endpoints can return limiter types that you can’t set, such as `enqueued_batch_requests`; sending one returns a 400 error.
+
+The API stores a value above the organization’s limit for the same limiter type, but it enforces the lower of the two. The response’s `org_limit` shows the organization’s value.
+
+#### Errors and retries
+
 The endpoint returns a 400 error for an invalid request or an archived workspace. It returns a 404 error when the workspace isn’t found, or when `rate_limit_id` names a group that the workspace can’t use.
+
+The API checks the whole request before it changes anything, so an invalid entry fails the request with a 400 error and changes nothing. If a request passes validation, the API then applies the entries one at a time. If applying one fails, the request returns an error and the entries before it stay applied. Each entry sets or clears an absolute value, so you can safely send the same request again. A resend replaces any change that someone else made in between to the limiter types it names.
 
 ## Filtering by group type
 
@@ -1379,6 +1532,38 @@ Both list endpoints accept an optional `group_type` query parameter that restric
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::organization::rate_limits::{RateLimitListGroupType, RateLimitListParams},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let params = RateLimitListParams::new().group_type(RateLimitListGroupType::Batch);
+      let mut rate_limits = client
+          .organization()
+          .rate_limits()
+          .list(params)
+          .auto_pager();
+
+      // Automatically fetches more pages as needed.
+      while let Some(entry) = rate_limits.try_next().await? {
+          let group = entry.group.kind();
+          match entry.models {
+              Some(models) => println!("{group} ({})", models.join(", ")),
+              None => println!("{group}"),
+          }
+          for limit in entry.limits {
+              println!("  {}: {}", limit.limit_type, limit.value);
+          }
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 

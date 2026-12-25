@@ -165,6 +165,27 @@ Rerun the same `ssh` command with `-v -S none` added, and don't enter a password
 * **A fingerprint doesn't match, or you can't check it**: don't connect again. Remove the saved key: under `Host '<name>' is known`, the line `Found key in <file>:<line>` names the file that contains it. Run `ssh-keygen -R "<name>" -f <file>`. If you keep host keys in more than one file, remove the key from each. If you can't change a file, tell whoever manages your computer.
 * **Every fingerprint matches**: retry in Desktop. If Desktop refuses the key again, [get Desktop's logs](#get-claude-desktops-logs).
 
+### Old encryption methods and `Incompatible SSH server`
+
+If an SSH server or your own key uses an old encryption method, you see the warning `Claude may stop connecting to <host>` or the error `Incompatible SSH server`. To see which method it is, select **Details** in the warning or **View details** in the error.
+
+Make the change for that method, then quit and reopen Claude Desktop:
+
+* **`SSH key exchange`, or `no matching key exchange method`**: update OpenSSH on the server, or on the jump host if the text says `jump host`. Check that machine's `sshd_config` and the files in `/etc/ssh/sshd_config.d/`. Add `ecdh-sha2-nistp521`, which Claude Desktop accepts, to each `KexAlgorithms` line whose list doesn't start with `-`. If you edited any, reload `sshd`.
+* **`SSH key type ssh-dss (DSA)`**: your SSH agent signs in with a DSA key. Add a new key, and leave the DSA key where it is, including in the agent, which may have your only copy. In PowerShell on your Windows computer:
+
+  1. To create a key, run `ssh-keygen -t ecdsa -b 384` and accept the default file name. If it asks whether to overwrite a file, enter `n`, and use your existing `id_ecdsa` key for the next steps.
+  2. To load the key into the SSH agent, run `ssh-add`.
+  3. To add the key to each Linux or macOS server that you reach with the DSA key, run this command. Replace `<host>` with the connection's **SSH host** value. If the connection has an **SSH port** value, add `-p <port>` before the host. On a Windows server, add the line in `id_ecdsa.pub` to the account's `authorized_keys` file instead.
+
+     ```powershell theme={null}
+     cat ~/.ssh/id_ecdsa.pub | ssh -o PubkeyAcceptedKeyTypes=+ssh-dss <host> "(echo; cat) >> .ssh/authorized_keys"
+     ```
+  4. To check the new key, run `ssh <host>`, with the same `-p <port>` if you used it in step 3. If you're signed in without entering your account's password, the key works.
+
+  The warning may stay until Claude Desktop ends support for DSA keys. From then on, it uses the new key.
+* **`no matching` followed by `host key type`, `cipher`, or `MAC`**: ask the server's administrator to update its SSH server
+
 ### Remote setup failure after SSH login
 
 These messages mean that the SSH login worked, but Claude Desktop couldn't copy Claude Code to `~/.claude/remote/` on the remote machine or start it there:
@@ -202,8 +223,8 @@ If the same card keeps coming back, [get Desktop's logs](#get-claude-desktops-lo
 
 While Claude Desktop is disconnected, a task can stop or wait, for example:
 
-* **Claude Code's sign-in on the remote machine expired**: you see `Claude Code on <host> stopped when its sign-in ended`. To avoid this next time, follow [Keep a task running overnight](https://code.claude.com/docs/en/desktop-ssh.md#keep-a-task-running-overnight).
-* **Claude needs an approval or an answer from you**: to have Claude ask less often, see [Prepare a task before you disconnect](https://code.claude.com/docs/en/desktop-ssh.md#prepare-a-task-before-you-disconnect)
+* **Claude Code's sign-in on the remote machine expired**: the task waits until Desktop reconnects, or stops with `Claude Code on <host> stopped when its sign-in ended`. To avoid this next time, follow [Keep a task running overnight](https://code.claude.com/docs/en/desktop-ssh.md#keep-a-task-running-overnight).
+* **Claude needs an approval or an answer from you**: to have Claude ask less often, see [Reduce permission prompts and questions](https://code.claude.com/docs/en/desktop-ssh.md#reduce-permission-prompts-and-questions)
 
 To continue a task that stopped while you were away, open its session, then select **Try again** or send a message in the task's conversation.
 
@@ -223,6 +244,7 @@ The following SSH setups can work with `ssh` in a terminal and still fail to con
 * [A `ProxyCommand` that needs shell variables or AWS credentials, on macOS or Linux](#shell-variables-and-aws-credentials-in-a-proxycommand)
 * [A `RemoteCommand` that enters a container](#sessions-in-a-container)
 * [Port forwarding](#reach-a-port-on-the-remote-machine)
+* [A macOS remote machine that connects to other devices on its local network](#no-route-to-host-on-a-macs-local-network)
 
 If you don't use any of these setups, [get Desktop's logs](#get-claude-desktops-logs) to troubleshoot the connection.
 
@@ -298,6 +320,12 @@ ssh -N -L 3000:localhost:3000 devbox
 
 Once connected, the command prints nothing. Leave it running, and open `http://localhost:3000`. If you need to specify an SSH port or a key to connect to the remote machine, pass the port with `-p` or the key with `-i`. If `ssh` prints `open failed: administratively prohibited`, ask the machine's administrator to enable `AllowTcpForwarding` in `sshd_config`.
 
+### `No route to host` on a Mac's local network
+
+On a macOS remote machine, macOS can block your session from the Mac's local network. A command that connects to another device on that network then fails with `No route to host`, even though it works over `ssh` in a terminal.
+
+To let the session reach the network, ask an administrator of that Mac to [add the network to the Mac's allowed local networks](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy), then restart the Mac. Every program on the Mac can then reach that network. The setting requires macOS 15.5 or later.
+
 ## API, proxy, and certificate errors
 
 Set the [proxy and CA variables](https://code.claude.com/docs/en/network-config.md) in `~/.claude/settings.json` on your Linux remote machine if it needs a proxy or CA certificate and you see one of these messages:
@@ -305,9 +333,17 @@ Set the [proxy and CA variables](https://code.claude.com/docs/en/network-config.
 * `The connection from <host> to the API failed`
 * `Claude Code on <host> couldn’t verify the API connection’s certificate`
 
-By default, proxy and CA variables that you set in `/etc/profile`, `~/.profile`, `~/.bash_profile`, `~/.zprofile`, or `~/.zshrc` don't reach Claude Code in an SSH session. Keep any keys already in `settings.json` when you add the variables under `env`. For the CA certificate file, use [`NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/en/network-config#custom-ca-certificates).
+An SSH session can start without the proxy and CA variables that you set in these files:
 
-This example sets a proxy and a CA file:
+* `/etc/profile`
+* `~/.profile`
+* `~/.bash_profile`
+* `~/.zprofile`
+* `~/.zshrc`
+
+Keep any keys already in `settings.json` when you add the variables.
+
+This example sets a proxy and a [CA certificate file](https://code.claude.com/docs/en/network-config.md#custom-ca-certificates):
 
 ```json theme={null}
 {

@@ -13,8 +13,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -25,6 +27,9 @@ featureMetadata:
   supportedPlatforms:
     Claude API: beta
     Amazon Bedrock: beta
+    Amazon Bedrock (bedrock-runtime):
+      availability: beta
+      note: Available through the InvokeModel API. Send the beta in the request body, as the `bedrock-runtime` page's [Send a beta through InvokeModel](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model) section shows.
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Google managed): beta
     Microsoft Foundry: beta
@@ -85,7 +90,15 @@ The compaction request counts against your rate limits like any other request, a
 
 The following program is the loop from [Compact in a loop](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#compact-in-a-loop) with the compaction request taken off the conversation’s path. The highlighted lines show where it differs from the loop, and the following list takes them in the order the program runs them.
 
-<CodeGroup exclude="shell, php">
+<CodeGroup exclude="shell:cURL, shell:CLI, php">
+  <CodeGroupItem language="cURL">
+    This workflow needs more logic than a single shell command. Use the Anthropic SDK to run it.
+  </CodeGroupItem>
+
+  <CodeGroupItem language="CLI">
+    This workflow needs more logic than a single shell command. Use the Anthropic SDK to run it.
+  </CodeGroupItem>
+
   ```python Python
   from concurrent.futures import Future, ThreadPoolExecutor
 
@@ -96,7 +109,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   executor = ThreadPoolExecutor(max_workers=1)
 
   # Set this near your real input budget. It is low here so a short conversation compacts.
-  COMPACT_AT_TOKENS = 2500
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
 
   QUESTIONS = [
@@ -129,7 +142,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
       history.append({"role": "user", "content": question})
       response = client.beta.messages.create(
-          model="claude-opus-5-5",
+          model="claude-opus-5-6",
           max_tokens=8192,
           system=SYSTEM,
           betas=["compact-2026-09-04"],
@@ -147,8 +160,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
           sent = len(history)
           pending = executor.submit(
               client.beta.messages.create,
-              model="claude-opus-5-5",
-              max_tokens=4096,
+              model="claude-opus-5-6",
+              max_tokens=16000,
               system=SYSTEM,
               betas=["compact-2026-09-04"],
               messages=history.copy(),
@@ -166,7 +179,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   const client = new Anthropic();
 
   // Set this near your real input budget. It is low here so a short conversation compacts.
-  const compactAtTokens = 2500;
+  const compactAtTokens = 2000;
   const systemPrompt = "You help design a recipe app's data model. Keep answers short.";
 
   const questions = [
@@ -207,7 +220,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
     history.push({ role: "user", content: question });
     const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 8192,
       system: systemPrompt,
       betas: ["compact-2026-09-04"],
@@ -220,8 +233,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
     if (conversationTokens > compactAtTokens && turn < questions.length && !pending) {
       sent = history.length;
       pending = client.beta.messages.create({
-        model: "claude-opus-5-5",
-        max_tokens: 4096,
+        model: "claude-opus-5-6",
+        max_tokens: 16000,
         system: systemPrompt,
         betas: ["compact-2026-09-04"],
         messages: [...history],
@@ -249,7 +262,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   AnthropicClient client = new();
 
   // Set this near your real input budget. It is low here so a short conversation compacts.
-  const int CompactAtTokens = 2500;
+  const int CompactAtTokens = 2000;
   const string SystemPrompt = "You help design a recipe app's data model. Keep answers short.";
 
   string[] questions =
@@ -297,7 +310,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
       history.Add(new BetaUserMessageParam { Content = question });
       var response = await client.Beta.Messages.Create(new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 8192,
           System = SystemPrompt,
           Betas = [AnthropicBeta.Compact2026_09_04],
@@ -315,8 +328,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
           sent = history.Count;
           pending = client.Beta.Messages.Create(new MessageCreateParams
           {
-              Model = Model.ClaudeOpus5_5,
-              MaxTokens = 4096,
+              Model = Model.ClaudeOpus5_6,
+              MaxTokens = 16000,
               System = SystemPrompt,
               Betas = [AnthropicBeta.Compact2026_09_04],
               Messages = [.. history],
@@ -337,7 +350,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   client := anthropic.NewClient()
 
   // Set this near your real input budget. It is low here so a short conversation compacts.
-  const compactAtTokens = 2500
+  const compactAtTokens = 2000
   system := []anthropic.BetaTextBlockParam{{Text: "You help design a recipe app's data model. Keep answers short."}}
 
   questions := []string{
@@ -375,7 +388,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
   	history = append(history, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(question)))
   	response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: 8192,
   		System:    system,
   		Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
@@ -393,8 +406,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   		pending = make(chan *anthropic.BetaMessage, 1)
   		go func(messages []anthropic.BetaMessageParam, result chan<- *anthropic.BetaMessage) {
   			summary, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-  				Model:     anthropic.ModelClaudeOpus5_5,
-  				MaxTokens: 4096,
+  				Model:     anthropic.ModelClaudeOpus5_6,
+  				MaxTokens: 16000,
   				System:    system,
   				Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
   				Messages:  messages,
@@ -425,7 +438,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   import com.anthropic.models.beta.messages.MessageCreateParams;
 
   // Set this near your real input budget. It is low here so a short conversation compacts.
-  static final long COMPACT_AT_TOKENS = 2500;
+  static final long COMPACT_AT_TOKENS = 2000;
   static final String SYSTEM = "You help design a recipe app's data model. Keep answers short.";
 
   void swapIn(List<BetaMessageParam> history, BetaMessage summary, int sent) {
@@ -463,7 +476,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
           history.add(BetaMessageParam.ofUser(questions.get(turn - 1)));
           var params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .maxTokens(8192)
               .system(SYSTEM)
               .addBeta(AnthropicBeta.COMPACT_2026_09_04)
@@ -477,8 +490,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
           if (conversationTokens > COMPACT_AT_TOKENS && turn < questions.size() && pending == null) {
               sent = history.size();
               var summaryParams = MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096)
+                  .model(Model.CLAUDE_OPUS_5_6)
+                  .maxTokens(16000)
                   .system(SYSTEM)
                   .addBeta(AnthropicBeta.COMPACT_2026_09_04)
                   .messages(List.copyOf(history))
@@ -504,7 +517,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
   client = Anthropic::Client.new
 
   # Set this near your real input budget. It is low here so a short conversation compacts.
-  COMPACT_AT_TOKENS = 2500
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
 
   questions = [
@@ -537,7 +550,7 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
     history << { role: "user", content: question }
     response = client.beta.messages.create(
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 8192,
       system_: SYSTEM,
       betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
@@ -551,8 +564,8 @@ The following program is the loop from [Compact in a loop](https://platform.clau
       sent = history.length
       pending = Thread.new(history.dup) do |snapshot|
         client.beta.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
-          max_tokens: 4096,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
+          max_tokens: 16000,
           system_: SYSTEM,
           betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
           messages: snapshot,
@@ -564,6 +577,90 @@ The following program is the loop from [Compact in a loop](https://platform.clau
 
   # Swap in a summary that is still on its way before you save or continue the conversation.
   history = swap_in(history, pending.value, sent) if pending
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaCompactionConfig, BetaMessage, BetaMessageParam, BetaStopReason,
+                  MessageCreateParams,
+              },
+          },
+          messages::Model,
+      },
+  };
+  use tokio::task::JoinHandle;
+
+  fn swap_in(history: &mut Vec<BetaMessageParam>, summary: BetaMessage, sent: usize) {
+      if summary.stop_reason == Some(BetaStopReason::Compaction) {
+          // Replace exactly the messages the compaction request held.
+          // Later turns stay after the block.
+          history.splice(..sent, [summary.into()]);
+          println!("Swapped {sent} messages");
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
+
+      // Set this near your real input budget. It is low here so a short conversation compacts.
+      const COMPACT_AT_TOKENS: i64 = 2000;
+      const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
+
+      let questions = [
+          "What are the main entities in the data model?",
+          "Which fields should Recipe have?",
+          "Which fields should Ingredient have?",
+          "Which fields should RecipeIngredient have?",
+          "Which fields should Step have?",
+          "Which indexes should these tables have?",
+          "Which fields should be required?",
+          "Which fields should have default values?",
+      ];
+
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_6)
+          .max_tokens(8192)
+          .messages([])
+          .system(SYSTEM)
+          .add_beta(AnthropicBeta::Compact2026_09_04)
+          .build();
+      let mut pending: Option<JoinHandle<Result<BetaMessage, _>>> = None;
+      let mut sent = 0;
+      for (turn, question) in (1..).zip(questions) {
+          if let Some(task) = pending.take_if(|task| task.is_finished()) {
+              swap_in(&mut params.messages, task.await??, sent);
+          }
+
+          params = params.add_message(BetaMessageParam::user(question));
+          let response = client.beta().messages().create(&params).await?;
+          // The next request sends this reply too, so count it.
+          let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
+          params = params.add_message(response);
+
+          if conversation_tokens > COMPACT_AT_TOKENS && turn < questions.len() && pending.is_none() {
+              sent = params.messages.len();
+              let summary_params = params
+                  .clone()
+                  .max_tokens(16_000)
+                  .compaction(BetaCompactionConfig::summarize());
+              let call = client.beta().messages().create(summary_params);
+              pending = Some(tokio::spawn(call.send()));
+          }
+      }
+
+      // Swap in a summary that is still on its way before you save
+      // or continue the conversation.
+      if let Some(task) = pending {
+          swap_in(&mut params.messages, task.await??, sent);
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -585,17 +682,43 @@ Background compaction is in beta on select models.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+#### Claude API
 
-* Availability: Available
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 5.5, Claude Sonnet 5, Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5 |
+
+1. Available through the InvokeModel API. Send the beta in the request body, as the `bedrock-runtime` page’s [Send a beta through InvokeModel](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#send-a-beta-through-invoke-model) section shows.
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Haiku 5.5 |
 
 ### Required beta headers
 

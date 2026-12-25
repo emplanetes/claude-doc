@@ -7,7 +7,7 @@ featureMetadata:
   betaHeader: advisor-tool-2026-03-01
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Advisor model output is returned in the API response; nothing is stored server-side after the response.
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Advisor model output is returned in the API response; nothing is stored server-side after the response.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -16,8 +16,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -37,14 +39,14 @@ featureMetadata:
 * **Messages API**: Add an advisor tool (type `advisor_20260301`) to the request’s `tools`.
 * **Managed Agents**: Set `advisor` in the agent’s `multiagent` block; there are no `max_uses` or `max_tokens` options.
 
-The advisor tool lets a faster, lower-cost **executor model** consult a higher-intelligence **advisor model** mid-generation for strategic guidance. The advisor reads the full conversation and produces a plan or course correction, and the executor continues with the task.
+The advisor tool lets a faster, lower-cost **executor model** consult a higher-intelligence **advisor model** mid-generation for strategic guidance. The advisor reads the conversation and produces a plan or course correction, and the executor continues with the task.
 
 This pattern fits long-horizon agentic workloads (coding agents, computer use, multistep research pipelines) where most turns are mechanical but having an excellent plan is crucial. You get close to advisor-solo quality while the bulk of token generation occurs at executor-model rates. For measured results, including how the benefit shrinks as the executor’s own capability approaches the advisor’s, see [Optimizing for cost and intelligence](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence).
 
 ```mermaid
 sequenceDiagram
   accTitle: How the executor model consults the advisor model
-  accDescr: Your application sends a request with the advisor tool to the executor model, which begins the task. The executor emits a server_tool_use block, and Anthropic runs the advisor model server-side. The advisor reads the full transcript and returns strategic guidance in an advisor_tool_result. The executor continues, informed by the advice, and returns the response to your application.
+  accDescr: Your application sends a request with the advisor tool to the executor model, which begins the task. The executor emits a server_tool_use block, and Anthropic runs the advisor model server-side. The advisor reads the transcript and returns strategic guidance in an advisor_tool_result. The executor continues, informed by the advice, and returns the response to your application.
   participant U as Your application
   participant E as Executor model
   participant A as Advisor model
@@ -52,7 +54,7 @@ sequenceDiagram
   U->>E: Request with advisor tool
   note over E: Executor begins the task
   E->>A: server_tool_use (server-side)
-  note over A: Reads the full transcript,<br/>returns strategic guidance
+  note over A: Reads the transcript,<br/>returns strategic guidance
   A-->>E: advisor_tool_result
   note over E: Executor continues,<br/>informed by the advice
   E-->>U: Response
@@ -75,6 +77,8 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
   The advisor tool is in beta. Include the beta header `advisor-tool-2026-03-01` in your requests.
 </Note>
 
+The following request pairs a Claude Sonnet executor with a Claude Opus advisor:
+
 <CodeGroup>
   ```bash cURL
   curl https://api.anthropic.com/v1/messages \
@@ -89,7 +93,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
         {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5"
+          "model": "claude-opus-5-6"
         }
       ],
       "messages": [{
@@ -106,7 +110,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
   tools:
     - type: advisor_20260301
       name: advisor
-      model: claude-opus-5-5
+      model: claude-opus-5-6
   messages:
     - role: user
       content: Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.
@@ -124,7 +128,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
           {
               "type": "advisor_20260301",
               "name": "advisor",
-              "model": "claude-opus-5-5",
+              "model": "claude-opus-5-6",
           }
       ],
       messages=[
@@ -149,7 +153,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
       {
         type: "advisor_20260301",
         name: "advisor",
-        model: "claude-opus-5-5"
+        model: "claude-opus-5-6"
       }
     ],
     messages: [
@@ -177,7 +181,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
       {
           new BetaAdvisorTool20260301
           {
-              Model = Messages::Model.ClaudeOpus5_5
+              Model = Messages::Model.ClaudeOpus5_6
           }
       },
       Messages =
@@ -202,7 +206,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
   	MaxTokens: 16000,
   	Tools: []anthropic.BetaToolUnionParam{
   		{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  			Model: anthropic.ModelClaudeOpus5_5,
+  			Model: anthropic.ModelClaudeOpus5_6,
   		}},
   	},
   	Messages: []anthropic.BetaMessageParam{
@@ -231,7 +235,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
           .model(Model.CLAUDE_SONNET_5)
           .maxTokens(16000L)
           .addTool(BetaAdvisorTool20260301.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
+              .model(Model.CLAUDE_OPUS_5_6)
               .build())
           .addUserMessage("Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.")
           .addBeta("advisor-tool-2026-03-01")
@@ -258,7 +262,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
           [
               'type' => 'advisor_20260301',
               'name' => 'advisor',
-              'model' => Model::CLAUDE_OPUS_5_5,
+              'model' => Model::CLAUDE_OPUS_5_6,
           ],
       ],
       betas: ['advisor-tool-2026-03-01'],
@@ -277,7 +281,7 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
       {
         type: "advisor_20260301",
         name: "advisor",
-        model: Anthropic::Model::CLAUDE_OPUS_5_5
+        model: Anthropic::Model::CLAUDE_OPUS_5_6
       }
     ],
     messages: [
@@ -291,22 +295,56 @@ The advisor is a weaker fit for single-turn Q\&A (nothing to plan), pure pass-th
 
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+          },
+          messages::Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let question = BetaMessageParam::user(
+          "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeSonnet5)
+          .max_tokens(16000)
+          .messages([question])
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
-The response `content` includes an `advisor_tool_result` block carrying the advisor’s guidance. With the newest Opus model as the advisor, as in this quick start, the block’s `content` field is an `advisor_redacted_result` variant (encrypted; the executor reads it server-side, but your client does not). To see the advice text directly in your response, use `claude-opus-4-8` as the advisor model instead, which returns the plaintext `advisor_result` variant. See [Result variants](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#result-variants) for both shapes side by side and which advisor models return which, and [Model compatibility](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility) for the full list of valid pairs.
+The advice arrives in an `advisor_tool_result` block in the response’s `content` (csharp, go: `Content`). This advisor returns [encrypted advice](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#result-variants), which the executor can read but your application can’t. To read the advice yourself, use `claude-opus-4-8` as the advisor. For every valid pair of models, see [Model compatibility](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility).
 
 ## How it works
 
 When you add the advisor tool to your `tools` array, the executor model determines when to call it, like any other tool. When the executor calls the advisor:
 
 1. The executor emits a [`server_tool_use`](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools) block with `name: "advisor"` and an empty `input`. The executor signals timing, and the server supplies context.
-2. Anthropic runs a separate inference pass on the advisor model server-side. The advisor runs under its own Anthropic-supplied system prompt and receives the executor’s full transcript as quoted context in its input. That transcript includes your system prompt, the tool definitions, the prior turns and tool results, and the text the executor has produced so far in this turn.
+2. Anthropic runs the advisor model server-side in a separate inference pass and gives it the executor’s transcript as quoted context.
 3. The advisor’s response returns to the executor as an `advisor_tool_result` block.
 4. The executor continues generating, informed by the advice.
 
 All of this occurs inside a single `/v1/messages` request, with no extra round trips on your side. The exception is a turn that pauses mid-call, which you resume with a follow-up request (see [Resuming a paused turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn)).
 
-The advisor itself runs without tools and without context management. Its thinking blocks are dropped before the result returns. Only the advice text reaches the executor.
+The transcript that the advisor reads includes your system prompt, the tool definitions, earlier turns and tool results, and the executor’s text so far in this turn. Don’t rely on the advisor seeing the executor’s thinking blocks. A plan that appears only in thinking might not reach it.
+
+The advisor runs under its own Anthropic-supplied system prompt, without tools or context management. The executor receives only the advice text, not the advisor’s thinking.
 
 ## Tool parameters
 
@@ -314,12 +352,14 @@ The advisor itself runs without tools and without context management. Its thinki
 | ----- | ----- | ----- | ----- |
 | `type` | string | *required* | Must be `"advisor_20260301"`. |
 | `name` | string | *required* | Must be `"advisor"`. |
-| `model` | string | *required* | The advisor model ID, such as claude-opus-5-5. Billed at this model’s rates for the sub-inference. |
+| `model` | string | *required* | The advisor model ID, such as `claude-opus-5-6`. Must form a [valid pair](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility) with the executor. Advisor calls are billed at this model’s rates. |
 | `max_uses` | integer | unlimited | Maximum number of advisor calls allowed in a single turn. Once the executor reaches this cap, further advisor calls return an `advisor_tool_result_error` with `error_code: "max_uses_exceeded"` and the executor continues without further advice. See [Cost control](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#cost-control) for conversation-level limits. |
 | `max_tokens` | integer | advisor model’s output cap | Caps the advisor’s total output (thinking plus text) per call. Minimum 1024. See [Capping advisor output](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#capping-advisor-output). |
 | `caching` | object \| null | `null` (off) | Enables [prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) for the advisor’s own transcript across calls within a conversation. See [Advisor prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#advisor-prompt-caching). |
 
 The `max_uses` cap applies to a whole turn, and a turn can span several requests. A request continues the turn when it [resumes after `pause_turn`](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn) or when its last message contains only `tool_result` blocks. Advisor calls from earlier requests in that turn count against the cap.
+
+If you resume a turn with a resumption token, `max_uses` applies to each request, not to the whole turn. The turn can then make more than `max_uses` calls. For Resumable Messages, which are in beta, see [Controlling spend](https://platform.claude.com/docs/en/build-with-claude/resumption-pricing#controlling-spend) in Resumable Messages pricing.
 
 The `caching` object has the shape `{"type": "ephemeral", "ttl": "5m" | "1h"}`. Unlike `cache_control` on content blocks, this is not a breakpoint marker. It is an on/off switch. The server determines where cache boundaries go.
 
@@ -329,7 +369,7 @@ The advisor tool also accepts the generic properties available on any tool defin
 
 ### Successful advisor call
 
-When the advisor is called, a `server_tool_use` block is followed by an `advisor_tool_result` block in the assistant’s content. The following example shows the plaintext `advisor_result` variant returned by a Claude Opus 4.8 advisor. The [Quick start](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#quick-start) uses the newest Opus model, which returns the encrypted `advisor_redacted_result` variant instead; see [Result variants](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#result-variants) for both shapes side by side.
+An advisor call adds two blocks to the assistant’s content: `server_tool_use`, then `advisor_tool_result`. This example shows the plaintext [result variant](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#result-variants), from a Claude Opus 4.8 advisor:
 
 ```json
 {
@@ -361,24 +401,20 @@ When the advisor is called, a `server_tool_use` block is followed by an `advisor
 }
 ```
 
-The `server_tool_use.input` is always empty. The server constructs the advisor’s view from the full transcript automatically. Nothing the executor puts in `input` reaches the advisor.
+The `server_tool_use.input` field is always empty, so the executor can’t pass the advisor anything through it. The server builds the advisor’s view from the transcript.
 
 ### Result variants
 
-The `advisor_tool_result.content` field is a discriminated union. For successful calls, the variant depends on the advisor model:
+A successful call returns either plaintext or encrypted advice, depending on the advisor model. The `content.type` field of the `advisor_tool_result` block names the variant:
 
-| Variant | Fields | Returned when |
+| Variant | Advice | Advisor models |
 | ----- | ----- | ----- |
-| `advisor_result` | `text`, `stop_reason` | The advisor model returns plaintext (for example, Claude Opus 4.8). |
-| `advisor_redacted_result` | `encrypted_content`, `stop_reason` | The advisor model returns encrypted output. |
+| `advisor_result` | Plaintext, in `text` | Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5, and Claude Sonnet 4.6 |
+| `advisor_redacted_result` | Encrypted, in `encrypted_content` | All other advisor models |
 
-<Note>
-  Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Opus 5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5 advisors return the encrypted `advisor_redacted_result`. Every other advisor model in [Model compatibility](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility) returns the plaintext `advisor_result`. To read the advice text in your own responses, use an advisor that returns plaintext, such as `claude-opus-4-8`, where [Model compatibility](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility) lists one for your executor. Claude Fable 5.2, Claude Mythos 5.2, Claude Sonnet 5.5, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Opus 5, Claude Fable 5, and Claude Mythos 5 executors pair only with advisors that return the encrypted form, so on those executors the advice text isn’t readable in the response.
-</Note>
+To read the advice yourself, choose a plaintext advisor that [your executor accepts](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#model-compatibility). Some executors accept only advisors that return encrypted advice.
 
-Here is the same request sent twice, identical except for the advisor `model` in the tool definition, showing both variants.
-
-With `"model": "claude-opus-4-8"`, the advice is plaintext:
+With `claude-opus-4-8` as the advisor, the advice is plaintext:
 
 ```json
 {
@@ -391,7 +427,7 @@ With `"model": "claude-opus-4-8"`, the advice is plaintext:
 }
 ```
 
-With `"model": "claude-opus-5-5"`, the advice is encrypted:
+With `claude-opus-5-6` as the advisor, the advice is encrypted:
 
 ```json
 {
@@ -404,11 +440,11 @@ With `"model": "claude-opus-5-5"`, the advice is encrypted:
 }
 ```
 
+Send either variant back unchanged in later requests. The server decrypts encrypted advice for the executor.
+
 Both result variants carry a `stop_reason` field when you set [`max_tokens`](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#capping-advisor-output) on the tool definition, and omit it when you do not. It holds the advisor sub-call’s stop reason, typically `"end_turn"`, or `"max_tokens"` when the cap is hit. The values match the top-level Messages API [`stop_reason`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons).
 
-With `advisor_result`, the `text` field contains human-readable advice. With `advisor_redacted_result`, the `encrypted_content` field contains an opaque blob that you cannot read. In the next request, the server decrypts it and renders the plaintext into the executor’s prompt.
-
-In both cases, round-trip the content verbatim in later requests. If you switch advisor models mid-conversation, branch on `content.type` to handle both shapes. A switch is an edit to `tools`, so read [Multi-turn conversations](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#multi-turn-conversations) before you make one in a conversation that carries thinking blocks.
+If you switch advisor models mid-conversation, handle both variants. A switch is an edit to `tools`, so if the conversation has thinking blocks, read [Multi-turn conversations](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#multi-turn-conversations) first.
 
 ### Error results
 
@@ -459,7 +495,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       }
   ]
 
@@ -500,7 +536,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5"
+      model: "claude-opus-5-6"
     }
   ];
 
@@ -542,7 +578,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
 
   var tools = new BetaToolUnion[]
   {
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 }
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 }
   };
 
   var messages = new List<BetaMessageParam>
@@ -583,7 +619,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
 
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model: anthropic.ModelClaudeOpus5_5,
+  		Model: anthropic.ModelClaudeOpus5_6,
   	}},
   }
 
@@ -638,7 +674,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
       List<BetaToolUnion> tools = List.of(
           BetaToolUnion.ofAdvisorTool20260301(
               BetaAdvisorTool20260301.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .build()));
 
       List<BetaMessageParam> messages = new ArrayList<>();
@@ -676,7 +712,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
       ],
   ];
 
@@ -717,7 +753,7 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5
+      model: Anthropic::Model::CLAUDE_OPUS_5_6
     }
   ]
 
@@ -750,6 +786,46 @@ Pass the full assistant content, including `advisor_tool_result` blocks, back to
     betas: ["advisor-tool-2026-03-01"]
   )
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+          },
+          messages::Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let question = BetaMessageParam::user(
+          "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeSonnet5)
+          .max_tokens(16000)
+          .messages([question])
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
+          .build();
+      let response = client.beta().messages().create(&params).await?;
+
+      let params = params
+          // Append the full response content, including any advisor_tool_result blocks
+          .add_message(response)
+          // Continue the conversation
+          .add_message(BetaMessageParam::user(
+              "Now add a max-in-flight limit of 10.",
+          ));
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 You can drop the advisor tool from `tools` in a follow-up request while the message history still contains `advisor_tool_result` blocks. The API accepts the request and keeps the historical blocks, but the model cannot call the advisor in that request. Two conditions apply:
@@ -770,9 +846,15 @@ You can drop the advisor tool from `tools` in a follow-up request while the mess
 
 A response can end with `stop_reason: "pause_turn"` while an advisor call is still pending. When that occurs, the response contains the advisor’s `server_tool_use` block with no `advisor_tool_result` for it. To resume, append that assistant message to `messages` with its content unchanged, keeping the `server_tool_use` block, and send the request again with the same advisor tool and beta header. You do not need to add a user message or a `tool_result` block. The API runs the pending advisor call and continues the executor’s turn in the new response. A resumed turn can pause again. If it does, repeat the same step. Omitting the advisor tool from the resume request returns a 400 `invalid_request_error`, because the pending `server_tool_use` block has no tool definition to run against; include the tool whenever a call is pending. If instead the executor called one of your tools in the same turn, the response ends with `stop_reason: "tool_use"` while the advisor call is still pending. Send the `tool_result` blocks as usual, and the pending advisor call runs at the start of that next request. See [Mixing server tools and client tools in one turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools#mixing-server-tools-and-client-tools-in-one-turn).
 
+If the request enables Resumable Messages, which are in beta, continue a `pause_turn` response with its resumption token. A continuation request that enables Resumable Messages and has no token can return a 400 error. For the steps, see [Server tools](https://platform.claude.com/docs/en/build-with-claude/resumption-special-cases#server-tools) in Resumable Messages with other features.
+
 ### Mid-conversation nudge for under-calling executors
 
-If a Haiku executor has not called the advisor in its first assistant turn, append a short reminder as an additional user message before the second assistant turn. In Anthropic’s internal behavioral evaluation on Claude Haiku 4.5 executors, this raised task pass rates by roughly 7 percentage points. On Sonnet executors, the plain-text nudge had no measurable effect in Anthropic’s testing. The call-timing considerations that follow are especially relevant for Sonnet. Do not apply the nudge to Opus executors: On Opus it slightly lowered pass rates.
+If a Haiku executor has not called the advisor in its first assistant turn, add a short reminder. Send it as another user message before the second assistant turn. In Anthropic’s testing, the effect of this nudge on task pass rates depended on the executor:
+
+* **Claude Haiku 4.5:** Pass rates rose by roughly 7 percentage points.
+* **Sonnet:** Pass rates didn’t measurably change. If you nudge a Sonnet executor, follow the timing advice later in this section.
+* **Opus:** Pass rates fell slightly, so don’t nudge Opus executors.
 
 With the default `NUDGE_TURN` of 2, the reminder typically arrives after the model has oriented on the task but before it has committed to an approach.
 
@@ -814,7 +896,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       },
       # ... your other tools
   ]
@@ -874,7 +956,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
   }
 
   const tools: Anthropic.Beta.Messages.BetaToolUnion[] = [
-    { type: "advisor_20260301", name: "advisor", model: "claude-opus-5-5" }
+    { type: "advisor_20260301", name: "advisor", model: "claude-opus-5-6" }
     // ... your other tools
   ];
   const task = "Build a concurrent worker pool in Go with graceful shutdown.";
@@ -948,7 +1030,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
 
   var tools = new BetaToolUnion[]
   {
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 }
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 }
       // ... your other tools
   };
   var task = "Build a concurrent worker pool in Go with graceful shutdown.";
@@ -1024,7 +1106,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
 
   	tools := []anthropic.BetaToolUnionParam{
   		{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  			Model: anthropic.ModelClaudeOpus5_5,
+  			Model: anthropic.ModelClaudeOpus5_6,
   		}},
   		// ... your other tools
   	}
@@ -1117,7 +1199,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
       List<BetaToolUnion> tools = List.of(
           BetaToolUnion.ofAdvisorTool20260301(
               BetaAdvisorTool20260301.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
+                  .model(Model.CLAUDE_OPUS_5_6)
                   .build())
           // ... your other tools
       );
@@ -1187,7 +1269,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
   }
 
   $tools = [
-      ['type' => 'advisor_20260301', 'name' => 'advisor', 'model' => Model::CLAUDE_OPUS_5_5],
+      ['type' => 'advisor_20260301', 'name' => 'advisor', 'model' => Model::CLAUDE_OPUS_5_6],
       // ... your other tools
   ];
   $task = 'Build a concurrent worker pool in Go with graceful shutdown.';
@@ -1247,7 +1329,7 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
   end
 
   tools = [
-    { type: "advisor_20260301", name: "advisor", model: Anthropic::Model::CLAUDE_OPUS_5_5 }
+    { type: "advisor_20260301", name: "advisor", model: Anthropic::Model::CLAUDE_OPUS_5_6 }
     # ... your other tools
   ]
   task = "Build a concurrent worker pool in Go with graceful shutdown."
@@ -1277,6 +1359,85 @@ With the default `NUDGE_TURN` of 2, the reminder typically arrives after the mod
     messages << { role: "user", content: NUDGE_TEXT } if turn == NUDGE_TURN - 1 && !advisor_called
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaAdvisorTool20260301, BetaContentBlock, BetaMessage, BetaMessageParam,
+                  BetaServerToolUseBlockName, BetaStopReason, BetaToolResultBlockParam,
+                  MessageCreateParams,
+              },
+          },
+          messages::Model,
+      },
+  };
+
+  // Replace with your tool dispatch. Returns one tool_result block for each tool_use block.
+  fn run_your_tools(response: &BetaMessage) -> Vec<BetaToolResultBlockParam> {
+      response
+          .tool_uses()
+          .map(|call| call.result("Replace with your tool output."))
+          .collect()
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      const NUDGE_TURN: u32 = 2; // inject before this assistant turn if no advisor call yet
+      const NUDGE_TEXT: &str = "You have not consulted the advisor yet. If the task has a \
+          non-obvious design decision or a failure mode you haven't ruled out, call advisor \
+          now before committing to an approach.";
+      const MAX_TURNS: u32 = 10; // agent loop cap
+
+      let client = Client::from_env()?;
+
+      let task =
+          BetaMessageParam::user("Build a concurrent worker pool in Go with graceful shutdown.");
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeHaiku5_5)
+          .max_tokens(4096)
+          .messages([task])
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6))
+          // ... your other tools
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .build();
+      let mut advisor_called = false;
+
+      for turn in 1..=MAX_TURNS {
+          let response = client.beta().messages().create(&params).await?;
+          params = params.add_message(response.clone());
+          advisor_called |= response.content.iter().any(|block| {
+              matches!(
+                  block,
+                  BetaContentBlock::ServerToolUse(call)
+                      if call.name == BetaServerToolUseBlockName::Advisor
+              )
+          });
+
+          match response.stop_reason {
+              Some(BetaStopReason::ToolUse) => {}
+              // Server tool pending; re-send to let the API complete it
+              Some(BetaStopReason::PauseTurn) => continue,
+              // end_turn, or a stop such as max_tokens that needs handling
+              // (explained after this example)
+              _ => break,
+          }
+
+          let results = run_your_tools(&response);
+          if !results.is_empty() {
+              params = params.add_message(BetaMessageParam::user(results));
+          }
+          // Skip this if your system prompt already tells the model to call sparingly.
+          if turn == NUDGE_TURN - 1 && !advisor_called {
+              params = params.add_message(BetaMessageParam::user(NUDGE_TEXT));
+          }
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 The loop ends on any stop reason other than `tool_use` or `pause_turn`. If `max_tokens` cuts a response off, drop the truncated assistant turn from `messages` and [retry with a higher `max_tokens`](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens). When that turn contains no `tool_use` block, you can instead keep it and [continue the response](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#ensuring-complete-responses) with a new user message. Re-sending the truncated assistant turn as the last message is a [prefill](https://platform.claude.com/docs/en/api/errors#prefill-not-supported), which Claude 4.6 and later models reject.
@@ -1285,9 +1446,22 @@ Append the nudge as its own user message after the tool results rather than as a
 
 **Trade-offs:** The nudge raises the call rate, which can push trivially simple tasks into an unnecessary consult. If your workload mixes simple and complex tasks, consider raising `NUDGE_TURN` to 3 so two-turn tasks complete before the nudge fires, or gate the nudge on a task-complexity signal you already compute. If your system prompt already contains restraint language (“reserve the advisor for genuine uncertainty”), skip the nudge entirely, because the two instructions conflict.
 
-The plain-text nudge is highly salient on Claude Haiku 4.5 and Sonnet executors: 74 percent (Sonnet) to 98 percent (Claude Haiku 4.5) of nudged attempts in Anthropic’s testing called the advisor immediately at turn 2. If that lands before your executor has read the problem or gathered context, the resulting advisor call is low-context and can displace a better-timed later call. Measure your executor’s baseline first-call turn before adding the nudge. If the executor already calls the advisor reliably and its first call typically lands at turn N, set `NUDGE_TURN` greater than N. In Anthropic’s testing, a turn-2 nudge on workloads where the baseline first call was turn 7 or later correlated with a 3 to 4 percentage-point task-performance drop. On a browse workload where the baseline call rate was 86 percent, the same nudge raised engagement with no task-performance cost.
+**Timing:** A nudge can trigger a call before the executor has read the problem or gathered context. That call can displace a better-timed one. Before you add the nudge, measure when your executor first calls the advisor. If it already calls reliably, typically starting at turn N, set `NUDGE_TURN` greater than N.
 
-To force a consult on a specific request instead of nudging, set `tool_choice` to `{"type": "tool", "name": "advisor"}`, subject to the constraints in [Forcing tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use). Forcing tool use cannot be combined with manual extended thinking (`thinking: {type: "enabled"}`): the API returns a `400 invalid_request_error` if you enable both. Adaptive thinking supports forced tool use. Claude Fable 5.2, Claude Mythos 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.1, and Claude Mythos 5.1 executors reject `tool_choice` types `tool` and `any`, so use the prompt nudge on those models instead.
+Anthropic’s tests of a nudge at turn 2 had these results:
+
+* Most nudged attempts called the advisor immediately: 74 percent on Sonnet and 98 percent on Claude Haiku 4.5.
+* On workloads whose first call normally came at turn 7 or later, the nudge correlated with a 3 to 4 percentage-point drop in task performance.
+* On a browse workload with a baseline call rate of 86 percent, the nudge raised advisor use at no cost to task performance.
+
+### Forcing an advisor call
+
+To force an advisor call on a request, set `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) to `{"type": "tool", "name": "advisor"}`. The API returns a `400 invalid_request_error` in either of these cases:
+
+* The executor is a [model that rejects forced tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use).
+* The request uses manual [extended thinking](https://platform.claude.com/docs/en/build-with-claude/extended-thinking) (`thinking: {type: "enabled"}`) rather than [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive).
+
+If you can’t force a call, prompt for one. For an Opus executor, follow [Increasing advisor calls on Opus executors](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#increasing-advisor-calls-on-opus-executors). For other executors, use the [mid-conversation nudge](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#mid-conversation-nudge-for-under-calling-executors). A prompt doesn’t guarantee a call, so measure how often your executor makes one.
 
 ## Streaming
 
@@ -1320,7 +1494,7 @@ Advisor calls run as a separate sub-inference billed at the advisor model’s ra
       },
       {
         "type": "advisor_message",
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "input_tokens": 823,
         "cache_read_input_tokens": 0,
         "cache_creation_input_tokens": 0,
@@ -1366,7 +1540,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "caching": {"type": "ephemeral", "ttl": "5m"},
       }
   ]
@@ -1377,7 +1551,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       caching: { type: "ephemeral", ttl: "5m" }
     }
   ];
@@ -1391,7 +1565,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
   {
       new BetaAdvisorTool20260301
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           Caching = new BetaCacheControlEphemeral { Ttl = Ttl.Ttl5m }
       }
   };
@@ -1400,7 +1574,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
   ```go Go
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model:   anthropic.ModelClaudeOpus5_5,
+  		Model:   anthropic.ModelClaudeOpus5_6,
   		Caching: anthropic.BetaCacheControlEphemeralParam{TTL: anthropic.BetaCacheControlEphemeralTTLTTL5m},
   	}},
   }
@@ -1414,7 +1588,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
 
   List<BetaToolUnion> tools = List.of(
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .caching(BetaCacheControlEphemeral.builder()
               .ttl(BetaCacheControlEphemeral.Ttl.TTL_5M)
               .build())
@@ -1426,7 +1600,7 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
           'caching' => ['type' => 'ephemeral', 'ttl' => '5m'],
       ],
   ];
@@ -1437,10 +1611,27 @@ Set `caching` on the tool definition to enable prompt caching for the advisor’
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       caching: { type: "ephemeral", ttl: "5m" }
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::messages::{
+          BetaAdvisorTool20260301, BetaCacheControlEphemeral, BetaCacheControlEphemeralTtl,
+      },
+      messages::Model,
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6)
+          .caching(BetaCacheControlEphemeral::new().ttl(BetaCacheControlEphemeralTtl::FiveMinutes));
+      let tools = [advisor];
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1469,7 +1660,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
       },
       {
           "name": "run_bash",
@@ -1492,7 +1683,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5"
+      model: "claude-opus-5-6"
     },
     {
       name: "run_bash",
@@ -1513,7 +1704,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
   var tools = new BetaToolUnion[]
   {
       new BetaWebSearchTool20250305 { MaxUses = 5 },
-      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_5 },
+      new BetaAdvisorTool20260301 { Model = Messages::Model.ClaudeOpus5_6 },
       new BetaTool
       {
           Name = "run_bash",
@@ -1535,7 +1726,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
   		MaxUses: anthropic.Int(5),
   	}},
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model: anthropic.ModelClaudeOpus5_5,
+  		Model: anthropic.ModelClaudeOpus5_6,
   	}},
   	{OfTool: &anthropic.BetaToolParam{
   		Name:        "run_bash",
@@ -1562,7 +1753,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
           .maxUses(5L)
           .build()),
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .build()),
       BetaToolUnion.ofBetaTool(BetaTool.builder()
           .name("run_bash")
@@ -1584,7 +1775,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
       ],
       [
           'name' => 'run_bash',
@@ -1607,7 +1798,7 @@ The advisor tool composes with other server-side and client-side tools. Add them
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5
+      model: Anthropic::Model::CLAUDE_OPUS_5_6
     },
     {
       name: "run_bash",
@@ -1619,6 +1810,32 @@ The advisor tool composes with other server-side and client-side tools. Add them
     }
   ]
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::types::{
+      beta::messages::{BetaAdvisorTool20260301, BetaTool, BetaToolUnion, BetaWebSearchTool20250305},
+      messages::Model,
+  };
+  use schemars::JsonSchema;
+
+  #[derive(JsonSchema)]
+  struct RunBash {
+      command: Option<String>,
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let run_bash = BetaTool::for_type::<RunBash>("run_bash").description("Run a bash command");
+
+      let tools: Vec<BetaToolUnion> = vec![
+          BetaWebSearchTool20250305::new().max_uses(5).into(),
+          BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6).into(),
+          run_bash.into(),
+      ];
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 The executor can search the web, call the advisor, and use your custom tools in the same turn. The advisor’s plan can inform which tools the executor reaches for next.
@@ -1626,7 +1843,7 @@ The executor can search the web, call the advisor, and use your custom tools in 
 | Feature | Interaction |
 | ----- | ----- |
 | [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing) | Supported. `usage.iterations` is reported per item. |
-| [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) | Returns the executor’s first-iteration input tokens only. For a rough advisor estimate, call `client.beta.messages.count_tokens()` (typescript: `client.beta.messages.countTokens()`; go, csharp: `client.Beta.Messages.CountTokens()`; java: `client.beta().messages().countTokens()`; php: `$client->beta->messages->countTokens()`; cli: `ant beta:messages count-tokens`; curl: `POST /v1/messages/count_tokens`) with `model` set to the advisor model and the same messages. |
+| [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting) | Returns the executor’s first-iteration input tokens only. For a rough advisor estimate, call `client.beta.messages.count_tokens()` (typescript: `client.beta.messages.countTokens()`; go, csharp: `client.Beta.Messages.CountTokens()`; java: `client.beta().messages().countTokens()`; php: `$client->beta->messages->countTokens()`; cli: `ant beta:messages count-tokens`; curl: `POST /v1/messages/count_tokens`; rust: `client.beta().messages().count_tokens()`) with `model` set to the advisor model and the same messages. |
 | [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing) | `clear_tool_uses` is not fully compatible with advisor tool blocks. With `clear_thinking`, see the earlier caching warning. |
 | `pause_turn` | A dangling advisor call ends the response with `stop_reason: "pause_turn"` and a `server_tool_use` block with no result when no client `tool_use` block is awaiting your result in the same turn. The advisor runs on resumption. If the executor also called one of your tools in that turn, the response ends with `stop_reason: "tool_use"` instead, and the pending advisor call runs at the start of your next request, after you send the `tool_result` blocks. See [Resuming a paused turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn), [Mixing server tools and client tools in one turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools#mixing-server-tools-and-client-tools-in-one-turn), and [The server-side loop and pause\_turn](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools#the-server-side-loop-and-pause-turn). |
 
@@ -1679,7 +1896,7 @@ Use this block in place of the earlier timing and advice blocks when your Haiku 
 ```text wrap
 Consult a stronger reviewer who sees your full conversation transcript.
 
-No parameters. When you call advisor(), your entire history -- task, every tool call and result, your reasoning -- is automatically forwarded. The advisor sees exactly what you've done.
+No parameters. When you call advisor(), your entire history (task, every tool call and result) is automatically forwarded. The advisor sees exactly what you've done.
 
 Call advisor BEFORE substantive work -- before writing, before committing to an interpretation, before building on an assumption. If the task requires orientation first (finding files, fetching a source, seeing what's there), do that, then call advisor. Orientation is not substantive work. Writing, editing, and declaring an answer are.
 
@@ -1739,7 +1956,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
       {
           "type": "advisor_20260301",
           "name": "advisor",
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "max_tokens": 2048,
       }
   ]
@@ -1750,7 +1967,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 2048
     }
   ];
@@ -1764,7 +1981,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
   {
       new BetaAdvisorTool20260301
       {
-          Model = Messages::Model.ClaudeOpus5_5,
+          Model = Messages::Model.ClaudeOpus5_6,
           MaxTokens = 2048
       }
   };
@@ -1773,7 +1990,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
   ```go Go
   tools := []anthropic.BetaToolUnionParam{
   	{OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-  		Model:     anthropic.ModelClaudeOpus5_5,
+  		Model:     anthropic.ModelClaudeOpus5_6,
   		MaxTokens: anthropic.Int(2048),
   	}},
   }
@@ -1786,7 +2003,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
 
   List<BetaToolUnion> tools = List.of(
       BetaToolUnion.ofAdvisorTool20260301(BetaAdvisorTool20260301.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(2048L)
           .build()));
   ```
@@ -1796,7 +2013,7 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
       [
           'type' => 'advisor_20260301',
           'name' => 'advisor',
-          'model' => Model::CLAUDE_OPUS_5_5,
+          'model' => Model::CLAUDE_OPUS_5_6,
           'max_tokens' => 2048,
       ],
   ];
@@ -1807,10 +2024,20 @@ Set `max_tokens` on the tool definition to cap the advisor’s total output (thi
     {
       type: "advisor_20260301",
       name: "advisor",
-      model: Anthropic::Model::CLAUDE_OPUS_5_5,
+      model: Anthropic::Model::CLAUDE_OPUS_5_6,
       max_tokens: 2048
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::{beta::messages::BetaAdvisorTool20260301, messages::Model};
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_6).max_tokens(2048)];
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1848,7 +2075,7 @@ Compared with the [prompt-based approach](https://platform.claude.com/docs/en/ag
 
 ### Pairing with effort settings
 
-For coding tasks, pairing a Sonnet executor at medium [effort](https://platform.claude.com/docs/en/build-with-claude/effort) with an Opus advisor achieves intelligence comparable to Sonnet at default effort, at lower cost. For maximum intelligence, keep the executor at default effort.
+Lower [effort](https://platform.claude.com/docs/en/build-with-claude/effort) can make the executor [call the advisor less often](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence#advisor-strategy-escalate-hard-decisions). Compare effort levels on your own models and workload, with and without the advisor.
 
 ### Cost control
 
@@ -1857,7 +2084,9 @@ For coding tasks, pairing a Sonnet executor at medium [effort](https://platform.
 
 ## Model compatibility
 
-The executor model (the top-level `model` field) and the advisor model (the `model` field inside the tool definition) must form a valid pair. The advisor must be Claude Sonnet 4.6 or a more capable model, and it must be at least as capable as the executor. Models of equal capability (for example, Claude Opus 4.7 and Claude Opus 4.8) can advise each other.
+The executor model (the top-level `model` field) and the advisor model (the `model` field inside the tool definition) must form a valid pair. Otherwise, the API returns a `400 invalid_request_error` that names the pair.
+
+In general, the advisor must be at least as capable as both the executor and Claude Sonnet 4.6. Look up your executor model to see exactly which advisors it accepts:
 
 **[Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) & [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview)** — *For demanding reasoning and long-horizon agentic work*
 
@@ -1866,7 +2095,7 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) (claude-mythos-5-2)
 * [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) (claude-fable-5-2)
 
-**[Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview)** — *For long-running agentic coding and knowledge work*
+**[Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview)** — *For long-running agentic coding and knowledge work*
 
 **Supported advisor models**
 
@@ -1876,10 +2105,11 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 
-**[Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview)** — *The best combination of speed and intelligence*
+**[Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview)** — *The best combination of speed and intelligence*
 
 **Supported advisor models**
 
@@ -1889,9 +2119,10 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
-* [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 
 **[Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview)** — *For high-volume, latency-sensitive tasks such as classification, extraction, and routing*
 
@@ -1903,10 +2134,12 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (claude-haiku-5-5)
@@ -1930,6 +2163,21 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
+* [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
+* [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
+
+**[Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview)**
+
+**Supported advisor models**
+
+* [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) (claude-mythos-5-2)
+* [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) (claude-fable-5-2)
+* [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview) (claude-mythos-5-1)
+* [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
+* [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
+* [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 
@@ -1943,6 +2191,7 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 
@@ -1956,10 +2205,12 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview)**
@@ -1972,10 +2223,12 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview)**
@@ -1988,14 +2241,32 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (claude-haiku-5-5)
+
+**[Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview)**
+
+**Supported advisor models**
+
+* [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview) (claude-mythos-5-2)
+* [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) (claude-fable-5-2)
+* [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview) (claude-mythos-5-1)
+* [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
+* [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
+* [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
+* [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
+* [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
+* [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 
 **[Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview)**
 
@@ -2007,10 +2278,12 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (claude-haiku-5-5)
@@ -2025,11 +2298,13 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) (claude-sonnet-4-6)
@@ -2045,17 +2320,23 @@ The executor model (the top-level `model` field) and the advisor model (the `mod
 * [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview) (claude-fable-5-1)
 * [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview) (claude-mythos-5)
 * [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview) (claude-fable-5)
+* [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) (claude-opus-5-6)
 * [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview) (claude-opus-5-5)
 * [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview) (claude-opus-5)
 * [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview) (claude-opus-4-8)
 * [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview) (claude-opus-4-7)
 * [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview) (claude-opus-4-6)
+* [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview) (claude-sonnet-5-6)
 * [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview) (claude-sonnet-5-5)
 * [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview) (claude-sonnet-5)
 * [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) (claude-sonnet-4-6)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview) (claude-haiku-5-5)
 
-If you request an invalid pair, the API returns a `400 invalid_request_error` naming the unsupported combination.
+### Advisor data retention requirements
+
+[Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements), such as Claude Opus 5.6, require 30-day data retention unless your organization qualifies to use them with zero data retention. This requirement also applies when a Covered Model is the advisor. If your organization or workspace doesn’t meet it, the request fails. For the error and your options, see [Data retention required](https://platform.claude.com/docs/en/api/errors#data-retention-required).
+
+If you can’t meet the requirement for Claude Opus 5.6, use Claude Opus 5.5. It isn’t a Covered Model, and it can advise the same executors.
 
 ### Platform availability
 
@@ -2091,26 +2372,28 @@ Advisor tool is in beta on select models and eligible for zero data retention.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)**: Add an advisor tool (type `advisor_20260301`) with the advisor model to the request’s `tools`. It takes `max_uses`, `max_tokens` and caching options.
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Set `advisor` to `{"type": "enabled", "model": …}` in the agent’s `multiagent` block. There are no `max_uses`, `max_tokens` or caching options, and advice arrives as thread events on the session’s event stream.
 
-* Availability: Available
-* Usage: Add an advisor tool (type `advisor_20260301`) with the advisor model to the request’s `tools`. It takes `max_uses`, `max_tokens` and caching options.
+#### Claude API
 
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Mythos Preview, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5, Claude Haiku 4.5 |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)
 
-* Availability: Available
-* Usage: Set `advisor` to `{"type": "enabled", "model": …}` in the agent’s `multiagent` block. There are no `max_uses`, `max_tokens` or caching options, and advice arrives as thread events on the session’s event stream.
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/en/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/en/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/en/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/en/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/en/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/en/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/en/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview) |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5, Claude Haiku 4.5 |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | Claude Fable 5.2, Claude Fable 5.1, Claude Fable 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5, Claude Haiku 4.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.6, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 5.5, Claude Haiku 4.5 |
 
 ### Required beta headers
 
@@ -2128,7 +2411,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
-| Status | Eligible (excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Not eligible |
+| Status | Eligible (restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)) | Not eligible |
 | Details | Advisor model output is returned in the API response; nothing is stored server-side after the response. | — |
 
 Applicable endpoints:

@@ -190,7 +190,7 @@ The empty `matcher` fires on all notification types. To fire only on specific ev
 | Matcher | Fires when |
 | :- | :- |
 | `permission_prompt` | Claude needs you to approve a tool use or a sandboxed command's [network request](https://code.claude.com/docs/en/sandbox-setup.md#network-isolation), and the prompt has waited about six seconds |
-| `idle_prompt` | Claude finished responding about 60 seconds ago and you haven't typed since |
+| `idle_prompt` | In a terminal or [background session](https://code.claude.com/docs/en/agent-view.md), Claude finished responding about 60 seconds ago and you haven't typed since |
 | `auth_success` | Authentication completes |
 | `auth_storage_failure` | Your sign-in completes, but Claude Code can't save the new credentials to its [credential storage](https://code.claude.com/docs/en/authentication.md#credential-management). Fires in place of `auth_success` |
 | `elicitation_dialog` | An MCP server opens an elicitation form and you haven't typed for about six seconds |
@@ -386,6 +386,7 @@ Pairing a `SessionStart` hook with a `CwdChanged` hook fixes this. `SessionStart
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|resume|clear|fork",
         "hooks": [
           {
             "type": "command",
@@ -460,7 +461,7 @@ The matcher scopes the hook to `ExitPlanMode` only, so no other prompts are affe
 
 When the hook approves, Claude Code exits plan mode and restores whatever permission mode was active before you entered plan mode. The transcript shows "Allowed by PermissionRequest hook" where the dialog would have appeared. The hook path always keeps the current conversation: it can't clear context and start a fresh implementation session the way the dialog can.
 
-To set a specific permission mode instead, your hook's output can include an `updatedPermissions` array with a `setMode` entry. The `mode` value is any permission mode like `default`, `acceptEdits`, or `bypassPermissions`, and `destination: "session"` applies it for the current session only.
+To set a specific permission mode instead, return a [`setMode` entry](https://code.claude.com/docs/en/hooks#when-a-setmode-entry-is-ignored) in the `updatedPermissions` array of your hook's output. Set `destination: "session"` on the entry to apply the mode without saving it to a settings file.
 
 > [!NOTE]
 >
@@ -468,7 +469,7 @@ To set a specific permission mode instead, your hook's output can include an `up
 >
 > Claude Code never saves it as `defaultMode`.
 
-To switch the session to `acceptEdits`, replace the `command` line in that hook with this one:
+To switch a terminal session to `acceptEdits`, replace the `command` line in that hook with this one:
 
 ```json theme={null}
 "command": "jq -c '{hookSpecificOutput: {hookEventName: \"PermissionRequest\", decision: {behavior: \"allow\", updatedInput: .tool_input, updatedPermissions: [{type: \"setMode\", mode: \"acceptEdits\", destination: \"session\"}]}}}'"
@@ -909,7 +910,7 @@ This example verifies that tests pass before allowing Claude to stop, and uses t
         "hooks": [
           {
             "type": "agent",
-            "prompt": "Verify that all unit tests pass. Run the test suite and check the results. $ARGUMENTS",
+            "prompt": "Verify that all unit tests pass. Run `npm test` and check the results. $ARGUMENTS",
             "timeout": 120
           }
         ]

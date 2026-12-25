@@ -41,11 +41,11 @@ The following table gives the next step for comments Claude posts on your pull r
 | Comment says | What to do |
 | :- | :- |
 | Approvals "did not run on this change" | Do what the comment says. One cause is a pull request that moves a file into or out of the paths that the policy's rules cover. Make that move in two pull requests, one that adds the file under its new name and one that removes the old one |
-| "More than one Claude organization is connected to this GitHub account" | Ask an Owner of the Claude organization that should run Approvals to click **Connect** next to the repository's GitHub organization on [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship). Then push a commit |
+| "More than one Claude organization is connected to this GitHub account" | Ask an Owner or [Claude Ship admin](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) of the Claude organization that should run Approvals to click **Connect** next to the repository's GitHub organization on [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship). Then push a commit |
 
-### Ask an Owner to check your Claude organization
+### Ask an Owner or Claude Ship admin to check your Claude organization
 
-Ask an Owner to check each of these for your Claude organization:
+Ask an Owner or Claude Ship admin to check each of these for your Claude organization:
 
 | What to check | Where |
 | :- | :- |
@@ -61,9 +61,9 @@ Ask an owner of the repository's GitHub organization or enterprise whether it re
 
 ## Approvals doesn't pass after you resolve a review thread
 
-Check whether your policy's [`findings`](https://code.claude.com/docs/en/approvals-policy#findings) list names you.
+If the **Claude Approvals** check doesn't pass after you resolve a review thread, check whether your policy's [`findings`](https://code.claude.com/docs/en/approvals-policy#findings) list names you. To close the finding, push a fix, or ask someone on the list to resolve the thread.
 
-If your resolve doesn't count, push a fix, or ask someone on the list to resolve the thread.
+To add or change the list, edit the [`findings` key](https://code.claude.com/docs/en/approvals-policy#findings) and merge the change. Five minutes after the merge, reopen the thread if it's still resolved, and have someone on the list resolve it. If the check still doesn't pass, push a fix.
 
 ## Approvals passed and GitHub still blocks merging
 
@@ -114,7 +114,7 @@ These next steps apply to titles about a classifier:
 | **A classifier definition is not valid**, or **This change breaks a policy file** where a policy file names the classifier | Fix the definition in this pull request. The refusal messages are under **Policy files in this change** |
 | **A classifier's definition cannot be used** | Fix the definition on the default branch. A pull request that changes it shows why it's refused |
 | **Cannot evaluate: classifier outside advisory** | With a policy file in a subdirectory, some custom classifiers [belong only under `advisory`](https://code.claude.com/docs/en/approvals-policy#policy-files-in-subdirectories). Move the classifier there |
-| **repo/change\_risk reached its run limit**, with your classifier's name, or **A classifier reached its run limit** | Push a change to the diff. Or comment `@claude approvals rerun` for one more run, which can drop every classifier's result, passing ones too |
+| **repo/change\_risk reached its run limit**, with your classifier's name, or **A classifier reached its run limit** | Push a change to the diff, or comment `@claude approvals rerun` to try again. A rerun can discard every classifier's result, passing ones too |
 
 ## Related resources
 

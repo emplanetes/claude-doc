@@ -14,7 +14,7 @@ agent:
 
 > Control which plugins Claude Code installs and allows across your organization through managed settings.
 
-Managed settings let you decide which plugins Claude Code installs and allows on every machine in your organization. Users can't override them. You deliver them either as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) from the claude.ai admin console or as endpoint-managed settings through MDM or a `managed-settings.json` file. Most controls on this page take effect only from managed settings.
+Managed settings let you decide which plugins Claude Code installs and allows on every machine in your organization. You deliver these settings either as [server-managed settings](https://code.claude.com/docs/en/server-managed-settings.md) from the claude.ai admin console or as endpoint-managed settings through MDM or a `managed-settings.json` file. Most controls on this page take effect only from managed settings.
 
 This page is for administrators, and the settings here govern Claude Code.
 
@@ -172,7 +172,9 @@ For the common lockdown, which allows the official marketplace and your own, see
 Both lists apply before anything downloads and again at session start:
 
 * **Before a download**: the lists apply when a user adds a marketplace and on every install, update, refresh, and auto-update.
-* **At session start**: the lists apply again to plugins that are already installed, so an installed plugin whose marketplace source no longer matches doesn't load. `/plugin` lists it with `Marketplace "<name>" is not in the allowed marketplace list` or `Marketplace "<name>" is blocked by enterprise policy`.
+* **At session start**: Claude Code checks installed marketplace plugins again. When a list stops one from loading, `/plugin` shows an error such as one of these:
+  * `Marketplace "<name>" is not in the allowed marketplace list`
+  * `Marketplace "<name>" is blocked by enterprise policy`
 
 Where the two lists are enforced depends on where you set them:
 
@@ -232,7 +234,7 @@ Set the allowlist to a list of these source objects. Most entries match exactly,
 * **`url`**: `{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }`.
 * **`file` and `directory`**: `{ "source": "file", "path": "/opt/marketplace/marketplace.json" }` or `{ "source": "directory", "path": "/opt/marketplace/plugins" }`, with absolute paths.
 * **`hostPattern`**: `{ "source": "hostPattern", "hostPattern": "^github\\.example\\.com$" }`, matched against the host of `github`, `git`, and `url` sources. The pattern matches anywhere in the hostname, so anchor it with `^` and `$` as shown to match the whole host. A `github` source always counts as `github.com`. Use a `hostPattern` entry for a GitHub Enterprise Server or GitLab host where developers create their own marketplaces. The [GHES page](https://code.claude.com/docs/en/github-enterprise-server.md#allowlist-ghes-marketplaces-in-managed-settings) has the worked example.
-* **`pathPattern`**: `{ "source": "pathPattern", "pathPattern": "^/opt/approved/" }`, matched against the `path` of `file` and `directory` sources. The pattern matches anywhere in the path, so start it with `^` to pin a directory prefix. `".*"` allows every local path.
+* **`pathPattern`**: `{ "source": "pathPattern", "pathPattern": "^/opt/approved/" }`, matched against the `path` of `file` and `directory` sources. The pattern matches anywhere in the path, so start it with `^` to pin a directory prefix.
 * **`skills-dir`**: `{ "source": "skills-dir" }` matches no marketplace. For what it does, see [Keep skills-directory plugins loading](#keep-skills-directory-plugins-loading).
 
 #### How entries match

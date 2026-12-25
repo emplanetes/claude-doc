@@ -28,6 +28,10 @@ A run needs each of the following:
 * **The task's connectors are signed in**: otherwise the run continues without the connector, and its notification reads **Reconnect** or **Couldn’t use**, followed by the connector's name
 * **Each step that asks for approval gets an answer**: otherwise the run waits at the prompt, and the user is notified. In the Claude tab, Claude Desktop declines a prompt that goes unanswered for two hours, and then declines every later prompt in that run at once. The run goes on without those steps and reports **Scheduled task skipped a step**. Until then, the prompt delays the task's next scheduled run. In Code, Claude Desktop denies a prompt that goes unanswered for about 48 minutes, and the run stops.
 
+### Runs that a quit or an update interrupts
+
+In Claude Desktop 19.39161.0 or later, a run that a quit or an update interrupted in the last 24 hours can continue when the app next starts, even with nobody at the device. Tasks that a user starts in the Claude tab, and local Code sessions, can continue in the same way. To keep a run, task, or session from continuing, the user clicks **Stop** in it before quitting.
+
 ### Keep the device awake and the app open
 
 The user goes to **Settings > Desktop app** and turns on two toggles:
@@ -37,19 +41,30 @@ The user goes to **Settings > Desktop app** and turns on two toggles:
 
 ## Approvals that last across runs
 
-Each run is a new session, so an approval for that run alone ends with it. For a task to finish unattended, the user answers each prompt once with the option that lasts:
+Each run is a new session, so an approval for that run alone ends with it. The built-in browser has [separate rules for sites on your private network](https://claude.com/docs/third-party/claude-desktop/browser.md#flagged-sites-and-private-networks). For a task to finish unattended, the user answers each prompt once with the option that lasts:
 
-* **Connector tools**: the user chooses **Allow for all scheduled runs** in the Claude tab or **Always allow** in the Code tab, or **Allow for 7 days**, for example, under your [time limit](https://claude.com/docs/third-party/claude-desktop/configuration.md#tool-approvals-on-scheduled-tasks). A tool that your [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#tool-permissions-for-managed-mcp-servers) sets to `"ask"` has no such option, so each run in which Claude calls the tool waits for the user.
+* **Connector tools**: the user chooses **Allow for all scheduled runs** in the Claude tab or **Always allow** in the Code tab, or **Allow for 7 days**, for example, under your [time limit](https://claude.com/docs/third-party/claude-desktop/configuration.md#tool-approvals-on-scheduled-tasks).
+  * A tool that your [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#tool-permissions-for-managed-mcp-servers) sets to `"ask"` has no such option, so each run in which Claude calls the tool waits for the user.
+  * By default, a [built-in connector's write tools](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#how-built-in-servers-behave) also make the run wait, except in a task in the Claude tab that runs in **Auto**. In **Auto**, the safety classifier decides on most of these calls without asking the user. To keep the prompt, [set the tool to `"ask"`](https://claude.com/docs/third-party/claude-desktop/built-in-connectors#write-tools-in-auto-mode).
 * **Built-in tools**: a lasting approval can also cover a shell command, a file path, or a website. It has no time limit.
 * **File deletion in the Claude tab**: the prompt that asks before Claude deletes files in a folder offers **Allow for 30 days**, or for the number of days in your time limit. The approval covers that folder and its subfolders until the date shown. It's offered only for a folder chosen on the task itself, and not when the task's permission mode is [**Auto**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled).
 
-The task's page lists these approvals under **Always allowed**, where the user can remove them. An **Allow for all tasks** approval for a [plugin's own server](https://claude.com/docs/third-party/claude-desktop/extensions.md#approvals-that-users-keep-for-a-plugin-server) can also answer a run. The plugin's page lists it, not the task's page.
+The task's page lists these approvals under **Always allowed**, where the user can remove them. An **Allow for all tasks** approval for a [plugin's own server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#approvals-that-users-keep-for-a-plugin-server) can also answer a run. The plugin's page lists it, not the task's page.
+
+In Claude Desktop 19.56994.0 or later, a scheduled task also needs an [approval to exchange files with a managed MCP server](https://claude.com/docs/third-party/claude-desktop/managed-mcp-servers.md#let-a-scheduled-task-exchange-files). The task's page doesn't list that approval.
+
+In Claude Desktop 19.28495.1 or later, an unattended run of a recurring task in the Code tab can pause its own task without asking, in every permission mode. Claude Desktop notifies the user, and the task's page shows **Paused** with **By Claude**. A deny or ask rule for `mcp__scheduled-tasks__update_scheduled_task` still applies.
 
 ### Permission mode of a scheduled task in the Claude tab
 
-By default, a new scheduled task in the Claude tab runs in **Manual**, whether Claude creates the task or the user creates it on the **Scheduled** page. The task doesn't take the mode that the user last picked for a session.
+In Claude Desktop 19.56994.0 or later, the mode in which a new scheduled task in the Claude tab starts depends on [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled):
 
-Where [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true`, the user can choose **Auto** under **Permissions** when creating or editing the task. The mode needs a [model that supports it](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode).
+* **`true`**: the task starts in **Auto**, whether Claude creates the task or the user creates it on the **Scheduled** page. A task that Claude creates in a [project chat's thread](https://claude.com/docs/third-party/claude-desktop/data-storage.md#project-chats) starts in **Manual**.
+* **`false` or unset**: the task starts in **Manual**
+
+Before that release, every new scheduled task in the Claude tab starts in **Manual**. An update doesn't change the mode of a task that already exists. A new task doesn't take the mode that the user last picked for a session.
+
+Where `autoModeEnabled` is `true`, the user can choose **Auto** or **Manual** under **Permissions** when creating or editing the task. **Auto** needs a [model that supports it](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode).
 
 ## Where users see what ran
 
@@ -67,4 +82,4 @@ These keys control scheduled tasks for your organization:
 
 * [`scheduledTasksEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#scheduledtasksenabled): turns scheduled tasks on or off in the Claude and Code tabs
 * [`keepAwakeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#keepawakeenabled): allows keep-awake, or blocks it and hides its toggles
-* [`mcpScheduledTaskApprovalLifetimeDays`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpscheduledtaskapprovallifetimedays): sets how many days a task's approvals of connector tools and file deletion last, and `0` turns those approvals off. While the key is unset, [`mcpPersistentAlwaysAllowEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcppersistentalwaysallowenabled) decides whether prompts offer them. [Some approvals aren't covered](https://claude.com/docs/third-party/claude-desktop/configuration.md#tool-approvals-on-scheduled-tasks).
+* [`mcpScheduledTaskApprovalLifetimeDays`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpscheduledtaskapprovallifetimedays): sets how many days a task's approvals of connector tools and file deletion last. For its values and the approvals that it doesn't cover, see [Tool approvals on scheduled tasks](https://claude.com/docs/third-party/claude-desktop/configuration.md#tool-approvals-on-scheduled-tasks).

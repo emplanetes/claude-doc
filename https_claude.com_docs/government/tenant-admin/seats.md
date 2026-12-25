@@ -43,7 +43,8 @@ An organization can place people on a tier from the pool only while it holds sea
 
 1. If the organization uses the tier, give it enough seats on another one. Then ask its owners to move their [group mappings](https://claude.com/docs/government/org-admin/provisioning.md#group-to-seat-tier), the [**New members start here**](https://claude.com/docs/government/org-admin/seats.md#how-seats-are-assigned-automatically) mark, and [anyone still on the tier](https://claude.com/docs/government/org-admin/users.md#assigning-a-seat-tier) to that one.
 2. On the **Seats** page in the tenant admin portal, set the tier to 0 under the organization's name and click its **Save**.
-3. To take the tier off the organization's **Tiers**, **Seats**, **Users**, and **Group mappings** pages, contact Anthropic. It returns if you give the organization seats on it again.
+
+The organization's owners can still see the tier among the [tiers that the organization has no seats on](https://claude.com/docs/government/org-admin/seat-tiers.md#the-tier-list).
 
 ## How seats affect new users
 

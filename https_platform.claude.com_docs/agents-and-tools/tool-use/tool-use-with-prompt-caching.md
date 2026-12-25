@@ -50,7 +50,7 @@ Deferred tools are not included in the system-prompt prefix. When the model disc
 
 You can start a conversation with a small set of always-loaded tools (cached), let the model discover additional tools as needed, and keep the same cache hit across every turn.
 
-`defer_loading` also acts independently of grammar construction for [strict mode](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use). The grammar builds from the full list of tools regardless of which tools are deferred, so prompt caching and grammar caching are both preserved when tools load dynamically.
+On [Claude 5.5 and earlier models](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models#grammar-compilation-and-caching), `defer_loading` also acts independently of grammar construction for [strict mode](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use). The grammar builds from the full list of tools regardless of which tools are deferred, so grammar caching is also preserved when tools load dynamically.
 
 ## What invalidates your cache
 
@@ -63,12 +63,18 @@ The cache follows a prefix hierarchy (`tools` → `system` → `messages`), so a
 | Changing `tool_choice` | Messages cache |
 | Changing `disable_parallel_tool_use` | Messages cache |
 | Toggling images present/absent | Messages cache |
-| Changing thinking parameters | Messages cache always; tool and system caches too on models that render the thinking configuration ahead of them (see [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching)) |
-| Changing `output_config.effort` | Can invalidate the messages cache, and on some models the tool and system caches too (see [Thinking and prompt caching](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-and-prompt-caching)); sending the default explicitly equals omitting it |
+| Changing thinking parameters | Messages cache always; tool and system caches too on models that render the thinking configuration ahead of them (see [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching)) |
+| Changing `output_config.effort` | Can invalidate the messages cache, and on some models the tool and system caches too (see [Thinking context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching#prompt-caching)); sending the default explicitly equals omitting it |
 
 <Note>
   If you need to vary `tool_choice` mid-conversation, consider placing cache breakpoints before the variation point.
 </Note>
+
+### Changes that can also cause a 400 error
+
+On [models with preserved thinking](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#outcomes), editing the tools, the system prompt, or an earlier message also invalidates the thinking blocks after the edit. For example, if you modify a tool definition or add the web search tool, a request that sends those blocks back can get a 400 error. To avoid the error, [change tools or instructions by appending a message](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions).
+
+Changing `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) or the effort level [leaves thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks#what-doesnt-count), even when it invalidates the cache.
 
 ## Server tool results are cached automatically
 

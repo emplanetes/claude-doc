@@ -27,7 +27,7 @@ Start with what you need to do:
 
 > [!WARNING]
 >
-> If you use `sessionRetentionHold`, [replace it now](#keep-sessions-for-some-users). Claude Desktop doesn't read it after 12:00 PM Pacific Time on December 17, 2026. From then on, the app deletes the idle sessions of the users it covers, under the periods that are set for them. Deleted sessions can't be recovered.
+> If you use `sessionRetentionHold`, [replace it now](#keep-sessions-for-some-users). Claude Desktop stopped reading the key on December 17, 2026, and deletes the idle sessions of the users that the key covered, under the periods that are set for them. Deleted sessions can't be recovered.
 
 ## Identity
 
@@ -40,9 +40,9 @@ User accounts vary by deployment:
 
 When the app first launches in 3P mode, it generates a random identifier for the device and OS user account and writes it to the `ant-did` file in the application-data directory. The identifier is random and holds no name or email address. If a person signs in to Claude or Claude Console from the app, Anthropic can link the identifier to that account or its organization.
 
-While [essential or non-essential telemetry](https://claude.com/docs/third-party/claude-desktop/telemetry.md#telemetry-categories) is on, the app sends this identifier to Anthropic with an [organization ID](https://claude.com/docs/third-party/claude-desktop/configuration.md#deploymentorganizationuuid). On macOS and Windows, update checks also send the identifier until you [turn off auto-updates](https://claude.com/docs/third-party/claude-desktop/telemetry.md#auto-updates). With the Enterprise Admin Console, [usage analytics](https://claude.com/docs/third-party/claude-desktop/admin-console-analytics.md#usage-analytics) reports carry it too.
+While [essential or non-essential telemetry](https://claude.com/docs/third-party/claude-desktop/telemetry.md#telemetry-categories) is on, the app sends this identifier to Anthropic with an [organization ID](https://claude.com/docs/third-party/claude-desktop/configuration.md#deploymentorganizationuuid). On Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed), Anthropic can link usage metrics to your organization's workspace. On macOS and Windows, update checks also send the identifier until you [turn off auto-updates](https://claude.com/docs/third-party/claude-desktop/telemetry.md#auto-updates). With the Enterprise Admin Console, [usage analytics](https://claude.com/docs/third-party/claude-desktop/admin-console-analytics.md#usage-analytics) reports carry it too.
 
-The OpenTelemetry export goes to your own collector, not to Anthropic, and the export identifies the user directly. [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution) says which attributes identify the user, where the identity comes from, and what the `endUserAttribution` key controls.
+The OpenTelemetry export goes to your own collector, not to Anthropic, and the export identifies the user directly. [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#user-attribution) says which attributes identify the user, where the identity comes from, and what the `endUserAttribution` key controls.
 
 ## Where data lives
 
@@ -64,13 +64,13 @@ Separately from the application-data directory, Claude Desktop writes live artif
 
 With the MSIX installer, a user's data can also be in these folders under `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\`, so check there too:
 
-* **`Local\Claude-3p\` on Windows versions before Windows 11 (build 22000)**, for example on Windows 10: the application-data directory can be here. In Claude Desktop 7.37095.0 or later, on Windows 10 version 21H2 or later and on Windows Server 2022, except with the Microsoft Store package, the app creates the directory at `%LOCALAPPDATA%\Claude-3p\` for a user who has no data yet, unless [endpoint security software blocks the program that creates it](https://claude.com/docs/third-party/claude-desktop/installation.md#endpoint-security-software). Data that is already in the `Packages` folder stays there.
-* **`Local\Claude-3p\` on a device that was upgraded in place from Windows 10 to Windows 11**: data from before the upgrade can still be here. After the upgrade, the app uses `%LOCALAPPDATA%\Claude-3p\` and doesn't read this folder, so the user's earlier chats, tasks, and settings can be missing from the app. Before you upgrade a Windows 10 device in place, [back up each user's data](https://claude.com/docs/third-party/claude-desktop/installation.md#back-up-user-data-before-a-package-change).
+* **`Local\Claude-3p\` on Windows versions before Windows 11 (build 22000)**, for example on Windows 10: the application-data directory can be here. In Claude Desktop 7.37095.0 or later, on Windows 10 version 21H2 or later and on Windows Server 2022, except with the Microsoft Store package, the app creates the directory at `%LOCALAPPDATA%\Claude-3p\` for a user who has no data yet, unless [endpoint security software blocks the program that creates it](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#endpoint-security-software). Data that is already in the `Packages` folder stays there.
+* **`Local\Claude-3p\` on a device that was upgraded in place from Windows 10 to Windows 11**: data from before the upgrade can still be here. After the upgrade, the app uses `%LOCALAPPDATA%\Claude-3p\` and doesn't read this folder, so the user's earlier chats, tasks, and settings can be missing from the app. Before you upgrade a Windows 10 device in place, [back up each user's data](https://claude.com/docs/third-party/claude-desktop/offline-installation.md#back-up-user-data-before-a-package-change).
 * **`Roaming\Claude-3p\`**: data from Claude Desktop versions earlier than 1.5186.0 can still be here.
 
 > [!WARNING]
 >
-> An uninstall or a reset of the MSIX package can delete the data in these folders, so [back up that data](https://claude.com/docs/third-party/claude-desktop/installation.md#back-up-user-data-before-a-package-change) first. The data at `%LOCALAPPDATA%\Claude-3p\`, including sign-ins, stays on the device after an uninstall or a reset. To delete that data, see [Removing data](#removing-data).
+> An uninstall or a reset of the MSIX package can delete the data in these folders, so [back up that data](https://claude.com/docs/third-party/claude-desktop/offline-installation.md#back-up-user-data-before-a-package-change) first. The data at `%LOCALAPPDATA%\Claude-3p\`, including sign-ins, stays on the device after an uninstall or a reset. To delete that data, see [Removing data](#removing-data).
 
 On Windows, Claude Desktop versions earlier than 1.5186.0 stored the application data under `%APPDATA%\Claude-3p\`. On first launch after an update from one of those versions, the app moves the existing directory to `%LOCALAPPDATA%` automatically, unless `%LOCALAPPDATA%\Claude-3p\` already exists. Update any external tooling, backup jobs, or endpoint policies that reference `%APPDATA%\Claude-3p\`.
 
@@ -81,7 +81,7 @@ Within the application-data directory:
 | Path | Contents |
 | - | - |
 | `ant-did` | The random device identifier. See [Identity](#identity). |
-| `configLibrary/` | Locally authored configuration (from the in-app configuration window). `_meta.json` records which saved configuration is applied; each saved configuration is a `<id>.json` file beside `_meta.json`. API keys in these files are encrypted where the app can use the device's secure storage (see [Credentials](#credentials)). This configuration is ignored when a managed profile is present. |
+| `configLibrary/` | [Locally authored configuration](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#where-claude-desktop-reads-configuration-on-a-device), from the in-app configuration window. API keys in these files are encrypted where the app can use the device's secure storage (see [Credentials](#credentials)). A managed profile [can replace this configuration](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device). |
 | `local-agent-mode-sessions/.../cowork_account_settings.json` | User-level preferences set in the app, such as locale, the memory toggle, and the text entered under **Instructions for Claude**. |
 | `local-agent-mode-sessions/` | Conversation history of the Claude tab. One `local_<uuid>.json` file plus a working directory per session, scoped by the `ant-did` device identifier and the organization ID, not by who is signed in to the app. The working directory includes an `uploads/` subdirectory with copies of files attached to the conversation and an `outputs/` subdirectory for files Claude creates. |
 | `local-agent-mode-sessions/.../memory/` | Memory: a `CLAUDE.md` instructions file plus a `memory/` subdirectory of Markdown notes Claude writes about the user's preferences, projects, and feedback. See [Memory](#memory). |
@@ -90,12 +90,12 @@ Within the application-data directory:
 | `typed-artifacts/` | [Designs and slide decks](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md), with the comments on them, and the design systems that users added on the computer. The files of up to 20 of the newest saves of each design or deck stay here, so those files can include content that users have since removed. |
 | `claude-code-sessions/` | Code session records holding each session's working folder, settings, title, and sometimes a short summary. The conversation transcripts themselves are in Claude Code's own store at `~/.claude/projects/`, outside this directory. |
 | `scratch-workspaces/` | The private working folders of Code sessions that users start without choosing a folder. When a user deletes such a session, the app deletes its folder, with its files, about a week later. [Automatic deletion of idle sessions](#automatic-deletion-of-idle-sessions) deletes the folder when it deletes the session. A folder that another session still uses stays. A folder that a [scheduled task](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md) runs in also stays, unless automatic deletion deletes the session. Where [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentiondays) is set, the folder stays only while the task's creation or last run falls within that period. |
-| `claude-code/`, `claude-code-fixed/`, `claude-code-vm/` | Claude Code binary, on macOS a copy of it that [Code sessions can start from](https://claude.com/docs/third-party/claude-desktop/installation.md#endpoint-security-software), and VM workspace data for Code sessions. |
+| `claude-code/`, `claude-code-fixed/`, `claude-code-vm/` | Claude Code binary, on macOS a copy of it that [Code sessions can start from](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#endpoint-security-software), and VM workspace data for Code sessions. |
 | `import-bundles/` | The unzipped copy of a [Claude Desktop export](https://claude.com/docs/third-party/claude-desktop/move-to-new-device.md#move-data-with-an-export) that a user chose to import. |
 | `vm_bundles/` | Cached copy of the VM workspace bundle, plus the data disk the app creates to hold tasks' home directories inside the VM. |
-| `local-agent-mode-sessions/.../cowork_plugins/` | User-installed and [org-provisioned](https://claude.com/docs/third-party/claude-desktop/extensions.md#organization-plugins-admin) plugins. Created on first plugin install. |
+| `local-agent-mode-sessions/.../cowork_plugins/` | User-installed and [org-provisioned](https://claude.com/docs/third-party/claude-desktop/organization-plugins.md) plugins. Created on first plugin install. |
 | `plugin-mcp-auth/`, `connectors/*/plugin-mcp/` | On Windows and Linux, the `.credentials.json` file that holds the user's sign-ins to plugin servers, made outside **Code**. See [Credentials](#credentials). |
-| `IndexedDB/`, `Local Storage/`, `Session Storage/` | Renderer-side UI state (window layout, recent folders, preferences). |
+| `IndexedDB/`, `Local Storage/`, `Session Storage/` | Renderer-side UI state (window layout, recent folders, preferences), and messages that the user typed and didn't send, which can include the files attached to them. In Claude Desktop 19.28495.1 or later, `Local Storage/` can also hold the text of a file that the user edited in the **Code** tab and didn't save, so that the edit survives a quit. It can also hold the text and the file paths of a message in the Claude tab that failed to send, or that Claude hadn't read when the app quit. |
 
 ### File permissions and encryption
 
@@ -103,9 +103,13 @@ Other standard OS accounts on the same machine can't read the files in the [appl
 
 The app doesn't encrypt conversations, settings, or the locally applied configuration other than its API keys. On Windows and Linux, it also doesn't encrypt the user's sign-ins to plugin servers or secret plugin settings entered in **Code**. Protection at rest for those files depends on the device's full-disk encryption, such as FileVault or BitLocker. The app encrypts some credentials with the operating system's secure storage, such as API keys saved from the in-app configuration window and the OAuth tokens of managed MCP servers (see [Credentials](#credentials)).
 
+### Crash files
+
+When Claude Desktop crashes, the app can write a crash dump to `Crashpad/`, `Crashpad-local/`, or `Crashpad-log/` in the [application-data directory](#where-data-lives). A dump isn't encrypted and can hold conversation text or a credential. Leave those folders out of backups, along with `sentry/queue/`, which holds unsent crash reports. To clear the dumps and reports, quit Claude Desktop, then delete `sentry/queue/` and the `.dmp` files under the other three folders.
+
 ### Entries in the operating system
 
-Claude Desktop adds entries of its own to the operating system, such as the macOS Dock menu and Spotlight, the Windows taskbar jump list, and folder menus. These entries can include the titles of Code sessions and tasks, and the paths of folders. To remove the entries, set [`disableDeepLinkRegistration`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeeplinkregistration) to `true`, which also stops `claude://` links from opening the app. [Sign-in to a plugin server outside Code](https://claude.com/docs/third-party/claude-desktop/extensions.md#requirements-for-plugin-server-sign-in-outside-code) needs those links.
+Claude Desktop adds entries of its own to the operating system, such as the macOS Dock menu and Spotlight, the Windows taskbar jump list, and folder menus. These entries can include the titles of Code sessions and tasks, and the paths of folders. To remove the entries, set [`disableDeepLinkRegistration`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeeplinkregistration) to `true`, which also stops `claude://` links from opening the app. [Sign-in to a plugin server outside Code](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#requirements-for-plugin-server-sign-in-outside-code) needs those links.
 
 ### Virtual desktops
 
@@ -137,7 +141,7 @@ With the migration on, standard Claude Desktop also copies the data described un
 
 No configuration key moves these three locations. They are in the user's home directory, so each OS user account has its own.
 
-A [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation.md#troubleshooting), or the `.zip` file from **Help > Troubleshooting > Show Logs in Finder** (**Show Logs in File Explorer** on Windows), includes app log lines from both modes, whichever mode the user creates it in.
+A [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report), or the `.zip` file from **Help > Troubleshooting > Show Logs in Finder** (**Show Logs in File Explorer** on Windows), includes app log lines from both modes, whichever mode the user creates it in.
 
 ### Session audit log
 
@@ -154,10 +158,10 @@ The app handles the file as follows:
 * **Protection**: the file isn't encrypted, so protection at rest depends on the device's full-disk encryption
 * **Transfer**: the app doesn't send the file off the device
 * **Deletion**: the app deletes the file with its session. By default, a session stays until the user deletes it, as described under [Automatic deletion of idle sessions](#automatic-deletion-of-idle-sessions).
-* **Configuration**: no configuration key, including [`otlpContentCapture`](https://claude.com/docs/third-party/claude-desktop/telemetry#content-capture), turns the file off or changes what it records
+* **Configuration**: no configuration key, including [`otlpContentCapture`](https://claude.com/docs/third-party/claude-desktop/telemetry-export#content-capture), turns the file off or changes what it records
 * **Signing**: when the app has a signing key for the session, in the `.audit-key` file beside the log, each entry carries a keyed hash (HMAC) linked to the signed entries before it. Otherwise, entries are unsigned. The app doesn't check these hashes, and they don't reveal entries removed from the end of the file.
 
-To retain an audit trail, use the [OpenTelemetry export](https://claude.com/docs/third-party/claude-desktop/telemetry.md#sending-telemetry-to-your-own-collector) to your own collector.
+To retain an audit trail, use the [OpenTelemetry export](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md) to your own collector.
 
 ## Memory
 
@@ -212,30 +216,67 @@ Conversation content leaves the device by these routes:
 * Web search queries to your configured search backend, and web access your egress configuration allows
 * [Sandbox network access](https://claude.com/docs/third-party/claude-desktop/chat.md#sandbox-network-access)
 * Connector tool calls permitted by your `toolPolicy` configuration and the user's approvals
-* Telemetry to your own collector, if you have enabled [content capture](https://claude.com/docs/third-party/claude-desktop/telemetry.md#content-capture)
+* Telemetry to your own collector, if you have enabled [content capture](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#content-capture)
 * The zip files that users export, if you have [turned on export](https://claude.com/docs/third-party/claude-desktop/move-to-new-device.md#turn-on-export-and-import), and any copy that you make
-* The [hooks](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-hooks) and [mods](https://claude.com/docs/third-party/claude-desktop/code.md#claude-code-mods) of a plugin that the conversation loads, which receive prompts and tool results. A hook's command and a mod's code run on the device as the user, outside the sandbox, and `coworkEgressAllowedHosts` and your tool policies don't apply to the requests that they make themselves.
+* The [hooks](https://claude.com/docs/third-party/claude-desktop/hooks.md#plugin-hooks) and [mods](https://claude.com/docs/third-party/claude-desktop/code-mods.md#claude-code-mods) of a plugin that the conversation loads, which receive prompts and tool results. A hook's command and a mod's code run on the device as the user, outside the sandbox, and `allowedEgressHosts` and your tool policies don't apply to the requests that they make themselves.
 
 Security reviews most often ask about the following in Chat:
 
 * **Chat reads and updates memory only inside projects.** See [What a Chat conversation can reach](https://claude.com/docs/third-party/claude-desktop/chat.md#what-a-chat-conversation-can-reach).
 * **Project folders are read-only.** See [Project folders in Chat](https://claude.com/docs/third-party/claude-desktop/chat.md#project-folders-in-chat).
-* **Claude cannot search past chats.** Users can search their own conversations in the app, which scans the per-session files on the device on demand, but there is no index of conversation content, server-side or local (history exists only as the per-session files above), and in a Chat conversation Claude has no tools for listing or reading other sessions' transcripts. Each conversation is isolated to its own directory.
-* **The advanced file analysis sandbox writes only inside the session directory.** The sandbox writes only to the conversation's `outputs/` directory. Commands in the sandbox can reach the hosts in `coworkEgressAllowedHosts`, as described under [Sandbox network access](https://claude.com/docs/third-party/claude-desktop/chat.md#sandbox-network-access). For what the sandbox can read, see [Advanced file analysis](https://claude.com/docs/third-party/claude-desktop/chat.md#advanced-file-analysis).
+* **Claude can search past chats.** In Claude Desktop 19.56994.0 or later, Claude can search and read the user's other chats and tasks on the device, unless the user or you turn that off. See [Access between chats and tasks](#access-between-tasks). Each search, by Claude or by the user, scans the per-session files on the device on demand. There is no index of conversation content, server-side or local. Each conversation's files stay in a directory of their own.
+* **The advanced file analysis sandbox writes only inside the session directory.** The sandbox writes only to the conversation's `outputs/` directory. Commands in the sandbox can reach the hosts in `allowedEgressHosts`, as described under [Sandbox network access](https://claude.com/docs/third-party/claude-desktop/chat.md#sandbox-network-access). For what the sandbox can read, see [Advanced file analysis](https://claude.com/docs/third-party/claude-desktop/chat.md#advanced-file-analysis).
 
-## Access between tasks
+## Access between chats and tasks
 
-[Projects](https://claude.com/docs/cowork/guide/projects.md) don't keep a user's [tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) apart. In a task, Claude can list the user's other tasks and read what the user and Claude wrote in them, without asking first. Claude can't list or read archived sessions or Chat conversations this way. With [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md), conversations that start from the home screen are usually tasks.
+Claude can read the user's other chats and [tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) on the device without asking first. What Claude reads becomes part of the conversation, which goes to your inference provider. Claude uses a search or a list of tasks, and neither one reaches Code sessions. Before Claude Desktop 19.56994.0, Claude has only the list of tasks.
 
-To stop Claude from listing and reading other sessions, add these tool names to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools) in the [configuration source that applies on the device](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device).
+### Turn off access between chats and tasks
+
+To turn off the search and the list of tasks for everyone, add these tool names to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools) in the [configuration source that applies on the device](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device):
 
 ```json theme={null}
-["mcp__session_info__list_sessions", "mcp__session_info__read_transcript"]
+[
+  "mcp__session_info__list_sessions",
+  "mcp__session_info__read_transcript"
+]
 ```
 
-Claude can still open live artifacts, designs, and slide decks that were made in other sessions.
+Either name turns off the search, and `mcp__session_info__read_transcript` also removes [project chats](#project-chats). Claude can still open live artifacts, designs, and slide decks that were made in other sessions.
 
-With Claude Desktop 18.57950.1 or later, where tasks run on the device and you set [`projectCoordinatorEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#projectcoordinatorenabled) to `true` in the [configuration source that applies on the device](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device), each project has a project chat, in which Claude starts a thread for each piece of work and reads what the threads write. The key is off until you set it. A thread is a task of the project, and up to five threads work at a time. A thread starts in the project chat's permission mode, but never in **Skip all approvals**, and only the user answers its approval prompts. When a thread ends, Claude Desktop starts a turn in the project chat by itself, and the project chat's permission mode decides whether Claude asks the user before it starts another thread in that turn.
+* **To turn off only the search**: list `mcp__session_info__conversation_search` instead of those two names.
+* **To let each user choose**: list none of these names. In Claude Desktop 19.56994.0 or later, a user can go to **Settings > Your Claude** and turn off **Search and reference chats**. That stops both the search and the list of tasks in the user's own chats and tasks.
+
+The **Search and reference chats** toggle starts on, except in a [HIPAA-ready](https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans) organization on the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md). A toggle that starts off stops only the search, so in a task Claude can still list and read the user's other tasks. To stop that as well, list both names from the JSON example.
+
+### What the search and the list of tasks reach
+
+With [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md), conversations that start from the home screen are usually tasks. The search and the list of tasks reach different sessions:
+
+| Scope | Search | List of tasks |
+| - | - | - |
+| Where Claude can use it | In a chat or a task | In a task |
+| Finds tasks | Yes | Yes |
+| Finds chats | Yes | No |
+| Finds archived sessions | Yes | No |
+| Finds runs of [scheduled tasks](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md) | No | Yes |
+| Keeps [projects](https://claude.com/docs/cowork/guide/projects.md) apart | Yes | No |
+
+In both cases, Claude reads what the user and Claude wrote. These details apply to the search, with which Claude can also list recent chats and tasks and read one:
+
+* **Projects**: in a project, Claude finds only that project's chats and tasks. Outside a project, Claude finds only those that are in no project.
+* **Attachments and tools**: Claude also reads the text of attachments, and the names of the tools that Claude used with the paths of their files. Claude doesn't get the tools' results.
+* **Scheduled runs, [project chats](#project-chats), and their threads**: Claude can't search from these sessions, and the search doesn't find them.
+* **Tasks [without memory](#memory-controls-for-users)**: Claude can't search from such a task, but other chats and tasks can find it.
+
+### Project chats
+
+With Claude Desktop 18.57950.1 or later, where tasks run on the device and you set [`projectCoordinatorEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#projectcoordinatorenabled) to `true` in the [configuration source that applies on the device](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device), each project has a project chat, in which Claude starts a thread for each piece of work and reads what the threads write. The key is off until you set it.
+
+* **Threads**: a thread is a task of the project, and up to five threads work at a time
+* **Permission mode**: in Claude Desktop 19.56994.0 or later, a project chat starts in **Auto** where [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true` and the model can run Auto mode, unless the user has picked another mode for that chat. This includes the project chats that users already have. Before that release, and where the key is `false` or unset, a project chat starts in **Manual**.
+* **Approvals**: a thread starts in the project chat's permission mode, but never in **Skip all approvals**, and only the user answers its approval prompts
+* **Automatic turns**: when a thread ends, or when a reminder that the user set on a thread comes due, Claude Desktop starts a turn in the project chat by itself. The project chat's permission mode decides whether Claude asks the user before it starts another thread in that turn.
 
 If you turn the key off again, users keep their projects and tasks, but a project chat becomes read-only and shows **Project chats are turned off**. A thread that is at work goes on. The project's scheduled tasks keep running unless you set [`scheduledTasksEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#scheduledtasksenabled) to `false`, which stops all scheduled tasks. Project chats also take no messages when you hide Projects by setting [`projectsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#projectsenabled) to `false`, and projects have no project chat where `disabledBuiltinTools` lists `mcp__session_info__read_transcript`.
 
@@ -246,7 +287,7 @@ Credentials are handled according to how they're delivered:
 * **Managed configuration** (for example, `inferenceGatewayApiKey`, `inferenceBedrockBearerToken`): read from the OS preference store or registry at launch and held in memory.
 * **API keys saved in the in-app configuration window**: stored in the `configLibrary/` files, encrypted with the operating system's secure storage where the app can use it (Keychain on macOS, DPAPI on Windows, GNOME Keyring or KWallet on Linux). Requires Claude Desktop 4.4212.0 or later, which also encrypts a key that an earlier version saved, at the next launch where secure storage is available. See [Unreadable saved API keys](#unreadable-saved-api-keys).
 * **OAuth tokens** (in-app Google sign-in, MCP servers with `oauth: true` in `managedMcpServers` or in an `org-plugins/` plugin): stored in the application-data directory, encrypted with the operating system's secure storage (Keychain on macOS, DPAPI on Windows).
-* **[Sign-ins to plugin servers](https://claude.com/docs/third-party/claude-desktop/extensions.md#sign-in-to-a-plugin-server)**: the OAuth tokens from a sign-in outside **Code** are stored as follows, and any program that runs under the user's OS account can read them:
+* **[Sign-ins to plugin servers](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#sign-in-to-a-plugin-server)**: the OAuth tokens from a sign-in outside **Code** are stored as follows, and any program that runs under the user's OS account can read them:
 
   * **Windows and Linux**: an unencrypted `.credentials.json` file under `plugin-mcp-auth/` or `connectors/*/plugin-mcp/` in the application-data directory
   * **macOS**: the login keychain, or that file if the keychain rejects the write
@@ -263,7 +304,7 @@ Processes that cannot receive credentials through an in-memory channel read them
 
 | Path (within the application-data directory) | Contents | Lifecycle |
 | - | - | - |
-| `ccd-session-secrets/<session-id>/` | The short-lived AWS credentials files of a session on Amazon Bedrock with [in-app AWS sign-in](https://claude.com/docs/third-party/claude-desktop/bedrock.md#in-app-aws-sign-in). A session on Google Cloud's Agent Platform writes no file here. The directory is created with owner-only permissions (mode `0700` on macOS; per-user ACLs on Windows). | Created when the session starts; removed when the session ends; the whole directory is swept at each launch and when the user signs out of the inference provider. |
+| `ccd-session-secrets/<session-id>/` | The short-lived AWS credentials files of a session on Amazon Bedrock or Claude Platform on AWS with [in-app AWS sign-in](https://claude.com/docs/third-party/claude-desktop/bedrock.md#in-app-aws-sign-in). A session on Google Cloud's Agent Platform writes no file here. The directory is created with owner-only permissions (mode `0700` on macOS; per-user ACLs on Windows). | Created when the session starts; removed when the session ends; the whole directory is swept at each launch, at each quit, and when the user signs out of the inference provider. |
 
 ### Unreadable saved API keys
 
@@ -293,13 +334,13 @@ An API key that managed configuration delivers is never stored in the `configLib
 
 ## Automatic deletion of idle sessions
 
-By default, chats, tasks, and Code sessions stay on the device until the user deletes them. To delete them after a period without activity, set [`chatSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#chatsessionretentiondays), [`coworkSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#coworksessionretentiondays), or [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentiondays) to a number of days from 1 to 3650. Each key covers one kind of session, and a kind you leave unset is kept until the user deletes it.
+By default, chats, tasks, and Code sessions stay on the device until the user deletes them. To delete them after a period without activity, set [`chatSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#chatsessionretentiondays), [`taskSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#tasksessionretentiondays), or [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentiondays) to a number of days from 1 to 3650. Each key covers one kind of session, and a kind you leave unset is kept until the user deletes it. On a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), and before Claude Desktop 19.28495.0, use `coworkSessionRetentionDays`, the earlier name of `taskSessionRetentionDays`.
 
 Idle time counts from the session's last activity, such as a message, or from when the app imported the session, whichever is later. Pinned sessions aren't exempt. Before Claude Desktop 6.28899.6, the app can delete an imported Code session soon after the import if the session's last activity is older than the period.
 
 > [!WARNING]
 >
-> If you set `chatSessionRetentionDays` or `coworkSessionRetentionDays`, Claude Desktop 6.28899.2 and later delete idle chats and tasks that earlier versions keep past the period you set. The app can delete many of them at once, shortly after it first starts on 6.28899.2 or later. Users see no notice, and deleted sessions can't be recovered.
+> If you set `chatSessionRetentionDays` or `taskSessionRetentionDays`, Claude Desktop 6.28899.2 and later delete idle chats and tasks that earlier versions keep past the period you set. The app can delete many of them at once, shortly after it first starts on 6.28899.2 or later. Users see no notice, and deleted sessions can't be recovered.
 >
 > Earlier versions keep an idle chat or task for one more period after actions such as these, which Claude Desktop 6.28899.2 and later don't count as activity:
 >
@@ -308,7 +349,7 @@ Idle time counts from the session's last activity, such as a message, or from wh
 >
 > If you want those sessions deleted, you don't need to do anything. To keep some users' sessions, make the change described under [Keep sessions for some users](#keep-sessions-for-some-users) now, before their devices update.
 
-With [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) on, a conversation started from the home screen on a device that can run Claude's virtual machine is a task. `coworkSessionRetentionDays` covers it along with users' other tasks, and `chatSessionRetentionDays` still covers Chat conversations. While `coworkSessionRetentionDays` is unset, neither key deletes a home-screen conversation that is a task, even if `chatSessionRetentionDays` is set. If you use `chatSessionRetentionDays`, keep it and set `coworkSessionRetentionDays` as well.
+With [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) on, a conversation started from the home screen on a device that can run Claude's virtual machine is a task. `taskSessionRetentionDays` covers it along with users' other tasks, and `chatSessionRetentionDays` still covers Chat conversations. While `taskSessionRetentionDays` is unset, neither key deletes a home-screen conversation that is a task, even if `chatSessionRetentionDays` is set. If you use `chatSessionRetentionDays`, keep it and set `taskSessionRetentionDays` as well.
 
 ### What automatic deletion removes
 
@@ -316,9 +357,14 @@ The app deletes whole sessions in the background:
 
 * **Chats**: the app deletes a chat, its copies of attached files, its outputs, and the live artifacts (interactive pages) that Claude created in the chat. The live artifacts of chats deleted before Claude Desktop 4.16336.0 stay on the device.
 * **Tasks**: the app deletes a task, its copies of attached files, and its outputs. The task's live artifacts stay. A home-screen conversation that is a task is deleted the same way, and its live artifacts stay.
-* **[Designs and slide decks](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md)**: when the app or the user deletes a chat, the app also deletes the designs and decks made in the chat, if `artifactsEnabled` is `true` at that time. It deletes them even if the user edited them after the chat's last activity. A copy that the user made of a design or deck with **Duplicate** isn't deleted with the chat, and stays on the device until the user deletes the copy. The designs and decks made in a task, or in a home-screen conversation that is a task, stay on the device until the user [deletes them](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md#use-design-and-slides).
-* **Code sessions**: the app deletes a session and its conversation. It also removes the session's [Git worktree](https://code.claude.com/docs/en/worktrees), except in some cases, such as when the worktree has uncommitted changes or the session is pinned. Other files in a working folder that the user chose stay. For a session that the user started without choosing a folder, the app also deletes the private folder that it made, with every file in it. If another session still uses that folder, the folder stays. Code sessions on an SSH host or in WSL aren't affected, unless you set [`codeSessionRetentionIncludeSshAndWsl`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentionincludesshandwsl) to `true`. With that key, the app deletes the session and the app's own copy of its conversation. Every file on the SSH host or inside the WSL distribution stays, including worktrees and Claude Code's own transcripts. See [Delete idle SSH and WSL sessions](#delete-idle-ssh-and-wsl-sessions).
-* **Task folders with no session record**: if both `chatSessionRetentionDays` and `coworkSessionRetentionDays` are set, the app also deletes the folder of a new task that stopped before the app saved it, once nothing in the folder has changed for the longer period.
+* **[Designs and slide decks](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md)**: when the app or the user deletes a chat, the app also deletes the designs and decks made in the chat, if `artifactsEnabled` is `true` at that time. It deletes them even if the user edited them after the chat's last activity.
+  * A copy that the user made of a design or deck with **Duplicate** isn't deleted with the chat, and stays on the device until the user deletes the copy.
+  * The designs and decks made in a task, or in a home-screen conversation that is a task, stay on the device until the user [deletes them](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md#use-design-and-slides).
+* **Code sessions**: the app deletes a session and its conversation.
+  * **Working folder**: the app also removes the session's [Git worktree](https://code.claude.com/docs/en/worktrees), except in some cases, such as when the worktree has uncommitted changes or the session is pinned. Other files in a working folder that the user chose stay.
+  * **A session started without choosing a folder**: the app also deletes the private folder that it made, with every file in it. In Claude Desktop 19.28495.1 or later, the app keeps such a session and its folder while any file in the folder has changed within the period. If another session still uses that folder, the folder stays.
+  * **On an SSH host or in WSL**: sessions aren't affected, unless you set [`codeSessionRetentionIncludeSshAndWsl`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentionincludesshandwsl) to `true`. Even with that key, every file on the SSH host or inside the WSL distribution stays, including worktrees and Claude Code's own transcripts. See [Delete idle SSH and WSL sessions](#delete-idle-ssh-and-wsl-sessions).
+* **Task folders with no session record**: if both `chatSessionRetentionDays` and `taskSessionRetentionDays` are set, the app also deletes the folder of a new task that stopped before the app saved it, once nothing in the folder has changed for the longer period.
 * **Code sessions from the terminal**: a session that the user resumes in **Code** from Claude Code in the terminal, or imports with **Help > Troubleshooting > Import Claude Code CLI Sessions…**, uses the terminal's own transcript in `~/.claude/projects/`, not a copy. When the app deletes the session, it deletes that transcript too, except in some cases, such as when Claude Code is running the conversation or wrote to the transcript in the last `codeSessionRetentionDays` days.
 
 Projects and memory stay. A session that is running or open on screen is skipped until a later pass. On a device that gets its configuration from a server, the app stops deleting idle sessions shortly after it loses contact with that server.
@@ -334,7 +380,7 @@ Requires Claude Desktop 18.19841.0 or later. Update each device before you add `
 * **On the host**: on an SSH host that the app is connected to, the app first ends the session's Claude Code process if the app knows of no work in that process. Any work in that process that the app can't see ends with that process. The app can be connected to a host without a user opening a session, because the app reconnects, when it starts, to the hosts that the user used most recently, however long ago that was. In WSL, the app doesn't end the process.
 * **What delays the deletion**: in a session on an SSH host, a background command or a scheduled task that the app knows of delays the deletion, and so does a message that is waiting to be sent. A Claude Code process also delays the deletion if the app can't end that process, because the host isn't connected or the session is in WSL. The delay usually lasts until the session has been idle for the period plus 37 days, and then the app deletes the session anyway. If the app is connected to the SSH host at that point, the app first ends the process, which also stops the process's background commands. Messages that are waiting to be sent and unsaved edits are lost, and a process that the app couldn't end can keep running on the host or in the WSL distribution.
 * **What stays**: every file on the host or inside the WSL distribution, including project files, worktrees, and Claude Code's own transcripts. A WSL distribution is on the user's device, so a WSL session's conversation stays on that device. By default, Claude Code keeps these transcripts at any age, and you can [give them an age limit](#limit-the-age-of-ssh-and-wsl-transcripts).
-* **What a user can resume**: where [resuming a saved session](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#where-resuming-a-saved-session-is-available) is available, a user can start a new session from a transcript that is still on the host. The app then copies the conversation back to the device. If the host or the WSL distribution no longer has the transcript, the conversation is gone.
+* **What a user can resume**: where [resuming a saved session](https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md#where-resuming-a-saved-session-is-available) is available, a user can start a new session from a transcript that is still on the host. The app then copies the conversation back to the device. If the host or the WSL distribution no longer has the transcript, the conversation is gone.
 
 To keep some users' sessions, see [Keep sessions for some users](#keep-sessions-for-some-users). To stop deleting SSH and WSL sessions, remove `codeSessionRetentionIncludeSshAndWsl` or set it to `false`.
 
@@ -342,26 +388,29 @@ To keep some users' sessions, see [Keep sessions for some users](#keep-sessions-
 
 To [give Claude Code's own transcripts an age limit](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically), set `cleanupPeriodDays` in [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings) or [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays) in Claude Code's user or managed settings, on each SSH host and in each WSL distribution.
 
-If a host or a distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the managed settings that you create. Otherwise, the new managed settings replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#managed-configuration-on-the-remote-host). Where managed settings exist already, leave `parentSettingsBehavior` as it is, set or unset.
+If a host or a distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the managed settings that you create. Otherwise, the new managed settings replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host). Where managed settings exist already, leave `parentSettingsBehavior` as it is, set or unset.
 
 ### Keep sessions for some users
 
 > [!WARNING]
 >
-> `sessionRetentionHold` is deprecated. Claude Desktop stops reading it at 12:00 PM Pacific Time on December 17, 2026. From then on, the app deletes the idle sessions of the users it covers, under the periods that are set for them. Deleted sessions can't be recovered.
+> `sessionRetentionHold` is deprecated. Claude Desktop stopped reading it at 12:00 PM Pacific Time on December 17, 2026. The app deletes the idle sessions of the users that the key covered, under the periods that are set for them. Deleted sessions can't be recovered.
 >
-> If you use `sessionRetentionHold`:
+> If you use `sessionRetentionHold`, do the following. On a Claude apps gateway, and for devices before Claude Desktop 19.28495.0, use `coworkSessionRetentionDays`, the earlier name of `taskSessionRetentionDays`.
 >
-> 1. Change `chatSessionRetentionDays`, `coworkSessionRetentionDays`, and `codeSessionRetentionDays` for the same users before that date, or now if it has passed, as described under [Keep sessions for some users](#keep-sessions-for-some-users).
+> 1. Change `chatSessionRetentionDays`, `taskSessionRetentionDays`, and `codeSessionRetentionDays` for the same users now, as described under [Keep sessions for some users](#keep-sessions-for-some-users).
 > 2. If the hold is in the catch-all policy (`match: {}`) of a Claude apps gateway, it also covers the users of every other policy that leaves `sessionRetentionHold` out. If it is in the organization-wide settings of the Enterprise Admin Console, it also covers the users of every per-group permission policy that leaves it out. In either case, set all three keys to `3650` where the hold is and in every policy that sets any of the three keys. You don't need to add a policy or change the order of your policies.
 > 3. Once the change has reached the devices of every user that the hold covers, remove `sessionRetentionHold`.
 
-To keep some users' idle sessions from being deleted, for example under a legal hold, change `chatSessionRetentionDays`, `coworkSessionRetentionDays`, and `codeSessionRetentionDays` for those users. Make the change in the source that their devices get their configuration from:
+To keep some users' idle sessions from being deleted, for example under a legal hold, change `chatSessionRetentionDays`, `taskSessionRetentionDays`, and `codeSessionRetentionDays` for those users. If your configuration has `coworkSessionRetentionDays`, the earlier name of `taskSessionRetentionDays`, change the value under that name. If it has both names, change both values. Make the change in the source that their devices get their configuration from:
 
 * **[Bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md) or [MDM profile](https://claude.com/docs/third-party/claude-desktop/mdm.md)**: if those users' devices use a bootstrap server, make the change in the server's response, because the app then ignores these keys in the MDM profile. Set the three keys to `3650`, the longest period, or leave them out, which keeps sessions until the user deletes them.
 * **MDM profile on macOS**: if those users' Macs get these keys from an MDM profile and have a [machine profile](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) for the app, make the change in the machine profile, then remove the three keys from any user profile.
 * **[Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)**: set the three keys to `3650` in a [per-group permission policy](https://claude.com/docs/third-party/claude-desktop/admin-console.md#per-group-permission-policies) for those users' group. Rank that policy above their other policies. If the policy leaves a key out, those users keep the period that they had. To keep every user's sessions, set the three keys to `3650` in the organization-wide settings and in every per-group permission policy that sets any of them.
-* **[Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway)**: set all three keys to `3650` in the `desktop` block of a policy that matches only those users, and put that policy before every other policy that matches them. If this policy leaves one of the keys out, those users can [get a shorter period for it from a policy listed after it](https://code.claude.com/docs/en/claude-apps-gateway-config#claude-desktop-overlay), such as the catch-all policy. By default, the gateway applies only the [first policy that matches a user](https://code.claude.com/docs/en/claude-apps-gateway-config#managed), and takes any setting that policy leaves out from the catch-all policy. Copy into this policy any other settings that those users need. To keep every user's sessions, set all three keys to `3650` in the catch-all policy, keep it last, and set them to `3650` in every other policy that sets any of the three keys.
+* **[Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway)**: set all three keys to `3650` in the `desktop` block of a policy that matches only those users, and put that policy before every other policy that matches them. There, use `coworkSessionRetentionDays`, the earlier name of `taskSessionRetentionDays`.
+  * If this policy leaves one of the keys out, those users can [get a shorter period for it from a policy listed after it](https://code.claude.com/docs/en/claude-apps-gateway-config#claude-desktop-overlay), such as the catch-all policy.
+  * By default, the gateway applies only the [first policy that matches a user](https://code.claude.com/docs/en/claude-apps-gateway-config#managed), and takes any setting that policy leaves out from the catch-all policy. Copy into this policy any other settings that those users need.
+  * To keep every user's sessions, set all three keys to `3650` in the catch-all policy, keep it last, and set them to `3650` in every other policy that sets any of the three keys.
 
 A running app finds a change on a server at its next [configuration check](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#when-a-configuration-change-on-a-device-takes-effect) (every 10 minutes by default), and a change to an MDM profile once the profile reaches the device. It then stops deleting under the old period, without a restart. Until then, it can still delete sessions under the old period.
 
@@ -373,7 +422,7 @@ Other deletions continue, such as these:
 For users whose sessions you must keep, also make these changes to Claude Code's settings, and deploy them together:
 
 * Set `cleanupPeriodDays` to `36500` in the Claude Code managed settings on their devices, in server-managed settings or a Claude apps gateway's `code` settings too if their Code sessions get them, and on each SSH host or WSL distribution where they run Code sessions.
-* Where a device, host, or distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the settings that you create, so that Claude Code still applies the [managed policy](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy) that Claude Desktop supplies.
+* Where a device, host, or distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the settings that you create, so that Claude Code still applies the [managed policy](https://claude.com/docs/third-party/claude-desktop/code-keys.md#applied-as-managed-policy) that Claude Desktop supplies.
 * If developers on those devices sign in to the Enterprise Admin Console from Claude Code, also set `forceLoginOrgUUID` to your organization's ID in those settings, as described under [Keep managed settings beside the console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#keep-managed-settings-beside-the-console), because otherwise Claude Code ignores your console settings on those devices.
 
 Claude Code then keeps the conversations, checkpoints, and large tool outputs of those users' sessions.
@@ -421,7 +470,7 @@ With `exportEnabled`, users can export their data to a zip file anywhere they ca
 
 If you set `allowedOrganizationUuids`, the file contains only sessions, their files, and project names and instructions.
 
-Versions before Claude Desktop 4.23118.0 export only sessions, their output files, and project names. If `enabled` or `exportEnabled` is already on, that setting applies to the other data in this list as soon as a user's app [updates](https://claude.com/docs/third-party/claude-desktop/installation.md#updates) to 4.23118.0 or later. The setting applies to designs and slide decks as soon as the app updates to 18.19841.0 or later. With `enabled`, users can import that data. With `exportEnabled` too, users can export it. To stop either one, turn off that setting.
+Versions before Claude Desktop 4.23118.0 export only sessions, their output files, and project names. If `enabled` or `exportEnabled` is already on, that setting applies to the other data in this list as soon as a user's app [updates](https://claude.com/docs/third-party/claude-desktop/updates.md) to 4.23118.0 or later. The setting applies to designs and slide decks as soon as the app updates to 18.19841.0 or later. With `enabled`, users can import that data. With `exportEnabled` too, users can export it. To stop either one, turn off that setting.
 
 ### What an import adds to a device
 
@@ -437,7 +486,10 @@ After the user confirms:
 * **The Design and Slides switches in the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md#in-the-enterprise-admin-console)**: a **Design** or **Slides** switch whose row shows **Default** sets no key, so that switch doesn't keep designs or decks out of an import. To set that switch's key to `false`, turn the switch on, turn the switch off, and click **Save changes**.
 * **Folders**: the import doesn't connect any to a project or a task. It imports a Code session or a Code scheduled task only if the new device trusts its folder. The new device normally doesn't trust the private folder of a Code session that the user started without choosing a folder, so the import leaves that session out.
 * **Uploaded plugins, saved skills, and scheduled tasks**: they stay off until the user turns them on. Setting [`userPluginUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#userpluginuploadsenabled), [`skillCreationEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#skillcreationenabled), or [`scheduledTasksEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#scheduledtasksenabled) to `false` keeps that kind of data out of the import.
-* **Local MCP servers**: for each import, a second dialog lists up to five servers with their full commands and environment variables. Claude Desktop tries right away to start the servers that the user adds. Blocks that the user set on tools on the old device don't apply, because tool permissions aren't imported. The app writes no values of these servers' environment variables into an export. Until the user enters the values, a server might not work, or might run without a limit that the user set in a variable. Setting [`isLocalDevMcpEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#islocaldevmcpenabled) to `false` keeps local MCP servers out of the export and the import.
+* **Local MCP servers**: for each import, a second dialog lists up to five servers with their full commands and environment variables. Claude Desktop tries right away to start the servers that the user adds.
+  * Blocks that the user set on tools on the old device don't apply, because tool permissions aren't imported.
+  * The app writes no values of these servers' environment variables into an export. Until the user enters the values, a server might not work, or might run without a limit that the user set in a variable.
+  * Setting [`isLocalDevMcpEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#islocaldevmcpenabled) to `false` keeps local MCP servers out of the export and the import.
 
 ## Removing data
 
@@ -449,15 +501,15 @@ After the user confirms:
 
 To fully reset a device's Claude Desktop on 3P state:
 
-1. On macOS, the user's sign-ins to plugin servers, made outside **Code**, stay in the login keychain after you delete the application-data directory. To end them, have the user [disconnect each server](https://claude.com/docs/third-party/claude-desktop/extensions.md#sign-in-to-a-plugin-server) first, or revoke them at the server's authorization server.
+1. On macOS, the user's sign-ins to plugin servers, made outside **Code**, stay in the login keychain after you delete the application-data directory. To end them, have the user [disconnect each server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#sign-in-to-a-plugin-server) first, or revoke them at the server's authorization server.
 2. Set `disableDeepLinkRegistration` to `true` and have each user quit and reopen Claude Desktop. Otherwise, Claude Desktop's [entries in the operating system](#entries-in-the-operating-system) can stay on the device after you delete its folders or uninstall the app.
 3. Delete the [application-data directory](#where-data-lives) and the `~/Claude/` user-files folder.
-4. On macOS, also delete `~/Library/Caches/claude-hostloop-plugins/`, which holds copies of plugins.
+4. On macOS, also delete `~/Library/Caches/claude-hostloop-plugins/`, which holds copies of plugins, and the logs in `~/Library/Logs/Claude-3p/`.
 
 Other data stays unless you remove it separately, including:
 
 * **Code session transcripts**: in `~/.claude/projects/`, which Claude Code in the terminal and standard Claude Desktop also use, so deleting the folder deletes their transcripts too.
-* **[SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#host-requirements)**: transcripts are in `~/.claude/projects/` and attached files in `~/.claude/uploads/` in the SSH user's home directory on the remote host. Claude Desktop also copies those transcripts to the device, into folders in `~/.claude/projects/` whose names start with `ssh-`, so delete them in both places. Deleting an SSH remote session in the app doesn't delete its transcript on the remote host.
+* **[SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md#files-on-the-host)**: transcripts are in `~/.claude/projects/` and attached files in `~/.claude/uploads/` in the SSH user's home directory on the remote host. Claude Desktop also copies those transcripts to the device, into folders in `~/.claude/projects/` whose names start with `ssh-`, so delete them in both places. Deleting an SSH remote session in the app doesn't delete its transcript on the remote host.
 * **Sign-ins to plugin servers made in Code, and [secret plugin settings](#credentials) entered there**: in [Claude Code's own credential store](https://code.claude.com/docs/en/authentication#credential-management), which Claude Code in the terminal also uses.
 
 To return to standard Claude Desktop without removing data, choose the Anthropic sign-in option on the sign-in screen; to also remove the locally authored 3P configuration, delete the `configLibrary/` directory.

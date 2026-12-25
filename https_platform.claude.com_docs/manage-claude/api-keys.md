@@ -66,7 +66,7 @@ An organization admin can turn off key creation on the [Security](https://platfo
 
 If you can’t create the key you need, what to do depends on why:
 
-* **You have the organization user role:** Use a workspace where you’re a Workspace Developer, Workspace Limited Developer, or Workspace Admin. On the [API keys](https://platform.claude.com/keys/api-keys) page, click **Create key**. If the dialog first offers other ways to connect, click **Somewhere else** or **Continue with an API key**. Then, set **Scope** to that workspace.
+* **You have the organization user role:** Use a workspace where you’re a Workspace Developer, Workspace Limited Developer, or Workspace Admin. On the [API keys](https://platform.claude.com/keys/api-keys) page, click **Create key**. If the dialog first offers other ways to connect, click **Somewhere else**. Then, set **Scope** to that workspace.
 * **Create key is missing or disabled, or the Console says you don’t have permission:** Ask an organization admin. They can change your role, change the key creation settings, or create a service account key for your workload.
 
 ## Create and use a key
@@ -93,7 +93,7 @@ The following samples show how each tool takes the key:
     -H "anthropic-version: 2026-10-21" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -147,6 +147,13 @@ The following samples show how each tool takes the key:
   # Or pass a key that you load from a secrets manager:
   # client = Anthropic::Client.new(api_key: key_from_your_secrets_manager)
   ```
+
+  ```rust Rust
+  let client = Client::from_env()?; // reads ANTHROPIC_API_KEY
+
+  // Or pass a key that you load from a secrets manager:
+  // let client = Client::new(key_from_your_secrets_manager)?;
+  ```
 </CodeGroup>
 
 ### Run the docs’ samples with a key
@@ -180,7 +187,7 @@ The following samples set the header on one request. With the SDK, you can also 
     -H "anthropic-workspace-id: wrkspc_01AbCdEfGhJkLmNpQrStUvWx" \
     -H "content-type: application/json" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 1024,
       "messages": [{"role": "user", "content": "Hello, Claude"}]
     }'
@@ -191,7 +198,7 @@ The following samples set the header on one request. With the SDK, you can also 
   # Omit --workspace-id for a key scoped to one workspace.
   ant messages create \
     --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
-    --model claude-opus-5-5 \
+    --model claude-opus-5-6 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello, Claude"}'
   ```
@@ -202,7 +209,7 @@ The following samples set the header on one request. With the SDK, you can also 
   # Required on every Claude API request for a key scoped to the organization.
   # Omit extra_headers for a key scoped to one workspace.
   message = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello, Claude"}],
       extra_headers={"anthropic-workspace-id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"},
@@ -222,7 +229,7 @@ The following samples set the header on one request. With the SDK, you can also 
   // Omit the second argument for a key scoped to one workspace.
   const message = await client.messages.create(
     {
-      model: "claude-opus-5-5",
+      model: "claude-opus-5-6",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello, Claude" }]
     },
@@ -241,7 +248,7 @@ The following samples set the header on one request. With the SDK, you can also 
 
   MessageCreateParams parameters = new()
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello, Claude" }],
   };
@@ -277,7 +284,7 @@ The following samples set the header on one request. With the SDK, you can also 
   // Required on every Claude API request for a key scoped to the organization.
   // Omit the option for a key scoped to one workspace.
   message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
@@ -300,7 +307,7 @@ The following samples set the header on one request. With the SDK, you can also 
   // Required on every Claude API request for a key scoped to the organization.
   // Omit putAdditionalHeader for a key scoped to one workspace.
   Message message = client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_5_5)
+      .model(Model.CLAUDE_OPUS_5_6)
       .maxTokens(1024)
       .addUserMessage("Hello, Claude")
       .putAdditionalHeader("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
@@ -324,7 +331,7 @@ The following samples set the header on one request. With the SDK, you can also 
   // Required on every Claude API request for a key scoped to the organization.
   // Omit workspaceID for a key scoped to one workspace.
   $message = $client->messages->create(
-      model: Model::CLAUDE_OPUS_5_5,
+      model: Model::CLAUDE_OPUS_5_6,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello, Claude']],
       workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
@@ -350,7 +357,7 @@ The following samples set the header on one request. With the SDK, you can also 
   # Required on every Claude API request for a key scoped to the organization.
   # Omit workspace_id for a key scoped to one workspace.
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_6,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello, Claude" }],
     workspace_id: "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
@@ -365,6 +372,31 @@ The following samples set the header on one request. With the SDK, you can also 
   end
 
   workspace_client = Anthropic::Client.new(middleware: [workspace_middleware])
+  ```
+
+  ```rust Rust
+  let client = Client::from_env()?; // reads ANTHROPIC_API_KEY
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
+
+  // Required on every Claude API request for a key scoped to the organization.
+  // Omit the header for a key scoped to one workspace.
+  let message = client
+      .messages()
+      .create(params)
+      .header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+      .await?;
+  println!("{:#?}", message.content);
+
+  // Or set it once for every request from this client:
+  let workspace_client = ClientBuilder::from_env()
+      .default_header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+      .build()?;
   ```
 </CodeGroup>
 

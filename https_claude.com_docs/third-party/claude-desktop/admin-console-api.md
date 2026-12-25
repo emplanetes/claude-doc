@@ -46,6 +46,7 @@ The response has these fields:
 | `config` | The organization-wide configuration, in the nested [v2 bootstrap format](https://claude.com/docs/third-party/claude-desktop/bootstrap.md#response-schema). [Header values](#stored-header-values) appear as a placeholder. |
 | `status` | `active` or [`disabled`](#disable-the-configuration) |
 | `group_settings` | An object whose `entries` list holds the [per-group permission policies](https://claude.com/docs/third-party/claude-desktop/admin-console.md#per-group-permission-policies) in rank order, highest first, each with a `group_id` and its `config`. A `group_id` that matches no group is accepted and applies to nobody until a group with that ID exists. |
+| `adds`, in an entry of `group_settings` | Optional. By default, a `plugins.marketplaces` list in the entry's `config` replaces the organization-wide list for the group. To give the group the marketplaces from both lists, set `adds` to `["plugins.marketplaces"]`. |
 | `version` | An integer that increases with every change. |
 | `checksum` | A digest of `config` and `group_settings` as returned. It leaves out `status`, so compare `version` to detect changes. |
 | `updated_at` | The time of the last change. |

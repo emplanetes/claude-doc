@@ -592,7 +592,7 @@ To turn off worktree isolation for a repository where git worktrees are impracti
 
 Outside a git repository, sessions write to the working directory directly and aren't isolated from each other, so avoid dispatching parallel sessions that edit the same files. If you use a different version control system, configure a [`WorktreeCreate` hook](https://code.claude.com/docs/en/worktrees#non-git-version-control) and Claude isolates edits the same way it does for git.
 
-When the hook fails in a directory that isn't a git repository, Claude skips isolation for that directory and edits the working directory in place. Inside a git repository, a session that Claude moves into a worktree before editing can't use the `Edit`, `Write`, or `NotebookEdit` tools on the shared checkout until that move happens.
+When the hook fails in a directory that isn't a git repository, Claude skips isolation for that directory and edits the working directory in place. In a session that Claude isolates, the `Edit`, `Write`, and `NotebookEdit` tools refuse main checkout paths under the current directory until Claude moves the session into its worktree.
 
 To find a session's worktree path, attach and check its working directory.
 
@@ -602,10 +602,7 @@ When a background session has made code changes in a worktree Claude entered, Cl
 
 * **Commit and push**: Claude commits without asking, and pushes the branch when the repository has a remote.
 * **Draft pull request**: Claude opens one when the task calls for it, and the [`#N` label](#pull-request-status) appears on the row.
-* **Never**: pushing to `main` or `master`, force-pushing, and merging.
 * **Your git instructions take precedence**: if the task, `CLAUDE.md`, or [memory](https://code.claude.com/docs/en/memory.md) says you handle committing or pushing yourself, Claude leaves git to you.
-
-A session editing a checkout it didn't isolate itself still asks before committing or switching branches. This applies when isolation is set to `"none"`, when the worktree move failed, or when the session started inside a worktree that already existed.
 
 Whatever the task, Claude ends the job with a report saying what it did and where the work is: a path, a branch, a pull request, or the answer itself.
 
@@ -781,7 +778,7 @@ Every background session has a short ID you can use from the shell. The ID is pr
 | `claude logs <id\|name>` | Print the session's recent output |
 | `claude stop <id>` | Stop a session. Also accepts `claude kill` |
 | `claude respawn <id>` | Restart a session, running or stopped, for example to pick up an updated Claude Code binary. A session that has a saved conversation resumes it |
-| `claude respawn --all` | Restart every running session, e.g. to move all sessions onto an updated Claude Code binary at once |
+| `claude respawn --all` | Restart running sessions, for example to move them onto an updated Claude Code binary |
 | `claude rm <id>` | Remove a session from the list, along with a worktree Claude created for it when that's safe to delete. If Claude Code refuses to delete the session because of its worktree, see [Delete a session after Claude Code refuses](#delete-a-session-after-claude-code-refuses). The conversation transcript stays on your local machine and remains available through `claude --resume` |
 | `claude rm <id> --discard-unpushed <commit>@<worktree-id>` | Try again to delete a session and discard its worktree, after Claude Code refused because of unpushed commits. Copy the command from the `claude rm` message that offers it; see [Worktree has commits that are not pushed anywhere](https://code.claude.com/docs/en/errors.md#worktree-has-commits-that-are-not-pushed-anywhere). Requires v2.1.260 or later |
 | `claude rm <id> --force-remove-worktree <worktree-id>` | Try again to delete a session and remove its worktree directory anyway, after Claude Code refused because it couldn't remove the worktree. Copy the command from the `claude rm` message that offers it; see [Resolve a `Worktree not removed` message](#resolve-a-worktree-not-removed-message). Requires v2.1.268 or later |
@@ -793,7 +790,12 @@ Every background session has a short ID you can use from the shell. The ID is pr
 
 ### List sessions as JSON
 
-`claude agents --json` prints active sessions as a JSON array and exits: every live session, plus background sessions that are still working or blocked even when their process has exited. Add `--all` to also include completed background sessions, and `--cwd <path>` to limit the list to sessions started under that directory.
+`claude agents --json` prints these sessions as a JSON array and exits:
+
+* Sessions with a running process. If you share `~/.claude` between several machines or containers, a running session [can be missing](https://code.claude.com/docs/en/claude-directory.md#cleaned-up-automatically).
+* Background sessions in the `working` or `blocked` state that have no running process.
+
+Add `--all` to also include completed background sessions, and `--cwd <path>` to limit the list to sessions started under that directory.
 
 Each entry describes one session:
 
@@ -804,7 +806,7 @@ Each entry describes one session:
 | `state` | Background sessions | One of `working`, `blocked`, `done`, `failed`, or `stopped`. See [Read session state from a script](#read-session-state-from-a-script) for what each value means |
 | `pid`, `status` | While the process is alive | Process ID and one of `busy`, `waiting`, or `idle` |
 | `waitingFor` | When `status` is `waiting` | What the session is blocked on: `permission prompt` for an approval, `input needed` for a question from Claude or an MCP server's input request, `sandbox request`, `worker request`, or `dialog open` |
-| `sessionId`, `name` | When set | `sessionId` is the full session UUID, usable with [`claude --resume`](https://code.claude.com/docs/en/sessions). An interactive session's `name` is its [default display name](https://code.claude.com/docs/en/sessions.md#name-your-sessions) until you name the session or accept a plan in it |
+| `sessionId`, `name` | When set | `sessionId` is the full session UUID, usable with [`claude --resume`](https://code.claude.com/docs/en/sessions). For an interactive session you haven't named, `name` is [one that Claude Code assigns](https://code.claude.com/docs/en/sessions.md#name-your-sessions) |
 
 ### Read session state from a script
 
@@ -927,7 +929,7 @@ When [transcript cleanup](https://code.claude.com/docs/en/settings-reference.md#
 
 These messages mean another Claude Code process on this machine has the stopped session's saved conversation open, so agent view and `claude attach` won't open the session:
 
-* `Can't open — this session is running in another terminal`: another process has the conversation open, such as a `claude -p` run or a terminal where you resumed it. Continue in that terminal, or exit that process or let it finish, then open the session again.
+* `Can't open — this session is running in`: another process has the conversation open, such as a `claude -p` run or a terminal where you resumed it. Continue the conversation where it's running. Otherwise, exit that process or let it finish, then open the session again.
 * `This conversation is already open in another running Claude session`: another background session has the conversation open. Use that session, or stop it and open this session again.
 
 Claude Code saves a reply you typed with the refused attempt, except one prefixed with `!` or `/`, and sends it the next time the session starts.
@@ -1010,9 +1012,7 @@ On macOS 15 and later, a command that works in your terminal can fail with `conn
 
 ### A session is slow to respond after attaching
 
-When a session that has finished or is waiting for your next message stays unattached for about an hour, the supervisor stops its process to free resources. Attaching starts a fresh process from where it left off and switches to the session immediately while the process restarts. Sessions that are working, paused on a permission prompt or other dialog, or [pinned](#organize-the-list) aren't stopped this way, so pin a session with `Ctrl+T` to keep it responsive.
-
-While the process starts, Claude Code shows the tail of the session's transcript formatted the way the live session renders it, with markdown, highlighted code blocks, and tool calls as dimmed rows, above a dimmed prompt area with a `Session is starting` note. The live session replaces it as soon as it's ready.
+If you see a `Session is starting` note after you attach, wait for the [supervisor](#the-supervisor-process) to restart the session's process. To keep a session responsive, [pin it](#organize-the-list) in agent view with `Ctrl+T`.
 
 ### `.claude/worktrees/` is filling up
 

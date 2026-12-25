@@ -237,49 +237,15 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 #### Returns
 
@@ -454,6 +420,25 @@ curl https://api.anthropic.com/v1/compliance/review/cases \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/compliance/review/cases \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/compliance/review/cases \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
 ### Get Review Case
 
 **GET** `/v1/compliance/review/cases/{case_id}`
@@ -588,49 +573,15 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 #### Returns
 
@@ -796,6 +747,25 @@ curl https://api.anthropic.com/v1/compliance/review/cases/$CASE_ID \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/compliance/review/cases/$CASE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/compliance/review/cases/$CASE_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
 ### Respond to Review Case
 
 **POST** `/v1/compliance/review/cases/{case_id}/respond`
@@ -932,49 +902,15 @@ An Admin API key with the `write:compliance_review_cases` scope can call this en
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 #### Body parameters
 
@@ -1246,6 +1182,33 @@ curl https://api.anthropic.com/v1/compliance/review/cases/$CASE_ID/respond \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/compliance/review/cases/$CASE_ID/respond \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
+    -d '{
+          "determination": "no_violation"
+        }'
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/compliance/review/cases/$CASE_ID/respond \
+    -H 'Content-Type: application/json' \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{
+          "determination": "no_violation"
+        }'
+```
+
 ## Compliance › Review › Notices
 
 ### List Review Notices
@@ -1428,49 +1391,15 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 #### Returns
 
@@ -1560,19 +1489,40 @@ curl https://api.anthropic.com/v1/compliance/review/notices \
 }
 ```
 
+#### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/compliance/review/notices \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/compliance/review/notices \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
+```
+
 ## Compliance › Review › Items
 
 ### Get Review Item
 
 **GET** `/v1/compliance/review/items/{item_id}`
 
-Read one message that Anthropic flagged for your organization to review, with its request and response.
+Get a message that Anthropic flagged for your organization to review, including its request and response. If the message was recorded with a user profile, send the profile's ID in the `anthropic-user-profile-id` header.
 
-A message that the API key can't read, or that isn't flagged, returns the same 404 as one that doesn't exist. For a message recorded with a user profile, send that profile's ID in the `anthropic-user-profile-id` header. A flagged message can also return 404 if it belongs to another organization than the key's own, or to your end customer's user profile or Workspace.
+In a Claude Console organization, use an OAuth token with the `flagged_messages:read` scope. Its user or service account must have the Admin role.
 
-If your encryption key or storage bucket refuses the read, the API returns a 400 with `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed` in `error.details.error_code`.
+For a Compliance Access Key, use the `read:compliance_review_items` scope. If the key belongs to a parent organization or to an organization under one, you can use `read:compliance_user_data` or `read:org_audit` instead.
 
-The API key must have the `read:compliance_review_items`, `read:compliance_user_data` or `read:org_audit` scope. A key of an organization with no parent organization must have `read:compliance_review_items`.
+You'll get the same 404 whether the message doesn't exist, isn't flagged or can't be read with your credential. You may also get a 404 if a flagged message is outside your credential's organization or belongs to your end customer's user profile or Workspace.
+
+If your encryption key or storage bucket refuses the read, you'll get a 400 with `error.details.error_code` set to `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed`.
 
 #### Path parameters
 
@@ -1698,49 +1648,15 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
+  - `"resumption-2026-10-08"`
+
+  - `"thinking-display-titles-2026-12-01"`
+
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-user-profile-id": optional string`
 
@@ -2681,23 +2597,43 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                   default: mcp_tool_result
 
-                - `content: string or array of BetaTextBlock`
+                - `content: string or array of BetaMCPToolResultContent`
 
                   - `string`
 
-                  - `BetaMCPToolResultBlockContent = array of BetaTextBlock`
+                  - `BetaMCPToolResultBlockContent = array of BetaMCPToolResultContent`
 
-                    - `type: "text"`
+                    - `BetaTextBlock object`
 
-                      default: text
+                    - `BetaMCPToolResultImageBlock object`
 
-                    - `citations: array of BetaTextCitation or null`
+                      An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-                      Citations supporting the text block.
+                      - `type: "image"`
 
-                      The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+                        default: image
 
-                    - `text: string`
+                      - `source: BetaBase64ImageSource`
+
+                        The image's media type and base64 data.
+
+                        - `BetaBase64ImageSource object`
+
+                          - `type: "base64"`
+
+                          - `data: string`
+
+                            format: byte
+
+                          - `media_type: "image/jpeg" or "image/png" or "image/gif" or "image/webp"`
+
+                            - `"image/jpeg"`
+
+                            - `"image/png"`
+
+                            - `"image/gif"`
+
+                            - `"image/webp"`
 
                 - `is_error: boolean`
 
@@ -2719,11 +2655,12 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
               - `BetaCompactionBlock object`
 
-                A compaction block returned when autocompact is triggered.
+                A summary that stands in for the messages it summarizes.
 
-                When content is None, it indicates the compaction failed to produce a valid
-                summary (e.g., malformed output from the model). Clients may round-trip
-                compaction blocks with null content; the server treats them as no-ops.
+                A block that carries a `signature` (the compact-2026-09-04 beta) never has
+                null content. A block without a `signature` has null content when no
+                summary was produced. A block with null content can be sent back as
+                returned, and the server ignores it.
 
                 - `type: "compaction"`
 
@@ -2731,7 +2668,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 - `content: string or null`
 
-                  Summary of compacted content, or null if compaction failed
+                  The summary text, or null when no summary was produced. Never null on a block that carries a `signature`.
 
                 - `encrypted_content: string or null`
 
@@ -2743,7 +2680,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 - `tool_changes: optional array of BetaResponseToolAdditionBlock or BetaResponseToolRemovalBlock or null`
 
-                  The tool changes of the compacted range: the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect at the end of the range, or `[]` when the range changed no tool. Absent when the server did not compute them. Send the block back unchanged.
+                  Under compact-2026-09-04, the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect when the summarized messages end. Absent, never `[]`, when those messages held no tool block or the server did not record the changes. The request's `tools` then apply after the summary, and a caller that still needs the changes sends them itself in a `role: "system"` message after the block. Send the block back unchanged. `null` and `[]` sent back mean absent.
 
                   - `BetaResponseToolAdditionBlock object`
 
@@ -4575,6 +4512,14 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                               See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options.
 
+                              - `"claude-opus-5-6"`
+
+                                Powerful intelligence for coding, knowledge work, and long-running agents
+
+                              - `"claude-sonnet-5-6"`
+
+                                Efficient model for coding and agents
+
                               - `"claude-fable-5-2"`
 
                                 Built for the most ambitious work in coding, enterprise workflows, and the sciences
@@ -4942,7 +4887,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                     - `"frontier_llm"`
 
-                      The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                      The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                     - `"reasoning_extraction"`
 
@@ -5129,116 +5074,247 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
               default: assistant
 
-            - `stop_details: BetaRefusalStopDetails or null`
+            - `stop_details: BetaStopDetails or null`
 
               Structured information about why model output stopped.
 
               This is `null` when the `stop_reason` has no additional detail to report.
 
-              - `type: "refusal"`
+              - `BetaRefusalStopDetails object`
 
-                default: refusal
+                Structured information about a refusal.
 
-              - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
+                - `type: "refusal"`
 
-                The policy category that triggered the refusal.
+                  default: refusal
 
-                `null` when the refusal doesn't map to a named category.
+                - `category: "cyber" or "bio" or "frontier_llm" or 3 more or null`
 
-                - `"cyber"`
+                  The policy category that triggered the refusal.
 
-                  The request could enable cyber harm, such as malware or exploit development. Benign cybersecurity work can also trigger this category.
+                  `null` when the refusal doesn't map to a named category.
 
-                - `"bio"`
+                  - `"cyber"`
 
-                  The request could enable biological harm, such as dangerous lab methods. Beneficial life sciences work can also trigger this category.
+                    The request could enable cyber harm, such as malware or exploit development. Benign cybersecurity work can also trigger this category.
 
-                - `"frontier_llm"`
+                  - `"bio"`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                    The request could enable biological harm, such as dangerous lab methods. Beneficial life sciences work can also trigger this category.
 
-                - `"reasoning_extraction"`
+                  - `"frontier_llm"`
 
-                  The request asks the model to reproduce its internal reasoning in the response text. To get reasoning in a structured form instead, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking?sdk_languages=http).
+                    The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
-                - `"general_harms"`
+                  - `"reasoning_extraction"`
 
-                  The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+                    The request asks the model to reproduce its internal reasoning in the response text. To get reasoning in a structured form instead, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking?sdk_languages=http).
 
-                - `"cryptanalysis"`
+                  - `"general_harms"`
 
-                  The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+                    The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
-              - `explanation: string or null`
+                  - `"cryptanalysis"`
 
-                Human-readable explanation of the refusal.
+                    The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
-                This text is not guaranteed to be stable. `null` when no explanation is available for the category.
+                - `explanation: string or null`
 
-              - `fallback_credit_token: string or null`
+                  Human-readable explanation of the refusal.
 
-                Opaque code that refunds the cache-miss cost when retrying this refused
-                request on the fallback model. Pass it as `fallback_credit_token` on the
-                retry request. Expires 5 minutes after the refusal.
+                  This text is not guaranteed to be stable. `null` when no explanation is available for the category.
 
-                The retry is sent either with the same request body (`system`, `messages`,
-                `tools`, and other render-shaping fields), or with the same body plus one
-                appended `assistant` message whose content is the partial text (with any
-                trailing whitespace stripped from the final text block) and paired
-                server-tool blocks from this refusal — which also authorizes that
-                appended turn as an assistant-prefill continuation on models that otherwise
-                disallow prefill. A token minted mid-server-tool-loop whose partial content
-                was continuable may only be redeemed the second way — if a same-body retry
-                is rejected with a 400 saying the token must be redeemed by continuing the
-                partial response, retry the second way instead. Either way: same workspace,
-                same platform; a mismatch is a 400. Resending a token for an already-warm
-                prefix is permitted but yields no additional credit.
+                - `fallback_credit_token: string or null`
 
-                `null` when the refused model isn't eligible for a fallback credit.
+                  Opaque code that refunds the cache-miss cost when retrying this refused
+                  request on the fallback model. Pass it as `fallback_credit_token` on the
+                  retry request. Expires 5 minutes after the refusal.
 
-              - `fallback_has_prefill_claim: boolean or null`
+                  The retry is sent either with the same request body (`system`, `messages`,
+                  `tools`, and other render-shaping fields), or with the same body plus one
+                  appended `assistant` message whose content is the partial text (with any
+                  trailing whitespace stripped from the final text block) and paired
+                  server-tool blocks from this refusal — which also authorizes that
+                  appended turn as an assistant-prefill continuation on models that otherwise
+                  disallow prefill. A token minted mid-server-tool-loop whose partial content
+                  was continuable may only be redeemed the second way — if a same-body retry
+                  is rejected with a 400 saying the token must be redeemed by continuing the
+                  partial response, retry the second way instead. Either way: same workspace,
+                  same platform; a mismatch is a 400. Resending a token for an already-warm
+                  prefix is permitted but yields no additional credit.
 
-                Whether the accompanying `fallback_credit_token` may be redeemed with the
-                appended-assistant retry form. Only set when `fallback_credit_token` is
-                present.
+                  `null` when the refused model isn't eligible for a fallback credit.
 
-                `true`: retry by resending the same request body plus one appended
-                `assistant` message whose content is this response's `content` with any
-                trailing whitespace stripped from the final text block and unpaired
-                `tool_use` blocks omitted (the same appended-turn shape described on
-                `fallback_credit_token`), with the token attached. `false`: retry by
-                resending the original request body unchanged, with the token attached —
-                the appended-assistant form is not available for this refusal (no
-                continuable partial content, or the request uses `output_format` or a
-                `tool_choice` that forces tool use). One exception: when the request used
-                `output_format` or a forced `tool_choice` and the refusal arrived after
-                server tools (including MCP connector tools) had already executed, the
-                token may not be redeemable by either retry form; if the exact-body retry
-                is then rejected with a 400 saying the token must be redeemed by
-                continuing the partial response, discard the token and retry without it.
+                - `fallback_has_prefill_claim: boolean or null`
 
-                Advisory: if an appended-assistant retry is rejected with a 400 despite
-                `true`, fall back to resending the original request body with the token.
+                  Whether the accompanying `fallback_credit_token` may be redeemed with the
+                  appended-assistant retry form. Only set when `fallback_credit_token` is
+                  present.
 
-              - `recommended_model: string or null`
+                  `true`: retry by resending the same request body plus one appended
+                  `assistant` message whose content is this response's `content` with any
+                  trailing whitespace stripped from the final text block and unpaired
+                  `tool_use` blocks omitted (the same appended-turn shape described on
+                  `fallback_credit_token`), with the token attached. `false`: retry by
+                  resending the original request body unchanged, with the token attached —
+                  the appended-assistant form is not available for this refusal (no
+                  continuable partial content, or the request uses `output_format` or a
+                  `tool_choice` that forces tool use). One exception: when the request used
+                  `output_format` or a forced `tool_choice` and the refusal arrived after
+                  server tools (including MCP connector tools) had already executed, the
+                  token may not be redeemable by either retry form; if the exact-body retry
+                  is then rejected with a 400 saying the token must be redeemed by
+                  continuing the partial response, discard the token and retry without it.
 
-                The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
+                  Advisory: if an appended-assistant retry is rejected with a 400 despite
+                  `true`, fall back to resending the original request body with the token.
+
+                - `recommended_model: string or null`
+
+                  The server's suggested retry target for this refusal. Populated when a fallback attempt could not be made (the fallback model's rate limit was exhausted, or it was overloaded); names the fallback model the caller can retry directly. Null otherwise.
+
+                - `resumption: BetaRefusalStopDetailsResumption or null`
+
+                  Whether another model can take over the turn with a token. `null` when the request does not enable `resumption`. When it is set, `fallback_credit_token` and `fallback_has_prefill_claim` are `null`.
+
+                  - `BetaResumptionAvailableOnOtherModel object`
+
+                    This refusal has a token for another model.
+
+                    - `type: "available_on_other_model"`
+
+                      default: available_on_other_model
+
+                    - `token: string`
+
+                      Opaque token that lets another model take over the turn. Send the request again with `model` set to a permitted fallback target of the model that refused, without `fallbacks`, and with `resumption` set to `{"type": "enabled", "token": "..."}`, using this value as the token. To continue the turn, end `messages` in all of the complete blocks of the turn. To start again, send none of them. The token expires 5 minutes after the refusal.
+
+                  - `BetaResumptionUnavailable object`
+
+                    This stop has no token.
+
+                    - `type: "unavailable"`
+
+                      default: unavailable
+
+              - `BetaPauseStopDetails object`
+
+                The server paused the turn. The caller continues it by sending the request again with the response's content at the end of `messages` in an `assistant` message. That request also sends the token, or disables `resumption`.
+
+                - `type: "pause_turn"`
+
+                  default: pause_turn
+
+                - `resumption: BetaStopDetailsResumption`
+
+                  Whether this stop has a token.
+
+                  - `BetaResumptionAvailable object`
+
+                    This stop has a token.
+
+                    - `type: "available"`
+
+                      default: available
+
+                    - `token: string`
+
+                      Opaque token that continues the turn. Send the request again with the response's content at the end of `messages` in an `assistant` message, and `resumption` set to `{"type": "enabled", "token": "..."}`, using this value as the token.
+
+                      Store the token and send it back unchanged, within 24 hours. It can be far larger than the rest of the response, and its size and encoding can change.
+
+                  - `BetaResumptionUnavailable object`
+
+                    This stop has no token.
+
+              - `BetaMaxTokensStopDetails object`
+
+                The response reached `max_tokens`.
+
+                - `type: "max_tokens"`
+
+                  default: max_tokens
+
+                - `resumption: BetaStopDetailsResumption`
+
+                  Whether this stop has a token.
+
+              - `BetaServerTimeoutStopDetails object`
+
+                The response reached the server timeout.
+
+                - `type: "server_timeout"`
+
+                  default: server_timeout
+
+                - `resumption: BetaStopDetailsResumption`
+
+                  Whether this stop has a token.
+
+              - `BetaEndTurnStopDetails object`
+
+                The model reached a natural stopping point.
+
+                - `type: "end_turn"`
+
+                  default: end_turn
+
+              - `BetaToolUseStopDetails object`
+
+                The model called one or more tools.
+
+                - `type: "tool_use"`
+
+                  default: tool_use
+
+              - `BetaStopSequenceStopDetails object`
+
+                The model wrote a stop sequence.
+
+                - `type: "stop_sequence"`
+
+                  default: stop_sequence
+
+              - `BetaCompactionStopDetails object`
+
+                The server compacted the conversation.
+
+                - `type: "compaction"`
+
+                  default: compaction
+
+              - `BetaModelContextWindowExceededStopDetails object`
+
+                The turn filled the model's context window.
+
+                - `type: "model_context_window_exceeded"`
+
+                  default: model_context_window_exceeded
+
+              - `BetaSchemaEnforcementFailedStopDetails object`
+
+                The model's output didn't match your schema.
+
+                - `type: "schema_enforcement_failed"`
+
+                  default: schema_enforcement_failed
 
             - `stop_reason: BetaStopReason or null`
 
-              The reason that we stopped.
+              The reason the response stopped.
 
-              This may be one the following values:
+              Possible values:
 
-              * `"end_turn"`: the model reached a natural stopping point
-              * `"max_tokens"`: we exceeded the requested `max_tokens` or the model's maximum
-              * `"stop_sequence"`: one of your provided custom `stop_sequences` was generated
-              * `"tool_use"`: the model invoked one or more tools
-              * `"pause_turn"`: we paused a long-running turn. You may provide the response back as-is in a subsequent request to let the model continue.
-              * `"refusal"`: when streaming classifiers intervene to handle potential policy violations
-              * `"model_context_window_exceeded"`: we exceeded the model's context window
+              * `"end_turn"`: The model reached a natural stopping point.
+              * `"max_tokens"`: The response reached your `max_tokens` limit or the model's maximum.
+              * `"stop_sequence"`: The model generated one of your `stop_sequences`.
+              * `"tool_use"`: The model called one or more tools.
+              * `"pause_turn"`: The API paused a long-running turn. To continue, send the response back as-is in another request.
+              * `"refusal"`: Streaming classifiers intervened to handle a possible policy violation.
+              * `"model_context_window_exceeded"`: The model reached its context window limit.
+              * `"schema_enforcement_failed"`: The model's output didn't match the schema of your output format or strict tool. Discard the response, and don't run its tool calls.
 
-              In non-streaming mode this value is always non-null. In streaming mode, it is null in the `message_start` event and non-null otherwise.
+              This value is null only in the `message_start` event of a streaming response.
 
               - `"end_turn"`
 
@@ -5250,11 +5326,15 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
               - `"pause_turn"`
 
+              - `"server_timeout"`
+
               - `"compaction"`
 
               - `"refusal"`
 
               - `"model_context_window_exceeded"`
+
+              - `"schema_enforcement_failed"`
 
             - `stop_sequence: string or null`
 
@@ -5637,6 +5717,102 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 - `"fast"`
 
+            - `incomplete_content: optional array of BetaIncompleteContentBlock`
+
+              The block that was left out of `content` because the response stopped before the block finished. `[]` when no block was left out or the block is not shown, and in `message_start`: a streaming client builds the list from the block that closes with `incomplete: true`. Do not send an item back in a request.
+
+              - `BetaIncompleteTextBlock object`
+
+                - `type: "incomplete_text"`
+
+                  default: incomplete_text
+
+                - `citations: array of BetaTextCitation or null`
+
+                  - `BetaCitationCharLocation object`
+
+                  - `BetaCitationPageLocation object`
+
+                  - `BetaCitationContentBlockLocation object`
+
+                  - `BetaCitationsWebSearchResultLocation object`
+
+                  - `BetaCitationSearchResultLocation object`
+
+                - `text: string`
+
+              - `BetaIncompleteThinkingBlock object`
+
+                - `type: "incomplete_thinking"`
+
+                  default: incomplete_thinking
+
+                - `thinking: string`
+
+              - `BetaIncompleteToolUseBlock object`
+
+                - `type: "incomplete_tool_use"`
+
+                  default: incomplete_tool_use
+
+                - `name: string`
+
+                - `partial_json: string`
+
+                  The input so far. It can be empty, and it can be invalid JSON.
+
+                - `tool_use_id: string`
+
+                - `toolset_name: string or null`
+
+                - `caller: optional BetaToolUseCaller`
+
+                  Which party invoked the tool call: the model directly, or a server tool on its behalf.
+
+                  - `BetaDirectCaller object`
+
+                    Tool invocation directly from the model.
+
+                  - `BetaServerToolCaller object`
+
+                    Tool invocation generated by a server-side tool.
+
+                  - `BetaServerToolCaller20260120 object`
+
+              - `BetaIncompleteServerToolUseBlock object`
+
+                - `type: "incomplete_server_tool_use"`
+
+                  default: incomplete_server_tool_use
+
+                - `name: string`
+
+                - `partial_json: string`
+
+                  The input so far. It can be empty, and it can be invalid JSON.
+
+                - `tool_use_id: string`
+
+                - `caller: optional BetaToolUseCaller`
+
+                  Which party invoked the tool call: the model directly, or a server tool on its behalf.
+
+              - `BetaIncompleteMCPToolUseBlock object`
+
+                - `type: "incomplete_mcp_tool_use"`
+
+                  default: incomplete_mcp_tool_use
+
+                - `name: string`
+
+                - `partial_json: string`
+
+                  The input so far. It can be empty, and it can be invalid JSON.
+
+                - `server_name: string`
+
+                - `tool_use_id: string`
+
             - `input_transformations: optional array of BetaInputTransformation or null`
 
               Changes the API made to the request's input before showing it to the model,
@@ -5859,7 +6035,7 @@ curl https://api.anthropic.com/v1/compliance/review/items/$ITEM_ID \
               "cache_creation_input_tokens": 0,
               "cache_read_input_tokens": 0,
               "input_tokens": 0,
-              "model": "claude-fable-5-2",
+              "model": "claude-opus-5-6",
               "output_tokens": 0,
               "type": "message"
             }
@@ -5875,6 +6051,23 @@ curl https://api.anthropic.com/v1/compliance/review/items/$ITEM_ID \
           "service_tier": "standard",
           "speed": "standard"
         },
+        "incomplete_content": [
+          {
+            "citations": [
+              {
+                "cited_text": "The grass is green. The sky is blue.",
+                "document_index": 0,
+                "document_title": "My Document",
+                "end_char_index": 36,
+                "file_id": "file_011CNha8iCJcU1wXNR6q4V8w",
+                "start_char_index": 0,
+                "type": "char_location"
+              }
+            ],
+            "text": "text",
+            "type": "incomplete_text"
+          }
+        ],
         "input_transformations": []
       },
       "type": "create_message"
@@ -5893,4 +6086,23 @@ curl https://api.anthropic.com/v1/compliance/review/items/$ITEM_ID \
   "user_profile_id": "user_profile_id",
   "workspace_id": "workspace_id"
 }
+```
+
+#### Example (Claude Platform on AWS)
+
+```bash
+curl https://aws-external-anthropic.$AWS_REGION.api.aws/v1/compliance/review/items/$ITEM_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    --aws-sigv4 "aws:amz:$AWS_REGION:aws-external-anthropic" \
+    --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID"
+```
+
+#### Example (Google Cloud, Anthropic managed)
+
+```bash
+curl https://claude.googleapis.com/v1/projects/$ANTHROPIC_GOOGLE_CLOUD_PROJECT/locations/global/claudeOrganization/invoke/v1/compliance/review/items/$ITEM_ID \
+    -H 'anthropic-version: 2026-10-21' \
+    -H "Authorization: Bearer $(gcloud auth application-default print-access-token)"
 ```

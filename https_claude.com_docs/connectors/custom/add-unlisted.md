@@ -216,7 +216,7 @@ Most servers that use bearer tokens reject a value without the `Bearer ` scheme.
 
 ### Turn connectors on or off in a chat
 
-You can turn each connector on or off for a single conversation. Click the **+** button in your chat interface and find the connector under **Connectors** or **Plugins**, then turn it on or off for that conversation.
+You can turn each connector on or off from a conversation. Click the **+** button in your chat interface and find the connector under **Connectors** or **Plugins**, then turn its toggle on or off. Outside a project, turning a connector off also turns it off in your new chats until you turn it back on.
 
 ### Remove a connector
 

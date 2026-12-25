@@ -16,6 +16,111 @@ agent:
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
 
+**v19.56994.1**
+
+2026-12-22
+
+This section also covers 19.56994.0, which some computers got first.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`strictPluginOnlyCustomization`](https://claude.com/docs/third-party/claude-desktop/configuration#strictpluginonlycustomization) | `enum[]` | Block MCP servers from users’ and repositories’ Claude Code files |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "workspace": {
+    "strictPluginOnlyCustomization": ["mcp"]
+  }
+}
+```
+
+**Changed:**
+
+* Four settings now show their newer names in the settings reference, the policy templates, and the Setup window's macOS and Windows exports: `allowedEgressHosts` for `coworkEgressAllowedHosts`, `taskSessionRetentionDays` for `coworkSessionRetentionDays`, `workspaceVmDiskSizeGB` for `coworkVmDiskSizeGB`, and `workspaceVmIpv6Enabled` for `coworkVmIpv6Enabled`. Both names work from 19.28495.0 on. Versions before that read only the old ones, and on Linux they can refuse a whole settings file that holds a new one.
+* `autoModeEnabled`: if it's `true`, new scheduled tasks, and projects with a main chat, now start in Auto mode.
+* `toolSearchEnabled`: if it's unset, tool search and Claude Code's other experimental betas are now on where the base URL of Amazon Bedrock or Vertex AI is Amazon's or Google's own host, such as a VPC endpoint.
+* `mcpFileUploadsEnabled` and `mcpFileDownloadsEnabled`: Claude now asks once per server before the first file it sends, and before the first it saves. A scheduled task moves no files until a user approves.
+* `mcpToolTimeoutSec`: if it's unset, calls in the Claude tab to servers that exchange files can now run for an hour, not 180 seconds.
+
+**Removed:**
+
+* **Breaking:** `chatAdvancedFileAnalysisEnabled`: use `desktopHome` instead. Versions from 4.16336.0 on have ignored the removed setting since December 17, 2026.
+
+**v19.39161.7**
+
+2026-12-21
+
+No configuration changes in this release.
+
+**v19.39161.4**
+
+2026-12-18
+
+No configuration changes in this release.
+
+**v19.39161.1**
+
+2026-12-17
+
+This section also covers 19.39161.0, which some computers got first.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`codeModeWithSandboxEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#codemodewithsandboxenabled) | `boolean` | Allow Code Mode where the sandbox is required |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "codeSurface": {
+    "codeModeWithSandboxEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `sshHostProgramsPreinstalled`, on third-party deployments: where an SSH host lacks the exact versions, Claude now uses older copies from the folder that you fill: Claude Code up to ten versions older, but not older than 2.1.347, and the SSH helper from the December 15, 2026 release or later.
+* `autoModeEnabled`: even if it's `false`, your provider now checks the Claude tab's shell commands in Manual mode on Amazon Bedrock (except Sonnet 4.5, Opus 4.1, and older models), Vertex AI, Foundry, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed) too.
+* `managedMcpServers`: in a task in Auto mode, the safety check, not an approval card, now decides on most write tools of built-in servers. Tools that `toolPolicy` sets to `ask` still ask.
+* `blockReadsOutsideWorkingDirectories`: in Auto mode on Anthropic's API, Claude Code no longer asks about shell commands that may read outside the session's folders. Auto mode's safety check decides.
+* `disableConfigDeprecationWarnings`: now also hides the new warnings about older servers and SSH methods. A final reminder still shows in the 24 hours before Claude may stop supporting them.
+
+**v19.28495.1**
+
+2026-12-15
+
+This section also covers 19.28495.0, which some computers got first.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`mcpFileUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled) | `boolean` | Allow file uploads to managed MCP servers |
+| [`mcpFileDownloadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfiledownloadsenabled) | `boolean` | Allow file downloads from managed MCP servers |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "mcp": {
+    "fileUploadsEnabled": "<boolean>",
+    "fileDownloadsEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `inferenceGatewayOidc` and `inferenceIdpOidc`: new option `browserFallback`, to continue the sign-in in the browser when the operating system's account broker is missing or fails.
+* `inferenceCredentialKind`: `interactive` (Sign in with Google) now works with the provider `anthropicGoogleCloud`.
+* `usageTags` (beta): new options `chatsAndSessions` (`off`, `optional`, or `required`; `off` if unset) and `header`.
+* `toolSearchEnabled`: `false` now also leaves out the beta value `per-turn-control-2026-07-01`.
+* `sshHostAllowlist`: removing a host also closes open connections to it and ends the work running there.
+* `remoteFileDownloads`: `all` now also covers script files such as `.js`, `.ps1`, and `.bat`.
+* `sshHostAllowlist`, `sshConfigs`, `sshClientPath`, `sshTransport`, `sshHostSandboxUnavailable`, `remoteFileDownloads`, and `sshHostProgramsPreinstalled`: no longer beta. Defaults are unchanged.
+* `artifactsEnabled`, `artifactsDesignEnabled`, `artifactsSlidesEnabled`, `artifactsDesignSystemsEnabled`, and `artifactsDesignSystemPlugins`: no longer beta. Defaults are unchanged.
+
 **v19.9903.1**
 
 2026-12-10

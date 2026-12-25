@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -48,7 +50,7 @@ On Amazon Bedrock, some of what this page describes works differently: see [Clau
 | Field | Description |
 | ----- | ----- |
 | `name` (csharp, go: `Name`) | Required. A human-readable name for the agent. |
-| `model` (csharp, go: `Model`) | Required. The Claude model that powers the agent (see [Models overview](https://platform.claude.com/docs/en/models/overview)). Accepts a model ID string (for example, `"claude-opus-5-5"`) or an object (for example, `{"id": "claude-opus-5-5", "speed": "standard", "effort": "high", "inference_geo": "global"}`). |
+| `model` (csharp, go: `Model`) | Required. The Claude model that powers the agent (see [Models overview](https://platform.claude.com/docs/en/models/overview)). Accepts a model ID string (for example, `"claude-opus-5-6"`) or an object (for example, `{"id": "claude-opus-5-6", "speed": "standard", "effort": "high", "inference_geo": "global"}`). |
 | `system` (csharp, go: `System`; ruby: `system_`) | A [system prompt](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role) that defines the agent’s behavior and persona. The system prompt is distinct from [user messages](https://platform.claude.com/docs/en/managed-agents/reference#event-types), which should describe the work to be done. |
 | `tools` (csharp, go: `Tools`) | The tools available to the agent. Combines [pre-built agent tools](https://platform.claude.com/docs/en/managed-agents/tools), [MCP tools](https://platform.claude.com/docs/en/managed-agents/mcp-connector), and [custom tools](https://platform.claude.com/docs/en/managed-agents/tools#custom-tools). |
 | `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) | [MCP servers](https://platform.claude.com/docs/en/managed-agents/mcp-connector) that provide standardized third-party capabilities. |
@@ -74,7 +76,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
     -H "content-type: application/json" \
     -d '{
       "name": "Coding Assistant",
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "system": "You are a helpful coding agent.",
       "tools": [{"type": "agent_toolset_20260401"}]
     }'
@@ -89,7 +91,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
       ```markdown
       ---
       name: Coding Assistant
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       ---
@@ -104,7 +106,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   ```python Python
   agent = client.beta.agents.create(
       name="Coding Assistant",
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       system="You are a helpful coding agent.",
       tools=[
           {"type": "agent_toolset_20260401"},
@@ -115,7 +117,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Coding Assistant",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a helpful coding agent.",
     tools: [{ type: "agent_toolset_20260401" }]
   });
@@ -125,7 +127,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   var agent = await client.Beta.Agents.Create(new()
   {
       Name = "Coding Assistant",
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = BetaManagedAgentsModel.ClaudeOpus5_6,
       System = "You are a helpful coding agent.",
       Tools = [new BetaManagedAgentsAgentToolset20260401Params()],
   });
@@ -135,7 +137,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Coding Assistant",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   	},
   	System: anthropic.String("You are a helpful coding agent."),
   	Tools: []anthropic.BetaAgentNewParamsToolUnion{{
@@ -151,7 +153,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   var agent = client.beta().agents().create(
       AgentCreateParams.builder()
           .name("Coding Assistant")
-          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
           .system("You are a helpful coding agent.")
           .addTool(BetaManagedAgentsAgentToolset20260401Params.builder().build())
           .build()
@@ -161,7 +163,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   ```php PHP
   $agent = $client->beta->agents->create(
       name: 'Coding Assistant',
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       system: 'You are a helpful coding agent.',
       tools: [
           BetaManagedAgentsAgentToolset20260401Params::with(),
@@ -172,16 +174,26 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Coding Assistant",
-    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+    model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
     system_: "You are a helpful coding agent.",
     tools: [{type: "agent_toolset_20260401"}]
   )
   ```
 
+  ```rust Rust
+  let params = AgentCreateParams::builder()
+      .name("Coding Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_6)
+      .system("You are a helpful coding agent.")
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
-    model  = { id = "claude-opus-5-5" }
+    model  = { id = "claude-opus-5-6" }
     system = "You are a helpful coding agent."
     tools = [
       { agent_toolset_20260401 = {} },
@@ -190,7 +202,7 @@ The examples use curl, the `ant` CLI, or the SDK. If you haven’t set one up, [
   ```
 </CodeGroup>
 
-The response echoes your configuration and adds `id`, `type`, `version`, `created_at`, `updated_at`, and `archived_at` fields, and fills in `model` fields you omit, such as `effort`, with their defaults. The `version` starts at 1 and increments each time an update changes the agent.
+The response echoes your configuration and fills in defaults for the `model` fields you omit, such as `effort`. It also adds the agent’s `id`, `type`, `version`, and timestamps. The `version` starts at 1 and increments each time an update changes the agent.
 
 ```json
 {
@@ -198,7 +210,7 @@ The response echoes your configuration and adds `id`, `type`, `version`, `create
   "type": "agent",
   "name": "Coding Assistant",
   "model": {
-    "id": "claude-opus-5-5",
+    "id": "claude-opus-5-6",
     "effort": { "type": "medium" },
     "speed": "standard"
   },
@@ -225,13 +237,11 @@ The response echoes your configuration and adds `id`, `type`, `version`, `create
 
 The `default_config` on the toolset shows its default [permission policy](https://platform.claude.com/docs/en/managed-agents/permission-policies), `always_allow`, which applies unless you configure one.
 
-<Tip>
-  To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode), pass `model` (csharp, go: `Model`) as an object, such as `{"id": "claude-opus-5-5", "speed": "fast"}`. See [Availability of fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability) for the models that support it on Claude Managed Agents.
-</Tip>
+### Set effort and speed
 
-<Tip>
-  To set the model’s effort level, pass `model` (csharp, go: `Model`) as an object, for example: `{"id": "claude-opus-5-5", "effort": "high"}`. The `effort` (csharp, go: `Effort`) field accepts a level string (`low`, `medium`, `high`, `xhigh`, or `max`) or an object such as `{"type": "high"}`. See [Effort levels](https://platform.claude.com/docs/en/build-with-claude/effort#effort-levels) for what each level does.
-</Tip>
+To set the [effort level](https://platform.claude.com/docs/en/build-with-claude/effort#effort-levels), pass `model` (csharp, go: `Model`) as an object, such as `{"id": "claude-opus-5-6", "effort": "high"}`. The `effort` (csharp, go: `Effort`) field accepts a level string (`low`, `medium`, `high`, `xhigh`, or `max`) or an object such as `{"type": "high"}`.
+
+To use [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode), choose a [model that supports it](https://platform.claude.com/docs/en/build-with-claude/fast-mode#feature-availability) on Claude Managed Agents. Then, set `speed` (csharp, go: `Speed`) in the model object, as in `{"id": "claude-opus-5-5", "speed": "fast"}`.
 
 ### Pin the inference geo
 
@@ -248,7 +258,7 @@ The following example pins an agent to US inference. The response carries the `i
     -H "content-type: application/json" \
     -d '{
       "name": "Geo-pinned assistant",
-      "model": {"id": "claude-opus-5-5", "inference_geo": "us"},
+      "model": {"id": "claude-opus-5-6", "inference_geo": "us"},
       "system": "You are a helpful assistant."
     }'
   ```
@@ -263,7 +273,7 @@ The following example pins an agent to US inference. The response carries the `i
       ---
       name: Geo-pinned assistant
       model:
-        id: claude-opus-5-5
+        id: claude-opus-5-6
         inference_geo: us
       ---
 
@@ -276,7 +286,7 @@ The following example pins an agent to US inference. The response carries the `i
   agent = client.beta.agents.create(
       name="Geo-pinned assistant",
       model={
-          "id": "claude-opus-5-5",
+          "id": "claude-opus-5-6",
           "inference_geo": "us",
       },
       system="You are a helpful assistant.",
@@ -288,7 +298,7 @@ The following example pins an agent to US inference. The response carries the `i
   ```typescript TypeScript
   const agent = await client.beta.agents.create({
     name: "Geo-pinned assistant",
-    model: { id: "claude-opus-5-5", inference_geo: "us" },
+    model: { id: "claude-opus-5-6", inference_geo: "us" },
     system: "You are a helpful assistant."
   });
 
@@ -301,7 +311,7 @@ The following example pins an agent to US inference. The response carries the `i
       Name = "Geo-pinned assistant",
       Model = new BetaManagedAgentsModelConfigParams
       {
-          ID = BetaManagedAgentsModel.ClaudeOpus5_5,
+          ID = BetaManagedAgentsModel.ClaudeOpus5_6,
           InferenceGeo = "us",
       },
       System = "You are a helpful assistant.",
@@ -314,7 +324,7 @@ The following example pins an agent to US inference. The response carries the `i
   agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
   	Name: "Geo-pinned assistant",
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
-  		ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		ID:           anthropic.BetaManagedAgentsModelClaudeOpus5_6,
   		InferenceGeo: anthropic.String("us"),
   	},
   	System: anthropic.String("You are a helpful assistant."),
@@ -332,7 +342,7 @@ The following example pins an agent to US inference. The response carries the `i
           .name("Geo-pinned assistant")
           .model(
               BetaManagedAgentsModelConfigParams.builder()
-                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                   .inferenceGeo("us")
                   .build()
           )
@@ -347,7 +357,7 @@ The following example pins an agent to US inference. The response carries the `i
   $agent = $client->beta->agents->create(
       name: 'Geo-pinned assistant',
       model: BetaManagedAgentsModelConfigParams::with(
-          id: 'claude-opus-5-5',
+          id: 'claude-opus-5-6',
           inferenceGeo: 'us',
       ),
       system: 'You are a helpful assistant.',
@@ -359,18 +369,33 @@ The following example pins an agent to US inference. The response carries the `i
   ```ruby Ruby
   agent = client.beta.agents.create(
     name: "Geo-pinned assistant",
-    model: {id: "claude-opus-5-5", inference_geo: "us"},
+    model: {id: "claude-opus-5-6", inference_geo: "us"},
     system_: "You are a helpful assistant."
   )
 
   puts "Inference geo: #{agent.model.inference_geo}"
   ```
 
+  ```rust Rust
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_6)
+      .inference_geo("us");
+  let params = AgentCreateParams::builder()
+      .name("Geo-pinned assistant")
+      .model(model)
+      .system("You are a helpful assistant.")
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+
+  if let Some(geo) = &agent.model.inference_geo {
+      println!("Inference geo: {geo}");
+  }
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "geo_pinned_assistant" {
     name = "Geo-pinned assistant"
     model = {
-      id            = "claude-opus-5-5"
+      id            = "claude-opus-5-6"
       inference_geo = "us"
     }
     system = "You are a helpful assistant."
@@ -418,7 +443,7 @@ To move an agent off a retiring model, see [When a model is retired](https://pla
       ```markdown
       ---
       name: Coding Assistant
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       ---
@@ -503,10 +528,19 @@ To move an agent off a retiring model, see [When a model is retired](https://pla
   puts "New version: #{updated_agent.version}"
   ```
 
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id)
+      .version(agent.version)
+      .system("You are a helpful coding agent. Always write tests.");
+  let updated_agent = client.beta().agents().update(params).await?;
+
+  println!("New version: {}", updated_agent.version);
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
-    model  = { id = "claude-opus-5-5" }
+    model  = { id = "claude-opus-5-6" }
     system = "You are a helpful coding agent. Always write tests."
     tools = [
       { agent_toolset_20260401 = {} },
@@ -600,6 +634,13 @@ The preceding example supplies `version` (csharp, go: `Version`), so the update 
 
   puts "New version: #{unconditional_agent.version}"
   ```
+
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id).description("Writes and reviews code.");
+  let unconditional_agent = client.beta().agents().update(params).await?;
+
+  println!("New version: {}", unconditional_agent.version);
+  ```
 </CodeGroup>
 
 ### Update semantics
@@ -608,16 +649,16 @@ The preceding example supplies `version` (csharp, go: `Version`), so the update 
 
 * **Omitted fields are preserved.** You only need to include the fields you want to change.
 
-* **`model` (csharp, go: `Model`), `system` (csharp, go: `System`; ruby: `system_`), `name` (csharp, go: `Name`), and `description` (csharp, go: `Description`)** are replaced with the new value. To clear `system` (csharp, go: `System`; ruby: `system_`) or `description` (csharp, go: `Description`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`). Every agent needs a `model` (csharp, go: `Model`) and a `name` (csharp, go: `Name`), so those two can’t be cleared. When you supply `model` (csharp, go: `Model`), it replaces the stored object as a whole, so `model` (csharp, go: `Model`) fields that you omit aren’t kept. For example, supplying `model` (csharp, go: `Model`) without `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) clears the agent’s inference geo pin. The one exception to this rule is `effort` (csharp, go: `Effort`). If the model `id` (csharp, go: `ID`) is unchanged, omitting `effort` (csharp, go: `Effort`) leaves the stored effort level unchanged. If you change the model `id` (csharp, go: `ID`), an omitted `effort` (csharp, go: `Effort`) resets to the new model’s default.
+* **`model` (csharp, go: `Model`), `system` (csharp, go: `System`; ruby: `system_`), `name` (csharp, go: `Name`), and `description` (csharp, go: `Description`)** are replaced with the new value. To clear `system` (csharp, go: `System`; ruby: `system_`) or `description` (csharp, go: `Description`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`; rust: `Nullable::Null`). Every agent needs a `model` (csharp, go: `Model`) and a `name` (csharp, go: `Name`), so those two can’t be cleared. When you supply `model` (csharp, go: `Model`), it replaces the stored object as a whole, so `model` (csharp, go: `Model`) fields that you omit aren’t kept. For example, supplying `model` (csharp, go: `Model`) without `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) clears the agent’s inference geo pin. The one exception to this rule is `effort` (csharp, go: `Effort`). If the model `id` (csharp, go: `ID`) is unchanged, omitting `effort` (csharp, go: `Effort`) leaves the stored effort level unchanged. If you change the model `id` (csharp, go: `ID`), an omitted `effort` (csharp, go: `Effort`) resets to the new model’s default.
 
-* **Array fields** (`tools` (csharp, go: `Tools`), `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`), `skills` (csharp, go: `Skills`)) take the new array, which fully replaces the stored one. To clear an array field entirely, pass an empty array or null. For example, to clear `tools` (csharp, go: `Tools`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`). When you update an agent or session, include each custom tool’s `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`), or the policy goes back to `always_allow`. If you send back tools that you read, check that the request still includes that field.
+* **Array fields** (`tools` (csharp, go: `Tools`), `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`), `skills` (csharp, go: `Skills`)) take the new array, which fully replaces the stored one. To clear an array field entirely, pass an empty array or null. For example, to clear `tools` (csharp, go: `Tools`), pass `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`; rust: `Nullable::Null`). When you update an agent or session, include each custom tool’s `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`), or the policy goes back to `always_allow`. If you send back tools that you read, check that the request still includes that field.
 
 * **`multiagent` (csharp, go: `Multiagent`)** updates merge or replace, depending on the type:
 
   * When the stored block and the update both use the `multiagent_20261001` type, the update is merged into the stored block. A setting that you omit keeps its stored value, both at the top of the block and inside `subagents` (csharp, go: `Subagents`) or `workflows` (csharp, go: `Workflows`). A `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) list that you send replaces the stored list. A setting that you send with a new `type`, such as `{"type": "disabled"}`, replaces the stored setting. Fields that it omits take their defaults.
   * If the stored block or the update uses the [`coordinator` type](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#move-from-the-coordinator-type), the update replaces the stored block as a whole. Settings that it omits take their defaults.
 
-  To clear the whole block, pass `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`). To reset one setting to its default, set it to `null` inside the block. For example, setting `workflows` (csharp, go: `Workflows`) to `null` turns dynamic workflows on, because that is its default. See [Turn on dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows).
+  To clear the whole block, pass `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`; rust: `.multiagent(Nullable::Null)`). To reset one setting to its default, set it to `null` inside the block. For example, setting `workflows` (csharp, go: `Workflows`) to `null` turns dynamic workflows on, because that is its default. See [Turn on dynamic workflows](https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows).
 
 * **Metadata** is merged at the key level. Keys you provide are added or updated. Keys you omit are preserved. To delete a specific key, set its value to `null`.
 
@@ -650,7 +691,7 @@ The following update clears the description, deletes the `team` key from `metada
       ```markdown
       ---
       name: Code Reviewer
-      model: claude-opus-5-5
+      model: claude-opus-5-6
       tools:
         - type: agent_toolset_20260401
       metadata:
@@ -763,6 +804,16 @@ The following update clears the description, deletes the `team` key from `metada
 
   puts "Description: #{cleared_agent.description.inspect}"
   ```
+
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id)
+      .description(Nullable::Null)
+      .metadata([("team", None)])
+      .multiagent(BetaManagedAgentsMultiagent20261001Params::new().workflows(Nullable::Null));
+  let cleared_agent = client.beta().agents().update(params).await?;
+
+  println!("Description: {:?}", cleared_agent.description);
+  ```
 </CodeGroup>
 
 ## Agent lifecycle
@@ -836,6 +887,18 @@ Fetch the full version history to track how an agent has changed over time. Resu
     puts "Version #{agent_version.version}: #{agent_version.updated_at.iso8601}"
   end
   ```
+
+  ```rust Rust
+  let mut versions = client
+      .beta()
+      .agents()
+      .versions()
+      .list(&agent.id)
+      .auto_pager();
+  while let Some(version) = versions.try_next().await? {
+      println!("Version {}: {}", version.version, version.updated_at);
+  }
+  ```
 </CodeGroup>
 
 ### Archive an agent
@@ -893,6 +956,14 @@ Archiving makes the agent read-only and cannot be undone. Existing sessions cont
   archived = client.beta.agents.archive(agent.id)
   puts "Archived at: #{archived.archived_at.iso8601}"
   ```
+
+  ```rust Rust
+  let archived = client.beta().agents().archive(&agent.id).await?;
+
+  if let Some(archived_at) = archived.archived_at {
+      println!("Archived at: {archived_at}");
+  }
+  ```
 </CodeGroup>
 
 ## Next steps
@@ -921,13 +992,11 @@ Agent configurations are in beta on every model.
 
 ### API support
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* Availability: Available
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 

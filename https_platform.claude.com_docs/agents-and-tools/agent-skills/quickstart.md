@@ -29,27 +29,16 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
 <Steps continued>
   <Step title="Install the CLI" stepNumber={3}>
     <Tabs noDeepLinks>
+      <Tab title="curl (macOS, Linux, WSL)">
+        ```bash
+        curl -fsSL https://platform.claude.com/install/ant.sh | sh
+        ```
+      </Tab>
+
       <Tab title="Homebrew (macOS)">
         ```bash
         brew install anthropics/tap/ant
         ```
-      </Tab>
-
-      <Tab title="curl (Linux/WSL)">
-        For Linux environments, download the release binary directly.
-
-        ```bash
-        VERSION=2.20.0
-        OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-        case $(uname -m) in
-          x86_64) ARCH=amd64 ;;
-          aarch64) ARCH=arm64 ;;
-        esac
-        curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-          | sudo tar -xz -C /usr/local/bin ant
-        ```
-
-        You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
       </Tab>
 
       <Tab title="go install">
@@ -67,7 +56,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
       </Tab>
     </Tabs>
 
-    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
+    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the curl command. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
   </Step>
 
   <Step title="Sign in" stepNumber={4}>
@@ -104,27 +93,16 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
 To run the CLI examples, install the CLI:
 
 <Tabs noDeepLinks>
+  <Tab title="curl (macOS, Linux, WSL)">
+    ```bash
+    curl -fsSL https://platform.claude.com/install/ant.sh | sh
+    ```
+  </Tab>
+
   <Tab title="Homebrew (macOS)">
     ```bash
     brew install anthropics/tap/ant
     ```
-  </Tab>
-
-  <Tab title="curl (Linux/WSL)">
-    For Linux environments, download the release binary directly.
-
-    ```bash
-    VERSION=2.20.0
-    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-    case $(uname -m) in
-      x86_64) ARCH=amd64 ;;
-      aarch64) ARCH=arm64 ;;
-    esac
-    curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-      | sudo tar -xz -C /usr/local/bin ant
-    ```
-
-    You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
   </Tab>
 
   <Tab title="go install">
@@ -142,7 +120,7 @@ To run the CLI examples, install the CLI:
   </Tab>
 </Tabs>
 
-On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
+On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the curl command. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
 
 ## Agent Skills overview
 
@@ -256,6 +234,15 @@ First, check what Skills are available. Use the Skills API to list all Anthropic
     puts "#{skill.id}: #{skill.display_name}"
   end
   ```
+
+  ```rust Rust
+  // List Anthropic-managed Skills
+  let params = SkillListParams::new().source("anthropic");
+  let mut skills = client.skills().list(params).auto_pager();
+  while let Some(skill) = skills.try_next().await? {
+      println!("{}: {}", skill.id, skill.display_name);
+  }
+  ```
 </CodeGroup>
 
 You see the following Skills: `pptx`, `xlsx`, `docx`, and `pdf`.
@@ -277,7 +264,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
       -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 16000,
         "container": {
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -300,7 +287,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
       -H "x-api-key: $ANTHROPIC_API_KEY" \
       -H "anthropic-version: 2026-10-21" \
       -d '{
-        "model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
         "max_tokens": 16000,
         "container": {
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -316,7 +303,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```bash CLI
   # Create a message with the PowerPoint Skill
   response=$(ant messages create --format json <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -336,7 +323,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```python Python
   # Create a message with the PowerPoint Skill
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "pptx", "version": "latest"}]
@@ -356,7 +343,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```typescript TypeScript
   // Create a message with the PowerPoint Skill
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "pptx", version: "latest" }]
@@ -377,7 +364,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   // Create a message with the PowerPoint Skill
   var response = await client.Messages.Create(new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Model.ClaudeOpus5_6,
       MaxTokens = 16000,
       Container = new ContainerParams
       {
@@ -407,7 +394,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```go Go
   // Create a message with the PowerPoint Skill
   response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -440,7 +427,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   // Create a message with the PowerPoint Skill
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(Model.CLAUDE_OPUS_5_5)
+          .model(Model.CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -467,7 +454,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```php PHP
   // Create a message with the PowerPoint Skill
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [['type' => 'anthropic', 'skillID' => 'pptx', 'version' => 'latest']],
@@ -487,7 +474,7 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   ```ruby Ruby
   # Create a message with the PowerPoint Skill
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "pptx", version: "latest"}]
@@ -502,6 +489,28 @@ Use the PowerPoint Skill to create a presentation about renewable energy. Specif
   )
 
   puts "stop_reason=#{response.stop_reason}, blocks=#{response.content.length}"
+  ```
+
+  ```rust Rust
+  // Create a message with the PowerPoint Skill
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("pptx").version("latest"));
+  let question = MessageParam::user("Create a presentation about renewable energy with 5 slides");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16000)
+      .messages([question])
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
+  let response = client.messages().create(params).await?;
+
+  if let Some(stop_reason) = &response.stop_reason {
+      println!(
+          "stop_reason={stop_reason}, blocks={}",
+          response.content.len()
+      );
+  }
   ```
 </CodeGroup>
 
@@ -780,6 +789,29 @@ The presentation was created in the code execution container and saved as a file
     puts "Presentation saved to #{output_path}"
   end
   ```
+
+  ```rust Rust
+  // Extract the file ID. The code execution tool runs the Skill's code through
+  // its Bash sub-tool, and generated files appear as bash_code_execution_output
+  // items inside the bash_code_execution_tool_result block.
+  let file_id = response.content.iter().rev().find_map(|block| {
+      if let ContentBlock::BashCodeExecutionToolResult(block) = block
+          && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
+      {
+          result.content.last().map(|output| &output.file_id)
+      } else {
+          None
+      }
+  });
+
+  if let Some(file_id) = file_id {
+      // Download the file and save it
+      let output_path = std::env::temp_dir().join("renewable_energy.pptx");
+      let file_content = client.files().download(file_id).await?;
+      file_content.save_to(&output_path).await?;
+      println!("Presentation saved to {}", output_path.display());
+  }
+  ```
 </CodeGroup>
 
 <Note>
@@ -801,7 +833,7 @@ Try these variations:
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -821,7 +853,7 @@ Try these variations:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -835,7 +867,7 @@ Try these variations:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -853,7 +885,7 @@ Try these variations:
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "xlsx", "version": "latest"}]
@@ -870,7 +902,7 @@ Try these variations:
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "xlsx", version: "latest" }]
@@ -889,7 +921,7 @@ Try these variations:
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -917,7 +949,7 @@ Try these variations:
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -947,7 +979,7 @@ Try these variations:
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -969,7 +1001,7 @@ Try these variations:
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -988,7 +1020,7 @@ Try these variations:
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "xlsx", version: "latest"}]
@@ -1001,6 +1033,21 @@ Try these variations:
     ],
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
+  ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("xlsx").version("latest"));
+  let question =
+      MessageParam::user("Create a quarterly sales tracking spreadsheet with sample data");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16000)
+      .messages([question])
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
+  let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1015,7 +1062,7 @@ Try these variations:
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1035,7 +1082,7 @@ Try these variations:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1049,7 +1096,7 @@ Try these variations:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -1067,7 +1114,7 @@ Try these variations:
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "docx", "version": "latest"}]
@@ -1084,7 +1131,7 @@ Try these variations:
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "docx", version: "latest" }]
@@ -1103,7 +1150,7 @@ Try these variations:
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -1131,7 +1178,7 @@ Try these variations:
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1161,7 +1208,7 @@ Try these variations:
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -1183,7 +1230,7 @@ Try these variations:
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -1202,7 +1249,7 @@ Try these variations:
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "docx", version: "latest"}]
@@ -1215,6 +1262,20 @@ Try these variations:
     ],
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
+  ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("docx").version("latest"));
+  let question = MessageParam::user("Write a 2-page report on the benefits of renewable energy");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16000)
+      .messages([question])
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
+  let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1229,7 +1290,7 @@ Try these variations:
     -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1249,7 +1310,7 @@ Try these variations:
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -d '{
-      "model": "claude-opus-5-5",
+      "model": "claude-opus-5-6",
       "max_tokens": 16000,
       "container": {
         "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1263,7 +1324,7 @@ Try these variations:
 
   ```bash CLI
   ant messages create <<'YAML'
-  model: claude-opus-5-5
+  model: claude-opus-5-6
   max_tokens: 16000
   container:
     skills:
@@ -1281,7 +1342,7 @@ Try these variations:
 
   ```python Python
   response = client.messages.create(
-      model="claude-opus-5-5",
+      model="claude-opus-5-6",
       max_tokens=16000,
       container={
           "skills": [{"type": "anthropic", "skill_id": "pdf", "version": "latest"}]
@@ -1298,7 +1359,7 @@ Try these variations:
 
   ```typescript TypeScript
   const response = await client.messages.create({
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     container: {
       skills: [{ type: "anthropic", skill_id: "pdf", version: "latest" }]
@@ -1317,7 +1378,7 @@ Try these variations:
   var response = await client.Messages.Create(
       new MessageCreateParams
       {
-          Model = Model.ClaudeOpus5_5,
+          Model = Model.ClaudeOpus5_6,
           MaxTokens = 16000,
           Container = new ContainerParams
           {
@@ -1339,7 +1400,7 @@ Try these variations:
 
   ```go Go
   response, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus5_5,
+  	Model:     anthropic.ModelClaudeOpus5_6,
   	MaxTokens: 16000,
   	Container: anthropic.MessageCreateParamsContainerUnion{
   		OfContainers: &anthropic.ContainerParams{
@@ -1369,7 +1430,7 @@ Try these variations:
   ```java Java
   Message response = client.messages().create(
       MessageCreateParams.builder()
-          .model(CLAUDE_OPUS_5_5)
+          .model(CLAUDE_OPUS_5_6)
           .maxTokens(16000)
           .container(
               ContainerParams.builder()
@@ -1391,7 +1452,7 @@ Try these variations:
 
   ```php PHP
   $response = $client->messages->create(
-      model: 'claude-opus-5-5',
+      model: 'claude-opus-5-6',
       maxTokens: 16000,
       container: [
           'skills' => [
@@ -1410,7 +1471,7 @@ Try these variations:
 
   ```ruby Ruby
   response = client.messages.create(
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     max_tokens: 16_000,
     container: {
       skills: [{type: "anthropic", skill_id: "pdf", version: "latest"}]
@@ -1423,6 +1484,20 @@ Try these variations:
     ],
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
+  ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("pdf").version("latest"));
+  let question = MessageParam::user("Generate a PDF invoice template");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_6)
+      .max_tokens(16000)
+      .messages([question])
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
+  let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
 

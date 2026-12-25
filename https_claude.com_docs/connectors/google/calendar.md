@@ -83,8 +83,9 @@ When Claude asks, read the request and select **Allow once** to approve that cha
 You authenticate directly with your Google account, and Claude's access follows these rules:
 
 * Claude accesses only data from the Google account you connected
-* Claude reads your calendar only when your request calls for it
-* [Claude Meetings](https://support.claude.com/en/articles/18325154-use-claude-meetings) (beta) also uses your Google Calendar connection, and works differently
+* Claude reads your calendar only when your request calls for it, except in:
+  * [Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), which checks your connected apps every few hours
+  * [Claude Meetings](https://support.claude.com/en/articles/18325154-use-claude-meetings) (beta), which also uses your Google Calendar connection and works differently
 * Claude retrieves the minimum information needed to answer your question
 * Your existing calendar permissions apply, so Claude can search only the calendars you can access
 

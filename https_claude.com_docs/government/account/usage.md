@@ -35,6 +35,12 @@ Usage is not counted in messages. Each message to Claude consumes an amount of y
 
 If you cancel or close a response while it is still being written, that message still counts against your allowance. If a request fails because of a problem on the service side before Claude starts responding, the allowance it would have used is given back to you automatically.
 
+## Usage limit warnings
+
+In Claude Desktop 19.56994.0 or later, you'll see a warning soon after you've used 90% of your 5-hour limit or 75% of your 7-day (weekly) limit. The 5-hour warning can appear as early as 75%. Warnings appear above the message box in Chat, Cowork, and Code. If you reach either limit, the app tells you which one and when it resets.
+
+During a large task, you might reach a limit before you see a warning. These warnings are only for your personal limits. They don't cover your organization's [credit balance or spend cap](#when-a-limit-fills-up).
+
 ## When a limit fills up
 
 If **either** window reaches 100%, your Claude access pauses until that window resets. While paused you can still sign in and browse the portal, but you cannot send new messages. While a limit is full, a dot marks the **Usage** tab.

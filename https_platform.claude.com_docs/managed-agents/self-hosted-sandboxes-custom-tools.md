@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -216,6 +218,10 @@ To serve custom tools from a prebuilt worker, you need the SDK worker. The `ant`
       <CodeGroupItem language="Ruby">
         The Ruby SDK does not have `EnvironmentWorker`. To answer custom tool calls from your own code, send each result on the session’s event stream, as in [Return a custom tool result](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#return-a-custom-tool-result).
       </CodeGroupItem>
+
+      <CodeGroupItem language="Rust">
+        The Rust SDK does not have `EnvironmentWorker`. To answer custom tool calls from your own code, send each result on the session’s event stream, as in [Return a custom tool result](https://platform.claude.com/docs/en/managed-agents/events-and-streaming#return-a-custom-tool-result).
+      </CodeGroupItem>
     </CodeGroup>
   </Step>
 </Steps>
@@ -240,9 +246,9 @@ At runtime the model calls a wrapped tool like any other custom tool:
 
 ### Install an MCP SDK
 
-The SDK’s [Client-side MCP helpers](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#client-side-mcp-helpers) convert the server’s tools into the runnable tools the worker accepts. Install an MCP SDK alongside the Anthropic SDK: `pip install "anthropic[mcp]" "mcp>=1.24"` (typescript: `npm install @modelcontextprotocol/sdk`; go: `go get github.com/modelcontextprotocol/go-sdk`; csharp: `dotnet add package ModelContextProtocol`; java: `com.anthropic:anthropic-java-mcp`; php: `composer require mcp/sdk`; ruby: `bundle add mcp faraday event_stream_parser`).
+The SDK’s [Client-side MCP helpers](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#client-side-mcp-helpers) convert the server’s tools into the runnable tools the worker accepts. Install an MCP SDK alongside the Anthropic SDK: `pip install "anthropic[mcp]" "mcp>=1.24"` (typescript: `npm install @modelcontextprotocol/sdk`; go: `go get github.com/modelcontextprotocol/go-sdk`; csharp: `dotnet add package ModelContextProtocol`; java: `com.anthropic:anthropic-java-mcp`; php: `composer require mcp/sdk`; ruby: `bundle add mcp faraday event_stream_parser`; rust: `cargo add rmcp --features client,transport-streamable-http-client-reqwest`).
 
-The examples connect without authentication. To send credentials, configure the `http_client` (typescript: `requestInit`; go: `HTTPClient`; csharp: `AdditionalHeaders`; java: `.customizeRequest()`; php, ruby: `headers`) you hand to the MCP transport.
+The examples connect without authentication. To send credentials, configure the `http_client` (typescript: `requestInit`; go: `HTTPClient`; csharp: `AdditionalHeaders`; java: `.customizeRequest()`; php, ruby: `headers`; rust: `.custom_headers()`) you hand to the MCP transport.
 
 ### Declare and serve the tools
 
@@ -297,7 +303,7 @@ The examples connect without authentication. To send credentials, configure the 
               listed = await mcp_session.list_tools()
               agent = await client.beta.agents.create(
                   name="Internal tools agent",
-                  model="claude-opus-5-5",
+                  model="claude-opus-5-6",
                   tools=[
                       {
                           "type": "agent_toolset_20260401",
@@ -332,7 +338,7 @@ The examples connect without authentication. To send credentials, configure the 
 
       const agent = await client.beta.agents.create({
         name: "Internal tools agent",
-        model: "claude-opus-5-5",
+        model: "claude-opus-5-6",
         tools: [
           {
             type: "agent_toolset_20260401",
@@ -408,7 +414,7 @@ The examples connect without authentication. To send credentials, configure the 
       var agent = await client.Beta.Agents.Create(new()
       {
           Name = "Internal tools agent",
-          Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+          Model = BetaManagedAgentsModel.ClaudeOpus5_6,
           Tools = tools,
       });
       Console.WriteLine(agent.ID);
@@ -517,7 +523,7 @@ The examples connect without authentication. To send credentials, configure the 
 
       	agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
       		Name:  "Internal tools agent",
-      		Model: anthropic.BetaManagedAgentsModelConfigParams{ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5},
+      		Model: anthropic.BetaManagedAgentsModelConfigParams{ID: anthropic.BetaManagedAgentsModelClaudeOpus5_6},
       		Tools: tools,
       	})
       	if err != nil {
@@ -574,7 +580,7 @@ The examples connect without authentication. To send credentials, configure the 
 
               var params = AgentCreateParams.builder()
                   .name("Internal tools agent")
-                  .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                  .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_6)
                   .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
                       .addConfig(BetaManagedAgentsWebSearchToolConfigParams.builder()
                           .enabled(false)
@@ -632,7 +638,7 @@ The examples connect without authentication. To send credentials, configure the 
 
       $agent = $client->beta->agents->create(
           name: 'Internal tools agent',
-          model: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+          model: BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
           tools: $tools,
       );
       echo $agent->id, "\n";
@@ -670,7 +676,7 @@ The examples connect without authentication. To send credentials, configure the 
 
       agent = client.beta.agents.create(
         name: "Internal tools agent",
-        model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+        model: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_6,
         tools: [
           {
             type: :agent_toolset_20260401,
@@ -685,6 +691,60 @@ The examples connect without authentication. To send credentials, configure the 
       puts agent.id
 
       transport.close
+      ```
+
+      ```rust Rust
+      // cargo add rmcp --features client,transport-streamable-http-client-reqwest
+      use anthropic::{
+          Client,
+          types::beta::agents::{
+              AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+              BetaManagedAgentsCustomToolInputSchema, BetaManagedAgentsCustomToolParams,
+              BetaManagedAgentsModel, BetaManagedAgentsWebFetchToolConfigParams,
+              BetaManagedAgentsWebSearchToolConfigParams,
+          },
+      };
+      use rmcp::{ServiceExt, transport::StreamableHttpClientTransport};
+
+      const MCP_SERVER_URL: &str = "http://mcp.internal.example.com:8000/mcp";
+
+      #[tokio::main]
+      async fn main() -> anyhow::Result<()> {
+          // Run this wherever you create agents, not on the worker host.
+          let client = Client::from_env()?;
+
+          let transport = StreamableHttpClientTransport::from_uri(MCP_SERVER_URL);
+          let mcp_client = ().serve(transport).await?;
+
+          let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+              .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+              .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+          let mut params = AgentCreateParams::builder()
+              .name("Internal tools agent")
+              .model(BetaManagedAgentsModel::ClaudeOpus5_6)
+              .add_tool(toolset)
+              .build();
+
+          for tool in mcp_client.list_all_tools().await? {
+              // The MCP fields map one to one onto a custom tool declaration. The
+              // schema's keywords pass to the SDK unchanged.
+              let schema = BetaManagedAgentsCustomToolInputSchema::try_from(tool.schema_as_json_value())?;
+              let description = tool.description.filter(|text| !text.is_empty());
+              let custom_tool = BetaManagedAgentsCustomToolParams::builder()
+                  .name(tool.name.clone())
+                  .description(description.unwrap_or(tool.name))
+                  .input_schema(schema)
+                  .build();
+              params = params.add_tool(custom_tool);
+          }
+
+          let agent = client.beta().agents().create(params).await?;
+          println!("{}", agent.id);
+
+          mcp_client.cancel().await?;
+
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Step>
@@ -864,6 +924,10 @@ The examples connect without authentication. To send credentials, configure the 
 
       <CodeGroupItem language="Ruby">
         The Ruby SDK does not have `EnvironmentWorker`.
+      </CodeGroupItem>
+
+      <CodeGroupItem language="Rust">
+        The Rust SDK does not have `EnvironmentWorker`.
       </CodeGroupItem>
     </CodeGroup>
   </Step>

@@ -19,8 +19,10 @@ featureMetadata:
     - claude-fable-5
     - claude-mythos-5
     - claude-mythos-preview
+    - claude-opus-5-6
     - claude-opus-5-5
     - claude-opus-5
+    - claude-sonnet-5-6
     - claude-sonnet-5-5
     - claude-sonnet-5
     - claude-haiku-5-5
@@ -134,6 +136,12 @@ You need the following:
       ```ruby Ruby
       vault = client.beta.vaults.create(display_name: "Service accounts")
       puts vault.id
+      ```
+
+      ```rust Rust
+      let params = VaultCreateParams::new("Service accounts");
+      let vault = client.beta().vaults().create(params).await?;
+      println!("{}", vault.id);
       ```
 
       ```hcl Terraform
@@ -283,13 +291,11 @@ Workload authorization grants are in beta on every model.
 
 ### API support
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### Claude API
 
-* Availability: Available
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Beta | Claude API |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 

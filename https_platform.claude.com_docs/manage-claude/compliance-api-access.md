@@ -12,16 +12,21 @@ description: Enable the Compliance API for your organization, then create a Comp
   **Required role:** organization admin (Claude Console), or primary owner or organization owner (claude.ai), or parent organization owner (admin.claude.com).
 </Check>
 
-The Compliance API uses two key types, and which one you create depends on which Claude product your organization uses. Primary owners and organization owners create Compliance Access Keys in claude.ai; these keys unlock the full Compliance API, apart from parts of the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access). A new key covers one organization, unless it’s created at admin.claude.com. Organization admins create Admin API keys in Claude Console; these keys unlock the [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) only. The exception is the Safety Cases API: an Admin API key that you create while that API is available to your organization also reaches it. Through that API, the key can read flagged messages and respond to Safety Cases.
+The Compliance API uses two key types, and which one you create depends on which Claude product your organization uses:
+
+* **Compliance Access Keys:** Primary owners and organization owners create these in claude.ai. A new key covers one organization unless you create it at admin.claude.com.
+* **Console Admin API keys:** Organization admins create these in the Claude Console.
 
 ## Which key do you need?
 
 | Key type | Created in | Used for | Works with the Compliance API? |
 | ----- | ----- | ----- | ----- |
 | **Compliance Access Key** (`sk-ant-api01-...`) | [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai (**API** under **Organization settings**) | Activity Feed, chats, files, projects, sessions (in apps such as Cowork and Claude Code), users, organization metadata, and organization settings | Yes (all endpoints but parts of the Safety Cases API) |
-| **Admin API key** (`sk-ant-admin01-...`) | [Admin keys](https://platform.claude.com/keys/admin-keys) page in the Claude Console | The [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api) and the Compliance API Activity Feed | Activity Feed and the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access), for keys created while that API is available |
+| **Console Admin API key** (`sk-ant-admin01-...`) | [Admin keys](https://platform.claude.com/keys/admin-keys) page in the Claude Console | The [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api) and the Compliance API Activity Feed | The [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) and Safety Cases.<br />For Safety Cases, create the key while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available. |
 | **Analytics API key** | [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai (**API** under **Organization settings**) | The Claude Enterprise Analytics API (see [Analytics APIs](https://platform.claude.com/docs/en/manage-claude/analytics-api)) | No |
 | **Claude API key** (`sk-ant-api03-...`) | [API keys](https://platform.claude.com/keys/api-keys) page in the Claude Console | Calling Claude models through the [Claude API](https://platform.claude.com/docs/en/api/overview) | No |
+
+To [read a flagged message](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message), use an OAuth access token instead of a key.
 
 A Claude Enterprise tenant has one **parent organization** that centralizes identity, SSO, and SCIM for every workload organization beneath it. These workload organizations are the parent’s **linked organizations**.
 
@@ -41,7 +46,7 @@ Setup starts with enabling the Compliance API. What comes next depends on your o
 Accepting the Enterprise Frontier Safeguards (EFS) and Enterprise Data Controls terms turns on the Compliance API for your organization.
 
 <Warning>
-  A Compliance Access Key with `read:compliance_user_data` can read every chat, file, project, and session transcript in every organization that the key covers, including content the primary owner has not seen. A key with `delete:compliance_user_data` can permanently delete chats, files, projects, and code artifacts. Treat Compliance Access Keys like production database credentials: store them in a secrets manager, never in source control or SIEM forwarder configuration. Treat Admin API keys the same way: one that you create while the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to your organization can read the prompts and responses of flagged messages.
+  A Compliance Access Key with `read:compliance_user_data` can read every chat, file, project, and session transcript in every organization that the key covers, including content the primary owner has not seen. A key with `delete:compliance_user_data` can permanently delete chats, files, projects, and code artifacts. Treat Compliance Access Keys like production database credentials: store them in a secrets manager, never in source control or SIEM forwarder configuration. Treat Console Admin API keys the same way.
 </Warning>
 
 <Steps>
@@ -59,7 +64,7 @@ Accepting the Enterprise Frontier Safeguards (EFS) and Enterprise Data Controls 
     The remaining steps provision Compliance Access Keys, which are available only to organizations that are part of a Claude Enterprise tenant. The following organizations skip those steps after enablement:
 
     * **Standalone Claude Console organizations on the Claude API:** [Create a new Admin API key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#create-an-admin-api-key) instead.
-    * **Claude Models on Google Cloud (Anthropic managed) organizations:** To read the Activity Feed, send requests to the [organization-level base URL](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) with [Google Cloud credentials](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication). Append `/v1/compliance/activities` to that URL, and send the request over HTTP, such as with cURL, not through the SDK client.
+    * **Claude Models on Google Cloud (Anthropic managed) organizations:** To read the Activity Feed, send requests to the [base URL without the workspace](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) with [Google Cloud credentials](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication). Append `/v1/compliance/activities` to that URL.
     * **Claude Platform on AWS organizations:** To read the Activity Feed, use [AWS credentials](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#authentication). The calling principal needs the [`ListComplianceActivities` IAM action](https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions#compliance).
   </Step>
 
@@ -90,7 +95,7 @@ Accepting the Enterprise Frontier Safeguards (EFS) and Enterprise Data Controls 
     | `delete:compliance_user_data` | Delete user chats, files, projects, and code artifacts. |
     | `read:compliance_org_data` | Read organization metadata (names, types, roles, and groups) and the effective settings in force for organizations under the parent organization. Also read an organization’s [Security posture](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/results-reference): the current results of most of its security controls, with the attestations that the response shows. User listings and group membership require `read:compliance_user_data`. |
 
-    Through the Admin API, `read:compliance_org_data` also reads your organization’s plugins and plugin marketplaces, including members’ personal plugins and their files. It also reads your organization’s connectors and members’ connector requests (in beta). These reads identify members: they carry user IDs, and some carry names and email addresses. See [Read plugins and plugin marketplaces](https://platform.claude.com/docs/en/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces) and [Read connectors and connector requests](https://platform.claude.com/docs/en/manage-claude/compliance-org-data#read-connectors-and-connector-requests).
+    Through the Admin API, `read:compliance_org_data` also reads your organization’s plugins and plugin marketplaces, including members’ personal plugins and their files (see [Access to members’ plugin files](https://platform.claude.com/docs/en/manage-claude/plugins-api#access-to-members-plugin-files)). It also reads your organization’s connectors and members’ connector requests (in beta). These reads identify members: they carry user IDs, and some carry names and email addresses. See [Read plugins and plugin marketplaces](https://platform.claude.com/docs/en/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces) and [Read connectors and connector requests](https://platform.claude.com/docs/en/manage-claude/compliance-org-data#read-connectors-and-connector-requests).
 
     Choose the smallest scope set that your integration needs:
 
@@ -128,7 +133,14 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 The distinct variable name keeps the Admin API key from overwriting a Compliance Access Key if you provision both. The cURL examples in this guide read the key from `$ANTHROPIC_COMPLIANCE_ACCESS_KEY`; substitute `$ANTHROPIC_ADMIN_KEY` when calling the [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) with an Admin API key.
 
-Admin API keys carry the `read:compliance_activities` scope only if the Compliance API was enabled for the organization at the time the key was created; see [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api). They cannot be granted any other Compliance API scope, so calls to any endpoint other than the Activity Feed return [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden). The exception is the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access): a key that you create while it’s available also carries that API’s three scopes. A key that you created earlier never gains them, so to reach that API, create a new one.
+A Console Admin API key gets its Compliance API scopes when you create it and never gains more:
+
+| What the key reaches | When you must create the key |
+| ----- | ----- |
+| The Activity Feed, with `read:compliance_activities` | While the [Compliance API is on](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#set-up-the-compliance-api) for the organization |
+| Safety Cases and Safety Notices | While the [Safety Cases API](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) is available to the organization |
+
+An endpoint that needs any other scope returns [403 Forbidden](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden).
 
 For the same key’s role in managing your Claude Console organization, see [Admin API](https://platform.claude.com/docs/en/manage-claude/admin-api).
 
@@ -142,7 +154,7 @@ To confirm that the Compliance API is on, open the [Compliance](https://platform
 
 ### While the parent organization’s Compliance API is off
 
-Only the following Compliance API endpoints work, and only with a key restricted to your organization:
+Only the following Compliance API endpoints work, and only with a credential restricted to your organization:
 
 | Feature | Endpoints |
 | ----- | ----- |
@@ -163,8 +175,13 @@ Activity recording starts for every linked organization. A key for the parent or
 
 To inspect the scopes on a key you already have, use one of the following signals.
 
-* **Key prefix.** `sk-ant-admin01-` is a Console Admin API key. Of the Compliance API’s scopes, it carries only `read:compliance_activities`, and only if the Compliance API was enabled for the organization when the key was created. The exception is a key created while the Safety Cases API is available, which also carries that API’s scopes. `sk-ant-api01-` is an [Enterprise Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization), with the scopes you selected when you created it. One that holds only Compliance API scopes is also called a Compliance Access Key.
+* **Key prefix.** The prefix shows the key’s type:
+
+  * `sk-ant-admin01-` is a Console Admin API key. Its scopes depend on [when you created the Admin API key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#create-an-admin-api-key).
+  * `sk-ant-api01-` is an [Enterprise Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization), with the scopes you selected when you created it. One that holds only Compliance API scopes is also called a Compliance Access Key.
+
 * **Settings UI.** For a Compliance Access Key, open the **Keys** section of the [API settings](https://claude.ai/admin-settings/api-access) page in claude.ai (**API** under **Organization settings**). The **Scopes** column lists each key’s scopes. Console Admin API keys, listed on the [Admin keys](https://platform.claude.com/keys/admin-keys) page (`platform.claude.com/keys/admin-keys`) in the Claude Console, have no selectable scopes.
+
 * **Error responses.** A call that exceeds the key’s scopes returns a 403 with a message in the format `Missing required scopes. Got: [<scopes the key carries>] Needed one of: [<scopes the endpoint accepts>]` (`Needed: [...]` on the delete endpoints). See [Handle Compliance API errors](https://platform.claude.com/docs/en/manage-claude/compliance-errors#403-forbidden) for the full error catalog.
 
 ```json
@@ -184,9 +201,15 @@ Deleting a key takes effect on the next request: there is no grace period. Compl
 
 To rotate a key without an outage:
 
-1. Create a new key with the same scopes. To replace a key that reads other organizations too, see [Keys under Centralized Management](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#keys-under-centralized-management). A new Admin API key also gets the Safety Cases API’s scopes while that API is available to your organization.
+1. Create a new key with the same scopes.
+
+   * To replace a key that reads other organizations too, see [Keys under Centralized Management](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#keys-under-centralized-management).
+   * A Console Admin API key also gets the scopes for Safety Cases if you create it while the Safety Cases API is available.
+
 2. Update your integration to use the new key.
+
 3. Verify the integration succeeds with the new key.
+
 4. Delete the old key.
 
 Pagination cursors stored before a rotation remain valid: cursors are scoped to the organization, not the key.
@@ -208,6 +231,7 @@ To turn off the Compliance API, use the same **Compliance API** toggle as in [Se
 | [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) events | New activity isn’t recorded. Earlier events aren’t deleted. | Recording resumes from that point. |
 | [Access Transparency](https://platform.claude.com/docs/en/manage-claude/access-transparency) events, if your organization is enrolled | Events are recorded, but you can’t read them. | The Activity Feed returns them. |
 | [Local session](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-local-sessions) transcripts, for Claude Enterprise organizations | Transcript content isn’t captured. | Capture resumes from that point. |
+| Plugins, connectors, and connector requests | Keys can’t use `read:compliance_org_data` to read them through the Admin API. | Keys can read them again. |
 
 A Claude Console organization with [Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview) can’t turn off the Compliance API itself, because Safety Cases and Access Transparency need it. Turning it off for a parent organization leaves it on for [linked Claude Console organizations with Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#linked-organizations-with-efs).
 

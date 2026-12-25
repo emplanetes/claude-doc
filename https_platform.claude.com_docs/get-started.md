@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/en/get-started
 description: Make your first call to the Claude API from your terminal or your own code.
 ---
 
-By the end of this quickstart, you’ll have sent Claude a question and gotten its answer. You create a Claude Console account and sign in with the `ant` CLI or create an API key. Then, you make one request with cURL, the `ant` CLI, or a short program in Python, TypeScript, C#, Go, Java, PHP, or Ruby.
+By the end of this quickstart, you’ll have sent Claude a question and gotten its answer. You create a Claude Console account and sign in with the `ant` CLI or create an API key. Then, you make one request with cURL, the `ant` CLI, or a short program that uses an Anthropic SDK.
 
 ## Before you begin
 
@@ -27,27 +27,16 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
 <Steps continued>
   <Step title="Install the CLI" stepNumber={3}>
     <Tabs noDeepLinks>
+      <Tab title="curl (macOS, Linux, WSL)">
+        ```bash
+        curl -fsSL https://platform.claude.com/install/ant.sh | sh
+        ```
+      </Tab>
+
       <Tab title="Homebrew (macOS)">
         ```bash
         brew install anthropics/tap/ant
         ```
-      </Tab>
-
-      <Tab title="curl (Linux/WSL)">
-        For Linux environments, download the release binary directly.
-
-        ```bash
-        VERSION=2.20.0
-        OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-        case $(uname -m) in
-          x86_64) ARCH=amd64 ;;
-          aarch64) ARCH=arm64 ;;
-        esac
-        curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-          | sudo tar -xz -C /usr/local/bin ant
-        ```
-
-        You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
       </Tab>
 
       <Tab title="go install">
@@ -65,7 +54,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
       </Tab>
     </Tabs>
 
-    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
+    On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the curl command. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
   </Step>
 
   <Step title="Sign in" stepNumber={4}>
@@ -113,7 +102,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
           -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
           -H "anthropic-version: 2026-10-21" \
           -d '{
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1000,
             "messages": [
               {
@@ -134,7 +123,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
           -H "x-api-key: $ANTHROPIC_API_KEY" \
           -H "anthropic-version: 2026-10-21" \
           -d '{
-            "model": "claude-opus-5-5",
+            "model": "claude-opus-5-6",
             "max_tokens": 1000,
             "messages": [
               {
@@ -149,7 +138,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
 
         ```json Output
         {
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "id": "msg_013mHbppMPd2PrVJzGMZPt2D",
           "type": "message",
           "role": "assistant",
@@ -180,27 +169,16 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         If you chose API key earlier, install the CLI first:
 
         <Tabs noDeepLinks>
+          <Tab title="curl (macOS, Linux, WSL)">
+            ```bash
+            curl -fsSL https://platform.claude.com/install/ant.sh | sh
+            ```
+          </Tab>
+
           <Tab title="Homebrew (macOS)">
             ```bash
             brew install anthropics/tap/ant
             ```
-          </Tab>
-
-          <Tab title="curl (Linux/WSL)">
-            For Linux environments, download the release binary directly.
-
-            ```bash
-            VERSION=2.20.0
-            OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-            case $(uname -m) in
-              x86_64) ARCH=amd64 ;;
-              aarch64) ARCH=arm64 ;;
-            esac
-            curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-              | sudo tar -xz -C /usr/local/bin ant
-            ```
-
-            You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
           </Tab>
 
           <Tab title="go install">
@@ -218,13 +196,13 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
           </Tab>
         </Tabs>
 
-        On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
+        On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) with the curl command. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.
 
         Run `ant messages create` from your terminal:
 
         ```bash CLI
         ant messages create \
-          --model claude-opus-5-5 \
+          --model claude-opus-5-6 \
           --max-tokens 1000 \
           --message '{
             role: user,
@@ -236,7 +214,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
 
         ```json Output
         {
-          "model": "claude-opus-5-5",
+          "model": "claude-opus-5-6",
           "id": "msg_01N1ycuCkM5Mzd7WhTU4fwST",
           "type": "message",
           "role": "assistant",
@@ -275,7 +253,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         client = anthropic.Anthropic()
 
         message = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=1000,
             messages=[
                 {
@@ -327,7 +305,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         const client = new Anthropic();
 
         const message = await client.messages.create({
-          model: "claude-opus-5-5",
+          model: "claude-opus-5-6",
           max_tokens: 1000,
           messages: [
             {
@@ -384,7 +362,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
 
         var message = await client.Messages.Create(new MessageCreateParams
         {
-            Model = Model.ClaudeOpus5_5,
+            Model = Model.ClaudeOpus5_6,
             MaxTokens = 1000,
             Messages =
             [
@@ -451,7 +429,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         	client := anthropic.NewClient()
 
         	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-        		Model:     anthropic.ModelClaudeOpus5_5,
+        		Model:     anthropic.ModelClaudeOpus5_6,
         		MaxTokens: 1000,
         		Messages: []anthropic.MessageParam{
         			anthropic.NewUserMessage(anthropic.NewTextBlock("What should I search for to find the latest developments in renewable energy?")),
@@ -517,7 +495,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
             }
 
             dependencies {
-                implementation("com.anthropic:anthropic-java:3.22.0")
+                implementation("com.anthropic:anthropic-java:3.27.0")
             }
 
             application {
@@ -543,7 +521,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
                 <dependency>
                   <groupId>com.anthropic</groupId>
                   <artifactId>anthropic-java</artifactId>
-                  <version>3.22.0</version>
+                  <version>3.27.0</version>
                 </dependency>
               </dependencies>
             </project>
@@ -565,7 +543,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
             var client = AnthropicOkHttpClient.fromEnv();
 
             var params = MessageCreateParams.builder()
-                .model(Model.CLAUDE_OPUS_5_5)
+                .model(Model.CLAUDE_OPUS_5_6)
                 .maxTokens(1000)
                 .addUserMessage(
                     "What should I search for to find the latest developments in renewable energy?"
@@ -629,7 +607,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         $client = new Client();
 
         $message = $client->messages->create(
-            model: Model::CLAUDE_OPUS_5_5,
+            model: Model::CLAUDE_OPUS_5_6,
             maxTokens: 1000,
             messages: [
                 [
@@ -682,7 +660,7 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
         client = Anthropic::Client.new
 
         message = client.messages.create(
-          model: Anthropic::Model::CLAUDE_OPUS_5_5,
+          model: Anthropic::Model::CLAUDE_OPUS_5_6,
           max_tokens: 1000,
           messages: [
             {
@@ -701,6 +679,61 @@ By the end of this quickstart, you’ll have sent Claude a question and gotten i
       <Step title="Run your code" stepNumber={7}>
         ```bash
         bundle exec ruby quickstart.rb
+        ```
+
+        ```text Output wrap
+        Here are some effective search strategies to find the latest developments in renewable energy:
+
+        ## General Search Terms
+        - "Renewable energy news 2025"
+        - ...
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Rust">
+    <Steps>
+      <Step title="Create a project and install the SDK" stepNumber={5}>
+        ```bash
+        cargo new claude-quickstart && cd claude-quickstart
+        cargo add anthropic
+        cargo add tokio --features macros,rt-multi-thread
+        ```
+      </Step>
+
+      <Step title="Create your code" stepNumber={6}>
+        Replace the contents of `src/main.rs`:
+
+        ```rust Rust
+        use anthropic::{
+            Client,
+            types::messages::{MessageCreateParams, MessageParam, Model},
+        };
+
+        #[tokio::main]
+        async fn main() -> anthropic::Result<()> {
+            let client = Client::from_env()?;
+
+            let question = MessageParam::user(
+                "What should I search for to find the latest developments in renewable energy?",
+            );
+            let params = MessageCreateParams::builder()
+                .model(Model::ClaudeOpus5_6)
+                .max_tokens(1000)
+                .messages([question])
+                .build();
+            let message = client.messages().create(params).await?;
+
+            println!("{}", message.text());
+            Ok(())
+        }
+        ```
+      </Step>
+
+      <Step title="Run your code" stepNumber={7}>
+        ```bash
+        cargo run
         ```
 
         ```text Output wrap

@@ -80,7 +80,7 @@ When Claude asks, read the request and select **Allow once** to approve that cha
 You authenticate directly with your Google account, and Claude's access follows these rules:
 
 * Claude accesses only data from the Google account you connected
-* Claude searches your email only when your request calls for it
+* Claude searches your email only when your request calls for it, except in [Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), which checks your connected apps every few hours
 * Claude retrieves the minimum information needed to answer your question
 * Your existing Gmail permissions apply, so Claude can search only the email you can access
 

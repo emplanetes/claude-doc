@@ -20,7 +20,9 @@ The remote connector gives Claude access to your organization's Outlook, OneDriv
 >
 > The remote connector is hosted by Anthropic. Data in transit passes through Anthropic's infrastructure, which is based in the United States. Anthropic does not collect or store any data that transits through the server. To keep all Microsoft 365 traffic between the user's device and Microsoft instead, use the [local connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md).
 >
-> The hosted Microsoft 365 server has not been evaluated for HIPAA compliance. If your organization follows HIPAA compliance, use the [local connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md) instead.
+> What Claude reads becomes part of the conversation, which goes to your inference provider. See [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider).
+>
+> The hosted Microsoft 365 server has not been evaluated for HIPAA compliance. If your organization follows HIPAA compliance, use the [local connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md) instead. Anthropic's [BAA](https://claude.com/docs/third-party/claude-desktop/overview.md#hipaa) doesn't cover Claude Desktop on Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed), even with HIPAA readiness enabled. Keep PHI out of sessions that use these providers.
 
 ## Set up the remote connector
 
@@ -89,7 +91,7 @@ Choose **Microsoft 365** under **Remote templates**, and enter these values:
 | Tenant ID | Your Directory (tenant) ID |
 | Scope | `api://07c030f6-5743-41b7-ba00-0a6e85f37c17/access_as_user offline_access` |
 
-In the admin console, select **Save changes**, which deploys the configuration. In the configuration window, select **Save**, then deploy the configuration through your device-management tool.
+In the admin console, select **Save changes**, which deploys the configuration. In the configuration window, select **Save Changes**, then deploy the configuration through your device-management tool.
 
 If you manage configuration through JSON or a plist directly, add the following entry to [`managedMcpServers`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers).
 
@@ -108,7 +110,7 @@ If you manage configuration through JSON or a plist directly, add the following 
 
 ### Allow the required network hosts
 
-In addition to the [base egress hosts](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths), Claude Desktop needs outbound HTTPS access to these hosts:
+In addition to the [base egress hosts](https://claude.com/docs/third-party/claude-desktop/firewall.md), Claude Desktop needs outbound HTTPS access to these hosts:
 
 | Host | Purpose |
 | - | - |

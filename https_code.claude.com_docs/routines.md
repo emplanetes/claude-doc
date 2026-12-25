@@ -76,13 +76,13 @@ Scheduled tasks belong to your individual claude.ai account. They are not shared
 
 **1. Open the creation dialog**
 
-Go to [claude.ai/code/routines](https://claude.ai/code/routines) and click **New task** or **New** to open the **New scheduled task** dialog. Check for these screens before you continue:
+Go to [claude.ai/code/routines](https://claude.ai/code/routines), or click **Scheduled** in the sidebar of the Desktop app's **Code** tab or in the sidebar's **More** menu.
 
-* In the Desktop app, if a menu with **Local** and **Cloud** opens, go to [Full-page form](#full-page-form).
+Click **New task** or **New** to open the **New scheduled task** dialog. Check for these screens before you continue:
+
+* If a menu with **Local** and **Cloud** opens in the Desktop app, select **Cloud**.
 * If a menu with **Set up manually** opens, select **Set up manually** to open the dialog.
 * If a full page opens in place of the dialog, go to [Full-page form](#full-page-form).
-
-If **Repositories** and **Environment** are already showing when the dialog opens, see [how that dialog differs](#dialog-with-repositories-and-environment-in-the-main-view).
 
 **2. Name the task and write the prompt**
 
@@ -142,15 +142,9 @@ Click **Create**. The dialog closes and the new task's detail page opens. The ta
 
 To see what a run did, click it in the **History** list on the detail page. The run [opens as a full session](#view-and-interact-with-runs), a new one for each run, where you can see what Claude did, review changes, and create a pull request.
 
-#### Dialog with Repositories and Environment in the main view
-
-Follow the [steps to create from the web](#create-from-the-web), and fill in each field in the dialog's main view rather than under **Advanced settings**. This dialog creates only Claude Code tasks.
-
-Select the repository before you add a GitHub event trigger, because that trigger is unavailable until a repository is selected.
-
 #### Full-page form
 
-In the Desktop app, if a menu with **Local** and **Cloud** opens, select **Cloud**. A page titled **New scheduled task** opens. Fill in its fields:
+If a page titled **New scheduled task** opens in place of the dialog, fill in its fields:
 
 * **Name**: enter one.
 * **Instructions**: enter the prompt. In the same box, select the model, the effort level if the model offers one, the repositories, and the environment. For what each one controls, see the steps under [Create from the web](#create-from-the-web).
@@ -161,7 +155,7 @@ If **Create** is unavailable, hover over it to see what the form still needs. Cl
 
 ### Create from the CLI
 
-Run `/schedule` in any session to create a scheduled task conversationally. You can also pass a description directly, for a recurring task like `/schedule daily PR review at 9am` or a one-off like `/schedule clean up feature flag in one week`. Claude walks through the same information the web dialog collects, then saves the task to your account. The command is also available under the alias `/routines`.
+Run `/schedule` in a CLI session to create a scheduled task conversationally. You can also pass a description directly, for a recurring task like `/schedule daily PR review at 9am` or a one-off like `/schedule clean up feature flag in one week`. Claude walks through the same information the web dialog collects, then saves the task to your account. The command is also available under the alias `/routines`.
 
 A successful start looks like a conversation: Claude asks follow-up questions about the schedule, repositories, and prompt before saving. If Claude instead replies that you need to authenticate or that it can't connect to your remote claude.ai account, no scheduled task was created; see [Troubleshooting](#troubleshooting).
 
@@ -368,6 +362,8 @@ From the detail page you can:
 * Open the menu next to the task's name and select **Edit** to change the name, prompt, repositories, environment, connectors, or any of the task's triggers. The **Edit scheduled task** dialog opens with the same layout as the [creation dialog](#create-from-the-web). To add a trigger, click **+** in the **Trigger** row. Click **Save changes** to apply your edits. API token actions take effect immediately, without **Save changes**.
 * Open the same menu and select **Delete** to delete the task.
 
+If a scheduled task turns itself off, such as after a [one-off run](#schedule-a-one-off-run), and stays off for 30 days, the task may be deleted automatically.
+
 ### Manage scheduled tasks from the CLI
 
 Run `/schedule list` to see your scheduled tasks, `/schedule update` to change one, or `/schedule run` to start one immediately.
@@ -409,26 +405,30 @@ To manage or add connectors outside of that dialog, visit [claude.ai/customize/c
 
 When a run starts a new session on Anthropic's cloud, that session begins in [auto mode](https://code.claude.com/docs/en/permission-modes.md#eliminate-prompts-with-auto-mode) unless auto mode is unavailable. In auto mode, a classifier model allows or blocks actions that would otherwise wait for your approval.
 
-A run still stops and waits for an answer in cases such as these:
+A run can still stop and wait for you to answer a permission prompt, for example:
 
 * **Actions that prompt even in auto mode**: for example, an action that matches an [ask rule](https://code.claude.com/docs/en/permissions.md#manage-permissions). See [How auto mode evaluates actions](https://code.claude.com/docs/en/permission-modes.md#how-auto-mode-evaluates-actions)
-* **Repeated blocks**: one block doesn't end the run. Once blocks reach auto mode's [repeated-block thresholds](https://code.claude.com/docs/en/permission-modes.md#repeated-block-thresholds), a permission prompt appears in the run's session and waits until someone answers it
+* **Repeated blocks**: once blocks reach auto mode's [repeated-block thresholds](https://code.claude.com/docs/en/permission-modes.md#repeated-block-thresholds), a permission prompt can appear in the run's session
 
 If auto mode is unavailable, such as when your organization turned it off or the task's model doesn't support it, the run keeps the permission mode it launched in. To answer a waiting prompt, open the run from the task's [detail page](#view-and-interact-with-runs).
 
-In a [project](https://code.claude.com/docs/en/claude-projects.md), a run can continue a thread rather than start a new session. That run keeps whatever permission mode the thread is in at the time. When that thread was made, it started in auto mode unless auto mode was unavailable. To answer a prompt waiting in that thread, see [Unblock a thread waiting on approval](https://code.claude.com/docs/en/claude-projects.md#unblock-a-thread-waiting-on-approval).
+> [!NOTE]
+>
+> If your organization [set a connector tool to `ask`](https://code.claude.com/docs/en/mcp#organization-controls-on-connector-tools), a scheduled task can run without that tool instead of waiting for your approval. If the task needs the tool, ask an [Owner](https://code.claude.com/docs/en/server-managed-settings.md#access-control) to remove the `ask` restriction.
+
+In a [project](https://code.claude.com/docs/en/claude-projects.md), a run can continue a thread rather than start a new session. That run keeps whatever permission mode the thread is in at the time. To answer a permission prompt waiting in that thread, see [Unblock a thread waiting on approval](https://code.claude.com/docs/en/claude-projects.md#unblock-a-thread-waiting-on-approval).
 
 ### When a run publishes an artifact without asking
 
 During a run in [auto mode](#permission-prompts-during-a-run), Claude publishes an [artifact](https://code.claude.com/docs/en/artifacts.md) without asking you once the classifier allows the publish. You're still asked first when, for example, the publish matches an [ask rule](https://code.claude.com/docs/en/permissions.md#manage-permissions). A new artifact is visible only to you until you [share it](https://code.claude.com/docs/en/artifacts.md#share-an-artifact). The [Accept edits rules](#artifacts-in-accept-edits-mode) that follow don't apply in auto mode.
 
-When a scheduled task's job is to keep a page current, give it an artifact you already published.
+To keep a page current with a scheduled task, give the task an artifact you already published. If a run doesn't update the artifact, open the run from the task's [detail page](#view-and-interact-with-runs) to answer a permission prompt or see what Claude couldn't change.
 
 #### Artifacts in Accept edits mode
 
-When a scheduled task's schedule or **Run now** starts a run, Claude can publish a new [artifact](https://code.claude.com/docs/en/artifacts.md) without asking. The new artifact is visible only to you until you [share it](https://code.claude.com/docs/en/artifacts.md#share-an-artifact). If the publish declares runtime capabilities for the page, such as [connector calls](https://code.claude.com/docs/en/artifacts.md#pull-live-data-with-mcp-connectors) or [file downloads](https://code.claude.com/docs/en/artifacts.md#offer-a-file-download), Claude asks first.
+When a scheduled task's schedule or **Run now** starts a run, Claude can publish a new [artifact](https://code.claude.com/docs/en/artifacts.md) without asking. The new artifact is visible only to you until you [share it](https://code.claude.com/docs/en/artifacts.md#share-an-artifact). If the publish declares runtime capabilities for the page, such as [connector calls](https://code.claude.com/docs/en/artifacts.md#pull-live-data-with-mcp-connectors) or [file downloads](https://code.claude.com/docs/en/artifacts.md#offer-a-file-download), Claude either asks first or can't add those capabilities.
 
-In those runs, Claude republishes an existing artifact without asking only when all of these hold:
+In those runs, Claude can republish an existing artifact without asking when all of these are true:
 
 * You can edit the artifact and it belongs to your own organization
 * If the publish carries more than the page, such as supporting files, you own the artifact
@@ -438,7 +438,7 @@ In those runs, Claude republishes an existing artifact without asking only when 
 * The publish doesn't declare runtime capabilities for the page
 * The existing page holds no grant that reaches beyond the page, such as [connector calls](https://code.claude.com/docs/en/artifacts.md#pull-live-data-with-mcp-connectors)
 
-In every other case, including a run that an API or GitHub trigger starts, Claude asks first.
+In other cases, including a run that an API or GitHub trigger starts, Claude either asks first or can't make the change.
 
 ### Environments and network access
 

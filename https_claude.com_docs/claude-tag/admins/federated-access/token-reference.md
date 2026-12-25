@@ -28,6 +28,7 @@ The token is based on the [Workload Authorization Grant draft specification](htt
 | OpenID Connect (OIDC) discovery document | `https://identity.anthropic.com/agents/.well-known/openid-configuration` |
 | Signing keys, as a JSON Web Key Set (JWKS) | `https://identity.anthropic.com/agents/jwks.json`, the `jwks_uri` named in the discovery document |
 | Signing algorithm | ES256 only. Reject any other `alg`, including `none`. |
+| Token type (`typ` header) | A gateway, AWS, and Google Cloud receive `JWT`. An authorization server receives `oauth-wag+jwt` or `JWT` depending on your organization, so accept both. |
 
 Both documents are public and need no authentication to fetch. One issuer serves every Claude Tag organization, so the issuer and signature prove only that Anthropic issued the token. The [subject](#subject), or the `tenant` claim, is what ties a token to your organization.
 
@@ -48,7 +49,7 @@ Allow up to 60 seconds of clock skew when you check `exp`, and treat `exp` as th
 
 Tokens can't be revoked before they expire. There is no revocation list or introspection endpoint. When you remove a gateway in the console, Claude stops using it at once, and a token issued before the removal stays valid until it expires, within 10 minutes. When you remove a cloud role or authorization server, Claude stops using it within about a minute, and a credential from an earlier exchange stays valid with AWS, Google Cloud, or your server until it expires.
 
-Claude reuses one token for a session's requests to the same gateway for about five minutes, half the token's lifetime, or until the gateway answers 401, and then requests a new one (current behavior, may change). A gateway therefore sees the same `jti` on many requests, so don't treat a repeated `jti` as a replay. AWS, Google Cloud, and an authorization server each see a token once per exchange.
+Claude reuses a token for a session's requests to the same gateway for about five minutes, half the token's lifetime, or until the gateway answers 401 to it (current behavior, may change). A busy session can use many tokens at the same time. A gateway therefore sees new `jti` values often, and the same `jti` on many requests, so don't treat a repeated `jti` as a replay. Google Cloud and an authorization server each see a token once per exchange.
 
 ## Subject
 

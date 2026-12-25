@@ -36,15 +36,15 @@ Claude Code connects to Claude through one of several API providers. Your choice
 
 | Provider | Choose this when |
 | :- | :- |
-| Claude for Teams / Enterprise | You want Claude Code and claude.ai under one per-seat subscription with no infrastructure to run. This is the default recommendation. |
+| Claude for Teams / Enterprise | You want Claude Code and claude.ai under one subscription with no infrastructure to run. This is the default recommendation. |
 | Claude Console | You're API-first or want pay-as-you-go billing |
 | Amazon Bedrock | You want to inherit existing AWS compliance controls and billing |
 | Google Cloud's Agent Platform | You want to inherit existing GCP compliance controls and billing |
 | Microsoft Foundry | You want to inherit existing Azure compliance controls and billing |
 
-Some Claude Code features require a claude.ai account. [Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), [Code Review](https://code.claude.com/docs/en/code-review.md), [Remote Control](https://code.claude.com/docs/en/remote-control.md), and the [Chrome extension](https://code.claude.com/docs/en/chrome.md) aren't available through Console API keys or cloud-provider credentials alone. If you deploy through Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, plan whether developers also need Claude for Teams or Enterprise seats. Each feature page lists its plan requirements.
+[Cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md), [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md), [Code Review](https://code.claude.com/docs/en/code-review.md), [Remote Control](https://code.claude.com/docs/en/remote-control.md), and the [Chrome extension](https://code.claude.com/docs/en/chrome.md) require a [Claude subscription](https://code.claude.com/docs/en/feature-availability.md#features-that-require-a-claude-subscription). If you deploy through Claude Console, Amazon Bedrock, Google Cloud's Agent Platform, or Microsoft Foundry, plan whether developers also need Claude for Teams or Enterprise seats.
 
-For the full provider comparison covering authentication, regions, and feature parity, see the [enterprise deployment overview](https://code.claude.com/docs/en/third-party-integrations.md). Each provider's auth setup is in [Authentication](https://code.claude.com/docs/en/authentication.md).
+To compare providers on billing, regions, and authentication, see the [enterprise deployment overview](https://code.claude.com/docs/en/third-party-integrations.md). Each provider's auth setup is in [Authentication](https://code.claude.com/docs/en/authentication.md).
 
 Proxy and firewall requirements in [Network configuration](https://code.claude.com/docs/en/network-config.md) apply regardless of provider. If you want a single endpoint in front of multiple providers or centralized request logging, see [LLM gateway](https://code.claude.com/docs/en/llm-gateway).
 
@@ -100,7 +100,7 @@ Managed settings can lock down tools, turn on sandboxing, restrict MCP servers a
 | Control | What it does | Key settings |
 | :- | :- | :- |
 | [Permission rules](https://code.claude.com/docs/en/permissions.md) | Allow, ask, or deny specific tools and commands | `permissions.allow`, `permissions.deny` |
-| [Permission lockdown](https://code.claude.com/docs/en/permissions.md#managed-only-settings) | Make managed settings the [only settings source of permission rules](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly). Disable `--dangerously-skip-permissions` | `allowManagedPermissionRulesOnly`, `permissions.disableBypassPermissionsMode` |
+| [Permission lockdown](https://code.claude.com/docs/en/permissions.md#managed-only-settings) | Limit which [permission rules](https://code.claude.com/docs/en/settings-reference.md#allowmanagedpermissionrulesonly) from developers' settings apply. Disable `--dangerously-skip-permissions` | `allowManagedPermissionRulesOnly`, `permissions.disableBypassPermissionsMode` |
 | [Starting permission mode](https://code.claude.com/docs/en/permission-modes.md#which-mode-a-session-starts-in) | Choose the permission mode your developers' terminal sessions start in instead of the built-in starting permission mode, or remove auto mode. [Switch permission modes](https://code.claude.com/docs/en/permission-modes.md#switch-permission-modes) lists when the VS Code extension reads a `defaultMode` you set | `permissions.defaultMode`, `permissions.disableAutoMode` |
 | [Sandboxing](https://code.claude.com/docs/en/sandboxing.md) | OS-level filesystem and network isolation with domain allowlists | `sandbox.enabled`, `sandbox.network.allowedDomains` |
 | [Managed policy CLAUDE.md](https://code.claude.com/docs/en/memory.md#deploy-organization-wide-claude-md) | Organization-wide behavioral guidance for Claude rather than a client-enforced rule | File at the managed policy path |
@@ -142,22 +142,23 @@ For the threat model these controls defend against, see [Security](https://code.
 
 ### Connected GitHub accounts
 
-On Team and Enterprise plans, the GitHub section of [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) lists the GitHub organizations and personal accounts linked to your Claude organization through the [Claude GitHub App](https://github.com/apps/claude). Claude Code, [Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github), and Claude Security share the list. Opening the page requires an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) in your Claude organization. The Admin role can't open it.
-
-By default, someone can link an account from the Git providers page or by connecting GitHub to Claude:
-
-* **Owner connection**: an Owner clicks **Connect** in that section, or **Add organization** once an account is connected, and installs the Claude GitHub App on a GitHub organization. Linking an organization this way requires an Owner of your Claude organization who also owns the GitHub organization.
-* **Member connection**: when a member connects their GitHub account to Claude, for example while [setting up cloud sessions](https://code.claude.com/docs/en/web-quickstart.md#connect-github), Claude links the GitHub accounts that member owns where the Claude GitHub App is already installed. That can include their personal account and GitHub organizations they own.
-
-A row marked **Not linked** can come from your own GitHub sign-in. That's an account you can see on GitHub where the Claude GitHub App is installed.
-
-To unlink an account from your Claude organization, open its row's menu and select **Unlink from this workspace**. The Claude GitHub App stays installed on GitHub. Unless you [limit which accounts can be linked](#limit-which-github-accounts-can-be-linked), the account is linked again the next time one of its owners connects GitHub to Claude. To keep it from being linked again, uninstall the Claude GitHub App from that account on GitHub.
-
-> [!NOTE]
->
-> To stop new links to accounts you haven't approved, or to keep an account unlinked without uninstalling the app, [limit which accounts can be linked](#limit-which-github-accounts-can-be-linked).
+On Team and Enterprise plans, [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) shows which GitHub organizations are linked through the [Claude GitHub App](https://github.com/apps/claude). Claude Code, [Claude Tag](https://claude.com/docs/claude-tag/admins/configure-github), and Claude Security share these links. To open the page, you need an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control) or the [Claude Ship Admin permission](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) in your Claude organization.
 
 On Enterprise plans, the [Compliance API](https://platform.claude.com/docs/en/api/compliance/activities/list) activity types for linking and unlinking are `github_app_installation_linked` and `github_app_installation_unlinked`.
+
+#### Link a GitHub account
+
+By default, someone can link an account from the [Git providers page](https://claude.ai/admin-settings/source-control) or by connecting GitHub to Claude:
+
+* **Owner connection**: an Owner or [Claude Ship admin](https://code.claude.com/docs/en/claude-ship.md#delegate-claude-ship-administration) clicks the **Connect** or **Add organization** button in the GitHub section, then installs the app on an organization that they own.
+* **Member connection**: when a member [signs in with GitHub](https://code.claude.com/docs/en/web-quickstart.md#connect-github), Claude can link the accounts that they own where the app is already installed, including their personal account.
+
+#### End a link to a GitHub account
+
+With an [Owner role](https://code.claude.com/docs/en/server-managed-settings.md#access-control), you can end these links:
+
+* **GitHub organization**: on the [Git providers page](https://claude.ai/admin-settings/source-control), open the organization's row menu and select the **Unlink from this workspace** option. The Claude GitHub App stays installed. To keep the organization from being linked again, [limit which accounts can be linked](#limit-which-github-accounts-can-be-linked) or uninstall the app from it on GitHub.
+* **Personal account**: have the account's owner uninstall the app from it. If you [limit which accounts can be linked](#limit-which-github-accounts-can-be-linked), you can see linked personal accounts on the Git providers page and unlink them yourself.
 
 #### Limit which GitHub accounts can be linked
 
@@ -181,6 +182,8 @@ Above the table, turn on **Only allowed accounts can be linked**, which is off b
 
 When you unlink an account, features such as Code Review stop working on its repositories for your Claude organization. Scheduled tasks that a [Claude agent identity](https://claude.com/docs/claude-tag/concepts/agent-identity) runs on those repositories turn off. Members' own [cloud scheduled tasks](https://code.claude.com/docs/en/routines.md) stay on.
 
+If your organization runs [Claude Approvals](https://code.claude.com/docs/en/approvals.md) on the account's repositories, [turn off Approvals](https://code.claude.com/docs/en/approvals-setup.md#turn-off-approvals) there before you unlink, or a required check can block merges.
+
 To see the accounts that aren't allowed, expand **Not allowed** for organizations and **Linked personal accounts** for personal accounts. Select the linked accounts to remove and click **Unlink**, or click **Allow** for the ones to keep.
 
 **5. Get allowed accounts linked**
@@ -200,9 +203,9 @@ The following table shows what each monitoring capability gives you and where it
 | Usage monitoring | OpenTelemetry export of sessions, tools, and tokens | All providers | [Monitoring usage](https://code.claude.com/docs/en/monitoring-usage.md) |
 | Analytics dashboard | Adoption and contribution metrics with a leaderboard on Teams / Enterprise; per-user usage and spend metrics on Console | Teams / Enterprise at [claude.ai/analytics](https://claude.ai/analytics/claude-code), Console at [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [Analytics](https://code.claude.com/docs/en/analytics.md) |
 | Programmatic reporting | Per-user usage and cost data over an API | [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) for Enterprise, [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) for Console | [Costs](https://code.claude.com/docs/en/costs.md#manage-costs-for-your-organization) |
-| Spend controls | Spend limits and rate limits | [Organization settings](https://claude.ai/admin-settings/usage) for Teams / Enterprise, workspace limits for Console; on third-party clouds, cloud budget controls or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) with per-user [spend limits](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md) | [Costs](https://code.claude.com/docs/en/costs.md#manage-costs-for-your-organization) |
+| Spend controls | Spend limits and rate limits | [Organization settings](https://claude.ai/admin-settings/usage) for Teams / Enterprise, organization and workspace limits for Console; on third-party clouds, cloud budget controls or a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) with per-user [spend limits](https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md) | [Costs](https://code.claude.com/docs/en/costs.md#manage-costs-for-your-organization) |
 
-On Teams and Enterprise, per-user usage and spend numbers come from the [spend report](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) in your organization's analytics settings, not the analytics dashboard. Cloud providers expose spend through AWS Cost Explorer, GCP Billing, or Azure Cost Management. For planning enterprise budgets across Claude chat, Claude Code, and Cowork, see the [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide).
+On Teams and Enterprise, per-user usage and spend numbers come from the [spend report](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans) in your organization's analytics settings. Cloud providers expose spend through AWS Cost Explorer, GCP Billing, or Azure Cost Management. For planning enterprise budgets across Claude chat, Claude Code, and Cowork, see the [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide).
 
 ## Review data handling
 
@@ -211,7 +214,7 @@ On Team, Enterprise, Claude API, and cloud provider plans, Anthropic doesn't tra
 | Topic | What to know | Where to start |
 | :- | :- | :- |
 | Data usage policy | What Anthropic collects, how long it's retained, what's never used for training | [Data usage](https://code.claude.com/docs/en/data-usage.md) |
-| Zero Data Retention (ZDR) | Nothing stored after the request completes. Available to qualified accounts on Claude for Enterprise | [Zero data retention](https://code.claude.com/docs/en/zero-data-retention.md) |
+| Zero Data Retention (ZDR) | Prompts and model responses generated during Claude Code sessions aren't stored by Anthropic after the response is returned, except where needed to comply with law or combat misuse. Available to qualified accounts on Claude for Enterprise | [Zero data retention](https://code.claude.com/docs/en/zero-data-retention.md) |
 | HIPAA configuration | For Claude for Enterprise organizations that have HIPAA enabled. Some Claude Code features are turned off and others are off by default | [Set up Claude Code for a HIPAA-ready organization](https://code.claude.com/docs/en/hipaa-setup.md) |
 | Security architecture | Network model, encryption, authentication, audit trail | [Security](https://code.claude.com/docs/en/security.md) |
 
