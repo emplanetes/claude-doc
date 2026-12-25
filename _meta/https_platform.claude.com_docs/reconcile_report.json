@@ -1,14 +1,16 @@
 {
   "site": "platform.claude.com",
-  "generated_at": "2026-12-15T19:09:19+00:00",
+  "generated_at": "2026-12-25T11:03:16+00:00",
   "counts": {
-    "llms": 1155,
-    "sitemap": 1155,
-    "merged": 1155,
-    "both": 1155,
+    "llms": 1352,
+    "sitemap": 1353,
+    "merged": 1353,
+    "both": 1352,
     "only_in_llms": 0,
-    "only_in_sitemap": 0
+    "only_in_sitemap": 1
   },
   "only_in_llms": [],
-  "only_in_sitemap": []
+  "only_in_sitemap": [
+    "manage-claude/oauth-apps/sign-in-with-claude-button"
+  ]
 }

@@ -1,11 +1,11 @@
 {
   "site": "claude.com_docs",
-  "generated_at": "2026-12-15T19:06:32+00:00",
+  "generated_at": "2026-12-25T11:00:15+00:00",
   "counts": {
-    "llms": 323,
-    "sitemap": 323,
-    "merged": 323,
-    "both": 323,
+    "llms": 363,
+    "sitemap": 363,
+    "merged": 363,
+    "both": 363,
     "only_in_llms": 0,
     "only_in_sitemap": 0
   },
