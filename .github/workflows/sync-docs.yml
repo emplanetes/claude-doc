@@ -35,6 +35,25 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      - name: Log trigger info
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+        run: |
+          ACTUAL_UTC="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          ACTUAL_BJT="$(TZ=Asia/Shanghai date '+%Y-%m-%dT%H:%M:%S+08:00')"
+          echo "event_name: $EVENT_NAME"
+          echo "schedule_cron: ${SCHEDULE_CRON:-<none>}"
+          echo "actual_utc: $ACTUAL_UTC"
+          echo "actual_bjt: $ACTUAL_BJT"
+          {
+            echo "### Trigger Info"
+            echo "- \`event_name\`: \`$EVENT_NAME\`"
+            echo "- \`schedule_cron\`: \`${SCHEDULE_CRON:-<none>}\`"
+            echo "- \`actual_utc\`: \`$ACTUAL_UTC\`"
+            echo "- \`actual_bjt\`: \`$ACTUAL_BJT\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
