@@ -16,6 +16,147 @@ agent:
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
 
+**v20.12914.0**
+
+2026-12-31
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`mcpFileMentionsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfilementionsenabled) | `boolean` | Let members add files with @ |
+| [`builtinBrowserDataImportEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowserdataimportenabled) | `boolean` | Import cookies from other browsers |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "mcp": {
+    "fileMentionsEnabled": "<boolean>"
+  },
+  "builtinBrowser": {
+    "dataImportEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `sshConfigs`: an entry can set `startDirectory`, the folder on the SSH host where new Code sessions start. It begins with `/` or `~/`. Older versions ignore it.
+* `builtinBrowserDefaultDomainPolicy`: under `block`, sites in `builtinBrowserAllowedDomains` now open for Claude even if `allowedEgressHosts` leaves them out. Their pages load pictures, files, and frames only from addresses that you allow, also when a user opens them. In the Enterprise Admin Console, the allowed and blocked sites come from the site permissions that Claude in Chrome uses too.
+* `managedMcpServers`: more tools no longer ask, unless `toolPolicy` says `ask`. In Code's Auto and Bypass permissions: most write tools of built-in Microsoft 365. In chats and tasks: read tools of an `http` entry named Microsoft 365 or `m365` (also with `-`, `_`, or other capitals), and `slack_send_message_draft`.
+* `inferenceModels`: a changed list now reaches a running app without a restart, unless a setting that needs one changes too. When you put another model first, it now replaces most users' earlier picks for new tasks and Code sessions, except in projects and Code folders with a pick of their own.
+* `allowedWorkspaceFolders`: a folder that you add now works without an app restart, unless it's read-only or selected by default, or another changed setting needs a restart. Removing one still needs a restart.
+* `relaunchEnforcementHours`: when the time is up, the restart now also waits up to 6 hours for uploads, imports, and commands in a Terminal tab, and up to 6 more while a Mac's keychain is locked, not counting sleep. With `0`, it doesn't wait for these.
+* `skillScanningEnabled`: with `true`, Claude in the Claude tab now doesn't save a memory if the security check of its text couldn't be completed. A skill's previous version stays in use while the new one is scanned.
+* `userPluginMarketplacesEnabled`: most plugins from marketplaces that users add in the Claude tab now also run in Code sessions on the computer, unless this is `false` or Claude Code's managed settings list allowed or blocked marketplaces.
+* `disableAutoUpdates`: `true` also keeps off "Sync automatically" for plugin marketplaces that users add in the Claude tab. So does `disableNonessentialTelemetry`.
+* `inferenceMaxTokensPerWindow`: when a user reaches the limit, the app now sends `custom3p_token_limit_reached` to your collector, if `otlpEndpoint` is set and `otlpDesktopLogLevel` isn't `off`.
+* `sshHostAllowlist`: with Claude Models on Google Cloud, the app now gives these hosts a short-lived token from the user's Google sign-in for Code sessions. It's good only for Claude. If `inferenceVertexOAuthScopes` allows more, no token is sent.
+* `artifactsDesignEnabled`, `artifactsSlidesEnabled`: `false` from a configuration server or the Enterprise Admin Console now reaches running apps without a restart.
+* `claudeAiImport`: with `automatic3pImport`, which the Enterprise Admin Console turns on unless you turn it off, project instructions copied from the computer's earlier third-party sessions are now used at once, without the user's review.
+
+**v20.10192.1**
+
+2026-12-29
+
+No configuration changes in this release.
+
+**v20.10192.0**
+
+2026-12-29
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`rateChatsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#ratechatsenabled) | `boolean` | Rate chats |
+| [`deniedModels`](https://claude.com/docs/third-party/claude-desktop/configuration#deniedmodels) | `string[]` | Disabled models |
+| [`mcpAppWidgetsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpappwidgetsenabled) | `boolean` | Interactive content |
+| [`incognitoChatsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#incognitochatsenabled) | `boolean` | Allow incognito chats |
+| [`locationMetadataEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#locationmetadataenabled) | `boolean` | Location metadata |
+| [`managedProjects`](https://claude.com/docs/third-party/claude-desktop/configuration#managedprojects) | `object[]` | Managed projects |
+| [`builtinBrowserSignInCodesEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowsersignincodesenabled) | `boolean` | One-time sign-in codes |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "otlp": {
+    "rateChatsEnabled": "<boolean>"
+  },
+  "models": {
+    "deniedModels": ["<string>"]
+  },
+  "mcp": {
+    "appWidgetsEnabled": "<boolean>"
+  },
+  "workspace": {
+    "incognitoChatsEnabled": "<boolean>",
+    "locationMetadataEnabled": "<boolean>",
+    "managedProjects": [
+      {
+        "id": "<string>",
+        "name": "<string>",
+        "description": "<string>",
+        "instructions": "<string>"
+      }
+    ]
+  },
+  "builtinBrowser": {
+    "signInCodesEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `inferenceModels`: an entry can set `supportsFastMode` to offer fast mode in Code. If several entries name the same Claude model, set it on all of them.
+* `managedMcpServers`: remote entries can set `oauth.autoConnect` (Windows) or `oauth.enterpriseManaged` (your identity provider), so that users don't have to press Connect. An entry that lacks what these need isn't loaded.
+* `isDesktopExtensionEnabled`, `isDesktopExtensionSignatureRequired`: where tasks run on the user's computer, set the first to `false` (unset isn't enough) or the second to `true` to keep off MCP bundles that plugins pack, signed ones too. Elsewhere, `isLocalDevMcpEnabled` decides.
+* `mcpFileUploadsEnabled`: `true` now also lets Claude attach files to Gmail messages and save files to Google Drive.
+* `skillScanningEnabled`: now also scans plugins that people upload.
+* `skipApprovalsEnabled`: in tasks, now also covers Claude in Chrome. Claude still asks about websites there unless `autoModeEnabled` is `true` and the model supports Auto mode.
+* `disableFeatureDiscovery`: `true` now also skips the first-start question about a new user's role, and the guided setup that follows it.
+* `otlpResourceAttributes`: values can now be numbers, `true`, or `false` without quotes.
+
+**v20.3155.2**
+
+2026-12-28
+
+No configuration changes in this release.
+
+**v20.3155.1**
+
+2026-12-24
+
+This section also covers 20.3155.0, published earlier the same day.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`skipApprovalsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#skipapprovalsenabled) | `boolean` | Allow “Skip all approvals” mode |
+| [`artifactsDeviceAccessEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsdeviceaccessenabled) | `boolean` | Allow artifacts to use devices |
+| [`artifactsEmbeddedVideosEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#artifactsembeddedvideosenabled) | `boolean` | Allow embedded videos in artifacts |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "workspace": {
+    "skipApprovalsEnabled": "<boolean>"
+  },
+  "artifacts": {
+    "deviceAccessEnabled": "<boolean>",
+    "embeddedVideosEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `allowedEgressHosts` (older name `coworkEgressAllowedHosts`): an entry can now be an object with `host` and at least one limit: `surfaces` (`claude`, `code`) or `tools` (`WebFetch`). `$packageManagers` stands for GitHub and common package sites. Use it as an object's `host`: as a plain entry, it also limits the built-in browser to the list's sites. With objects alone, the rest counts as unset. To keep the rest blocked, as an empty list does, also add `"none.invalid"`. Older versions skip both, so a list of these alone lets them reach no host. If the list comes from claude.ai’s admin settings, it counts as unset for them, and for Claude Code in a terminal. In a Claude apps gateway's `gateway.yaml`, don't use them under the older name, or the gateway won't start. A host that you add now works without an app restart.
+* `allowedPluginMarketplaces`: `installationPreference` also takes `by_plugin`, and then `plugins` sets a level for each plugin, with `*` for all the others. Update all devices first: an older version adds no plugins from such an entry and keeps those that it has. Claude Code in a terminal doesn't read such an entry yet. Don't use `by_plugin` in a Claude apps gateway's `gateway.yaml` yet, or the gateway won't start.
+* `builtinBrowserDefaultDomainPolicy`: under `block`, the policy now limits which sites Claude opens and which frames a page loads, not a page's images, styles and scripts.
+* `mcpPersistentAlwaysAllowEnabled`: if it's `false`, Claude also asks before it uses read-only tools of known connectors. Otherwise, those now run without asking in chats and tasks, unless the server's `toolPolicy` sets them to `ask`.
+* `skillScanningEnabled`: a skill that contains Office files, most kinds of programs, or most archives other than .zip can now be saved, with a caution.
+* `otlpDesktopLogLevel`: every level but `off` now also lets people rate Claude's replies in the Claude tab. Each rating goes to your collector, with what the person typed, whatever `otlpContentCapture` says.
+
 **v19.56994.1**
 
 2026-12-22
@@ -42,11 +183,17 @@ This section also covers 19.56994.0, which some computers got first.
 * `autoModeEnabled`: if it's `true`, new scheduled tasks, and projects with a main chat, now start in Auto mode.
 * `toolSearchEnabled`: if it's unset, tool search and Claude Code's other experimental betas are now on where the base URL of Amazon Bedrock or Vertex AI is Amazon's or Google's own host, such as a VPC endpoint.
 * `mcpFileUploadsEnabled` and `mcpFileDownloadsEnabled`: Claude now asks once per server before the first file it sends, and before the first it saves. A scheduled task moves no files until a user approves.
-* `mcpToolTimeoutSec`: if it's unset, calls in the Claude tab to servers that exchange files can now run for an hour, not 180 seconds.
+* `mcpToolTimeoutSec`: if it's unset, calls in the Claude tab to servers that exchange files no longer count the user's approval and the file transfers toward the 180 seconds. The server still has 180 seconds to answer, and the whole call can take up to an hour.
 
 **Removed:**
 
 * **Breaking:** `chatAdvancedFileAnalysisEnabled`: use `desktopHome` instead. Versions from 4.16336.0 on have ignored the removed setting since December 17, 2026.
+
+**v19.39161.8**
+
+2026-12-28
+
+No configuration changes in this release.
 
 **v19.39161.7**
 

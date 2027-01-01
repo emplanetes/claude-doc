@@ -83,20 +83,20 @@ An Anthropic-hosted cloud session doesn't add the marketplaces a repository list
 
 A project-scope plugin is checked into the repository and reaches every collaborator who clones it. Because that content comes from the repository rather than from you, it loads only after the same trust check that applies to project allow rules in `.claude/settings.json`. Trusting a parent folder or running with `-p` isn't enough. Components that run code are restricted further:
 
-* MCP servers it declares go through the [same per-server approval](https://code.claude.com/docs/en/mcp.md) as a project `.mcp.json`
+* MCP servers it declares go through the [same per-server approval](https://code.claude.com/docs/en/mcp.md#project-scope) as a project `.mcp.json`
 * MCP servers it declares as an [MCP bundle](https://code.claude.com/docs/en/plugins/manifest-reference.md#mcpservers), a `.mcpb` or `.dxt` file, or from a file outside the plugin directory are skipped. Declare them inline or in a `.mcp.json` inside the plugin directory
 * [Background monitors](https://code.claude.com/docs/en/plugins/components.md#monitors) do not load
 
 Neither the trust check nor these component limits apply to a plugin under your own `~/.claude/skills/`.
 
-For how to write `--plugin-dir` and skills-directory plugins, see [Create plugins](https://code.claude.com/docs/en/plugins/create.md).
+For how to write `--plugin-dir` and skills-directory plugins, see [Create plugins](https://code.claude.com/docs/en/plugins/create.md#develop-without-a-marketplace).
 
 #### Check why a repository plugin didn't load
 
 If a plugin in your repository's `.claude/skills/` doesn't load, check for these causes:
 
 * **In a subdirectory**: a plugin at the repository root doesn't load. Claude Code reads the `.claude/skills/` of the session's [primary working directory](https://code.claude.com/docs/en/permissions.md#working-directories) and, unlike plain skills and commands, doesn't [search parent directories](https://code.claude.com/docs/en/skills.md#discovery-from-parent-and-nested-directories) for plugins. Launch from the repository root instead, or [move the session there with `/cd`](https://code.claude.com/docs/en/permissions#move-the-session-to-another-directory) on v2.1.246 or later
-* **From the desktop app, in a worktree**: the plugin loads from the main checkout's `.claude/skills/` rather than the worktree's. See [What worktrees share with the main checkout](https://code.claude.com/docs/en/worktrees.md#what-worktrees-share-with-the-main-checkout)
+* **From the desktop app, in a worktree**: the plugin may load from the main checkout's `.claude/skills/` rather than the worktree's. See [Worktree sessions from the desktop app](https://code.claude.com/docs/en/worktrees.md#worktree-sessions-from-the-desktop-app)
 * **In a folder you haven't trusted**: the plugin loads only after you accept the [workspace trust dialog](https://code.claude.com/docs/en/permissions.md#what-runs-before-you-trust-a-folder) for that folder
 * **In an organization that manages Claude Code**: see [Skills-directory plugins blocked by managed settings](#skills-directory-plugins-blocked-by-managed-settings)
 

@@ -52,7 +52,7 @@ Use `ClaudeSDKClient` for interactive applications such as chat interfaces, or w
 
 ### `query()`
 
-Creates a new session for each interaction with Claude Code by default. Returns an async iterator that yields messages as they arrive. Each call to `query()` starts fresh with no memory of previous interactions unless you pass `continue_conversation=True` or `resume` in [`ClaudeAgentOptions`](#claudeagentoptions). See [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions.md).
+Starts a new conversation on each call unless you pass `continue_conversation=True` or `resume` in [`ClaudeAgentOptions`](#claudeagentoptions). Returns an async iterator that yields messages as they arrive. See [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions.md).
 
 ```python theme={null}
 async def query(
@@ -178,9 +178,14 @@ async def greet(args: dict[str, Any]) -> dict[str, Any]:
 
 #### `ToolAnnotations`
 
-Behavioral hints for a tool, passed as the `annotations` argument of [`tool()`](#tool). `ToolAnnotations` extends the MCP SDK's `mcp.types.ToolAnnotations` with a `maxResultSizeChars` field, and you can write each hint in camelCase or snake\_case: `ToolAnnotations(readOnlyHint=True)` and `ToolAnnotations(read_only_hint=True)` are equivalent. To read a hint back from the object, use the spelling your installed `mcp` package declares: `.readOnlyHint` on `mcp` 1.x and `.read_only_hint` on 2.x, while `.maxResultSizeChars` works on both. You can also pass a plain `mcp.types.ToolAnnotations` wherever the SDK accepts annotations.
+Behavioral hints for a tool, passed as the `annotations` argument of [`tool()`](#tool). This class extends the MCP SDK's `mcp.types.ToolAnnotations` with a `maxResultSizeChars` field. The Agent SDK accepts annotations of either type.
 
-The snake\_case names and the typed `maxResultSizeChars` field require Python Agent SDK 0.2.140 or later. Versions 0.1.31 through 0.2.139 re-export `mcp.types.ToolAnnotations` unchanged. On versions 0.1.55 through 0.2.139 you can still pass `maxResultSizeChars` as a keyword argument: the MCP class accepts extra fields, and the SDK forwards the value to Claude Code.
+On the Agent SDK's class, each hint has a camelCase and a snake\_case spelling:
+
+* **To set a hint**: use either spelling. `ToolAnnotations(readOnlyHint=True)` and `ToolAnnotations(read_only_hint=True)` are equivalent.
+* **To read a hint back**: match your installed `mcp` version. Use `.readOnlyHint` on 1.x or `.read_only_hint` on 2.x. `.maxResultSizeChars` works on both.
+
+The snake\_case names and the typed `maxResultSizeChars` field require Python Agent SDK 0.2.140 or later. On versions 0.1.55 through 0.2.139 you can still pass `maxResultSizeChars` as a keyword argument.
 
 All fields are optional. Clients shouldn't rely on the hints for security decisions.
 
@@ -191,7 +196,9 @@ All fields are optional. Clients shouldn't rely on the hints for security decisi
 | `destructiveHint` | `bool \| None` | `True` | If `True`, the tool may perform destructive updates (only meaningful when `readOnlyHint` is `False`) |
 | `idempotentHint` | `bool \| None` | `False` | If `True`, repeated calls with the same arguments have no additional effect (only meaningful when `readOnlyHint` is `False`) |
 | `openWorldHint` | `bool \| None` | `True` | If `True`, the tool interacts with external entities (for example, web search). If `False`, the tool's domain is closed (for example, a memory tool) |
-| `maxResultSizeChars` | `int \| None` | `None` | Number of characters up to which Claude Code keeps this tool's text result inline in the conversation instead of saving it to a file, up to 500,000. Results that contain images aren't affected. A Claude Code setting rather than an MCP hint: the SDK sends it in the tool's `_meta` as `anthropic/maxResultSizeChars`. See [Raise the limit for a specific tool](https://code.claude.com/docs/en/mcp.md#raise-the-limit-for-a-specific-tool) |
+| `maxResultSizeChars` | `int \| None` | `None` | Number of characters up to which Claude Code keeps this tool's text result inline in the conversation instead of saving it to a file, up to 500,000. Results that contain images aren't affected. See [Raise the limit for a specific tool](https://code.claude.com/docs/en/mcp.md#raise-the-limit-for-a-specific-tool) |
+
+This example marks a search tool as read-only and as interacting with external entities:
 
 ```python theme={null}
 from claude_agent_sdk import tool, ToolAnnotations
@@ -714,8 +721,8 @@ async def custom_permission_handler(
 ) -> PermissionResultAllow | PermissionResultDeny:
     """Custom logic for tool permissions."""
 
-    # Block writes to system directories
-    if tool_name == "Write" and input_data.get("file_path", "").startswith("/system/"):
+    # Block Write and Edit calls under /system/
+    if tool_name in ["Write", "Edit"] and input_data.get("file_path", "").startswith("/system/"):
         return PermissionResultDeny(
             message="System directory write not allowed", interrupt=True
         )
@@ -875,6 +882,7 @@ class ClaudeAgentOptions:
     session_store_flush: SessionStoreFlushMode = "batched"
     load_timeout_ms: int = 60_000
     task_budget: TaskBudget | None = None
+    client_app: str | None = None
     ask_when_auto_mode_cannot_check: bool = False
 ```
 
@@ -930,6 +938,7 @@ class ClaudeAgentOptions:
 | `session_store_flush` | `Literal["batched", "eager"]` | `"batched"` | When to flush mirrored transcript entries to `session_store`. `"batched"` flushes once per turn or when the buffer fills; `"eager"` triggers a background flush after every frame. Ignored when `session_store` is `None` |
 | `load_timeout_ms` | `int` | `60000` | Per-call timeout for `session_store.load()` and `list_subkeys()` during resume materialization, in milliseconds |
 | `task_budget` | `TaskBudget \| None` | `None` | API-side token budget. Sent as `output_config.task_budget` with the `task-budgets-2026-03-13` beta header. Pass `{"total": <int>}`. |
+| `client_app` | `str \| None` | `None` | Your app's identifier in the User-Agent header, such as `"my-app/1.0.0"`. Requires Python Agent SDK 0.2.181 or later |
 
 #### Handle slow or stalled API responses
 
@@ -1044,7 +1053,9 @@ SettingSource = Literal["user", "project", "local"]
 
 #### Default behavior
 
-When `setting_sources` is omitted or `None` and `skills` is not set, `query()` loads the same filesystem settings as the Claude Code CLI: user, project, and local. With `skills` set, the [`setting_sources`](#claudeagentoptions) row describes the current default. Endpoint-managed policy is loaded in all cases; server-managed settings are fetched when the session authenticates with an organization credential on an [eligible configuration](https://code.claude.com/docs/en/server-managed-settings.md#platform-availability). For more information, see [What settingSources does not control](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md#what-settingsources-does-not-control).
+When you leave `setting_sources` unset, `query()` loads user, project, and local settings, the same as the Claude Code CLI. If you set the `skills` option, the default differs, as the [`setting_sources`](#claudeagentoptions) row describes.
+
+For managed policy and other inputs that load independently of `setting_sources`, see [What settingSources does not control](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md#what-settingsources-does-not-control).
 
 #### Why use setting\_sources
 
@@ -1179,7 +1190,7 @@ class AgentDefinition:
 
 ### `PermissionMode`
 
-Permission modes for controlling tool execution.
+Permission modes for controlling tool execution. For the controls that still apply in `bypassPermissions` mode, see [Bypass permissions mode](https://code.claude.com/docs/en/agent-sdk/permissions.md#bypass-permissions-mode-bypasspermissions).
 
 ```python theme={null}
 PermissionMode = Literal[
@@ -1187,7 +1198,7 @@ PermissionMode = Literal[
     "acceptEdits",  # Auto-accept file edits
     "plan",  # Planning mode - Claude explores and plans
     "dontAsk",  # Deny calls that would otherwise prompt
-    "bypassPermissions",  # Bypass permission checks; explicit ask rules still prompt (use with caution)
+    "bypassPermissions",  # Bypass most permission checks (use with caution)
     "auto",  # A model classifier reviews actions such as shell commands and network requests
 ]
 ```
@@ -1540,7 +1551,7 @@ class McpServerStatus(TypedDict):
 | `error` | `str` (optional) | Error message if the server failed to connect |
 | `config` | [`McpServerStatusConfig`](#mcpserverstatusconfig) (optional) | Server configuration. Same shape as [`McpServerConfig`](#mcpserverconfig) (stdio, SSE, HTTP, or SDK), plus a `claudeai-proxy` variant for servers connected through claude.ai |
 | `scope` | `str` (optional) | Configuration scope |
-| `tools` | `list` (optional) | Tools provided by this server, each with `name`, `description`, and `annotations` fields |
+| `tools` | `list` (optional) | Tools provided by this server, each with `name` and `annotations` fields |
 
 ### `ContextUsageResponse`
 
@@ -1667,11 +1678,11 @@ class AssistantMessage:
 | :- | :- | :- |
 | `content` | `list[ContentBlock]` | List of content blocks in the response |
 | `model` | `str` | Model that generated the response |
-| `parent_tool_use_id` | `str \| None` | Tool use ID if this is a nested response |
+| `parent_tool_use_id` | `str \| None` | For a subagent Claude started, the ID of the tool call that first started it. `None` for main-session messages. See [Follow subagent messages](https://code.claude.com/docs/en/headless.md#follow-subagent-messages) |
 | `error` | [`AssistantMessageError`](#assistantmessageerror) ` \| None` | Error type if the response encountered an error |
-| `usage` | `dict[str, Any] \| None` | Per-message token usage (same keys as [`ResultMessage.usage`](#resultmessage)) |
+| `usage` | `dict[str, Any] \| None` | Per-step token usage, with the same keys as [`ResultMessage.usage`](#resultmessage). Before you use the counts, see [Track per-step usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking.md#track-per-step-usage) |
 | `message_id` | `str \| None` | API message ID. Multiple messages from one turn share the same ID |
-| `stop_reason` | `str \| None` | Stop reason from the API (for example, `end_turn`, `tool_use`) |
+| `stop_reason` | `str \| None` | Usually `None`. Read the turn's stop reason from [`ResultMessage`](#resultmessage) |
 | `session_id` | `str \| None` | ID of the session this message belongs to |
 | `uuid` | `str \| None` | Unique message identifier within the session transcript |
 
@@ -1928,7 +1939,7 @@ class TaskProgressMessage(SystemMessage):
 | :- | :- | :- |
 | `task_id` | `str` | Unique identifier for the task |
 | `description` | `str` | Current status description |
-| `usage` | `TaskUsage` | Token usage for this task so far |
+| `usage` | `TaskUsage` | Tool calls, elapsed time, and tokens. For a subagent, the `total_tokens` value covers its latest API request |
 | `uuid` | `str` | Unique message identifier |
 | `session_id` | `str` | Session identifier |
 | `tool_use_id` | `str \| None` | Associated tool use ID |
@@ -1960,7 +1971,7 @@ class TaskNotificationMessage(SystemMessage):
 | `uuid` | `str` | Unique message identifier |
 | `session_id` | `str` | Session identifier |
 | `tool_use_id` | `str \| None` | Associated tool use ID |
-| `usage` | `TaskUsage \| None` | Final token usage for the task |
+| `usage` | `TaskUsage \| None` | Tool calls, elapsed time, and tokens. For a subagent, the `total_tokens` value covers its final API request |
 
 To show how long a shell command ran, read the milliseconds from the notification's `data` dict: `message.data.get("duration_ms")`. The CLI omits the key for a command it couldn't time, such as one that failed to start. Requires Claude Code v2.1.334 or later.
 
@@ -2122,12 +2133,12 @@ For a comprehensive guide on using hooks with examples and common patterns, see 
 
 ### `HookEvent`
 
-Supported hook event types.
+Hook event types the Python SDK supports. For the additional events the TypeScript SDK supports, see the [hook availability table](https://code.claude.com/docs/en/agent-sdk/hooks.md#available-hooks).
 
 ```python theme={null}
 HookEvent = Literal[
     "PreToolUse",  # Called before tool execution
-    "PostToolUse",  # Called after tool execution
+    "PostToolUse",  # Called after a tool call succeeds
     "PostToolUseFailure",  # Called when a tool execution fails
     "UserPromptSubmit",  # Called when a prompt is submitted
     "Stop",  # Called when stopping execution
@@ -2138,10 +2149,6 @@ HookEvent = Literal[
     "PermissionRequest",  # Called when a permission decision is needed
 ]
 ```
-
-> [!NOTE]
->
-> The TypeScript SDK supports additional hook events not yet available in Python. See the [hook availability table](https://code.claude.com/docs/en/agent-sdk/hooks.md#available-hooks) for per-SDK support.
 
 ### `HookCallback`
 
@@ -2221,6 +2228,8 @@ class BaseHookInput(TypedDict):
     transcript_path: str
     cwd: str
     permission_mode: NotRequired[str]
+    prompt_id: NotRequired[str]
+    effort: NotRequired[HookEffort]
 ```
 
 | Field | Type | Description |
@@ -2229,6 +2238,8 @@ class BaseHookInput(TypedDict):
 | `transcript_path` | `str` | Path to the session transcript file |
 | `cwd` | `str` | Current working directory |
 | `permission_mode` | `str` (optional) | Current permission mode |
+| `prompt_id` | `str` (optional) | UUID of the user prompt being processed |
+| `effort` | `HookEffort` (optional) | [Effort level](https://code.claude.com/docs/en/hooks.md#common-input-fields) when the hook runs, such as `{"level": "high"}` |
 
 ### `PreToolUseHookInput`
 
@@ -2264,6 +2275,7 @@ class PostToolUseHookInput(BaseHookInput):
     tool_input: dict[str, Any]
     tool_response: Any
     tool_use_id: str
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2275,6 +2287,7 @@ class PostToolUseHookInput(BaseHookInput):
 | `tool_input` | `dict[str, Any]` | Input parameters that were used |
 | `tool_response` | `Any` | Response from the tool execution |
 | `tool_use_id` | `str` | Unique identifier for this tool use |
+| `duration_ms` | `int` (optional) | Tool execution time in milliseconds |
 | `agent_id` | `str` (optional) | Subagent identifier, present when the hook fires inside a subagent |
 | `agent_type` | `str` (optional) | Subagent type, present when the hook fires inside a subagent |
 
@@ -2290,6 +2303,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
     tool_use_id: str
     error: str
     is_interrupt: NotRequired[bool]
+    duration_ms: NotRequired[int]
     agent_id: NotRequired[str]
     agent_type: NotRequired[str]
 ```
@@ -2302,6 +2316,7 @@ class PostToolUseFailureHookInput(BaseHookInput):
 | `tool_use_id` | `str` | Unique identifier for this tool use |
 | `error` | `str` | Error message from the failed execution |
 | `is_interrupt` | `bool` (optional) | True when the failure reached Claude Code as an abort rather than as an error the tool reported. Cancelling a running tool with `interrupt()` does not fire this hook; the tool result carries the interruption message instead |
+| `duration_ms` | `int` (optional) | Tool execution time in milliseconds |
 | `agent_id` | `str` (optional) | Subagent identifier, present when the hook fires inside a subagent |
 | `agent_type` | `str` (optional) | Subagent type, present when the hook fires inside a subagent |
 
@@ -2328,12 +2343,18 @@ Input data for `Stop` hook events.
 class StopHookInput(BaseHookInput):
     hook_event_name: Literal["Stop"]
     stop_hook_active: bool
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | Field | Type | Description |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["Stop"]` | Always "Stop" |
-| `stop_hook_active` | `bool` | Whether the stop hook is active |
+| `stop_hook_active` | `bool` | `True` when Claude is already continuing because of a stop hook |
+| `last_assistant_message` | `str` (optional) | Text of Claude's last message |
+| `background_tasks` | `list[BackgroundTaskSummary]` (optional) | [In-flight background work](https://code.claude.com/docs/en/hooks.md#stop-input) in this session |
+| `session_crons` | `list[SessionCronSummary]` (optional) | [Session-scoped scheduled tasks](https://code.claude.com/docs/en/hooks.md#stop-input) |
 
 ### `SubagentStopHookInput`
 
@@ -2346,15 +2367,21 @@ class SubagentStopHookInput(BaseHookInput):
     agent_id: str
     agent_transcript_path: str
     agent_type: str
+    last_assistant_message: NotRequired[str]
+    background_tasks: NotRequired[list[BackgroundTaskSummary]]
+    session_crons: NotRequired[list[SessionCronSummary]]
 ```
 
 | Field | Type | Description |
 | :- | :- | :- |
 | `hook_event_name` | `Literal["SubagentStop"]` | Always "SubagentStop" |
-| `stop_hook_active` | `bool` | Whether the stop hook is active |
+| `stop_hook_active` | `bool` | `True` when the subagent is already continuing because of a stop hook |
 | `agent_id` | `str` | Unique identifier for the subagent |
 | `agent_transcript_path` | `str` | Path to the subagent's transcript file |
 | `agent_type` | `str` | Type of the subagent |
+| `last_assistant_message` | `str` (optional) | Text of the subagent's last message |
+| `background_tasks` | `list[BackgroundTaskSummary]` (optional) | [In-flight background work](https://code.claude.com/docs/en/hooks.md#stop-input) in the parent session |
+| `session_crons` | `list[SessionCronSummary]` (optional) | [Session-scoped scheduled tasks](https://code.claude.com/docs/en/hooks.md#stop-input) in the parent session |
 
 ### `PreCompactHookInput`
 
@@ -2454,7 +2481,7 @@ class SyncHookJSONOutput(TypedDict):
     # Decision fields
     decision: NotRequired[Literal["block"]]
     systemMessage: NotRequired[str]  # Warning message for user
-    reason: NotRequired[str]  # Feedback for Claude
+    reason: NotRequired[str]  # Reason for the block
 
     # Hook-specific output
     hookSpecificOutput: NotRequired[HookSpecificOutput]
@@ -2492,6 +2519,8 @@ class PostToolUseFailureHookSpecificOutput(TypedDict):
 class UserPromptSubmitHookSpecificOutput(TypedDict):
     hookEventName: Literal["UserPromptSubmit"]
     additionalContext: NotRequired[str]
+    sessionTitle: NotRequired[str]
+    suppressOriginalPrompt: NotRequired[bool]
 
 
 class NotificationHookSpecificOutput(TypedDict):
@@ -2509,6 +2538,16 @@ class PermissionRequestHookSpecificOutput(TypedDict):
     decision: dict[str, Any]
 
 
+class StopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["Stop"]
+    additionalContext: NotRequired[str]
+
+
+class SubagentStopHookSpecificOutput(TypedDict):
+    hookEventName: Literal["SubagentStop"]
+    additionalContext: NotRequired[str]
+
+
 HookSpecificOutput = (
     PreToolUseHookSpecificOutput
     | PostToolUseHookSpecificOutput
@@ -2517,6 +2556,9 @@ HookSpecificOutput = (
     | NotificationHookSpecificOutput
     | SubagentStartHookSpecificOutput
     | PermissionRequestHookSpecificOutput
+    | StopHookSpecificOutput
+    | SubagentStopHookSpecificOutput
+    # Types for other events omitted
 )
 ```
 
@@ -2536,7 +2578,7 @@ class AsyncHookJSONOutput(TypedDict):
 
 ### Hook Usage Example
 
-This example registers two hooks: one that blocks dangerous Bash commands like `rm -rf /`, and another that logs all tool usage for auditing. With its [`Bash` matcher](https://code.claude.com/docs/en/agent-sdk/hooks#matchers), the security hook runs on Bash tool calls. The logging hook has no matcher, so it matches every tool.
+This example registers two hooks: one that blocks Bash commands containing `rm -rf /`, and another that logs tool calls. With its [`Bash` matcher](https://code.claude.com/docs/en/agent-sdk/hooks#matchers), the blocking hook runs on Bash tool calls. The logging hook has no matcher, so it matches every tool.
 
 ```python theme={null}
 import asyncio
@@ -2547,7 +2589,7 @@ from typing import Any
 async def validate_bash_command(
     input_data: dict[str, Any], tool_use_id: str | None, context: HookContext
 ) -> dict[str, Any]:
-    """Validate and potentially block dangerous bash commands."""
+    """Block Bash commands containing rm -rf /."""
     if input_data["tool_name"] == "Bash":
         command = input_data["tool_input"].get("command", "")
         if "rm -rf /" in command:
@@ -2564,7 +2606,7 @@ async def validate_bash_command(
 async def log_tool_use(
     input_data: dict[str, Any], tool_use_id: str | None, context: HookContext
 ) -> dict[str, Any]:
-    """Log all tool usage for auditing."""
+    """Log tool calls."""
     print(f"Tool used: {input_data.get('tool_name')}")
     return {}
 
@@ -3393,7 +3435,7 @@ A `disallowed_tools` entry or a deny rule that still names either name is ignore
 
 ```python theme={null}
 {
-    "plan": str  # The plan to run by the user for approval
+    "plan": str | None  # Optional; the plan to show the user for approval
 }
 ```
 
@@ -3625,9 +3667,12 @@ class SandboxSettings(TypedDict, total=False):
 >
 > The sandbox depends on platform support and, on Linux, tools like `bubblewrap` and `socat`. By default, when `enabled` is `True` but the sandbox can't start, commands run unsandboxed with a warning on stderr. This default differs from the TypeScript SDK, where `failIfUnavailable` defaults to `true`.
 >
-> Set `"failIfUnavailable": True` in your sandbox settings to stop instead. With `failIfUnavailable` set, `query()` raises a [`ResultError`](#resulterror) when the sandbox can't start, so wrap your `async for` loop in a `try` block. The reason is in the exception's `errors` list. The SDK forwards `failIfUnavailable` to Claude Code along with the declared `SandboxSettings` fields.
+> Set `"failIfUnavailable": True` in your sandbox settings to stop instead. `query()` then raises a [`ResultError`](#resulterror) when the sandbox fails its [startup check](https://code.claude.com/docs/en/settings-reference.md#sandbox-failifunavailable). Handle the error in your code:
+>
+> * Wrap your `async for` loop in a `try` block.
+> * Read the reason in the exception's `errors` list.
 
-To keep sandboxed commands from writing to a file, list its absolute path under [`denyWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite) in your sandbox settings, such as `"filesystem": {"denyWrite": ["/home/user/project/.env"]}`. The SDK forwards `filesystem` to Claude Code along with the declared `SandboxSettings` fields. Once the sandbox starts, it blocks writes to each absolute path you listed.
+To keep sandboxed commands from writing to a file, list its absolute path under [`denyWrite`](https://code.claude.com/docs/en/settings-reference#sandbox-filesystem-denywrite) in your sandbox settings, such as `"filesystem": {"denyWrite": ["/home/user/project/.env"]}`.
 
 #### Example usage
 
@@ -3718,7 +3763,6 @@ import asyncio
 from claude_agent_sdk import (
     query,
     ClaudeAgentOptions,
-    HookMatcher,
     PermissionResultAllow,
     PermissionResultDeny,
     ToolPermissionContext,
@@ -3747,11 +3791,6 @@ async def can_use_tool(
     return PermissionResultAllow()
 
 
-# Required: dummy hook keeps the stream open for can_use_tool
-async def dummy_hook(input_data, tool_use_id, context):
-    return {"continue_": True}
-
-
 async def prompt_stream():
     yield {
         "type": "user",
@@ -3768,8 +3807,9 @@ async def main():
                 "allowUnsandboxedCommands": True,  # Model can request unsandboxed execution
             },
             permission_mode="default",
+            # Before SDK 0.2.140, also register a PreToolUse hook that returns
+            # {"continue_": True} to keep the input stream open for can_use_tool
             can_use_tool=can_use_tool,
-            hooks={"PreToolUse": [HookMatcher(matcher=None, hooks=[dummy_hook])]},
         ),
     ):
         print(message)

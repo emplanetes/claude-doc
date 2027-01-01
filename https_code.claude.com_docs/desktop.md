@@ -527,7 +527,7 @@ Each session is an independent conversation with its own context. You can run mu
 
 ### Work in parallel with sessions
 
-Click **+ New** in the sidebar, or press **Cmd+N** on macOS or **Ctrl+N** on Windows, to work on multiple tasks in parallel. Press **Ctrl+Tab** and **Ctrl+Shift+Tab** to switch between sessions.
+Click **+ New** or **New session** in the sidebar, or press **Cmd+N** on macOS or **Ctrl+N** on Windows, to work on multiple tasks in parallel. Press **Ctrl+Tab** and **Ctrl+Shift+Tab** to switch between sessions.
 
 You can also open a second session next to the current session or in a window of its own:
 
@@ -583,6 +583,12 @@ To include gitignored files like `.env` in new worktrees, create a [`.worktreein
 > [!NOTE]
 >
 > Session isolation requires [Git](https://git-scm.com/downloads). Most Macs include Git by default. Run `git --version` in Terminal to check; if it prints a version number, Git is installed. If you run into Git errors, ask Claude in [Cowork](https://claude.com/product/cowork) to help troubleshoot your setup.
+
+#### Where MCP servers start in a worktree session
+
+If you turn on **Worktree**, stdio [MCP servers](https://code.claude.com/docs/en/mcp.md) from `.mcp.json`, `~/.claude.json`, and plugins start in the main checkout. Some of these sessions start them in the worktree instead, such as an SSH session opened on a subfolder of the repository. Each server's `CLAUDE_PROJECT_DIR` variable points at the folder it starts in.
+
+To run the servers in a worktree, start the session from your terminal with [`claude --worktree`](https://code.claude.com/docs/en/worktrees#start-claude-in-a-worktree).
 
 ### Add or remove folders in a session
 
@@ -1066,7 +1072,7 @@ On macOS or Linux, if a variable you set with `export` is missing or wrong in a 
 
 #### Set environment variables for local sessions
 
-Add the variables to a saved local environment and start your sessions from it. Desktop [sets some variables itself](#environment-variables-desktop-sets-itself), such as `API_TIMEOUT_MS`, and your sessions get its value for those instead of yours.
+To give local sessions your own environment variables, add them to a saved local environment and start your sessions from it. For a variable that [Desktop sets itself](#environment-variables-desktop-sets-itself), such as `API_TIMEOUT_MS`, Desktop's value can replace yours.
 
 > [!NOTE]
 >
@@ -1106,7 +1112,7 @@ To open the local environment editor, click the gear icon on the entry for your 
 * **Selector under the prompt box**: hover over the entry for your computer, the first under **Local**. If a gear icon appears, click it. If not, the editor isn't available, so set the variable for [local sessions](#set-environment-variables-for-local-sessions) or [dev servers](#set-environment-variables-for-dev-servers) another way.
 * **Selector above the prompt box**: hover over **Local** and click the gear icon
 
-Enter one `KEY=value` per line and select **Save changes**. Variables you save here are stored encrypted on your machine. Local sessions get them, except any variable that [Desktop sets itself](#environment-variables-desktop-sets-itself), such as `API_TIMEOUT_MS`. Restart Desktop to give your variables to dev servers.
+Enter one `KEY=value` pair per line and click the **Save changes** button. Variables you save here are stored encrypted on your machine. Local sessions get them, but [a value that Desktop sets itself](#environment-variables-desktop-sets-itself) can replace yours. Restart Desktop to give your variables to dev servers.
 
 #### Exported variable missing or wrong in commands Claude runs
 
@@ -1132,10 +1138,11 @@ Before v2.1.304, Claude Code doesn't pass exported variables to commands, so [ch
 
 #### Environment variables Desktop sets itself
 
-If you set `API_TIMEOUT_MS` or `ANTHROPIC_BASE_URL` and nothing changed in your local sessions, it's because Desktop sets those [variables](https://code.claude.com/docs/en/env-vars.md#variables), among others, itself. A local session gets Desktop's value whether you set yours in your shell profile, your Windows user or system variables, the local environment editor, or a saved environment. Moving yours to a settings file doesn't help, because Claude Code [ignores that value](https://code.claude.com/docs/en/settings-reference.md#how-env-values-interact-with-your-shell) in a local session.
+If you set `API_TIMEOUT_MS` or `ANTHROPIC_BASE_URL` and nothing changed in your local sessions, it's because Desktop sets those [variables](https://code.claude.com/docs/en/env-vars.md#variables), among others, itself. In a local session, Claude Code also [ignores a value you set](https://code.claude.com/docs/en/settings-reference.md#how-env-values-interact-with-your-shell) for either variable in a settings file.
 
-* `API_TIMEOUT_MS`: a local session gets `900000`, which is 15 minutes. For a longer timeout, [install the Claude Code CLI](https://code.claude.com/docs/en/quickstart.md) and use it instead of Desktop. [Set the variable in your shell](https://code.claude.com/docs/en/env-vars.md#set-variables-in-your-shell) and run `claude` in your terminal.
+* `API_TIMEOUT_MS`: a local session gets `900000`, which is 15 minutes. For a longer timeout, [install the Claude Code CLI](https://code.claude.com/docs/en/quickstart.md), [set the variable in your shell](https://code.claude.com/docs/en/env-vars.md#set-variables-in-your-shell), and run `claude` in your terminal.
 * `ANTHROPIC_BASE_URL`: a local session gets Anthropic's API host when you're signed in with a Claude account. To use a gateway, set up Desktop's [third-party inference configuration](https://code.claude.com/docs/en/llm-gateway-connect.md#desktop-app) instead.
+* `OTEL_RESOURCE_ATTRIBUTES` and `OTEL_SERVICE_NAME`: see [Set custom attributes in Desktop local sessions](https://code.claude.com/docs/en/monitoring-usage.md#set-custom-attributes-in-desktop-local-sessions)
 
 #### Turn off extended thinking
 
@@ -1565,6 +1572,8 @@ In local sessions, Desktop and CLI read the same configuration files, so your se
 #### MCP servers from the Claude Desktop chat app
 
 The Desktop app loads MCP servers from `claude_desktop_config.json` into local Code tab sessions, alongside servers from `~/.claude.json` and `.mcp.json`. The servers from `claude_desktop_config.json` also load in a [WSL session](https://code.claude.com/docs/en/desktop-wsl.md), unless the session [lacks connectors](https://code.claude.com/docs/en/desktop-wsl.md#check-for-the-terminal-and-connectors). In a WSL session, those servers run on Windows. In an SSH session, most of them start on the remote machine: see [Plugins, connectors, and MCP servers from Desktop](https://code.claude.com/docs/en/desktop-ssh.md#plugins-connectors-and-mcp-servers-from-desktop).
+
+Desktop can run several copies of a server from `claude_desktop_config.json` at once, for example one for chat and another for Cowork and the Code tab. If your server uses a fixed port, a lock file, a data file, or background sync, make sure that several copies can run side by side.
 
 > [!NOTE]
 >

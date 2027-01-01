@@ -241,6 +241,10 @@ Since 1.2581.0
 
 **Google OAuth client ID.** Desktop-app OAuth client ID. Enables Sign in with Google instead of a credentials file.
 
+> [accordion] More detail
+>
+> With Claude Models on Google Cloud and its default scopes, Code sessions over SSH use this sign-in. On Vertex AI, or with wider scopes, its token stays on this computer. Each user then runs `gcloud auth application-default login --no-launch-browser` on each Linux or macOS host.
+
 ***
 
 #### `inferenceVertexOAuthClientSecret`
@@ -382,6 +386,10 @@ Since 1.2581.0
 
 **GCP credentials file path.** Full path to a service-account JSON file. Unset: Application Default Credentials.
 
+> [accordion] More detail
+>
+> Code sessions over SSH to a Linux or macOS host use the file at the same place under the user's home folder there. If it is not inside the home folder on this computer, they need a launcher. Unset, they use the file that `gcloud auth application-default login` leaves there.
+
 ***
 
 If none of `inferenceVertexCredentialsFile`, the OAuth client keys, the Workforce Identity keys, or `inferenceCredentialHelper` is set, the Google client library falls back to the standard Application Default Credentials search path on the device (`~/.config/gcloud/application_default_credentials.json`, then the environment's metadata server).
@@ -440,9 +448,11 @@ To check each key's value and whether the provider settings are valid, see [Veri
 
 ### Credentials files that Claude refuses
 
-Claude Desktop 18.57950.2 and later check a credentials file before using it. Claude refuses a file whose `token_url` or `service_account_impersonation_url` is outside Google's own services, or whose `universe_domain` isn't `googleapis.com`. Requests then fail, and the error's details include `This Google credential was refused`. Claude accepts the files that Google's own tools write, and the address in `credential_source.url` can be your identity provider's. On macOS and Linux, Claude doesn't check a file that only root can change, in folders that only root can write.
+Claude Desktop 18.57950.2 and later check a credentials file before using it. Claude refuses a file whose `token_url` or `service_account_impersonation_url` is outside Google's own services, or whose `universe_domain` isn't `googleapis.com`. Requests then fail, and the error's details include `This Google credential was refused`.
+
+Claude accepts the files that Google's own tools write, and the address in `credential_source.url` can be your identity provider's. On macOS and Linux, Claude doesn't check a file that only root can change, in folders that only root can write.
 
 If your file's `token_url` or `service_account_impersonation_url` names your organization's own host, do one of the following:
 
-* **List the host**: add the host to `CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS`, in the `env` of the [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings) on the device. Separate several hosts with commas, and write a port other than 443 as `host:port`. For another `universe_domain`, add `sts.` followed by the domain. If these are the device's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"` in them.
+* **List the host**: add the host to `CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS`, in the `env` of the [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings) on the device. Separate several hosts with commas, and write a port other than 443 as `host:port`. For another `universe_domain`, add `sts.` followed by the domain. New managed settings can replace Claude Desktop's policy, including the sandbox, so follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md).
 * **Use a credential helper**: set [`inferenceCredentialHelper`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecredentialhelper) in place of the file. Where [`inferenceCredentialKind`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecredentialkind) is set, change it to `helper-script`.

@@ -60,7 +60,7 @@ With the sample gateway, set `audience` in `config.yaml` to your registered addr
 
 By default the sample accepts only the subjects listed under `principals`; an agent that isn't listed gets 403, and the sample logs its full subject. Before you add a logged subject to `principals`, check that it starts with your **Subject prefix**. Don't add a subject that fails this check, and remove any listed subject that fails it. To accept every agent in your organization instead, add an `organization_principals` entry keyed by your **Subject prefix**. The control subject still needs its exact `principals` entry either way.
 
-Never forward the Claude Tag token downstream; replace the `Authorization` header with your own credential.
+Never forward the Claude Tag token downstream; replace the `Authorization` header with your own credential. Treat the request's path as untrusted, and add your credential only after checking that the exact address you're about to call still points at your own service, and that the service will read it as a route the agent may use.
 
 ## Register the gateway in the console
 
@@ -88,7 +88,7 @@ The **Gateways** table lists each gateway with its **Access bundles**, its **Con
 
 ## Let agents reach the gateway
 
-Claude uses the gateway in the channels where its bundle applies. A bundle you created in the connect dialog applies nowhere until you choose places; see [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab).
+Claude uses the gateway in the channels where its bundle applies, within the [limits for channels with guests and Slack Connect channels](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#channels-with-guests-and-slack-connect-channels). A bundle you created in the connect dialog applies nowhere until you choose places; see [Manage federated connections on the Connectors tab](https://claude.com/docs/claude-tag/admins/federated-access/overview#manage-federated-connections-on-the-connectors-tab).
 
 Claude also needs to know the gateway exists. Add a line like this to the scope's [custom instructions](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#add-custom-instructions):
 

@@ -67,7 +67,7 @@ To give every user of a Linux host the same skills, put each skill at `/etc/clau
 
 ## Plugin hooks on the remote host
 
-Claude Desktop copies a plugin's `hooks` directory to the host with the rest of the plugin, including for plugins that users add themselves. The plugin's [hooks](https://code.claude.com/docs/en/hooks), meaning those in that directory, then run on the host. Requires Claude Desktop 7.37095.0 or later, with macOS or Linux on both the device and the host.
+Claude Desktop copies a plugin's `hooks` directory to the host with the rest of the plugin, including for plugins that users add themselves. The plugin's [hooks](https://code.claude.com/docs/en/hooks), meaning those in that directory, then run on the host. Requires Claude Desktop 7.37095.0 or later, with macOS or Linux on both the device and the host. In Claude Desktop 20.3155.0 or later, the hooks that the plugin's manifest declares also go to the host and run there.
 
 Copying hooks is on by default for deployments on Amazon Bedrock, Amazon Bedrock Mantle, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Google Cloud's Agent Platform, Microsoft Foundry, or an [LLM gateway](https://claude.com/docs/third-party/claude-desktop/gateway.md). That includes a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) that serves Code sessions no `code` settings, for example because its policies use [`cli`](https://code.claude.com/docs/en/claude-apps-gateway-config#choose-cli-or-code).
 
@@ -90,7 +90,7 @@ Set one of these keys to `true`. For a host where no hook from any part of a cop
 Before you deploy a key, check the following:
 
 * **Managed hooks**: `disableAllHooks` also stops the hooks in the managed settings of the device or host where you set it.
-* **Your Claude Desktop policy**: in a [device's](https://claude.com/docs/third-party/claude-desktop/ssh-access.md#add-a-key-to-claude-code-managed-settings) or a host's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"`, or they replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host). Where managed settings exist already, add the key to them and leave `parentSettingsBehavior` as it is.
+* **Your Claude Desktop policy**: new managed settings can replace Claude Desktop's policy, including the sandbox, so follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md).
 * **Running sessions**: a change to one of these keys on a device, or to `disableSideloadFlags` on a host, applies only to sessions that start after it. To stop the hooks of a session that is already running, [end its engine on the host](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md#when-an-idle-engine-ends).
 
 > [!WARNING]
@@ -116,7 +116,7 @@ Don't take a missing message to mean that the hooks run. For example, the sessio
 
 A plugin isn't copied at all in cases such as these:
 
-* The plugin's manifest declares hooks.
+* The plugin's manifest declares hooks, and either the plugin's hooks [stay on the device](#when-plugin-hooks-stay-on-the-device) or the device runs a version before Claude Desktop 20.3155.0.
 * Only the device's Claude Code managed settings install the plugin and turn it on.
 * The session starts through a [launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) on the host that locates Claude Code itself and that the host's managed settings don't name. With a launcher that those settings name, hooks are copied.
 
@@ -141,7 +141,7 @@ When a user starts a remote session with **Worktree** turned on, Claude Desktop 
 The hook runs as the SSH user, outside the [sandbox](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#sandbox-status-on-the-remote-host), so check the [hooks](https://code.claude.com/docs/en/hooks#configuration) on your hosts before devices update. To turn the hook off:
 
 * **For every host**: add `EnterWorktree` to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools) in Claude Desktop's configuration.
-* **For one host**: set `disableAllHooks` in the host's Claude Code managed settings. If these are the host's first managed settings, also set `parentSettingsBehavior` to `"merge"`, or they replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host).
+* **For one host**: set `disableAllHooks` in the host's Claude Code managed settings. New managed settings can replace Claude Desktop's policy, including the sandbox, so follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md).
 
 Claude Desktop doesn't run the hook in cases such as these:
 
@@ -165,5 +165,5 @@ With Claude Desktop 19.9903.1 or later, in **Auto mode**, a hook in the header o
 >
 > 1. Check what the hook approves. After you move it, the hook runs in every session that loads it, not only after the skill or sub-agent starts.
 > 2. If the hook also denies or asks, split it and move only the part that approves, because [some sessions](#when-plugin-hooks-stay-on-the-device) run a plugin without its `hooks` directory.
-> 3. Move the hook to its plugin's `hooks` directory, within the [limits on plugin hooks](#plugin-hooks-on-the-remote-host), or to a [settings file on the host](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md#alert-the-user-with-hooks-on-the-host). In a host's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"`, or they replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host).
+> 3. Move the hook to its plugin's `hooks` directory, within the [limits on plugin hooks](#plugin-hooks-on-the-remote-host), or to a [settings file on the host](https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md#alert-the-user-with-hooks-on-the-host). If you use managed settings, follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md), because new managed settings can replace Claude Desktop's policy, including the sandbox.
 > 4. Take the moved hook out of the header. Once the skill has started, a copy that stays in the header runs in place of the plugin's copy, and its approval doesn't count.

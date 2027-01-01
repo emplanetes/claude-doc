@@ -373,7 +373,7 @@ This example appends each `ConfigChange` event to an audit log. Add this to `~/.
 
 The matcher filters by configuration type: `user_settings`, `project_settings`, `local_settings`, `policy_settings`, or `skills`. For the input schema and the changes that skip the hook, see the [ConfigChange reference](https://code.claude.com/docs/en/hooks.md#configchange).
 
-To confirm the hook records changes, edit a settings file in another editor while a session is running, then open `~/claude-config-audit.log`: the hook appends one JSON line per change with the timestamp, source, and file path.
+To confirm the hook records changes, edit a settings file in another editor while a session is running, then open `~/claude-config-audit.log`. The hook appends a JSON line with the timestamp, source, and file path.
 
 ### Reload environment when directory or files change
 
@@ -787,7 +787,7 @@ The tabs below show a few more matchers on different event types.
 
 #### Filter by tool name and arguments with the `if` field
 
-The `if` field uses [permission rule syntax](https://code.claude.com/docs/en/permissions.md) to filter hooks by tool name and arguments together.
+The `if` field uses [permission rule syntax](https://code.claude.com/docs/en/permissions.md#permission-rule-syntax) to filter hooks by tool name and arguments together.
 
 Add a pattern in parentheses, such as `Bash(git *)`, after these tool names:
 

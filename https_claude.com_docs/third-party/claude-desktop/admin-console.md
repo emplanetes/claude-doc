@@ -134,6 +134,8 @@ The console sets the same [configuration keys](https://claude.com/docs/third-par
 | **Appearance** | Banner, end-user attribution, feature announcements, and deprecation warnings |
 | **Plugins** | [Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md). The app doesn't add Anthropic's or [Salesforce's](https://claude.com/docs/third-party/claude-desktop/connectors-salesforce.md) on its own, so choose them from the **Add** menu, under **Curated by Anthropic** or **From partners**. |
 
+When you remove the last entry from a saved **Allowed workspace folders** or **Allowed plugin MCP servers** list, the list stays set and empty, so it allows none. To lift the limit instead, select **Not set** in the same row.
+
 A setting takes effect only on Claude Desktop releases that support it, so a device on an earlier release gets a new restriction only after it updates. The [configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md) lists the release that added each key.
 
 ### Keep secrets out of the console
@@ -184,10 +186,18 @@ Policies are ranked in the order shown on the page, and you drag them to change 
 * **Connection**: the user gets the connection of the highest-ranked policy that sets **Inference provider** or another connection setting, such as a request header. For example, the first policy adds one request header, and the second policy has its own connection. A user in both groups gets the organization-wide connection with that header, and none of the second policy's connection or model settings.
 * **Model settings, such as the model list**: if the user's connection comes from a policy with its own connection, all model settings come from that policy. Otherwise, each one comes from the highest-ranked policy that sets it, or else from the organization-wide settings.
 * **Managed MCP servers**: the user gets every server that any of their policies selects
-* **Plugin marketplaces**: the user gets the marketplaces of the highest-ranked policy that sets **Plugin marketplaces**. If the **Also include the organization’s marketplaces** checkbox is selected in that policy, the user gets the organization-wide marketplaces too. The user doesn't get the marketplaces of lower-ranked policies.
+* **Plugin marketplaces**: the highest-ranked policy that sets **Plugin marketplaces** decides whether the user also gets marketplaces from other policies and from the organization-wide list.
+  * If the **Also include the organization’s marketplaces** checkbox is cleared in that policy, the user gets only the marketplaces in that policy.
+  * If the checkbox is selected in that policy, the user gets the marketplaces in that policy, then the marketplaces in each lower-ranked policy that also has the checkbox selected, and then the organization-wide marketplaces. If the same marketplace is in several of these lists, even with a different **Ref**, the user gets that marketplace with the settings from the first of them.
+  * Give each [marketplace](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md) a different `name` in its `marketplace.json` file, because Claude Desktop installs only one marketplace of each name.
+* **Organization plugin settings**: these tool permissions follow the rule for most settings, unless the user gets marketplaces from several policies. In that case, the permissions in all of the user's policies apply.
+  * If several policies set permissions for the same server, only the permissions in the highest-ranked of these policies apply to that server. A block that a lower-ranked policy sets for a tool of that server then has no effect.
+  * If one of the policies that the user gets marketplaces from doesn't set **Organization plugin settings**, the organization-wide permissions also apply, but only to servers for which none of the user's policies sets permissions.
 * **OpenTelemetry settings, token limit, banner, Auto mode rules, and Claude.ai data import settings**: for each of these, only the highest-ranked policy that sets any part of it applies. The parts that this policy leaves unset keep the organization-wide value.
 
 For example, the first policy turns Code off and selects the wiki server, and the second sets a token limit and selects the tickets server. A user in both groups has Code off, the token limit, and both servers.
+
+If you turn off a feature on the **Capabilities** or **Connectors** page, a group whose policy keeps that feature on still has the feature. To turn the feature off for those groups too, click **Turn off for everyone** under the switch, and then click **Save changes**. The switches under **Allowed surfaces**, such as the one for Code, don't have this button. To turn one of those off for such a group, change the group's policy.
 
 ### Unified Claude in the admin console
 
@@ -225,7 +235,7 @@ Follow the guide for your task:
 
 The app picks up changes at launch. A running app also checks about every 10 minutes by default, and after the device wakes:
 
-* **Some settings, such as the token limit and the banner**: these apply without a relaunch
+* **Some settings, such as the token limit and the banner**: these apply without a relaunch. In Claude Desktop 20.10192.0 or later, so do turning Auto mode on or off, and turning on artifacts, Design, or Slides. If another change needs a relaunch, a feature that you turn on waits for that relaunch.
 * **Other settings**: the user has 24 hours to relaunch. The app then requires a restart, and restarts itself after 2 minutes of inactivity. Connection and credential settings never change in a running session.
 
 To change the 24 hours, set **Configuration relaunch window** on the **Telemetry & updates** page to a value from 0 to 336 hours. With 0, the app requires the restart as soon as it sees the change.
@@ -256,4 +266,4 @@ A removed user's device that blocks other accounts keeps the block until it [end
 * [Claude Platform on AWS](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws.md#configure-the-provider-in-the-enterprise-admin-console) and [Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md#configure-the-provider-in-the-enterprise-admin-console) require Claude Desktop 19.9903.0 or later. Claude Code outside Claude Desktop doesn't use these two connections, and the Claude for Microsoft 365 add-in can't connect through them.
 * If a device can't reach `api.anthropic.com` at launch, the app can't connect to your inference provider until it downloads the configuration. An app that is already running keeps working if the connection to Anthropic drops.
 * Bootstrap keys and settings that only make sense on the device, such as disabling claude.ai sign-in, are not available in the console.
-* The console can't hold [`modelCatalogEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogenabled), [`modelCatalogUrl`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogurl), [`deploymentDisplaySubtitle`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentdisplaysubtitle), or [`deploymentLogo`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentlogo). An app managed from the console never fetches the model catalog, so it doesn't need the two catalog keys.
+* The console can't hold [`modelCatalogEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogenabled), [`modelCatalogUrl`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogurl), [`deploymentDisplaySubtitle`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentdisplaysubtitle), or [`deploymentLogo`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentlogo). In Claude Desktop 20.10192.0 or later, an app managed from the console [fetches the model catalog](https://claude.com/docs/third-party/claude-desktop/telemetry.md#model-catalog) from Anthropic, and you can't turn the fetch off or use a mirror. Before Claude Desktop 20.10192.0, such an app never fetches the catalog.

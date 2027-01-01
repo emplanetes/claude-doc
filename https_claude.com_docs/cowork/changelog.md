@@ -14,6 +14,225 @@ agent:
 
 > Release notes for Claude Desktop
 
+**v20.12914.0**
+
+2026-12-31
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+**General**
+
+* Fixed some crashes on Windows when the computer is short of memory.
+* Fixed some websites crashing each time they loaded in the built-in browser.
+* Improved Claude Desktop on some Windows 10 computers with repeated blue screens: after 2 with stop code PAGE FAULT IN NONPAGED AREA within an hour, Claude starts in another way for 90 days, which may avoid a known cause. The Code tab's terminal and `!` commands don't work then.
+* Fixed many regressions where one column repeats others, such as an intercept beside a column for each region, coming out wildly wrong without an error when Claude used numpy in tasks on your computer, most often on a Mac. Some still can, so check such results, also earlier ones, in another way.
+* Fixed most cases of messages in a task on your computer getting lost when you pressed Stop before Claude had read them, or when the app crashed soon after you sent them.
+* Fixed most cases of tasks on Windows losing a file that was only in the cloud, such as in OneDrive, or that was on a network drive when the connection dropped during a save.
+* Fixed most cases of Claude removing Git's record of a worktree that another app, such as Claude Code, had made for a repository in a connected folder. Unfinished files there could be lost.
+* Fixed Claude refusing a folder that you pick on a network drive when the drive drops for a moment.
+* Fixed dictation hearing nothing when a MacBook's lid is closed and another microphone, such as a display's, is connected.
+
+**Code**
+
+* Fixed saving a folder's instructions also replacing your personal instructions for all projects if you had typed there by mistake. Claude Desktop now asks before a save removes most of them.
+* Fixed most cases of files that you attached in cloud and SSH sessions getting lost when the app reloads or crashes before you send your message.
+* Fixed most cases of Stop discarding an edit that you were making to a message you had just sent, and of edits being refused with "New messages came in" right after Stop.
+* Fixed most cases of a message in a cloud session getting lost if you quit the app while its attached file was still uploading and you had typed or sent something else meanwhile. Its text is now back in the message box.
+* Fixed sessions in a folder that isn't a Git repository still showing a pull request's branch after it was merged or closed.
+
+**3P**
+
+* Added `mcpFileMentionsEnabled`, off by default: if `true`, users can type @ in a chat or task on their computer to reference a file from Google Drive or Box, where `managedMcpServers` has them. What they type after @ goes to that service before they send the message.
+* Added `builtinBrowserDataImportEnabled`, off by default: with `builtinBrowserEnabled` on, users can import another browser's cookies and, from Chrome-based ones, saved site data. Claude can use those sites signed in as them. Windows: only Firefox. Not available with the Enterprise Admin Console.
+* Added `startDirectory` to `sshConfigs` entries: the folder on the SSH host where new Code sessions start. It begins with `/` or `~/`.
+* Added Code sessions over SSH to Linux and macOS hosts for users who sign in with AWS IAM Identity Center or Google. They sign in on the host too, except with Claude Models on Google Cloud (Anthropic managed) and default scopes: Claude Desktop then sends its sign-in token to the hosts you allow.
+* Added "Always ask" for the tools of your organization's connectors, where Auto mode is available: Claude then asks before every use, also in Auto mode.
+* Added plugins from marketplaces that users add in the Claude tab to Code sessions on the same computer, also ones added before this update. Their hooks and programs then run there too. Some plugins stay in the Claude tab alone. To keep all out, limit marketplaces in Claude Code's managed settings.
+* Added "Sync automatically" for plugin marketplaces that users add in the Claude tab, on by default for new ones. Plugins they haven't changed update about daily, with any new hooks and programs. `disableNonessentialTelemetry` keeps it off. So does `disableAutoUpdates`, which also stops app updates.
+* Added forms from local MCP servers in `managedMcpServers`: if a server asks a question during a call, users can now answer it, though the first such call can fail. Each session that uses it then runs its own copy. If yours can run only once at a time, block the tools that ask in `toolPolicy`.
+* Added a way to add files from a GitHub repository to a project on the user's computer, where your organization provides the built-in GitHub connector and `projectCoordinatorEnabled` is off. Sync now gets the newest version.
+* Added reminders in tasks on the user's computer, where scheduled tasks are allowed: ask Claude to remind you or to check back later, and it goes on in the same task at that time. It does so later if it's still working or waiting for an answer there, or if Claude Desktop is closed.
+* Added files and ready-made prompts from your organization's connectors to the + menu in the message box of chats and tasks on the user's computer, for connectors that offer them.
+* Added an automatic safety check of what Claude saves to memory in the Claude tab. What fails it isn't saved. Each save is checked up to twice, which uses tokens of one of your most capable models. Where `skillScanningEnabled` is `true`, a memory that couldn't be checked isn't saved either.
+* Added `claude.project.id` to the OpenTelemetry data of chats, tasks, and Code sessions in projects on the user's computer, to show each project's cost. Some also have `claude.project.name`: in `managedProjects`, chats and tasks always do.
+* Added `custom3p_token_limit_reached`, a record that goes to your OpenTelemetry collector when a user reaches `inferenceMaxTokensPerWindow`, so that your system can alert you.
+* Added Claude models by name to the model list in Setup, and in the Enterprise Admin Console for Amazon Bedrock outside the US. Those marked (global) let AWS process requests in any region. Names don't show for Bedrock Mantle, AWS GovCloud, or Vertex AI in a single region.
+* Changed the built-in browser where `builtinBrowserDefaultDomainPolicy` is `block`: Claude can open sites in `builtinBrowserAllowedDomains` even if `allowedEgressHosts` leaves them out. Check that list before you update. To keep a site closed, remove it or add it to `builtinBrowserBlockedDomains`.
+* Changed `inferenceModels`: if you put another model first, it now replaces most users' earlier picks, also for scheduled tasks on Default model. They can pick again. A newer model of the same family replaces only that family's picks. Projects and Code folders keep a model picked for them.
+* Changed `inferenceModels`: a changed list now reaches a running Claude Desktop without a restart, unless a setting that needs one changes too. Running work keeps its model until it ends, even if that model was taken off the list.
+* Changed the restart after `relaunchEnforcementHours` (24 if unset): it now waits up to 6 hours for uploads, imports, and Terminal commands, and up to 6 more while a Mac's keychain is locked, not counting sleep. Changed settings can apply that much later. With `0`, it won't wait for these.
+* Changed the built-in Microsoft 365 connector: in Code, most tools that write, such as those that share or delete files, don't ask in Bypass permissions, or in Auto if Claude's safety check passes. Sending mail, Teams posts, and calendar changes still ask. To keep asking, use `ask` in `toolPolicy`.
+* Changed a Microsoft 365 server you host: in chats and tasks, Claude reads mail, calendars, Teams chats, and files without asking if its `managedMcpServers` entry is named Microsoft 365 or `m365`, also with `-`, `_`, or other capitals. To have Claude ask, set those tools to `ask` in `toolPolicy`.
+* Changed Slack drafts in chats and tasks on the user's computer: outside Auto mode, Claude now saves a draft in the user's own Slack without asking. Sending still asks. To have Claude ask, set `slack_send_message_draft` to `ask` in `toolPolicy`.
+* Changed what happens when a user reaches `inferenceMaxTokensPerWindow`: Claude now finishes the message it's writing and the steps in it, then stops, so usage can go somewhat over the limit. Claude still stops at once over SSH, in WSL, with a message waiting, or with work running in the background.
+* Changed where users pick the permission mode of a task: it's now in the message box's + menu, under Permission mode, no longer in a row under the box. An icon beside + shows any mode but Auto. This holds where your organization allows Auto or Skip all approvals.
+* Changed projects on the user's computer: the model picked in the message box on a project's page is now remembered for new work there, and other chats keep theirs. Effort and Thinking are now kept for each model.
+* Changed archived projects where `projectCoordinatorEnabled` is on: archiving now stops running work. Users can still read the project's chats and tasks, also in projects archived earlier, but have to unarchive the project to go on with them.
+* Changed sign-in where a Mac's keychain or Windows' secure storage can't be opened: it now works until the user quits Claude. Until then, some features don't work, work over SSH can end, and the built-in browser lacks its saved sign-ins. On a Mac, try Restart Claude first: the keychain may then open.
+* Fixed the start page showing "Configuration may need attention" to users for problems in device policy that only IT can fix, such as HKCU settings ignored because HKLM holds any value. Those settings still aren't applied: the log and the diagnostic report name them.
+* Fixed task titles and Claude in Chrome failing behind gateways that stream every reply unless the request says not to.
+* Improved plugins from your organization's Git marketplaces: they now install on computers without Git, unless the marketplace's `credentialKind` is `userGit`. On those computers, files kept in Git LFS arrive only as placeholders.
+
+**v20.10192.1**
+
+2026-12-29
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+**General**
+
+* This is an update to 20.10192.0. The notes of 20.10192.0 apply to it too.
+
+**v20.10192.0**
+
+2026-12-29
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+**General**
+
+* Fixed unsent drafts and some settings being lost at every launch on some Windows PCs where Claude is installed on a second drive.
+* Fixed many commands failing in tasks when Claude's workspace ran out of memory.
+* Improved pasting from Word, Excel, PowerPoint, and web pages: symbols such as μ now stay right in many more cases. Some pastes can still change them, for example 25 μg into 25 mg, so check units and doses.
+* Fixed most cases in which editing or retrying a message in a task dropped another message that you had sent just before or after it.
+* Fixed most cases of messages that waited for Claude being lost when you archived a task on your computer and brought it back. They now show as "Failed to send", with Retry.
+* Improved Try again after an error or a crash in a task on your computer: Claude is now told not to repeat what it had already finished, such as a message that it had posted.
+* Fixed tasks on your computer losing a folder for good when its disk wasn't connected as Claude Desktop started. If a task has already lost one, add the folder again.
+* Fixed scheduled tasks losing a new time that you saved just as they ran, and instructions that Claude changed while you were editing only the name, time, or model.
+* Improved pages that crash in the built-in browser: more tabs now say so instead of staying white, and Reload then brings back what you had typed in many forms.
+* Improved commands that run out of time in a task: Claude now sees what they had printed until then.
+
+**Code**
+
+* Fixed the app sometimes closing on Windows when Claude stopped a shell command.
+* Fixed programs with a window that Claude had opened on Windows, such as Notepad with unsaved text, closing without asking when Windows restarts, shuts down, or signs out.
+* Fixed some forms being sent twice when Claude went on in the built-in browser while the next page was loading.
+* Fixed Claude not trying again by itself after a lost connection if you had sent a message while it was working.
+
+**3P**
+
+* Added `builtinBrowserSignInCodesEnabled`, off by default and not in the Enterprise Admin Console. If `true`, Claude can find a one-time sign-in code in connected apps, such as email, and offer it in the built-in browser. The user approves each one. The code stays in the chat and its logs.
+* Added `deniedModels`, which turns off single Claude models or a whole family, such as `opus`, in Claude Desktop, even if your model list has them. All others stay available. It doesn't cover the Microsoft 365 add-in or Claude Code in a terminal.
+* Added `incognitoChatsEnabled`, off by default. If `true`, users can start chats that stay out of their history, memory, search, and your telemetry. On the user's computer, Claude deletes them when it quits or, after a crash, when it next starts. Your model provider still gets what they send.
+* Added `locationMetadataEnabled`: if it's `false`, Claude isn't told a user's time zone. Otherwise, each user can turn this off in Settings > Privacy. In sessions on the user's computer, Claude can still read the computer's clock.
+* Added `rateChatsEnabled`: set it to `false` to remove the Good response and Bad response buttons under Claude's replies. Your telemetry collector still gets the app's other events.
+* Added `managedProjects`: ready-made projects with instructions for Claude. Each user gets a copy, and your later changes reach only the copies that users haven't changed.
+* Added Interactive content (`mcpAppWidgetsEnabled`), off by default. With it, Claude can answer with a chart, quiz, or other card, and with pictures if web search uses Brave (allow `imgs.search.brave.com`). OpenTelemetry leaves the cards out. Connectors' widgets show either way.
+* Added fast mode to the Code tab: faster output at the same model quality, for a higher price. To offer it, set `supportsFastMode` on models in `inferenceModels` for which your provider has it: on the Claude API, a gateway, or, for some models and regions, Vertex AI.
+* Added two ways to sign users in to remote `managedMcpServers` connectors without a Connect press: `oauth.autoConnect` by their Windows sign-in, and `oauth.enterpriseManaged` by your identity provider, such as Okta. If the entry lacks a setting that these need, the connector isn't loaded.
+* Added tasks, without a shell, where Claude Desktop was installed with the older Windows installer (.exe). New conversations there are now tasks, so `taskSessionRetentionDays` deletes them, not `chatSessionRetentionDays`.
+* Added live artifacts, web pages that Claude saves, to Code sessions on the user's computer, also where you turned tasks off. Claude can find, change, and make them there. To turn them off, set `liveArtifactsEnabled` to `false`.
+* Added auto-continue at your token limit: a Code session that the limit stopped goes on by itself when the limit resets, if that is within 24 hours. To keep this off unless a user turns it on, set `autoContinueAtUsageLimit` to `false` in Claude Code's managed settings.
+* Added an offer from Claude to turn steps that you often repeat into a skill, unless `skillCreationEnabled` is `false`. When Claude suggests a plugin, its reply now waits up to ten minutes for Add or Not now, and then can use the skills of a plugin that you add.
+* Changed "Trust bootstrap-delivered settings" in Setup to a menu: Not set, Trust, or Ask each user. If you want users to be asked, pick Ask each user and export the profile again.
+* Changed `allowedWorkspaceFolders` and `allowedPluginMcpServers` in Setup and the admin console: when you remove the last entry, the list now allows none. To allow all, pick Not set.
+* Changed Skip all approvals where the Enterprise Admin Console manages Claude Desktop: in tasks, it now also covers Claude in Chrome. Where `autoModeEnabled` is `true` and the model supports Auto mode, Claude no longer asks about most websites.
+* Changed the built-in browser in Code sessions on your computer: it now keeps you signed in to websites after you quit Claude, and shares those sign-ins with your tasks. To stop this, set Keep cookies to Until quit, still the default in HIPAA-ready organizations.
+* Changed "Always allow" in Code sessions over SSH: for tools of your `managedMcpServers`, it can now last for later sessions on that host. To prevent this, set `mcpPersistentAlwaysAllowEnabled` to `false`.
+* Changed web search results and sources to show each site's icon, which the app gets from Google by the site's main domain. `disableNonessentialServices` turns the icons off, along with connectors' widgets and other services.
+* Changed security scans (`skillScanningEnabled`) to cover plugins that people upload. Skills with compiled Python or Node libraries can now be saved, with a caution. Most Office files and databases no longer bring a caution.
+* Changed `Remove-ClaudeUserData.ps1`, the script for returned Windows devices: it now also deletes third-party data where an earlier .exe install was removed, and data that Claude Setup had put aside. Get the new script, and run it again on devices that had such an install.
+* Changed `mcpFileUploadsEnabled`: where it is `true`, Claude can now also attach files to Gmail messages and save files to Google Drive. It can save to OneDrive and SharePoint if you host the Microsoft 365 connector yourself.
+* Fixed tools that a plugin packs as an MCP bundle (`.mcpb` or `.dxt`) not reaching Claude. To keep them off, set `isLocalDevMcpEnabled` to `false`, which stops other local servers too. Where tasks run on the user's computer, `isDesktopExtensionEnabled` set to `false` (not just unset) is enough.
+* Fixed `otlpResourceAttributes` being ignored when one value was a number, `true`, or `false` without quotes. They count now, so check what yours hold. Also fixed an `otlpEndpoint` that ends in `/v1/logs` sending session telemetry to a wrong address.
+* Fixed artifacts that are still in use being deleted with the chat that made them when your chat retention period ends. They now stay until nobody has changed or opened them for that long.
+* Fixed messages that waited for Claude in a task being lost when a user reached your token limit. They now show as not sent, with Retry. Unsent messages in tasks now stay on the computer for up to 37 days, not 7, in some cases even after the task is deleted.
+* Fixed sign-ins to Claude and to connectors being refused on Linux when the system keyring is missing or locked. They last until you quit Claude.
+* Fixed your changes in the folders of a marketplace's plugins being lost at the next start after you removed another of its plugins. An update of the marketplace still replaces them, so keep a copy of your changes elsewhere.
+* Fixed "Merge into existing" deleting an imported project's instructions: they now wait in the project for your review. Also fixed imports changing characters in instructions, such as 10⁶ into 106. Check the instructions of projects you imported earlier.
+* Fixed Slides closing after long typing on a slide with a large picture, and some drawings in Design being lost after Claude edited them.
+* Improved "Select all" in Recents: after a search, it now takes fewer chats that only nearly match. It can still take some, for example when you search for "§ 6" or "5 %", so check the list before you delete.
+* Fixed scheduled tasks being skipped when they came due just after your computer woke up, before your organization's sign-in server could be reached.
+
+**v20.3155.2**
+
+2026-12-28
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+This is an update to 20.3155.1. The notes of 20.3155.1 apply to it too.
+
+**v20.3155.1**
+
+2026-12-24
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+These notes also cover 20.3155.0, published earlier the same day.
+
+**General**
+
+* Removed the separate Claude Design window. Links to Claude Design now open the Design page in Claude's main window, or in your browser.
+* Fixed a crash on some Ubuntu 26.04 computers when a confirmation or notice opened.
+* Fixed a message with a picture being lost from a task on your computer when you quit Claude before Claude had read it. The message now stays in the task, with Retry.
+* Fixed Claude Desktop quitting when a page in the built-in browser tried to open another app, and a cause of the app freezing on busy computers while a page was open there.
+* Fixed Claude's clicks in the built-in browser sometimes pressing the wrong button or option, and its screenshots timing out on Windows and Linux while it worked in several tabs with the browser closed.
+* Fixed tabs in the built-in browser closing, with what you had typed in them, when you closed the tab that had opened them.
+* Fixed crashes on macOS when the @ menu listed open windows, when you tapped the Touch Bar's emoji button with no text field selected, and when the app ran out of memory during a task.
+* Fixed more cases of replies stopping, and of the app closing, on Windows when the computer is almost out of memory.
+* Fixed several causes of the app freezing on Windows, for example just after launch, or while the disk is busy with a backup.
+* Fixed some desktop extensions working in chats but timing out in tasks and Code sessions.
+* Fixed some files from tasks not being saved to Downloads while a backup program or virus scanner was using them.
+
+**Code**
+
+* Changed what SSH hosts need: Claude Code 2.1.358. The SSH helper is the same as in 19.39161.1. If you install Claude Code on SSH hosts yourself, or serve it from your own mirror, add this version before computers update. Until you do, sessions on those hosts might not start.
+* Fixed more cases of messages to SSH sessions being lost: when you sent one just as the session reconnected, or just before the server restarted.
+* Fixed open SSH sessions keeping the old version of a plugin after you updated it on your computer, and not knowing a skill that you had just saved. They now usually take it up with your next message, but not while a background task runs.
+* Fixed SSH sessions not reopening when you quit the app and soon start it again, and sessions behind a jump host staying disconnected after the jump host can be reached again.
+* Fixed the Code tab sometimes freezing on Windows after you leave a terminal.
+* Fixed two ways to lose files when you archive a Code session: "Archive session" didn't list a file that you had just edited, and after Undo, `.env` and other ignored files could disappear from the session's worktree.
+* Fixed your `WorktreeRemove` hook deleting an unpushed Git repository in an ignored folder of the worktree when you archive or delete a local session. The app now keeps such a worktree, doesn't run the hook, and tells you.
+
+**3P**
+
+* Added `artifactsDeviceAccessEnabled`, off by default. If it's `true`, a live artifact can ask each person for the camera or microphone, and it can save what it captures or send it to Claude. On Windows, the camera works once the app has restarted.
+* Added `skipApprovalsEnabled`, off by default. If it's `true`, people can pick "Skip all approvals" for tasks: Claude then uses tools, edits files, and fetches web pages without asking, which can put organizational data at risk. Tools that you blocked or set to `ask` stay that way.
+* Added a question for people who open Claude for the first time on a computer: what kind of work do they do? If you set up a connector, a plugin, or a marketplace, a guided setup then runs as their first task, which uses tokens at your model provider. No setting turns this off.
+* Added a reminder in the Setup window to check your own Google OAuth client. Google now refuses clients that aren't marked for AI agents, and people then can't sign in to your Google connectors. Mark yours in the Google Cloud console.
+* Added Good response and Bad response under Claude's replies in the Claude tab, where `otlpEndpoint` is set. Ratings and typed comments go to your collector, whatever `otlpContentCapture` says. To remove the buttons, set `otlpDesktopLogLevel` to `off`, which also stops export of the app's events.
+* Added memory to chats outside projects, also to ones begun earlier, except in Claude for Government. People can turn it off in Settings, or for a new chat in its + menu. To turn memory outside Code off for everyone, use the new Memory switch in Setup, or add `mcp__memory` to `disabledBuiltinTools`.
+* Added settings for single plugins: if an `allowedPluginMarketplaces` entry sets `installationPreference` to `by_plugin`, its `plugins` can set each to `available`, `auto_install`, `required`, or `not_available`. Update all devices first: older versions, and terminal Claude Code, ignore the entry.
+* Added slide decks and designs to local Code sessions, with `/design` and `/slides`, where `artifactsEnabled` is on with `artifactsDesignEnabled`, `artifactsSlidesEnabled` or both. Claude asks before it saves one. Small changes to one that it saved in the same session don't need another approval.
+* Added tasks, without a shell, on most computers that can't run Claude's virtual machine. Scheduled tasks now run there. New conversations there are now tasks, so `taskSessionRetentionDays`, or its older name `coworkSessionRetentionDays`, deletes them, not `chatSessionRetentionDays`.
+* Added to `allowedEgressHosts`: `{"host":"*","tools":["WebFetch"]}` lets chats and tasks open public pages, and `{"host":"$packageManagers","surfaces":["claude","code"]}` lets commands reach GitHub, npm and such. Without a plain host, `"none.invalid"` keeps the rest closed. Update all devices first.
+* Added videos from YouTube, Vimeo, Loom, and Google Drive to artifacts such as slide decks. They load straight from each site. To turn them off, set `artifactsEmbeddedVideosEnabled` to `false`. They are off under HIPAA, with `disableNonessentialServices`, and by default in Claude for Government.
+* Changed `disabledBuiltinTools`: one entry, `mcp__session_info__conversation_search`, now keeps Claude from searching, listing, and reading a person's other chats and tasks. A project's main chat can still read its threads. Update all devices before you remove other `mcp__session_info` entries.
+* Changed how far behind SSH hosts can be, until an update in January: if you can't add Claude Code 2.1.358 yet, 2.1.345 or later still works through your own launcher, and 2.1.347 or later in the folder for `sshHostProgramsPreinstalled`. Your own mirror needs 2.1.358.
+* Changed new Code sessions over SSH and in WSL: Claude Code can now start there as soon as a person types in a trusted folder. So hooks and MCP servers can run there, and the host gets your provider's credential, even if nothing is sent.
+* Changed read-only tools of Microsoft 365 and some other known connectors, such as Slack and Linear: in chats and tasks, they run without asking. To have Claude ask, set the tool to `ask` in `toolPolicy`. `mcpPersistentAlwaysAllowEnabled: false` does it for all, but also ends saved approvals.
+* Changed skill scanning (`skillScanningEnabled`): people can now save skills that contain Office files, most kinds of programs, and most archives other than .zip. If the scan passes such a skill, people see a caution on it.
+* Changed tasks where `builtinBrowserEnabled` is `true`: when no connector can do a step, Opus, Sonnet, and Haiku 5.5 and later now do it on the app's site in the browser. To keep Claude off a site, add it to `builtinBrowserBlockedDomains`.
+* Changed the built-in browser where `builtinBrowserDefaultDomainPolicy` is `block`: an allowed page can now load scripts and images from other sites and send them data. To limit that, list the hosts you allow, with your allowed sites, in `allowedEgressHosts`. Claude's commands can reach them too.
+* Changed the charts and diagrams that Claude draws: they can now load libraries, maps, and fonts from cdnjs, jsDelivr, unpkg, esm.sh, and Google Fonts, if `allowedEgressHosts` is `*` or lists those sites.
+* Changed the OpenTelemetry data of tasks: all tasks on a computer now share one `user.id`, instead of one for each task, so counts of users can fall.
+* Improved Auto mode in the Code tab on Windows: its safety check now decides on deletes in Git Bash that don't spell out what they remove, such as `cd out && rm -rf *`. Claude used to refuse them, and still does where a deny or ask rule covers files or Bash commands.
+* Fixed Claude being unable to renew your sign-in until a restart after the network dropped during a renewal.
+* Fixed Claude sometimes repeating a connector's action, such as filing a ticket, when the connector was only slow to answer.
+* Fixed connectors staying signed out after their sign-in server refused a renewal by mistake. Claude now tries the renewal again by itself, first after 15 minutes. Until it works, people can also sign in again.
+* Fixed some connectors' interactive apps staying blank or failing to load data from their own server. In tasks, an app now shows as soon as its call is allowed, so one that waits for a person's answer can be used.
+* Fixed tasks losing the answers that you had picked on Claude's question card when you then sent a file or a comment, and losing an earlier message, which Send now or Stop had cut short, when you pressed Retry or Edit on a later one.
+
+**v20.3155.0**
+
+2026-12-24
+
+Bundled Claude Code version: 2.1.358.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+The notes of this release are under 20.3155.1.
+
 **v19.56994.1**
 
 2026-12-22
@@ -81,6 +300,16 @@ Bundled Claude Code version: 2.1.354.
 For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
 
 The notes of this release are under 19.56994.1.
+
+**v19.39161.8**
+
+2026-12-28
+
+Bundled Claude Code version: 2.1.354.
+
+For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649cafdd5df48a5df8. SSH host launcher contracts: 1 (sessions), 2 (plugin commands).
+
+This is an update to 19.39161.7. The notes of 19.39161.7 apply to it too.
 
 **v19.39161.7**
 

@@ -87,6 +87,8 @@ The following are the default limits for plugin packages and marketplaces.
 | Marketplaces you can add | 25 |
 | Plugins per marketplace you add | 1,000 |
 
+Don't use symbolic links in a plugin or skill that you upload, because they're refused or left out. Pack the files that they point to instead.
+
 The in-app skill viewer previews individual files up to 1 MB. Larger files appear in the file list as "too large to preview" but are still available to Claude at runtime.
 
 ## Plugins managed by your organization
@@ -98,6 +100,8 @@ For how administrators provision plugins, see [Manage plugins for your organizat
 ## Update and remove plugins
 
 Cowork checks for plugin updates from the marketplace they came from. If you've edited a plugin's files locally, Cowork detects the change and warns you before an update would overwrite it.
+
+If your organization deploys Claude Desktop with its own model provider, replacing or editing a plugin that you uploaded keeps the version before it, up to 20 of them. The plugin's **Files** tab lists them, and **Roll back** puts one back in use. Removing the plugin removes its versions, too.
 
 To remove a plugin you installed, open it under **Customize > Plugins** and select **Remove**. You can't remove a plugin marked **This plugin is required by your organization**.
 

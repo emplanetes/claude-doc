@@ -22,9 +22,9 @@ Deliver the hook in Claude Code managed settings or in a plugin. Either way, it 
 
 > [tab] Claude Code managed settings
 >
-> 1. Write the hooks under the [`hooks`](https://code.claude.com/docs/en/settings-reference#hooks) key of the Claude Code [managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings) on each device.
+> 1. Write the hooks under the [`hooks`](https://code.claude.com/docs/en/settings-reference#hooks) key of the Claude Code [managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings).
 > 2. Put the hooks' scripts on the device, where users can't change them.
-> 3. If these are the device's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"` in them, or Claude Code ignores the [managed policy](https://claude.com/docs/third-party/claude-desktop/code-keys.md#applied-as-managed-policy) values that Claude Desktop supplies.
+> 3. Follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md) to deploy the hooks to each device, because new managed settings can replace Claude Desktop's policy, including the sandbox.
 > 4. If Code sessions get server-managed settings or a Claude apps gateway's `code` settings, add the hooks to those settings too, because the sessions follow those settings by default.
 >
 > A user's `disableAllHooks` setting doesn't stop these hooks.
@@ -39,11 +39,13 @@ Deliver the hook in Claude Code managed settings or in a plugin. Either way, it 
 Check your hook against these cases:
 
 * **Shell commands in the Claude tab**: a hook whose `if` names a shell command, such as `Bash(git push *)`, doesn't run. Leave out `if`, keep `Bash` as the matcher, and have the hook's script check `tool_input.command`. The script sees the tool name `mcp__workspace__bash`.
+* **Hooks that ask the user**: in Claude Desktop 20.10192.0 or later, when a `PreToolUse` hook returns `ask` for one of Claude's file tools in the Claude tab, the user gets an approval prompt with the hook's reason. Earlier versions refuse the step without asking the user. Claude Desktop still refuses the step when a scheduled task runs at its scheduled time.
 * **SSH remote sessions**: Claude Code on the host doesn't read the device's managed settings. For a hook that has to run in every remote session, deploy Claude Code managed settings [on the host](https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy) in the same way.
 * **Blocked prompts**: a `UserPromptSubmit` hook that blocks a prompt stops that turn and shows the hook's reason to the user. A blocked first message still reaches your inference provider, because Claude Desktop sends each session's first message in a separate request to generate the session's title. That request has no tools and doesn't pass through hooks.
 * **Early start**: a new session can start while the user types the first message. `SessionStart` hooks and MCP servers then run even if the user never sends the message, but Claude begins no turn before the user sends it. No configuration key turns the early start off.
   * Tasks can start early in Claude Desktop 19.56994.0 or later.
-  * Code sessions can start early in Claude Desktop 19.28495.1 or later, in a folder on the device that the user already trusts. A Code session with the worktree option on, over SSH, in WSL, or through a [corporate launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) still starts at the first message.
+  * Code sessions can start early in Claude Desktop 19.28495.1 or later, in a folder on the device that the user already trusts. A Code session with the worktree option on, or through a [corporate launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md), still starts at the first message.
+    * Code sessions over SSH and in WSL can also start early in Claude Desktop 20.3155.0 or later, in a folder that the user already trusts and, for SSH, on a host that Claude Desktop is connected to. The SSH host then gets your [inference credential](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#inference-credentials-on-the-remote-host) even if the user never sends the message. In earlier versions, these sessions start at the first message.
 * **Enterprise Admin Console**: in Claude Desktop 19.56994.0 or later, the console's Claude Code settings can [add hooks to local Code sessions, or turn off your plugins' hooks in them](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#add-claude-code-settings-as-json).
 
 ## Plugin hooks
@@ -95,14 +97,14 @@ This example turns off users' hooks and keeps one plugin's hooks:
 
 Replace `acme-internal` with the `name` in your marketplace's `marketplace.json`, and `prompt-guard` with the plugin's name in that file. Keep the plugin's files in the marketplace repository, under a [relative `source` path](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces#create-the-marketplace-repository). For other marketplace source types, and for the git credentials that a private repository needs, see [Require a marketplace and its plugins](https://code.claude.com/docs/en/plugins/org#require-a-marketplace-and-its-plugins).
 
-* **Keep `parentSettingsBehavior` if these are the device's first Claude Code managed settings.** Without it, Claude Code ignores the sandbox and the other [managed policy](https://claude.com/docs/third-party/claude-desktop/code-keys.md#applied-as-managed-policy) values that Claude Desktop supplies, except in a Code session that gets [`code` settings from a Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway-config#apply-code-settings-in-the-code-tab).
+* **Keep `parentSettingsBehavior` if these are the device's first Claude Code managed settings.** Without it, the settings can replace Claude Desktop's policy, including the sandbox.
 * **Keep `extraKnownMarketplaces` even if the marketplace is already in `allowedPluginMarketplaces`.** Claude Code [ignores the copy that Claude Desktop delivers](https://code.claude.com/docs/en/plugins/loading#name-conflicts) of a plugin named in `enabledPlugins`, so without the entry the plugin doesn't load. Claude Code's own clone follows a branch or tag, not the commit that you pinned for Claude Desktop.
 * **Keep `CLAUDE_CODE_SYNC_PLUGIN_INSTALL`.** Without it, a session can start without the plugin's hooks. With it, each new task and Chat conversation clones the marketplace before its first reply, so keep the repository small.
 * **If [`userPluginMarketplacesEnabled`](https://claude.com/docs/third-party/claude-desktop/extensions#controlling-user-extensions) is `false`**, or the managed settings already have a `strictKnownMarketplaces` list, also add the same `source` object to [`strictKnownMarketplaces`](https://code.claude.com/docs/en/settings-reference#strictknownmarketplaces) in this file, or Claude Code refuses the marketplace. That list [replaces the one that Claude Desktop supplies](https://code.claude.com/docs/en/managed-settings#let-an-embedding-host-add-policy).
 
 **2. Deploy the settings**
 
-Deploy the file to [Claude Code's policy locations](https://code.claude.com/docs/en/managed-settings#where-each-mechanism-stores-the-policy), not to [Claude Desktop's](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#where-claude-desktop-reads-configuration-on-a-device). If the device or host already has Claude Code managed settings, add the keys to them and leave their `parentSettingsBehavior` as it is.
+Follow [Add a key to Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md) on each device or host.
 
 If Code sessions get server-managed settings or a Claude apps gateway's `code` settings, add the keys to those settings too, and leave their `parentSettingsBehavior` as it is. By default, those sessions ignore the device's file, so the file doesn't stop users' hooks in them. Those settings also apply to Claude Code outside Claude Desktop, such as in the terminal.
 
