@@ -2,7 +2,7 @@
   "site": "claude.com_docs",
   "base_prefix": "https://claude.com/docs/",
   "output_dir": "https_claude.com_docs",
-  "updated_at": "2026-12-25T11:02:04+00:00",
+  "updated_at": "2027-01-01T11:46:32+00:00",
   "partial_limit": null,
   "failed_pages": [],
   "files": {
@@ -13,8 +13,8 @@
       "sha256": "283d051663d558ee69efcc7815062deda0329d1187c5338b577995350a2cbc22",
       "bytes": 10259,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:45:11 GMT",
-      "synced_at": "2026-12-25T11:00:15+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:43+00:00"
     },
     "claude-science-in-claude/artifacts.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/artifacts.md",
@@ -23,8 +23,8 @@
       "sha256": "b9ef9bd33963da9a88e43c31d7131992a0a1beb0908758133cd5a22e2a760f02",
       "bytes": 5664,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:49:55 GMT",
-      "synced_at": "2026-12-25T11:00:15+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:04:26 GMT",
+      "synced_at": "2027-01-01T11:44:43+00:00"
     },
     "claude-science-in-claude/connectors-and-skills.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/connectors-and-skills.md",
@@ -33,8 +33,8 @@
       "sha256": "2cadaa54a5fe9c8f6bb916bf27e84c492b450f3f492f5a458c3983903eec53ce",
       "bytes": 8659,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:47 GMT",
-      "synced_at": "2026-12-25T11:00:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:43+00:00"
     },
     "claude-science-in-claude/core-concepts.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/core-concepts.md",
@@ -43,8 +43,8 @@
       "sha256": "fe8c0561fcd589a1c231b5e7bd6d883ac8437ad5f3514c60ef589026060395c3",
       "bytes": 7530,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:41:25 GMT",
-      "synced_at": "2026-12-25T11:00:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:43+00:00"
     },
     "claude-science-in-claude/find-your-claude-science.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/find-your-claude-science.md",
@@ -53,8 +53,8 @@
       "sha256": "76f2d7979ef920645fdab267f2df86d8f47cf2f1a2a84acadd52c7c649e48da3",
       "bytes": 3253,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:44+00:00"
     },
     "claude-science-in-claude/get-started.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/get-started.md",
@@ -63,8 +63,8 @@
       "sha256": "4602fa3a5cfa71eed6bca4ba88e344965dc5c570816ac37f81cb15a14c7257f8",
       "bytes": 6272,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:47 GMT",
-      "synced_at": "2026-12-25T11:00:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:44+00:00"
     },
     "claude-science-in-claude/interactive-viewers.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/interactive-viewers.md",
@@ -73,8 +73,8 @@
       "sha256": "d16d5cece2232732b6dd3e5e09a4884015df9eb9fc6d82cb4f8c4d00829b6687",
       "bytes": 6135,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:44+00:00"
     },
     "claude-science-in-claude/overview.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/overview.md",
@@ -83,8 +83,8 @@
       "sha256": "7edac51dbd7597b14bccd11570e3a341b9741606af8913ed0a30d4dd264ed4de",
       "bytes": 12366,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:21 GMT",
-      "synced_at": "2026-12-25T11:00:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:45+00:00"
     },
     "claude-science-in-claude/tools-and-environments.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/tools-and-environments.md",
@@ -93,8 +93,8 @@
       "sha256": "ddeaafe044dc3203fc11c92dc1521a0a90f0da30dee00c4c4e0bb5eef9f41abc",
       "bytes": 6196,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:07:43 GMT",
-      "synced_at": "2026-12-25T11:00:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:45+00:00"
     },
     "claude-science-in-claude/troubleshooting.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/troubleshooting.md",
@@ -103,8 +103,8 @@
       "sha256": "759be12b957d17d3991ce67c318f5be4ea8718f7c83f2ef85d006d41e51d7f78",
       "bytes": 15764,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:17 GMT",
-      "synced_at": "2026-12-25T11:00:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:45+00:00"
     },
     "claude-science-in-claude/whats-different-in-claude.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/whats-different-in-claude.md",
@@ -113,8 +113,8 @@
       "sha256": "6a2cbd8a1dfd79dd0835c6bf8006a7e2d622bf90f2931706498195d8c79d756f",
       "bytes": 5266,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:41:15 GMT",
-      "synced_at": "2026-12-25T11:00:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:11:19 GMT",
+      "synced_at": "2027-01-01T11:44:46+00:00"
     },
     "claude-science-in-claude/work-with-your-team.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/work-with-your-team.md",
@@ -123,18 +123,18 @@
       "sha256": "4af29b212a7374595aa6915c6b59044806269dc4aba5f8379e3cb0078192272b",
       "bytes": 7726,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:24 GMT",
-      "synced_at": "2026-12-25T11:00:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:46+00:00"
     },
     "claude-science-in-claude/your-own-compute.md": {
       "url": "https://claude.com/docs/claude-science-in-claude/your-own-compute.md",
       "source": "both",
-      "lastmod": "2026-12-24T03:50:58.145Z",
-      "sha256": "fd6f2a8920ad416a31c41d8ae29c5f328895386d0156a7d285de1120b5645993",
-      "bytes": 26299,
+      "lastmod": "2026-12-25T15:00:48.772Z",
+      "sha256": "778972c89bd3a133d0a0f5706e1bb168252e839b1b8ea0a7c59a2e1fc35a3004",
+      "bytes": 26755,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:17 GMT",
-      "synced_at": "2026-12-25T11:00:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:46+00:00"
     },
     "claude-science/admin-controls.md": {
       "url": "https://claude.com/docs/claude-science/admin-controls.md",
@@ -143,8 +143,8 @@
       "sha256": "bb62d0e27e662038e27b3abfbe52dec043ac8b01b0afd09dba30278b68a0db95",
       "bytes": 54749,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:44:01 GMT",
-      "synced_at": "2026-12-25T11:00:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:46+00:00"
     },
     "claude-science/artifacts.md": {
       "url": "https://claude.com/docs/claude-science/artifacts.md",
@@ -153,8 +153,8 @@
       "sha256": "ca0686e16752508b0caa035842a9d62141857d2cc5b956e4b3834ebdf76d5656",
       "bytes": 6286,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:24 GMT",
-      "synced_at": "2026-12-25T11:00:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:47+00:00"
     },
     "claude-science/auto-mode.md": {
       "url": "https://claude.com/docs/claude-science/auto-mode.md",
@@ -163,8 +163,8 @@
       "sha256": "4eaffd12463166ecb98d048cc7f50966493d403ff6ac0c5e119c3ed8863989a1",
       "bytes": 4972,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:57:47 GMT",
-      "synced_at": "2026-12-25T11:00:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:47+00:00"
     },
     "claude-science/changelog.md": {
       "url": "https://claude.com/docs/claude-science/changelog.md",
@@ -173,8 +173,8 @@
       "sha256": "ee97c6d32a29c662b88b59add2f0c2a3519a057af05e3530a6f01d0758575378",
       "bytes": 39242,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:38:06 GMT",
-      "synced_at": "2026-12-25T11:00:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:47+00:00"
     },
     "claude-science/cloud-storage.md": {
       "url": "https://claude.com/docs/claude-science/cloud-storage.md",
@@ -183,8 +183,8 @@
       "sha256": "0140c7f737bd061e1a19de8386f6a29325b67bb213d8f5d721031c11cd8f6149",
       "bytes": 3094,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:48+00:00"
     },
     "claude-science/command-line-settings.md": {
       "url": "https://claude.com/docs/claude-science/command-line-settings.md",
@@ -193,8 +193,8 @@
       "sha256": "dc8a407a60ffc2a66c2664261057d9ec2ba7c3f63782349614180bab5770cf5d",
       "bytes": 13683,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:48+00:00"
     },
     "claude-science/compute-providers.md": {
       "url": "https://claude.com/docs/claude-science/compute-providers.md",
@@ -203,8 +203,8 @@
       "sha256": "ee90cae680f1005beac61054d01be6ccd6bbedd657570166664c19f7b6155518",
       "bytes": 5903,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:48+00:00"
     },
     "claude-science/configuration-file-reference.md": {
       "url": "https://claude.com/docs/claude-science/configuration-file-reference.md",
@@ -213,8 +213,8 @@
       "sha256": "626108b594e7741c504f0c25536cdde9509de7601af4842dc92a4aab6ef7d1d3",
       "bytes": 13385,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:06 GMT",
-      "synced_at": "2026-12-25T11:00:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:48+00:00"
     },
     "claude-science/connectors-and-skills.md": {
       "url": "https://claude.com/docs/claude-science/connectors-and-skills.md",
@@ -223,8 +223,8 @@
       "sha256": "e360916b7f6d50557a28c6529168f5268c42b427e283bcd46235f1b3e77deb16",
       "bytes": 5322,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:26:33 GMT",
-      "synced_at": "2026-12-25T11:00:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:49+00:00"
     },
     "claude-science/core-concepts.md": {
       "url": "https://claude.com/docs/claude-science/core-concepts.md",
@@ -233,8 +233,8 @@
       "sha256": "9fa2dc8ae9531c8ee4f7bc34dc31b78bf705bf2f60c16aee8de9e7422f2f8d53",
       "bytes": 11981,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:25 GMT",
-      "synced_at": "2026-12-25T11:00:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:49+00:00"
     },
     "claude-science/corporate-networks.md": {
       "url": "https://claude.com/docs/claude-science/corporate-networks.md",
@@ -243,8 +243,8 @@
       "sha256": "98c8faf47658baee87300d7282d32950f02897f93287da2605a41444a0087f14",
       "bytes": 43119,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:49+00:00"
     },
     "claude-science/custom-connectors.md": {
       "url": "https://claude.com/docs/claude-science/custom-connectors.md",
@@ -253,8 +253,8 @@
       "sha256": "b94fb1abfb4784fc145af238c67c377215ec6a3f48bc14eaf946ec43569635f7",
       "bytes": 3119,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:27:03 GMT",
-      "synced_at": "2026-12-25T11:00:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:50+00:00"
     },
     "claude-science/enable-claude-science.md": {
       "url": "https://claude.com/docs/claude-science/enable-claude-science.md",
@@ -263,8 +263,8 @@
       "sha256": "42706ef3f1cd7d112d12ffae0777ae8fd6e5fdbc4ebfdd9105e0ffe65fa28747",
       "bytes": 11873,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:50+00:00"
     },
     "claude-science/get-started.md": {
       "url": "https://claude.com/docs/claude-science/get-started.md",
@@ -273,8 +273,8 @@
       "sha256": "32d95f27091ba29f334b9744fcf179be0d7da397674f91296e590f5d6605902d",
       "bytes": 25595,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:13:52 GMT",
-      "synced_at": "2026-12-25T11:00:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:50+00:00"
     },
     "claude-science/how-claude-science-works-with-your-data.md": {
       "url": "https://claude.com/docs/claude-science/how-claude-science-works-with-your-data.md",
@@ -283,8 +283,8 @@
       "sha256": "b23135db26e1b3da5b2f94e4e7c50798a1757b67fa1cafe84caef2a55e0134bb",
       "bytes": 14051,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:51+00:00"
     },
     "claude-science/legal-and-compliance.md": {
       "url": "https://claude.com/docs/claude-science/legal-and-compliance.md",
@@ -293,8 +293,8 @@
       "sha256": "920ff41f12d022b4e4c4551156c0a66dae0d5ed27f2b855775b00514ff9eeeb2",
       "bytes": 3225,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:51+00:00"
     },
     "claude-science/mac-app-window.md": {
       "url": "https://claude.com/docs/claude-science/mac-app-window.md",
@@ -303,8 +303,8 @@
       "sha256": "460f4147d8073775ce3636d7fd7679caecbafd180963c16eda55e8edff4e6e1b",
       "bytes": 4197,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:51+00:00"
     },
     "claude-science/manage-on-devices.md": {
       "url": "https://claude.com/docs/claude-science/manage-on-devices.md",
@@ -313,8 +313,8 @@
       "sha256": "5ab8c19b5f18db1fac66ff720be39df17b0fa47fc97009f5b9793a4ca72b691a",
       "bytes": 14633,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:51+00:00"
     },
     "claude-science/migration-faq-admins.md": {
       "url": "https://claude.com/docs/claude-science/migration-faq-admins.md",
@@ -323,8 +323,8 @@
       "sha256": "0b13d6b9179dca2ff44afa77a49c03950ba19ca48b514a02e744ff6c486379a7",
       "bytes": 1671,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:13:51 GMT",
-      "synced_at": "2026-12-25T11:00:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:52+00:00"
     },
     "claude-science/migration-faq.md": {
       "url": "https://claude.com/docs/claude-science/migration-faq.md",
@@ -333,8 +333,8 @@
       "sha256": "094c6cdd9f4566d7be52d3d9c118b501a5782f79c760f4678dc2b962ef49314c",
       "bytes": 40348,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:41:17 GMT",
-      "synced_at": "2026-12-25T11:00:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:52+00:00"
     },
     "claude-science/monitor-usage.md": {
       "url": "https://claude.com/docs/claude-science/monitor-usage.md",
@@ -343,8 +343,8 @@
       "sha256": "601a80aa34ba91ad7d92e4d99f0ab330f68906063f7c063c1581d8fb5121def4",
       "bytes": 3289,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:52+00:00"
     },
     "claude-science/multiple-computers.md": {
       "url": "https://claude.com/docs/claude-science/multiple-computers.md",
@@ -353,8 +353,8 @@
       "sha256": "ae440148e039b2daa048406e3d00f67758b40589fe6459f9ebcb5129dc095434",
       "bytes": 5066,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:04 GMT",
+      "synced_at": "2027-01-01T11:44:53+00:00"
     },
     "claude-science/network-requirements.md": {
       "url": "https://claude.com/docs/claude-science/network-requirements.md",
@@ -363,8 +363,8 @@
       "sha256": "3e74fb00c768867bf96379addf815e7726433c472cb73897fafe5719d620c588",
       "bytes": 15123,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:45 GMT",
-      "synced_at": "2026-12-25T11:00:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:23:51 GMT",
+      "synced_at": "2027-01-01T11:44:53+00:00"
     },
     "claude-science/overview.md": {
       "url": "https://claude.com/docs/claude-science/overview.md",
@@ -373,8 +373,8 @@
       "sha256": "5fc036057c956b261ba07ba8784fbf7fed9e6c3cb6b778f4e8bc5c295a053fb9",
       "bytes": 9584,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:49:17 GMT",
-      "synced_at": "2026-12-25T11:00:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:53+00:00"
     },
     "claude-science/remote-compute-clusters.md": {
       "url": "https://claude.com/docs/claude-science/remote-compute-clusters.md",
@@ -383,8 +383,8 @@
       "sha256": "f8bff24f930c8ffd4531d659fec27353a5afdd0a8f1acba1bd88ede19a3273f7",
       "bytes": 3710,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:14:04 GMT",
-      "synced_at": "2026-12-25T11:00:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:54+00:00"
     },
     "claude-science/run-on-remote-linux-server.md": {
       "url": "https://claude.com/docs/claude-science/run-on-remote-linux-server.md",
@@ -393,8 +393,8 @@
       "sha256": "db1745053b409cdf33fb6da8f2190ec0b2f040de61100bcd075856a633a9ed1a",
       "bytes": 16168,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:54+00:00"
     },
     "claude-science/safeguards.md": {
       "url": "https://claude.com/docs/claude-science/safeguards.md",
@@ -403,8 +403,8 @@
       "sha256": "54d1c4d39b4061ef4db888e707adbdda290891759b51fcdca42de8e6bcc3e573",
       "bytes": 4715,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:47:39 GMT",
-      "synced_at": "2026-12-25T11:00:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:54+00:00"
     },
     "claude-science/the-reviewer.md": {
       "url": "https://claude.com/docs/claude-science/the-reviewer.md",
@@ -413,8 +413,8 @@
       "sha256": "98215624ace099c0b8efcc575463cd3cec7ac310533560457382469b04289cb4",
       "bytes": 2927,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:30:07 GMT",
-      "synced_at": "2026-12-25T11:00:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:54+00:00"
     },
     "claude-science/tools-and-environments.md": {
       "url": "https://claude.com/docs/claude-science/tools-and-environments.md",
@@ -423,8 +423,8 @@
       "sha256": "a5eac23ad4f7583c5e266109e615347a6582fac7eaf6bda07f0cb3f93099537a",
       "bytes": 7391,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:19:13 GMT",
-      "synced_at": "2026-12-25T11:00:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:55+00:00"
     },
     "claude-science/troubleshooting.md": {
       "url": "https://claude.com/docs/claude-science/troubleshooting.md",
@@ -433,8 +433,8 @@
       "sha256": "13bdc6445329bb83c5e70e86a72ecf91fc46e1a527bfebc4d239527ad9ff849a",
       "bytes": 39335,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:13:52 GMT",
-      "synced_at": "2026-12-25T11:00:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:55+00:00"
     },
     "claude-science/update-claude-science.md": {
       "url": "https://claude.com/docs/claude-science/update-claude-science.md",
@@ -443,8 +443,8 @@
       "sha256": "98a26842f767da2cf6287fd02388f715d4f61ac04e4eb5779a1b83fd60f9abf3",
       "bytes": 8853,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:13:53 GMT",
-      "synced_at": "2026-12-25T11:00:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:05 GMT",
+      "synced_at": "2027-01-01T11:44:55+00:00"
     },
     "claude-tag/admins/add-connections.md": {
       "url": "https://claude.com/docs/claude-tag/admins/add-connections.md",
@@ -453,8 +453,8 @@
       "sha256": "4470c15db2f89bec38a7ee862f473a66950d1fa23c8fec15d72aed0db8398f03",
       "bytes": 50229,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:49 GMT",
-      "synced_at": "2026-12-25T11:00:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:56+00:00"
     },
     "claude-tag/admins/attach-to-scope.md": {
       "url": "https://claude.com/docs/claude-tag/admins/attach-to-scope.md",
@@ -463,8 +463,8 @@
       "sha256": "af9713a85e3845d0c7a1a90d0e6805b9568a6364604464648552a0b1fc232e9c",
       "bytes": 27267,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:50 GMT",
-      "synced_at": "2026-12-25T11:00:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:44:56+00:00"
     },
     "claude-tag/admins/attribute-costs.md": {
       "url": "https://claude.com/docs/claude-tag/admins/attribute-costs.md",
@@ -473,8 +473,8 @@
       "sha256": "09cc804efa47e0d69dcd1b60c70e00f6fbec9a556dfb8f54bc8aef5ce2246e8b",
       "bytes": 6008,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:05 GMT",
-      "synced_at": "2026-12-25T11:00:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:44:56+00:00"
     },
     "claude-tag/admins/audit.md": {
       "url": "https://claude.com/docs/claude-tag/admins/audit.md",
@@ -483,8 +483,8 @@
       "sha256": "e18b48c0ec8c19727538744dd1f1fd3337c7f4756fbe9a35669959b56e6ec222",
       "bytes": 6799,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:06 GMT",
-      "synced_at": "2026-12-25T11:00:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:48:16 GMT",
+      "synced_at": "2027-01-01T11:44:57+00:00"
     },
     "claude-tag/admins/configure-github.md": {
       "url": "https://claude.com/docs/claude-tag/admins/configure-github.md",
@@ -493,8 +493,8 @@
       "sha256": "59d4f8046efb7926e054666f2dc6065099efe482355a33c3428253a5ccf4ce05",
       "bytes": 20785,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:03 GMT",
-      "synced_at": "2026-12-25T11:00:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:57+00:00"
     },
     "claude-tag/admins/configure-gitlab.md": {
       "url": "https://claude.com/docs/claude-tag/admins/configure-gitlab.md",
@@ -503,8 +503,8 @@
       "sha256": "6132432063b6029e8df6f6c2b931130fea474e9041498ed9b47ee89785688f04",
       "bytes": 7623,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:06 GMT",
-      "synced_at": "2026-12-25T11:00:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:57+00:00"
     },
     "claude-tag/admins/connections/amplitude.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/amplitude.md",
@@ -513,8 +513,8 @@
       "sha256": "b368d518364f6dbcecf9dd070fd1e72347681a82655bc74745172c5b13a5185e",
       "bytes": 12333,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:25 GMT",
-      "synced_at": "2026-12-25T11:00:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:58+00:00"
     },
     "claude-tag/admins/connections/asana.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/asana.md",
@@ -523,8 +523,8 @@
       "sha256": "17179ca7845d53d2c95c6288a7c5233ad63f87ebbcbf31d121b3687bd67d784e",
       "bytes": 3293,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:46:26 GMT",
-      "synced_at": "2026-12-25T11:00:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:58+00:00"
     },
     "claude-tag/admins/connections/atlassian.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/atlassian.md",
@@ -533,8 +533,8 @@
       "sha256": "ffebde05382eef2bed2b1458d6e377c2b070eb7ec50f0e48079621756b49b73a",
       "bytes": 6795,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:50 GMT",
-      "synced_at": "2026-12-25T11:00:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:44:58+00:00"
     },
     "claude-tag/admins/connections/bigquery.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/bigquery.md",
@@ -543,8 +543,8 @@
       "sha256": "e02a98b6bfb10ac69df8e2aa8baf852514bf89b0986425218115aea8b36b39c2",
       "bytes": 6759,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:46 GMT",
-      "synced_at": "2026-12-25T11:00:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:58+00:00"
     },
     "claude-tag/admins/connections/custom.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/custom.md",
@@ -553,8 +553,8 @@
       "sha256": "7b7290447248b180e31ed947967997149429610edafef7cba524086bbdff2b62",
       "bytes": 17555,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:34 GMT",
-      "synced_at": "2026-12-25T11:00:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:59+00:00"
     },
     "claude-tag/admins/connections/datadog.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/datadog.md",
@@ -563,8 +563,8 @@
       "sha256": "6d5fa5e48007fe6b010b0e5b81da00a80eb5949e793254e0befc79ff867e3158",
       "bytes": 4877,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:54:33 GMT",
-      "synced_at": "2026-12-25T11:00:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:59+00:00"
     },
     "claude-tag/admins/connections/gitlab.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/gitlab.md",
@@ -573,8 +573,8 @@
       "sha256": "a7bddee81a47b5080b6263a9e8d8d14c9a9b9fc405e44d75d481cdbfc930eedc",
       "bytes": 4971,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:55:34 GMT",
-      "synced_at": "2026-12-25T11:00:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:44:59+00:00"
     },
     "claude-tag/admins/connections/gong.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/gong.md",
@@ -583,8 +583,8 @@
       "sha256": "1a294a1ee6df20b3d64497b4463254111902f579e9ccb8f2dff508ea0403c39a",
       "bytes": 3453,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:47 GMT",
-      "synced_at": "2026-12-25T11:00:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:00+00:00"
     },
     "claude-tag/admins/connections/google.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/google.md",
@@ -593,8 +593,8 @@
       "sha256": "f3005a705687ac7a945de8460fa0c8e578cdcb93349e06e101b12dc68372748f",
       "bytes": 6375,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:49:28 GMT",
-      "synced_at": "2026-12-25T11:00:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:00+00:00"
     },
     "claude-tag/admins/connections/hubspot.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/hubspot.md",
@@ -603,8 +603,8 @@
       "sha256": "59d87443c9939bbbef6720e97ced9a4408ca5d4242b680c1625377fe3c67f074",
       "bytes": 3299,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:42:22 GMT",
-      "synced_at": "2026-12-25T11:00:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:00+00:00"
     },
     "claude-tag/admins/connections/linear.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/linear.md",
@@ -613,8 +613,8 @@
       "sha256": "ed2d8491494c588562fa231608572a5a65de35387a8b418460ae1a5b550f1d6b",
       "bytes": 3354,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:59:37 GMT",
-      "synced_at": "2026-12-25T11:00:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:00+00:00"
     },
     "claude-tag/admins/connections/notion.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/notion.md",
@@ -623,8 +623,8 @@
       "sha256": "5ac654d53d955a7d8017f398d701b721c0dac19f909b808c148768dc6f767a85",
       "bytes": 3231,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:41:04 GMT",
-      "synced_at": "2026-12-25T11:00:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:01+00:00"
     },
     "claude-tag/admins/connections/overview.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/overview.md",
@@ -633,8 +633,8 @@
       "sha256": "46fd0bc8c1ba87a7fe8bee2f9ab87f18779d6efe644698391d1213da2a70b5e3",
       "bytes": 5427,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:49:40 GMT",
-      "synced_at": "2026-12-25T11:00:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:01+00:00"
     },
     "claude-tag/admins/connections/pagerduty.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/pagerduty.md",
@@ -643,8 +643,8 @@
       "sha256": "4fb7a230e0f333a07d63bb2f03399532191aa32b361cf6bd38fc08ac8d41f177",
       "bytes": 3637,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:48 GMT",
-      "synced_at": "2026-12-25T11:00:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:01+00:00"
     },
     "claude-tag/admins/connections/salesforce.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/salesforce.md",
@@ -653,8 +653,8 @@
       "sha256": "d8607bc6bc06e81fe3bff953df0632958a2e2d08fcc50a4888bc40aaf11c78c6",
       "bytes": 3938,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:48 GMT",
-      "synced_at": "2026-12-25T11:00:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:02+00:00"
     },
     "claude-tag/admins/connections/sentry.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/sentry.md",
@@ -663,8 +663,8 @@
       "sha256": "509f4cb1f9ebb471ea2c68abaf32233597543474059f5365594eee76b36858b3",
       "bytes": 3402,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:48 GMT",
-      "synced_at": "2026-12-25T11:00:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:02+00:00"
     },
     "claude-tag/admins/connections/snowflake.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/snowflake.md",
@@ -673,8 +673,8 @@
       "sha256": "1e2d736eaf933da973246d63da66c56de1990439b3fcabbd2d3c17018e3edafd",
       "bytes": 3894,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:49 GMT",
-      "synced_at": "2026-12-25T11:00:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:02+00:00"
     },
     "claude-tag/admins/connections/stripe.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/stripe.md",
@@ -683,8 +683,8 @@
       "sha256": "ef477963c1d690ef882315aacaa388ff0bca75bba02a553e0f0c34c5b1fb9c24",
       "bytes": 3038,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:49 GMT",
-      "synced_at": "2026-12-25T11:00:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:03+00:00"
     },
     "claude-tag/admins/connections/vercel.md": {
       "url": "https://claude.com/docs/claude-tag/admins/connections/vercel.md",
@@ -693,8 +693,8 @@
       "sha256": "ee3348e0ecb5d65bf12cfb88618e0a23be68b40c798c33df2e27435c273d49b0",
       "bytes": 2913,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:49 GMT",
-      "synced_at": "2026-12-25T11:00:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:03+00:00"
     },
     "claude-tag/admins/customize.md": {
       "url": "https://claude.com/docs/claude-tag/admins/customize.md",
@@ -703,68 +703,68 @@
       "sha256": "3ebc347a74ca777ba33b290b20ebcd4419ac79f55fff1a56b431b12ad1b7ecfc",
       "bytes": 26136,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:38:16 GMT",
-      "synced_at": "2026-12-25T11:00:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:03+00:00"
     },
     "claude-tag/admins/federated-access/authorization-server.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/authorization-server.md",
       "source": "both",
-      "lastmod": "2026-12-18T23:57:53.915Z",
-      "sha256": "63fe5d43e0d0ee19d44b26e3ce94171c691ff0d5d651b859d8b0c8962f800ab7",
-      "bytes": 25197,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "8fc5ffe633337891226357fca325263147fd3db64e13ccda844689d88a493755",
+      "bytes": 25388,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:50 GMT",
-      "synced_at": "2026-12-25T11:00:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:09 GMT",
+      "synced_at": "2027-01-01T11:45:03+00:00"
     },
     "claude-tag/admins/federated-access/aws.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/aws.md",
       "source": "both",
-      "lastmod": "2026-12-21T05:39:31.567Z",
-      "sha256": "b90946233ff895a520b9e5dbc1f4e069a3f5c053f20df7ac5bfa5a86ce79aae9",
-      "bytes": 16937,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "7b8517a989626a269688e5627b02cc66c97705fb1d1691fceeb066c873d5409d",
+      "bytes": 19011,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:46 GMT",
-      "synced_at": "2026-12-25T11:00:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:04+00:00"
     },
     "claude-tag/admins/federated-access/connect-a-gateway.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/connect-a-gateway.md",
       "source": "both",
-      "lastmod": "2026-12-21T05:39:31.567Z",
-      "sha256": "3db7075b465857e74f1f10aef238e80012114d71476a148d6ee463fe077cbfe1",
-      "bytes": 15332,
+      "lastmod": "2027-01-01T04:36:16.242Z",
+      "sha256": "2d18bedcdb3702dafc327dd91ac4e2e52d141ac7f621aab0982adf817cd6a663",
+      "bytes": 15748,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:50 GMT",
-      "synced_at": "2026-12-25T11:00:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:04+00:00"
     },
     "claude-tag/admins/federated-access/gcp.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/gcp.md",
       "source": "both",
-      "lastmod": "2026-12-24T04:13:42.192Z",
-      "sha256": "880380dc928e53f0c551b6b503899f2f6b948b23c9299bba0bf4e57d6fd7bb0e",
-      "bytes": 27435,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "2faabf1d4499e44946f2a9d38d4bebc106b929a03a6168ecab43ff6202f27d03",
+      "bytes": 28751,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:43:29 GMT",
-      "synced_at": "2026-12-25T11:00:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:04+00:00"
     },
     "claude-tag/admins/federated-access/limits.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/limits.md",
       "source": "both",
-      "lastmod": "2026-12-21T05:39:31.567Z",
-      "sha256": "f19a19d35fb58ff32fd44bbb0d36b88492c5de5d4e7c2080593f30324b6ccd6e",
-      "bytes": 17351,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "0bcd89630f115dfcc311d1df30f142684459f72c3b7acb851c8deb86696ea9e9",
+      "bytes": 20924,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:47 GMT",
-      "synced_at": "2026-12-25T11:00:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:05+00:00"
     },
     "claude-tag/admins/federated-access/overview.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/overview.md",
       "source": "both",
-      "lastmod": "2026-12-21T05:39:31.567Z",
-      "sha256": "313991cb1808198ef12cde1c140e16bfb5fddca267dc5c4cfbe5ca086a238f58",
-      "bytes": 12792,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "f756996fdf85e69f2ecf4c2e5094d5c5364819ec5f1866317ee963d37f9b07fa",
+      "bytes": 12983,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:43 GMT",
-      "synced_at": "2026-12-25T11:00:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:05+00:00"
     },
     "claude-tag/admins/federated-access/token-reference.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/token-reference.md",
@@ -773,18 +773,18 @@
       "sha256": "fcf42b4bd6809403bf536f10ddf05c3bec912883efed91e0d776ca4628276df2",
       "bytes": 15023,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 02:01:51 GMT",
-      "synced_at": "2026-12-25T11:00:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:05+00:00"
     },
     "claude-tag/admins/federated-access/troubleshooting.md": {
       "url": "https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting.md",
       "source": "both",
-      "lastmod": "2026-12-24T04:13:42.192Z",
-      "sha256": "3830fb931bcdcf0741fc4144b4ebe71bfef9392622847973412385749f5d7d19",
-      "bytes": 51399,
+      "lastmod": "2026-12-31T05:39:25.426Z",
+      "sha256": "364c152fea727dde5d6c41b8dccee84833f7730d9a7d0fa46a3806231d4214fd",
+      "bytes": 60664,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:43:29 GMT",
-      "synced_at": "2026-12-25T11:00:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:06+00:00"
     },
     "claude-tag/admins/for-slack-admins.md": {
       "url": "https://claude.com/docs/claude-tag/admins/for-slack-admins.md",
@@ -793,8 +793,8 @@
       "sha256": "44a43824fa2ba60fdcab0378d0f9f53b5472b5fe124292b6bfc8c4e36f8a962f",
       "bytes": 7080,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:00:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:06+00:00"
     },
     "claude-tag/admins/healthcare.md": {
       "url": "https://claude.com/docs/claude-tag/admins/healthcare.md",
@@ -803,8 +803,8 @@
       "sha256": "fc65c93f3d058f902a80fe6458b8029be9a3422c1d067a6dc0656c2ca29b6669",
       "bytes": 15226,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:07 GMT",
-      "synced_at": "2026-12-25T11:00:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:06+00:00"
     },
     "claude-tag/admins/manage-bundles-api.md": {
       "url": "https://claude.com/docs/claude-tag/admins/manage-bundles-api.md",
@@ -813,8 +813,8 @@
       "sha256": "12e021958eaeaf7ba6b8eb1eaf030bdbd4092e864993aa5bf3931c824d410f2d",
       "bytes": 12650,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:04 GMT",
-      "synced_at": "2026-12-25T11:00:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:15 GMT",
+      "synced_at": "2027-01-01T11:45:06+00:00"
     },
     "claude-tag/admins/manage-channels-api.md": {
       "url": "https://claude.com/docs/claude-tag/admins/manage-channels-api.md",
@@ -823,8 +823,8 @@
       "sha256": "c5c532ab628d865d1def99501ee1aba06511fe69febae2be78b23eb8bbe5be46",
       "bytes": 9705,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:48 GMT",
-      "synced_at": "2026-12-25T11:00:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:07+00:00"
     },
     "claude-tag/admins/migrate-from-earlier.md": {
       "url": "https://claude.com/docs/claude-tag/admins/migrate-from-earlier.md",
@@ -833,8 +833,8 @@
       "sha256": "e6ee006d18eba9f7a3a806c3fd506dca3801f01144b767b950a500c383b315ee",
       "bytes": 9265,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:00:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:07+00:00"
     },
     "claude-tag/admins/network-requirements.md": {
       "url": "https://claude.com/docs/claude-tag/admins/network-requirements.md",
@@ -843,28 +843,28 @@
       "sha256": "9a045d94f64ad77bf3c2fa3086e86ef3c703211cd695b2055f5b47701d06e527",
       "bytes": 5916,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:34 GMT",
-      "synced_at": "2026-12-25T11:00:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:36:49 GMT",
+      "synced_at": "2027-01-01T11:45:07+00:00"
     },
     "claude-tag/admins/restrict-access.md": {
       "url": "https://claude.com/docs/claude-tag/admins/restrict-access.md",
       "source": "both",
-      "lastmod": "2026-12-18T19:56:53.833Z",
-      "sha256": "1b03c817c9b756aae466e589d3df3fef1bf935baa878bb845a15f6ba56d65254",
-      "bytes": 82330,
+      "lastmod": "2026-12-30T22:01:35.994Z",
+      "sha256": "632254338865308adf6eb3c1dad24feb84a1caaf6c5fa7cddddb6451bd967f22",
+      "bytes": 82315,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:00:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:08+00:00"
     },
     "claude-tag/admins/set-spend-limit.md": {
       "url": "https://claude.com/docs/claude-tag/admins/set-spend-limit.md",
       "source": "both",
-      "lastmod": "2026-12-04T16:40:17.630Z",
-      "sha256": "70314946be5232d86c801d6dbf6a5042bca745f17046f64237629ecdf8a03c2c",
-      "bytes": 10185,
+      "lastmod": "2026-12-30T22:01:35.994Z",
+      "sha256": "d547ec6e180722a826d7c2fffa5773cc137e04808dfe9e85c6ef44b246d882f6",
+      "bytes": 10361,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:56 GMT",
-      "synced_at": "2026-12-25T11:00:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:08+00:00"
     },
     "claude-tag/admins/setup-oncall.md": {
       "url": "https://claude.com/docs/claude-tag/admins/setup-oncall.md",
@@ -873,8 +873,8 @@
       "sha256": "3f9abbfa0c3a653b440076fcd29627f65df90bf2954e5f225fe0dcd67645aee7",
       "bytes": 7026,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:08 GMT",
-      "synced_at": "2026-12-25T11:00:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:08+00:00"
     },
     "claude-tag/admins/setup-overview.md": {
       "url": "https://claude.com/docs/claude-tag/admins/setup-overview.md",
@@ -883,8 +883,8 @@
       "sha256": "9e1c8ad4e2259d78ce6d08f555e9dbab66bb6a8b3ca0131b5a30fb91ccff67bf",
       "bytes": 26550,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:50 GMT",
-      "synced_at": "2026-12-25T11:00:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:37 GMT",
+      "synced_at": "2027-01-01T11:45:09+00:00"
     },
     "claude-tag/admins/skills-repo.md": {
       "url": "https://claude.com/docs/claude-tag/admins/skills-repo.md",
@@ -893,8 +893,8 @@
       "sha256": "a08b14e3da941354d2a6f28b9f40ef20afae5efb8cbb74e00448cb67fa2ce122",
       "bytes": 9155,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:09 GMT",
-      "synced_at": "2026-12-25T11:00:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:52 GMT",
+      "synced_at": "2027-01-01T11:45:09+00:00"
     },
     "claude-tag/admins/troubleshooting.md": {
       "url": "https://claude.com/docs/claude-tag/admins/troubleshooting.md",
@@ -903,8 +903,8 @@
       "sha256": "87fe1ea68cd750660dd57c07139d1ebdff25826d22e0314acd3578e4cef47f45",
       "bytes": 70752,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:00:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:09+00:00"
     },
     "claude-tag/admins/workspaces.md": {
       "url": "https://claude.com/docs/claude-tag/admins/workspaces.md",
@@ -913,8 +913,8 @@
       "sha256": "911a3b7baec21358206ca867291d14e07579d578340194c4223268f3ee54172e",
       "bytes": 18997,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:09 GMT",
-      "synced_at": "2026-12-25T11:00:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:09+00:00"
     },
     "claude-tag/concepts/agent-identity.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/agent-identity.md",
@@ -923,8 +923,8 @@
       "sha256": "21d9b89b305567a4ea839f9490d7be978452f0bcb01a275e5ba99cee4ab1fc22",
       "bytes": 18056,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:10+00:00"
     },
     "claude-tag/concepts/data-lifecycle.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/data-lifecycle.md",
@@ -933,8 +933,8 @@
       "sha256": "01da4434687533cdb49db119530fc8ddf8b754262be004022ce42be42bb0d5f6",
       "bytes": 35242,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:39:10 GMT",
+      "synced_at": "2027-01-01T11:45:10+00:00"
     },
     "claude-tag/concepts/for-claude-code-users.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/for-claude-code-users.md",
@@ -943,8 +943,8 @@
       "sha256": "8fe6caeb5c33ed65b4b7896f6056b9aa3850a47d4c6d1a4325ff4dab91b38e1d",
       "bytes": 11294,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:52 GMT",
-      "synced_at": "2026-12-25T11:00:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:10+00:00"
     },
     "claude-tag/concepts/glossary.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/glossary.md",
@@ -953,8 +953,8 @@
       "sha256": "7cc1909656e71fa913653c2db9424c1ae0970db19867071d00c1eb67cf59edd6",
       "bytes": 10139,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:38:03 GMT",
-      "synced_at": "2026-12-25T11:00:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:11+00:00"
     },
     "claude-tag/concepts/how-it-works.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/how-it-works.md",
@@ -963,8 +963,8 @@
       "sha256": "782f971ccd4a26a6be87b2f32c849a1007f44704f972890f6802d6caf247f73e",
       "bytes": 31595,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:37 GMT",
-      "synced_at": "2026-12-25T11:00:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:15:54 GMT",
+      "synced_at": "2027-01-01T11:45:11+00:00"
     },
     "claude-tag/concepts/personal-connectors.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/personal-connectors.md",
@@ -973,8 +973,8 @@
       "sha256": "e6a527bd4ccfa264a3b2eb2006d10c87f6d88b99a17bd5724e62f2b1feb74b4b",
       "bytes": 13134,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:01 GMT",
-      "synced_at": "2026-12-25T11:00:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:35 GMT",
+      "synced_at": "2027-01-01T11:45:11+00:00"
     },
     "claude-tag/concepts/security-and-data.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/security-and-data.md",
@@ -983,8 +983,8 @@
       "sha256": "1590b6c367466c554b7b2b7195a4e9a42dfac41d0a9d457591fb4482e50e31ae",
       "bytes": 35173,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:00:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:55:56 GMT",
+      "synced_at": "2027-01-01T11:45:12+00:00"
     },
     "claude-tag/concepts/settings-map.md": {
       "url": "https://claude.com/docs/claude-tag/concepts/settings-map.md",
@@ -993,8 +993,8 @@
       "sha256": "e90a6d79f0276c3a11085a6bf3db85c03cc7a5356ad098d7426f7044e3329fab",
       "bytes": 12857,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:04 GMT",
-      "synced_at": "2026-12-25T11:00:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:12+00:00"
     },
     "claude-tag/overview.md": {
       "url": "https://claude.com/docs/claude-tag/overview.md",
@@ -1003,8 +1003,8 @@
       "sha256": "7dd353fa8a0faf7799703ccae18c76b620921e771bede1642431ab4ddba79f7c",
       "bytes": 13575,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:33 GMT",
-      "synced_at": "2026-12-25T11:00:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:40:30 GMT",
+      "synced_at": "2027-01-01T11:45:12+00:00"
     },
     "claude-tag/users/commands.md": {
       "url": "https://claude.com/docs/claude-tag/users/commands.md",
@@ -1013,8 +1013,8 @@
       "sha256": "e9aa08b580d9e794d944272379a4ac3b7a12cca22f9cc8020b4991d6557c5f35",
       "bytes": 14692,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:53 GMT",
-      "synced_at": "2026-12-25T11:00:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:12+00:00"
     },
     "claude-tag/users/getting-started.md": {
       "url": "https://claude.com/docs/claude-tag/users/getting-started.md",
@@ -1023,8 +1023,8 @@
       "sha256": "de3f7242957c997ac59cebf8ed8525a21469fb2e7187303c7830c24859ce9fca",
       "bytes": 12395,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:23 GMT",
-      "synced_at": "2026-12-25T11:00:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:51:06 GMT",
+      "synced_at": "2027-01-01T11:45:13+00:00"
     },
     "claude-tag/users/good-habits.md": {
       "url": "https://claude.com/docs/claude-tag/users/good-habits.md",
@@ -1033,8 +1033,8 @@
       "sha256": "db184bb53bf8397ea043ed7f9773dd1a3847d45a8b77372c7af54a04f35ffc11",
       "bytes": 20737,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:11 GMT",
-      "synced_at": "2026-12-25T11:00:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:13+00:00"
     },
     "claude-tag/users/group-dms.md": {
       "url": "https://claude.com/docs/claude-tag/users/group-dms.md",
@@ -1043,8 +1043,8 @@
       "sha256": "da033bc71b3e3f5067ea7f1e89d7ea00ee3cc4a536d4a46b29d8056be5a45109",
       "bytes": 8514,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:38:50 GMT",
-      "synced_at": "2026-12-25T11:00:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:13+00:00"
     },
     "claude-tag/users/memory.md": {
       "url": "https://claude.com/docs/claude-tag/users/memory.md",
@@ -1053,8 +1053,8 @@
       "sha256": "96df23edfded87b5ef8739bc8af47fb864b05b3c8df7695f5578e0bfdcd54d2e",
       "bytes": 6884,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:39:49 GMT",
-      "synced_at": "2026-12-25T11:00:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:15:54 GMT",
+      "synced_at": "2027-01-01T11:45:14+00:00"
     },
     "claude-tag/users/models.md": {
       "url": "https://claude.com/docs/claude-tag/users/models.md",
@@ -1063,8 +1063,8 @@
       "sha256": "10140fb1cdeda0c986fb911865337daa138b1c6af1773aea6e8f498794823593",
       "bytes": 7338,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:57 GMT",
-      "synced_at": "2026-12-25T11:00:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:14+00:00"
     },
     "claude-tag/users/proactivity.md": {
       "url": "https://claude.com/docs/claude-tag/users/proactivity.md",
@@ -1073,8 +1073,8 @@
       "sha256": "67f36590afdf78f5b2e9ec367207251ba5cc13862f55fead083812105e3f8e5e",
       "bytes": 9928,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:15:54 GMT",
+      "synced_at": "2027-01-01T11:45:14+00:00"
     },
     "claude-tag/users/prompt-library.md": {
       "url": "https://claude.com/docs/claude-tag/users/prompt-library.md",
@@ -1083,8 +1083,8 @@
       "sha256": "89584859c4970972dc9d452ebf982ada9297a062fd81c5cde19c9477ce391d79",
       "bytes": 10894,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:13 GMT",
-      "synced_at": "2026-12-25T11:00:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:15+00:00"
     },
     "claude-tag/users/troubleshooting.md": {
       "url": "https://claude.com/docs/claude-tag/users/troubleshooting.md",
@@ -1093,8 +1093,8 @@
       "sha256": "40547651e2c4599fc6f28384049727869c3c64e50a00869811c46c021bbe1e3e",
       "bytes": 47943,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:53 GMT",
-      "synced_at": "2026-12-25T11:00:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:51:06 GMT",
+      "synced_at": "2027-01-01T11:45:15+00:00"
     },
     "claude-tag/users/use-cases.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases.md",
@@ -1103,8 +1103,8 @@
       "sha256": "828bc58b368de30426f2a3a207039f2b0ef2658ae824f77fe3a9113ebafff843",
       "bytes": 6496,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:13 GMT",
-      "synced_at": "2026-12-25T11:00:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:15+00:00"
     },
     "claude-tag/users/use-cases/answer-data-questions.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/answer-data-questions.md",
@@ -1113,8 +1113,8 @@
       "sha256": "7ecd707d0645d4d0b22686249ce1d6a491f1b4fd0fef1c4d6df5bfb4822327cd",
       "bytes": 3515,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:13 GMT",
-      "synced_at": "2026-12-25T11:00:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:15+00:00"
     },
     "claude-tag/users/use-cases/catch-up.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/catch-up.md",
@@ -1123,8 +1123,8 @@
       "sha256": "c871cc58735f3cd30f609be3883e6782c5dd248de4fb52a58d0930e9f2a8b566",
       "bytes": 2771,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:14 GMT",
-      "synced_at": "2026-12-25T11:00:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:16+00:00"
     },
     "claude-tag/users/use-cases/create-artifacts.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/create-artifacts.md",
@@ -1133,8 +1133,8 @@
       "sha256": "4e62f7ad14981660e1b5ca12c85fd39de7ae78051ce08ed93411ad51ae55a548",
       "bytes": 5278,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:14 GMT",
-      "synced_at": "2026-12-25T11:00:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:16+00:00"
     },
     "claude-tag/users/use-cases/find-answers.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/find-answers.md",
@@ -1143,8 +1143,8 @@
       "sha256": "97abda02413c31a1d2ae567be5220bc0d055a98dc10f79b251c1255e7652a22b",
       "bytes": 3153,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:53 GMT",
-      "synced_at": "2026-12-25T11:00:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:16+00:00"
     },
     "claude-tag/users/use-cases/fix-bugs.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/fix-bugs.md",
@@ -1153,8 +1153,8 @@
       "sha256": "846855c976d9cd2ca0992b169dff1c9dfd379e80411e6ff2db9961bf36b3359f",
       "bytes": 5375,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:53 GMT",
-      "synced_at": "2026-12-25T11:00:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:36:49 GMT",
+      "synced_at": "2027-01-01T11:45:17+00:00"
     },
     "claude-tag/users/use-cases/marketing-team.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/marketing-team.md",
@@ -1163,8 +1163,8 @@
       "sha256": "170cdbd4ed4f088565c9a5274ab50748fc73980249100810224cd2b4b5131118",
       "bytes": 7815,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:17+00:00"
     },
     "claude-tag/users/use-cases/pull-deal-state.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/pull-deal-state.md",
@@ -1173,8 +1173,8 @@
       "sha256": "dcd3e11705a36867bf6c08f94961cb2d275c6166e9bd97d83edaa7b2bf446161",
       "bytes": 3525,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:15 GMT",
-      "synced_at": "2026-12-25T11:00:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:17+00:00"
     },
     "claude-tag/users/use-cases/review-documents.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/review-documents.md",
@@ -1183,8 +1183,8 @@
       "sha256": "193d0814f77b727918815e77452043931891128c18e75723b4cccefec36a81cb",
       "bytes": 5134,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:53 GMT",
-      "synced_at": "2026-12-25T11:00:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:18+00:00"
     },
     "claude-tag/users/use-cases/track-projects.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/track-projects.md",
@@ -1193,8 +1193,8 @@
       "sha256": "ba8e9d4dea6a890e5f43cd7dda1aca09f7fca50dc762b96866183bbc922c16a7",
       "bytes": 3944,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:15 GMT",
-      "synced_at": "2026-12-25T11:00:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:18+00:00"
     },
     "claude-tag/users/use-cases/triage-requests.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/triage-requests.md",
@@ -1203,8 +1203,8 @@
       "sha256": "643744909845a695e5bc20b2b10f1d3ae8bec7270cc96bee74478ec3ea2d4db0",
       "bytes": 6718,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:15 GMT",
-      "synced_at": "2026-12-25T11:00:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:18+00:00"
     },
     "claude-tag/users/use-cases/watch-monitors.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/watch-monitors.md",
@@ -1213,8 +1213,8 @@
       "sha256": "ac3f5c5fba259d2dd8c2af326e106af02e0efc257f481f4a5389d92320687d8b",
       "bytes": 4242,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:40:16 GMT",
-      "synced_at": "2026-12-25T11:00:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:36:30 GMT",
+      "synced_at": "2027-01-01T11:45:18+00:00"
     },
     "claude-tag/users/use-cases/work-with-github.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/work-with-github.md",
@@ -1223,8 +1223,8 @@
       "sha256": "01debcadc4f72b9921c0adce930b22b580255fddd0bbd9f749f491583e5420b6",
       "bytes": 10474,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:06 GMT",
+      "synced_at": "2027-01-01T11:45:19+00:00"
     },
     "claude-tag/users/use-cases/your-own-channel.md": {
       "url": "https://claude.com/docs/claude-tag/users/use-cases/your-own-channel.md",
@@ -1233,8 +1233,8 @@
       "sha256": "3b1fa31278980f91f38f68735497412cfcc8891d2a78c35da877b5035a1c84fd",
       "bytes": 9672,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:55 GMT",
-      "synced_at": "2026-12-25T11:00:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 07:14:49 GMT",
+      "synced_at": "2027-01-01T11:45:19+00:00"
     },
     "claude-tag/users/when-claude-responds.md": {
       "url": "https://claude.com/docs/claude-tag/users/when-claude-responds.md",
@@ -1243,8 +1243,8 @@
       "sha256": "ae5fe1b1103d8ada76e6eb9bf3cfa5b2adf0be8cd18ccc9b349476de546c2049",
       "bytes": 20859,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:55 GMT",
-      "synced_at": "2026-12-25T11:00:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:19+00:00"
     },
     "connectors/building/after-publishing.md": {
       "url": "https://claude.com/docs/connectors/building/after-publishing.md",
@@ -1253,8 +1253,8 @@
       "sha256": "ca059f321421589675fefca4709435e9374055978349e18fb41493cf95eb96a0",
       "bytes": 6346,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:55 GMT",
-      "synced_at": "2026-12-25T11:00:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:09 GMT",
+      "synced_at": "2027-01-01T11:45:20+00:00"
     },
     "connectors/building/authentication.md": {
       "url": "https://claude.com/docs/connectors/building/authentication.md",
@@ -1263,8 +1263,8 @@
       "sha256": "6bac1484a0545c34fa124a32aff95bdee19b769434f7f45049bb0633b3e1cf49",
       "bytes": 31006,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:50 GMT",
+      "synced_at": "2027-01-01T11:45:20+00:00"
     },
     "connectors/building/directory-vs-custom.md": {
       "url": "https://claude.com/docs/connectors/building/directory-vs-custom.md",
@@ -1273,8 +1273,8 @@
       "sha256": "0909518f05535569d802ac7f570c8b65f45d77439ca8649be5221e982c81ade7",
       "bytes": 8330,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:18 GMT",
+      "synced_at": "2027-01-01T11:45:21+00:00"
     },
     "connectors/building/elicitation.md": {
       "url": "https://claude.com/docs/connectors/building/elicitation.md",
@@ -1283,8 +1283,8 @@
       "sha256": "4aaaaeaf7f07705aa48cf530b5213fbdb3bde5fbfb3053ef02884c22e7a8865d",
       "bytes": 10629,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:56 GMT",
-      "synced_at": "2026-12-25T11:00:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:04:31 GMT",
+      "synced_at": "2027-01-01T11:45:21+00:00"
     },
     "connectors/building/enterprise-managed-auth.md": {
       "url": "https://claude.com/docs/connectors/building/enterprise-managed-auth.md",
@@ -1293,8 +1293,8 @@
       "sha256": "30a97bf16bd8dc3f4720430c98b1fc83a98da8789ccc8cc13795abefb9b60f1f",
       "bytes": 28584,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:55 GMT",
-      "synced_at": "2026-12-25T11:00:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:29:36 GMT",
+      "synced_at": "2027-01-01T11:45:21+00:00"
     },
     "connectors/building/files.md": {
       "url": "https://claude.com/docs/connectors/building/files.md",
@@ -1303,8 +1303,8 @@
       "sha256": "3660a0277db74f228defabd81e872a750bd65bea72ea17889a8cb204e6766088",
       "bytes": 50766,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:04:32 GMT",
+      "synced_at": "2027-01-01T11:45:21+00:00"
     },
     "connectors/building/index.md": {
       "url": "https://claude.com/docs/connectors/building/index.md",
@@ -1313,8 +1313,8 @@
       "sha256": "ee87a31da99c2a15bede756ae2050ba110714144cc10a00edb46b5e4f5e6eeab",
       "bytes": 11664,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:55 GMT",
-      "synced_at": "2026-12-25T11:00:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:01 GMT",
+      "synced_at": "2027-01-01T11:45:20+00:00"
     },
     "connectors/building/lazy-authentication.md": {
       "url": "https://claude.com/docs/connectors/building/lazy-authentication.md",
@@ -1323,8 +1323,8 @@
       "sha256": "bf5f98e163f01d69e4e56ce3084318a578d41f53effa458ad5a44def20598f64",
       "bytes": 23404,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:56 GMT",
-      "synced_at": "2026-12-25T11:00:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:04:34 GMT",
+      "synced_at": "2027-01-01T11:45:22+00:00"
     },
     "connectors/building/managing-your-listing.md": {
       "url": "https://claude.com/docs/connectors/building/managing-your-listing.md",
@@ -1333,8 +1333,8 @@
       "sha256": "d9b486a5394851efce4d887dae7d33ef55d0b876e7a89f581ad9920469d257c1",
       "bytes": 9315,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:57 GMT",
-      "synced_at": "2026-12-25T11:00:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:41 GMT",
+      "synced_at": "2027-01-01T11:45:22+00:00"
     },
     "connectors/building/mcp-apps/app-tools.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/app-tools.md",
@@ -1343,8 +1343,8 @@
       "sha256": "1af92527396363f37d3f922540cf1701feb880dae1da06f19b81bb26a2d4c4e0",
       "bytes": 16116,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:54 GMT",
-      "synced_at": "2026-12-25T11:00:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:02 GMT",
+      "synced_at": "2027-01-01T11:45:23+00:00"
     },
     "connectors/building/mcp-apps/design-guidelines.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/design-guidelines.md",
@@ -1353,8 +1353,8 @@
       "sha256": "9ca421c16cd3ce2f5a9367fb7f64e7c60679235f587737cc7e87ebde7582533c",
       "bytes": 30178,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:57 GMT",
-      "synced_at": "2026-12-25T11:00:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:29 GMT",
+      "synced_at": "2027-01-01T11:45:23+00:00"
     },
     "connectors/building/mcp-apps/display-modes.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/display-modes.md",
@@ -1363,8 +1363,8 @@
       "sha256": "5bcdab62db6186eef122347400f17c49148e53f06224613faf7ab283d1863946",
       "bytes": 15171,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:57 GMT",
-      "synced_at": "2026-12-25T11:00:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:31 GMT",
+      "synced_at": "2027-01-01T11:45:23+00:00"
     },
     "connectors/building/mcp-apps/download-files.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/download-files.md",
@@ -1373,8 +1373,8 @@
       "sha256": "4a7126363f20b437107ec187a790880b2ff55a0f421cbd0e061735886f1d71d2",
       "bytes": 8313,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:56 GMT",
-      "synced_at": "2026-12-25T11:00:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:03 GMT",
+      "synced_at": "2027-01-01T11:45:24+00:00"
     },
     "connectors/building/mcp-apps/embedded-sites.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/embedded-sites.md",
@@ -1383,8 +1383,8 @@
       "sha256": "d852f1b258bd281dd1ccb0bae66f0c25833e96c2de839fb70709a0aa6ca02d76",
       "bytes": 20373,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:00:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:12:25 GMT",
+      "synced_at": "2027-01-01T11:45:24+00:00"
     },
     "connectors/building/mcp-apps/entry-points.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/entry-points.md",
@@ -1393,8 +1393,8 @@
       "sha256": "554fe24722552d3efe280ce4b29e4b99eb2a23371933f4e2b33a97685f60fc0d",
       "bytes": 9973,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:00:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:11 GMT",
+      "synced_at": "2027-01-01T11:45:24+00:00"
     },
     "connectors/building/mcp-apps/external-links.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/external-links.md",
@@ -1403,8 +1403,8 @@
       "sha256": "30e057c1defcc2aa8010b592b4f0f7577f37f40d4cb3ac1e4ea98352ab2d1b49",
       "bytes": 5640,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:03 GMT",
+      "synced_at": "2027-01-01T11:45:24+00:00"
     },
     "connectors/building/mcp-apps/getting-started.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/getting-started.md",
@@ -1413,8 +1413,8 @@
       "sha256": "f18be6566eae45fedd26d50869091ca371ac9c2ddebf7294a54b0ddb3d573a0b",
       "bytes": 13793,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:00:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:12:27 GMT",
+      "synced_at": "2027-01-01T11:45:25+00:00"
     },
     "connectors/building/mcp-apps/instance-supersession.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/instance-supersession.md",
@@ -1423,8 +1423,8 @@
       "sha256": "86cde83097025ddafea3928ae3bf3b5de1c0ed4335c17a1019510c8946e44651",
       "bytes": 15732,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:00:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:03:16 GMT",
+      "synced_at": "2027-01-01T11:45:25+00:00"
     },
     "connectors/building/mcp-apps/quickstart.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/quickstart.md",
@@ -1433,8 +1433,8 @@
       "sha256": "4a2ad3321c08cf757ea3d6764632e7f53faa062e5b1e8c14c35f495ac6ca03a9",
       "bytes": 20175,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:57 GMT",
-      "synced_at": "2026-12-25T11:00:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:06 GMT",
+      "synced_at": "2027-01-01T11:45:25+00:00"
     },
     "connectors/building/mcp-apps/send-messages.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/send-messages.md",
@@ -1443,8 +1443,8 @@
       "sha256": "23adc173f999260b6e10725b18a3afedd11f886925c18fa3fa1d3043c71f57ea",
       "bytes": 6248,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:00:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:01 GMT",
+      "synced_at": "2027-01-01T11:45:26+00:00"
     },
     "connectors/building/mcp-apps/transparent-theming.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/transparent-theming.md",
@@ -1453,8 +1453,8 @@
       "sha256": "e88067279e3cba61ea976d0210db80993f9ad28e9b868f7588f011b280fd4940",
       "bytes": 10445,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:11 GMT",
+      "synced_at": "2027-01-01T11:45:26+00:00"
     },
     "connectors/building/mcp-apps/troubleshooting.md": {
       "url": "https://claude.com/docs/connectors/building/mcp-apps/troubleshooting.md",
@@ -1463,8 +1463,8 @@
       "sha256": "51e8cca424af8f7cde0f54cb4eb68f4978a063f696e56c068552b076622df4f1",
       "bytes": 10451,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:00:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:32 GMT",
+      "synced_at": "2027-01-01T11:45:26+00:00"
     },
     "connectors/building/mcp.md": {
       "url": "https://claude.com/docs/connectors/building/mcp.md",
@@ -1473,8 +1473,8 @@
       "sha256": "feb3050914db294751db7d25a5b0ab3a680a3577b772fb62813151e563c534fe",
       "bytes": 4346,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:00:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:55:52 GMT",
+      "synced_at": "2027-01-01T11:45:22+00:00"
     },
     "connectors/building/mcpb.md": {
       "url": "https://claude.com/docs/connectors/building/mcpb.md",
@@ -1483,8 +1483,8 @@
       "sha256": "65696e24f07bf5e3a1774c256162d773c637173be8b7dec196431c17eba05ca7",
       "bytes": 10792,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:00:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:07 GMT",
+      "synced_at": "2027-01-01T11:45:27+00:00"
     },
     "connectors/building/quickstart.md": {
       "url": "https://claude.com/docs/connectors/building/quickstart.md",
@@ -1493,8 +1493,8 @@
       "sha256": "8e6714bc0de26573a8abf24c3d7fa9ab81d818b086d062eb2dcbe93a73294d6b",
       "bytes": 15095,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:01:38 GMT",
+      "synced_at": "2027-01-01T11:45:27+00:00"
     },
     "connectors/building/review-criteria.md": {
       "url": "https://claude.com/docs/connectors/building/review-criteria.md",
@@ -1503,8 +1503,8 @@
       "sha256": "35be30bcb82cb12a9ba94e3d51d0852ef2b37417c28738d015114b809bd02953",
       "bytes": 8432,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:56 GMT",
-      "synced_at": "2026-12-25T11:01:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:45:14 GMT",
+      "synced_at": "2027-01-01T11:45:27+00:00"
     },
     "connectors/building/sign-in-with-claude.md": {
       "url": "https://claude.com/docs/connectors/building/sign-in-with-claude.md",
@@ -1513,8 +1513,8 @@
       "sha256": "5763a1ae55cea76ef7109e2f7f1567d66689334ae087f5b0ce03d4bfe2fca70e",
       "bytes": 16181,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:27+00:00"
     },
     "connectors/building/skills.md": {
       "url": "https://claude.com/docs/connectors/building/skills.md",
@@ -1523,8 +1523,8 @@
       "sha256": "6bdf8f544d9bf5d7e4db54d41cbec3de9ec534940e4e72ca076cd95c6da4da8c",
       "bytes": 9144,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:44:08 GMT",
+      "synced_at": "2027-01-01T11:45:28+00:00"
     },
     "connectors/building/submission.md": {
       "url": "https://claude.com/docs/connectors/building/submission.md",
@@ -1533,8 +1533,8 @@
       "sha256": "53ba2cae5c17c4a50c3c18626e4331a199ebab0b724abcaf7e4f4c91149ec1d2",
       "bytes": 15313,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:23 GMT",
+      "synced_at": "2027-01-01T11:45:28+00:00"
     },
     "connectors/building/testing.md": {
       "url": "https://claude.com/docs/connectors/building/testing.md",
@@ -1543,8 +1543,8 @@
       "sha256": "f0877b5d28bf42f94974e35abd3174735d72390b4731e67d713ea82aca9d8981",
       "bytes": 9399,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:45:56 GMT",
+      "synced_at": "2027-01-01T11:45:28+00:00"
     },
     "connectors/building/troubleshooting.md": {
       "url": "https://claude.com/docs/connectors/building/troubleshooting.md",
@@ -1553,8 +1553,8 @@
       "sha256": "97047c99c9550ea809cf7895c21158be8923cc6fc2e4e40c586441a71d4d49dd",
       "bytes": 22148,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:38:07 GMT",
+      "synced_at": "2027-01-01T11:45:29+00:00"
     },
     "connectors/building/what-to-build.md": {
       "url": "https://claude.com/docs/connectors/building/what-to-build.md",
@@ -1563,8 +1563,8 @@
       "sha256": "eee5317cf2164e9b426591dcf8bc6ee0d479c728697e836097097820558cc9d1",
       "bytes": 7558,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:02 GMT",
-      "synced_at": "2026-12-25T11:01:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:20:28 GMT",
+      "synced_at": "2027-01-01T11:45:29+00:00"
     },
     "connectors/custom/add-unlisted.md": {
       "url": "https://claude.com/docs/connectors/custom/add-unlisted.md",
@@ -1573,8 +1573,8 @@
       "sha256": "ad0159090566055773b2efb55fd6ddd8a1118efafef41ffe353dfc392939a89e",
       "bytes": 21831,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:39 GMT",
+      "synced_at": "2027-01-01T11:45:29+00:00"
     },
     "connectors/custom/desktop-extensions-admin.md": {
       "url": "https://claude.com/docs/connectors/custom/desktop-extensions-admin.md",
@@ -1583,8 +1583,8 @@
       "sha256": "e822b7d20ce755227ff527147410c5446dcfe3b42a8cb7ae2ca2bcae231f81ec",
       "bytes": 13039,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:04:33 GMT",
+      "synced_at": "2027-01-01T11:45:30+00:00"
     },
     "connectors/directory.md": {
       "url": "https://claude.com/docs/connectors/directory.md",
@@ -1593,8 +1593,8 @@
       "sha256": "3e401ae0c13372e20e581a549009e932c9b22b199f2d21f621819be3cc8061a2",
       "bytes": 8249,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:38:21 GMT",
+      "synced_at": "2027-01-01T11:45:30+00:00"
     },
     "connectors/getting-started.md": {
       "url": "https://claude.com/docs/connectors/getting-started.md",
@@ -1603,8 +1603,8 @@
       "sha256": "c87972f7062d82d208b8b81021d3e8587d05987ea86b0f8dc7bf43481596482d",
       "bytes": 10671,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:38:56 GMT",
+      "synced_at": "2027-01-01T11:45:30+00:00"
     },
     "connectors/github/index.md": {
       "url": "https://claude.com/docs/connectors/github/index.md",
@@ -1613,8 +1613,8 @@
       "sha256": "d9e77eb588d0b8515445ff6a22cd259175973eee6b984e4b7a0125139af14e7a",
       "bytes": 8135,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:02 GMT",
-      "synced_at": "2026-12-25T11:01:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:56:11 GMT",
+      "synced_at": "2027-01-01T11:45:30+00:00"
     },
     "connectors/google/calendar.md": {
       "url": "https://claude.com/docs/connectors/google/calendar.md",
@@ -1623,8 +1623,8 @@
       "sha256": "c186a1a12e753d4431e8f6ed72efb3510ebad7c2019e4173fa17246b13831c70",
       "bytes": 6725,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:03 GMT",
-      "synced_at": "2026-12-25T11:01:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:00:08 GMT",
+      "synced_at": "2027-01-01T11:45:31+00:00"
     },
     "connectors/google/drive.md": {
       "url": "https://claude.com/docs/connectors/google/drive.md",
@@ -1633,8 +1633,8 @@
       "sha256": "a31e1c1c9deb8345e907ffff12dec57bb96d72788597bed0b19cdbeed415cdc8",
       "bytes": 10683,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:03 GMT",
-      "synced_at": "2026-12-25T11:01:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:40:00 GMT",
+      "synced_at": "2027-01-01T11:45:31+00:00"
     },
     "connectors/google/gmail.md": {
       "url": "https://claude.com/docs/connectors/google/gmail.md",
@@ -1643,8 +1643,8 @@
       "sha256": "061d13ef9549cddfcf2ca884b595b436debf5316b744b4e1d94ffca3362c3889",
       "bytes": 6639,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:02 GMT",
-      "synced_at": "2026-12-25T11:01:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:55:44 GMT",
+      "synced_at": "2027-01-01T11:45:31+00:00"
     },
     "connectors/interactive.md": {
       "url": "https://claude.com/docs/connectors/interactive.md",
@@ -1653,8 +1653,8 @@
       "sha256": "6399cbe59f321f2057fa2fe024aee4a7e9e4fa75e9d83c6190e1645126110194",
       "bytes": 11210,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:02 GMT",
-      "synced_at": "2026-12-25T11:01:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:58:22 GMT",
+      "synced_at": "2027-01-01T11:45:32+00:00"
     },
     "connectors/mcp-tunnels/overview.md": {
       "url": "https://claude.com/docs/connectors/mcp-tunnels/overview.md",
@@ -1663,8 +1663,8 @@
       "sha256": "fd50eafab93d7a3d8470fa8656c353a33b2784a6b901c723eeabba4e1fc2e9e0",
       "bytes": 860,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:03 GMT",
-      "synced_at": "2026-12-25T11:01:05+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:01:57 GMT",
+      "synced_at": "2027-01-01T11:45:32+00:00"
     },
     "connectors/microsoft/365-setup.md": {
       "url": "https://claude.com/docs/connectors/microsoft/365-setup.md",
@@ -1673,8 +1673,8 @@
       "sha256": "3da0d2b682847dcdbc92b5b86b66e63997e2cd88e0d5ebad74421db93e75a9bd",
       "bytes": 18034,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:04 GMT",
-      "synced_at": "2026-12-25T11:01:05+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:03:19 GMT",
+      "synced_at": "2027-01-01T11:45:33+00:00"
     },
     "connectors/microsoft/365.md": {
       "url": "https://claude.com/docs/connectors/microsoft/365.md",
@@ -1683,8 +1683,8 @@
       "sha256": "b20d2920b9a24caa72b030a0242c958f775fb851a6020b9ba42a9ab0291e302a",
       "bytes": 15728,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:04 GMT",
-      "synced_at": "2026-12-25T11:01:05+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:03:19 GMT",
+      "synced_at": "2027-01-01T11:45:32+00:00"
     },
     "connectors/slack/index.md": {
       "url": "https://claude.com/docs/connectors/slack/index.md",
@@ -1693,8 +1693,8 @@
       "sha256": "19a5f18113de366e68cdf90a9dc829d40e5968a74ccd9478703938df81f91ffd",
       "bytes": 6019,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:05 GMT",
-      "synced_at": "2026-12-25T11:01:06+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:36:49 GMT",
+      "synced_at": "2027-01-01T11:45:33+00:00"
     },
     "connectors/verification.md": {
       "url": "https://claude.com/docs/connectors/verification.md",
@@ -1703,8 +1703,8 @@
       "sha256": "558050f45dedbce61f456555b33d959974c8573e48c24aca791c4f412e1d5b50",
       "bytes": 5899,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:06+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:15 GMT",
+      "synced_at": "2027-01-01T11:45:33+00:00"
     },
     "cowork/browser-setup.md": {
       "url": "https://claude.com/docs/cowork/browser-setup.md",
@@ -1713,8 +1713,8 @@
       "sha256": "c438f2f5020f140541878344b927a74b2ffe44baa39b844652fb2eef4e8ce16d",
       "bytes": 10850,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:04 GMT",
-      "synced_at": "2026-12-25T11:01:06+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:33+00:00"
     },
     "cowork/built-in-browser.md": {
       "url": "https://claude.com/docs/cowork/built-in-browser.md",
@@ -1723,18 +1723,18 @@
       "sha256": "7576873b41d2faff79b1faf0d95c667f6e5a391794ddbc14d43a8a37ade11119",
       "bytes": 11094,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:03 GMT",
-      "synced_at": "2026-12-25T11:01:06+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:34+00:00"
     },
     "cowork/changelog.md": {
       "url": "https://claude.com/docs/cowork/changelog.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:10:57.356Z",
-      "sha256": "798ddf5eb966ed41d06a70927c27ca244c00694ef4cce0a950e1dfb9bb78acdb",
-      "bytes": 423456,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "9093e9b8aa7772b8f1995514f322bd5d79fd1e0c3e15fde32ef58fbb5a22398f",
+      "bytes": 454328,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:06 GMT",
-      "synced_at": "2026-12-25T11:01:07+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:19 GMT",
+      "synced_at": "2027-01-01T11:45:34+00:00"
     },
     "cowork/get-started-legacy.md": {
       "url": "https://claude.com/docs/cowork/get-started-legacy.md",
@@ -1743,8 +1743,8 @@
       "sha256": "f71890fcfcb1bad0ffd360cc3414525a8a512d7e186d30bc0f0cb4204ae061f3",
       "bytes": 8288,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:05 GMT",
-      "synced_at": "2026-12-25T11:01:07+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:08:35 GMT",
+      "synced_at": "2027-01-01T11:45:34+00:00"
     },
     "cowork/guide/dispatch.md": {
       "url": "https://claude.com/docs/cowork/guide/dispatch.md",
@@ -1753,58 +1753,58 @@
       "sha256": "5218689598fc63c5f46b3c025dc531bac46a0d8c72d25bc6b2f09f6d7a134479",
       "bytes": 1079,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:04 GMT",
-      "synced_at": "2026-12-25T11:01:07+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:02 GMT",
+      "synced_at": "2027-01-01T11:45:35+00:00"
     },
     "cowork/guide/network-access.md": {
       "url": "https://claude.com/docs/cowork/guide/network-access.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:59:46.660Z",
-      "sha256": "ddcd75dc796fd06514bd448cd66aa4fc2a487ae8bb5a4c5aace2ccf284f5ca83",
-      "bytes": 6364,
+      "lastmod": "2026-12-30T01:00:37.632Z",
+      "sha256": "90f5968298b5abc2489d1d11830a3f23fc9a76efdfcdfdf1c99d27f85c87c93f",
+      "bytes": 7202,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:05 GMT",
-      "synced_at": "2026-12-25T11:01:08+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:05:24 GMT",
+      "synced_at": "2027-01-01T11:45:35+00:00"
     },
     "cowork/guide/plugins.md": {
       "url": "https://claude.com/docs/cowork/guide/plugins.md",
       "source": "both",
-      "lastmod": "2026-12-17T19:21:55.287Z",
-      "sha256": "e0a4a9f28c0efae08e62543da445877eaec4a1b16e66c64fbbd707a292a75625",
-      "bytes": 5989,
+      "lastmod": "2026-12-31T03:42:29.379Z",
+      "sha256": "234881c2973b2a96467ae579b5b4e83503850e9ba900e2ec5996799a543b4676",
+      "bytes": 6428,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:05 GMT",
-      "synced_at": "2026-12-25T11:01:08+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:52 GMT",
+      "synced_at": "2027-01-01T11:45:35+00:00"
     },
     "cowork/guide/projects.md": {
       "url": "https://claude.com/docs/cowork/guide/projects.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:59:46.660Z",
-      "sha256": "7b1a60325b517529ec0250acf986c8826d664dd93fd72953df13345d3a5e8ca3",
-      "bytes": 7516,
+      "lastmod": "2026-12-31T19:58:31.546Z",
+      "sha256": "f684e900f4b01ed3f4e21d4e7b6175b65adb8274b56b9d97d8b68620412a8006",
+      "bytes": 25711,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:07 GMT",
-      "synced_at": "2026-12-25T11:01:08+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:36+00:00"
     },
     "cowork/guide/renamed-folders.md": {
       "url": "https://claude.com/docs/cowork/guide/renamed-folders.md",
       "source": "both",
-      "lastmod": "2026-11-19T03:49:11.859Z",
-      "sha256": "da6c6df9f7c2c33ead8d1b21d464f6d16f1a06d079bdcda3389638960bc06bc8",
-      "bytes": 3593,
+      "lastmod": "2026-12-31T03:42:29.379Z",
+      "sha256": "a0afb51d664269a96834871a95527a132f8da798ab5aeb9101fe1a06c996373e",
+      "bytes": 3911,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:07 GMT",
-      "synced_at": "2026-12-25T11:01:09+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:56:54 GMT",
+      "synced_at": "2027-01-01T11:45:36+00:00"
     },
     "cowork/guide/web-links.md": {
       "url": "https://claude.com/docs/cowork/guide/web-links.md",
       "source": "both",
-      "lastmod": "2026-12-15T21:21:20.747Z",
-      "sha256": "1e2c112bb404522e0bde4fd6455e482c2c7a6a4c435817679cf78ced7b0c7ab7",
-      "bytes": 4621,
+      "lastmod": "2026-12-31T03:42:29.379Z",
+      "sha256": "0e46222d9a58594c27f71b579bcc6856c969e26cd5e0aedb8161dcbbb790853d",
+      "bytes": 5349,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:07 GMT",
-      "synced_at": "2026-12-25T11:01:09+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:36+00:00"
     },
     "cowork/hipaa-setup.md": {
       "url": "https://claude.com/docs/cowork/hipaa-setup.md",
@@ -1813,8 +1813,8 @@
       "sha256": "319e2437d2db3b84561af889661e12f93e02e4cb1cd2a19b5918d6fa2adca4ea",
       "bytes": 29773,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:08 GMT",
-      "synced_at": "2026-12-25T11:01:09+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:36+00:00"
     },
     "cowork/monitoring.md": {
       "url": "https://claude.com/docs/cowork/monitoring.md",
@@ -1823,8 +1823,8 @@
       "sha256": "552bdf65b1068cdee0b21c7bc230ea818b8486d8f6730bd3a06f02179610cca5",
       "bytes": 34229,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:09 GMT",
-      "synced_at": "2026-12-25T11:01:10+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:45:37+00:00"
     },
     "cowork/overview.md": {
       "url": "https://claude.com/docs/cowork/overview.md",
@@ -1833,8 +1833,8 @@
       "sha256": "10fc4382e4c7d60a485e97a4f2c9ff38ded3ef368cbb40df31fba73fdca82f33",
       "bytes": 19608,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:08 GMT",
-      "synced_at": "2026-12-25T11:01:10+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:36:57 GMT",
+      "synced_at": "2027-01-01T11:45:37+00:00"
     },
     "cowork/safety.md": {
       "url": "https://claude.com/docs/cowork/safety.md",
@@ -1843,8 +1843,8 @@
       "sha256": "c337b54a34e6e8a3e1cc940b2d0c3fb5be1798dde7bf92f37838c76a0fab8bf8",
       "bytes": 16031,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:10+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:59 GMT",
+      "synced_at": "2027-01-01T11:45:37+00:00"
     },
     "cowork/scheduled-tasks.md": {
       "url": "https://claude.com/docs/cowork/scheduled-tasks.md",
@@ -1853,8 +1853,8 @@
       "sha256": "31e199a2e5d747de4b8d42c3286f42eda1a0f26cf9251a4a59726d857d107277",
       "bytes": 8439,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:09 GMT",
-      "synced_at": "2026-12-25T11:01:10+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:24 GMT",
+      "synced_at": "2027-01-01T11:45:38+00:00"
     },
     "cowork/surfaces.md": {
       "url": "https://claude.com/docs/cowork/surfaces.md",
@@ -1863,8 +1863,8 @@
       "sha256": "a11e9f899c26b6c3013e64c38a60b607b1e36a49daa63e89d51bee99432159a4",
       "bytes": 8162,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:08 GMT",
-      "synced_at": "2026-12-25T11:01:11+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:20 GMT",
+      "synced_at": "2027-01-01T11:45:38+00:00"
     },
     "cowork/team-enterprise-legacy.md": {
       "url": "https://claude.com/docs/cowork/team-enterprise-legacy.md",
@@ -1873,8 +1873,8 @@
       "sha256": "1e70b0616ebb95741514662180eb1cb046dc9663e73e138804ad2fcec75d4667",
       "bytes": 12407,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:10 GMT",
-      "synced_at": "2026-12-25T11:01:11+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:59:19 GMT",
+      "synced_at": "2027-01-01T11:45:38+00:00"
     },
     "directory/publish.md": {
       "url": "https://claude.com/docs/directory/publish.md",
@@ -1883,8 +1883,8 @@
       "sha256": "dee565e9f9766dcaf41e2d1d25656ce387c8dc6d0c094d2a2286a776797a1bba",
       "bytes": 12672,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:10 GMT",
-      "synced_at": "2026-12-25T11:01:11+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:52:02 GMT",
+      "synced_at": "2027-01-01T11:45:39+00:00"
     },
     "directory/submission-status.md": {
       "url": "https://claude.com/docs/directory/submission-status.md",
@@ -1893,8 +1893,8 @@
       "sha256": "1c9de7076c90f0ce9e3c17c5016d1d3a339eec7a9cbd1e0876a372036903fcc2",
       "bytes": 7496,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:12+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:56:08 GMT",
+      "synced_at": "2027-01-01T11:45:39+00:00"
     },
     "extend/overview.md": {
       "url": "https://claude.com/docs/extend/overview.md",
@@ -1903,8 +1903,8 @@
       "sha256": "08e421b9203724ac455a1e73c346fad4952dbc6e1a5def8e1dc92185710ba30c",
       "bytes": 6296,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:09 GMT",
-      "synced_at": "2026-12-25T11:01:12+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:00:07 GMT",
+      "synced_at": "2027-01-01T11:45:39+00:00"
     },
     "government/account/overview.md": {
       "url": "https://claude.com/docs/government/account/overview.md",
@@ -1913,8 +1913,8 @@
       "sha256": "3f2f874b6dfca14929504bcd24e27dd75ac64fa4a2fc6affde9a8a7bf0fd89cc",
       "bytes": 4437,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:12+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:39+00:00"
     },
     "government/account/profile.md": {
       "url": "https://claude.com/docs/government/account/profile.md",
@@ -1923,8 +1923,8 @@
       "sha256": "e853282c14c856d87c531b4145a8afcb6006d6c07bcfec15697ee57fafb49124",
       "bytes": 2846,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:10 GMT",
-      "synced_at": "2026-12-25T11:01:13+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:40+00:00"
     },
     "government/account/sessions.md": {
       "url": "https://claude.com/docs/government/account/sessions.md",
@@ -1933,8 +1933,8 @@
       "sha256": "b84556f945e46fab72fa19f25a042d93d895c47410a67e47b6ccf89444dde0a5",
       "bytes": 5560,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:13+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:40+00:00"
     },
     "government/account/usage.md": {
       "url": "https://claude.com/docs/government/account/usage.md",
@@ -1943,8 +1943,8 @@
       "sha256": "90caee9897aefacfc1124b7174354945c0229bb03401a94f44acaedb7a7ad51c",
       "bytes": 5718,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:13+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:40+00:00"
     },
     "government/ask-claude.md": {
       "url": "https://claude.com/docs/government/ask-claude.md",
@@ -1953,8 +1953,8 @@
       "sha256": "455c0eaf7d9ed2b4cfd378be9e6a68f59dffab976de12cdb822f5f98e51f27b6",
       "bytes": 4730,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:13+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:49 GMT",
+      "synced_at": "2027-01-01T11:45:41+00:00"
     },
     "government/changelog.md": {
       "url": "https://claude.com/docs/government/changelog.md",
@@ -1963,8 +1963,8 @@
       "sha256": "512661599a2f306ab26d13c4cd05c1bf7f12d15d4e0d427ea9f3dae230797326",
       "bytes": 61406,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:14+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:41+00:00"
     },
     "government/config/overview.md": {
       "url": "https://claude.com/docs/government/config/overview.md",
@@ -1973,8 +1973,8 @@
       "sha256": "2f18a324d05189a6fcd3cbcd6330053ad0a144f3a4195a5731dd73f06d6f3f9d",
       "bytes": 11994,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:11 GMT",
-      "synced_at": "2026-12-25T11:01:14+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:41+00:00"
     },
     "government/config/plugins-and-connectors.md": {
       "url": "https://claude.com/docs/government/config/plugins-and-connectors.md",
@@ -1983,18 +1983,18 @@
       "sha256": "6ea19bbe7f1c8f3bc6948c09be1119138b91bf7c29d7b127d1df629410d73502",
       "bytes": 12292,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:13 GMT",
-      "synced_at": "2026-12-25T11:01:14+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:42+00:00"
     },
     "government/config/settings.md": {
       "url": "https://claude.com/docs/government/config/settings.md",
       "source": "both",
-      "lastmod": "2026-12-22T20:14:47.930Z",
-      "sha256": "ae74ab65ce83f0bf23a1edcaea70fbecbc5a7697c02f0fa6a27466fbc6a079d1",
-      "bytes": 33252,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "c1bd7100e9009b1d260a08fb1a677656c443e0d5e646bb7b8ad915fb1d94ebfa",
+      "bytes": 33570,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:14 GMT",
-      "synced_at": "2026-12-25T11:01:15+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:24:21 GMT",
+      "synced_at": "2027-01-01T11:45:42+00:00"
     },
     "government/connectors/microsoft-365.md": {
       "url": "https://claude.com/docs/government/connectors/microsoft-365.md",
@@ -2003,8 +2003,8 @@
       "sha256": "6d09c475c59f446c66c74d12ff0fb25a847094cf4da4ce0a80288c6453f0f38a",
       "bytes": 25143,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:13 GMT",
-      "synced_at": "2026-12-25T11:01:15+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:42+00:00"
     },
     "government/connectors/overview.md": {
       "url": "https://claude.com/docs/government/connectors/overview.md",
@@ -2013,8 +2013,8 @@
       "sha256": "3e20e04fba1faefa88a9933e7b2b8400f46ecfd8ff4ca359819321e74153fe67",
       "bytes": 11825,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:13 GMT",
-      "synced_at": "2026-12-25T11:01:15+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:42+00:00"
     },
     "government/deploy-claude-code/configure.md": {
       "url": "https://claude.com/docs/government/deploy-claude-code/configure.md",
@@ -2023,8 +2023,8 @@
       "sha256": "5fe59b5075f9dc523096c87bdc3de3244b6e0baf42e5461b353984dbb336a7bf",
       "bytes": 21426,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:14 GMT",
-      "synced_at": "2026-12-25T11:01:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:43+00:00"
     },
     "government/deploy-desktop/configure.md": {
       "url": "https://claude.com/docs/government/deploy-desktop/configure.md",
@@ -2033,8 +2033,8 @@
       "sha256": "e50bdab62c07c5e46ea0ff931325b4a6946671807f6624836ef3db51b7cb874c",
       "bytes": 43786,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:43+00:00"
     },
     "government/deploy-desktop/windows-checklist.md": {
       "url": "https://claude.com/docs/government/deploy-desktop/windows-checklist.md",
@@ -2043,8 +2043,8 @@
       "sha256": "634afe07a0e36cd2ca03916f2deb039720730f2c1ced4433f9bdcdef1cfef051",
       "bytes": 11328,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:43+00:00"
     },
     "government/deploy-microsoft-365/configure.md": {
       "url": "https://claude.com/docs/government/deploy-microsoft-365/configure.md",
@@ -2053,18 +2053,18 @@
       "sha256": "ea1dc870a1ea109019a956d42cc0fc3e7ec6184a4c844f9fa8c95d60e63ebf9b",
       "bytes": 10464,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:14 GMT",
-      "synced_at": "2026-12-25T11:01:16+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:44+00:00"
     },
     "government/desktop/design-and-slides.md": {
       "url": "https://claude.com/docs/government/desktop/design-and-slides.md",
       "source": "both",
-      "lastmod": "2026-12-10T17:42:18.740Z",
-      "sha256": "8c2979633c1e7b140d1891002d32e4edcbaad55791bc57fbcce132013cbe14bc",
-      "bytes": 4515,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "f2b3ed90179e6ade07b503cb6a1256b407a24bd0bebfeb5d97616eb1a6db9686",
+      "bytes": 4617,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:44+00:00"
     },
     "government/desktop/import.md": {
       "url": "https://claude.com/docs/government/desktop/import.md",
@@ -2073,8 +2073,8 @@
       "sha256": "3f30e4a00448c3a62fc8874bd6447da7540dff2f7722fbc6e1f3c01454fba2de",
       "bytes": 25582,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:14 GMT",
-      "synced_at": "2026-12-25T11:01:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:44+00:00"
     },
     "government/desktop/models.md": {
       "url": "https://claude.com/docs/government/desktop/models.md",
@@ -2083,8 +2083,8 @@
       "sha256": "d649e68051cb612a99a5b58e22d9819a9f7862d9243a5b31e666d2a13b394d8c",
       "bytes": 3487,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:17+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:45+00:00"
     },
     "government/desktop/plugins.md": {
       "url": "https://claude.com/docs/government/desktop/plugins.md",
@@ -2093,8 +2093,8 @@
       "sha256": "23d5de82f5432bdf9f6604a0394ff3f9f560c45e095934737fbe4b5269e420e8",
       "bytes": 4403,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:45+00:00"
     },
     "government/desktop/skills.md": {
       "url": "https://claude.com/docs/government/desktop/skills.md",
@@ -2103,8 +2103,8 @@
       "sha256": "69f7a99eef7074cc402b0a6255a17b1fc430ba0420a95027c92317249844b99a",
       "bytes": 5695,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:15 GMT",
-      "synced_at": "2026-12-25T11:01:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:45+00:00"
     },
     "government/desktop/video-walkthroughs.md": {
       "url": "https://claude.com/docs/government/desktop/video-walkthroughs.md",
@@ -2113,8 +2113,8 @@
       "sha256": "4e3692eaa1f854dcae1033f9cd95d95b1c273e8cbc4e35af2553b2a4e7d7255b",
       "bytes": 15154,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:18 GMT",
-      "synced_at": "2026-12-25T11:01:18+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:45+00:00"
     },
     "government/moving-from-web.md": {
       "url": "https://claude.com/docs/government/moving-from-web.md",
@@ -2123,8 +2123,8 @@
       "sha256": "5b3351d5d00007f94be01f42851d8bfc471cd9c9628ac1dc91100a76e90575bd",
       "bytes": 10169,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:17 GMT",
-      "synced_at": "2026-12-25T11:01:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:46+00:00"
     },
     "government/org-admin/admin-api-keys.md": {
       "url": "https://claude.com/docs/government/org-admin/admin-api-keys.md",
@@ -2133,8 +2133,8 @@
       "sha256": "d513f9982de4a5cc5137c12e24e7018231466a4cb34af8125df6690efbf4bfb5",
       "bytes": 5184,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:17 GMT",
-      "synced_at": "2026-12-25T11:01:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:46+00:00"
     },
     "government/org-admin/analytics-api.md": {
       "url": "https://claude.com/docs/government/org-admin/analytics-api.md",
@@ -2143,8 +2143,8 @@
       "sha256": "36067caffec901e63aaf54f98f5b850698c435263c0480116ea7afc1802efcfc",
       "bytes": 14368,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:17 GMT",
-      "synced_at": "2026-12-25T11:01:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:47+00:00"
     },
     "government/org-admin/analytics.md": {
       "url": "https://claude.com/docs/government/org-admin/analytics.md",
@@ -2153,8 +2153,8 @@
       "sha256": "839885bfe1ebec4787473b0bc0bda8c6d38f1761f87fb3878002c99d9d203346",
       "bytes": 7706,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:16 GMT",
-      "synced_at": "2026-12-25T11:01:19+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:46+00:00"
     },
     "government/org-admin/billing.md": {
       "url": "https://claude.com/docs/government/org-admin/billing.md",
@@ -2163,8 +2163,8 @@
       "sha256": "f6b8f8e39d8aa85bef1fea6257d3f0b0f81aeed64dd2e0538a87e0547e6174fe",
       "bytes": 4326,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:16 GMT",
-      "synced_at": "2026-12-25T11:01:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:47+00:00"
     },
     "government/org-admin/compliance-api.md": {
       "url": "https://claude.com/docs/government/org-admin/compliance-api.md",
@@ -2173,8 +2173,8 @@
       "sha256": "286be2949b7ad03034e5a266ca627985a8f722125834583b9accc82d86fe0c74",
       "bytes": 11957,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:18 GMT",
-      "synced_at": "2026-12-25T11:01:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:47+00:00"
     },
     "government/org-admin/configuration.md": {
       "url": "https://claude.com/docs/government/org-admin/configuration.md",
@@ -2183,8 +2183,8 @@
       "sha256": "56f9886653f25b49190525805368421902782809837d60f11702dfbb90d577cd",
       "bytes": 1913,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:18 GMT",
-      "synced_at": "2026-12-25T11:01:20+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:48+00:00"
     },
     "government/org-admin/overview.md": {
       "url": "https://claude.com/docs/government/org-admin/overview.md",
@@ -2193,8 +2193,8 @@
       "sha256": "690b03b754794889666fb5edb0f1c76603cd694d75e57d0fa994d616bba039a8",
       "bytes": 5766,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:18 GMT",
-      "synced_at": "2026-12-25T11:01:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:48+00:00"
     },
     "government/org-admin/provisioning.md": {
       "url": "https://claude.com/docs/government/org-admin/provisioning.md",
@@ -2203,8 +2203,8 @@
       "sha256": "c1834b2d6ad82b3b007e0ebc1bd8cf92c06845aec43b843704e0ad03d5940940",
       "bytes": 6566,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:18 GMT",
-      "synced_at": "2026-12-25T11:01:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:48+00:00"
     },
     "government/org-admin/readiness.md": {
       "url": "https://claude.com/docs/government/org-admin/readiness.md",
@@ -2213,8 +2213,8 @@
       "sha256": "e95e12f4a319c99dd7bf4afdfbe560b8bd47ee46e5b73c18b1e1e7cc1e628948",
       "bytes": 4343,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:19 GMT",
-      "synced_at": "2026-12-25T11:01:21+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:48+00:00"
     },
     "government/org-admin/seat-tiers.md": {
       "url": "https://claude.com/docs/government/org-admin/seat-tiers.md",
@@ -2223,8 +2223,8 @@
       "sha256": "c81dd641322670982e736da31ed0b4ce6d60f985c0229f81beb07b67ae552913",
       "bytes": 6984,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:49+00:00"
     },
     "government/org-admin/seats.md": {
       "url": "https://claude.com/docs/government/org-admin/seats.md",
@@ -2233,8 +2233,8 @@
       "sha256": "bd6c4e3b6e4ae3d7657c68152254e4bde9ef23e321f7c39aaf4d45f672ebbb8c",
       "bytes": 3655,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:49+00:00"
     },
     "government/org-admin/setup-wizard.md": {
       "url": "https://claude.com/docs/government/org-admin/setup-wizard.md",
@@ -2243,8 +2243,8 @@
       "sha256": "cd9db94fdeeb3ee33a480c34321e511b80eb0af904decb6af00a588a5182b15a",
       "bytes": 3458,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:49+00:00"
     },
     "government/org-admin/users.md": {
       "url": "https://claude.com/docs/government/org-admin/users.md",
@@ -2253,8 +2253,8 @@
       "sha256": "c7b8ce481a47b1a7acfde3a0bdfe0ae512baefe5bfbbcdc8bab16f5aee48f350",
       "bytes": 8048,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:22+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:50+00:00"
     },
     "government/overview.md": {
       "url": "https://claude.com/docs/government/overview.md",
@@ -2263,8 +2263,8 @@
       "sha256": "f51bfba0eca7920d390b42dd75a27d0572d93aa874a50f2a0702859ead5fe2aa",
       "bytes": 6816,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:50+00:00"
     },
     "government/replace-shared-projects.md": {
       "url": "https://claude.com/docs/government/replace-shared-projects.md",
@@ -2273,18 +2273,18 @@
       "sha256": "395f478967bbf8c0190a0b902ce7dceffcee4cca331418bdd55922cdc82ef529",
       "bytes": 17323,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:20 GMT",
-      "synced_at": "2026-12-25T11:01:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:08 GMT",
+      "synced_at": "2027-01-01T11:45:50+00:00"
     },
     "government/security/security-and-data-handling.md": {
       "url": "https://claude.com/docs/government/security/security-and-data-handling.md",
       "source": "both",
-      "lastmod": "2026-12-22T20:14:47.930Z",
-      "sha256": "44686658ddb4dbb00397462b16e5e0e7751ce0d24ba9c69ada60d157c30261d9",
-      "bytes": 41745,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "8a8b6ededa76ed2127fa45471706287652450902d9e1204335c84a5f53c9e38e",
+      "bytes": 41991,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:21 GMT",
-      "synced_at": "2026-12-25T11:01:23+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:51+00:00"
     },
     "government/tenant-admin/admins.md": {
       "url": "https://claude.com/docs/government/tenant-admin/admins.md",
@@ -2293,8 +2293,8 @@
       "sha256": "7410c1d3970e8d1b66cc6fe57d9ebcd7ee193f60af79a3df0de86bdb434a0705",
       "bytes": 4743,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:21 GMT",
-      "synced_at": "2026-12-25T11:01:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:51+00:00"
     },
     "government/tenant-admin/analytics.md": {
       "url": "https://claude.com/docs/government/tenant-admin/analytics.md",
@@ -2303,8 +2303,8 @@
       "sha256": "9516784940d1100848148ad8209911715748e1f9b5684647d7ef851ab54df4a6",
       "bytes": 5363,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:21 GMT",
-      "synced_at": "2026-12-25T11:01:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:51+00:00"
     },
     "government/tenant-admin/configuration.md": {
       "url": "https://claude.com/docs/government/tenant-admin/configuration.md",
@@ -2313,8 +2313,8 @@
       "sha256": "a8e288f27d762d6d06ed52fd8bc107deca549ca5ee4e706ec7ae455fdff0d941",
       "bytes": 1727,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:22 GMT",
-      "synced_at": "2026-12-25T11:01:24+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:51+00:00"
     },
     "government/tenant-admin/credits.md": {
       "url": "https://claude.com/docs/government/tenant-admin/credits.md",
@@ -2323,8 +2323,8 @@
       "sha256": "24d31ddc4425b455cbd8999f823d6e26f0f44aa007452980cb2a4bf98bad8a0a",
       "bytes": 3489,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:23 GMT",
-      "synced_at": "2026-12-25T11:01:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:52+00:00"
     },
     "government/tenant-admin/identity-and-access.md": {
       "url": "https://claude.com/docs/government/tenant-admin/identity-and-access.md",
@@ -2333,8 +2333,8 @@
       "sha256": "feec1608ec0048d0f7521a773ece23c986f8ca673e39f5a476aa0895ff1844e8",
       "bytes": 23829,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:22 GMT",
-      "synced_at": "2026-12-25T11:01:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:52+00:00"
     },
     "government/tenant-admin/organizations.md": {
       "url": "https://claude.com/docs/government/tenant-admin/organizations.md",
@@ -2343,8 +2343,8 @@
       "sha256": "6ff48aa92c070b255d78dbde651156ee42efd1655b987c4ef82bc4ff098ea0bd",
       "bytes": 4919,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:23 GMT",
-      "synced_at": "2026-12-25T11:01:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:52+00:00"
     },
     "government/tenant-admin/overview.md": {
       "url": "https://claude.com/docs/government/tenant-admin/overview.md",
@@ -2353,8 +2353,8 @@
       "sha256": "406f3bb222c9ac247be0a96e85abd64da884495757379d5b00d076d4e737f1bb",
       "bytes": 5317,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:22 GMT",
-      "synced_at": "2026-12-25T11:01:25+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:53+00:00"
     },
     "government/tenant-admin/readiness.md": {
       "url": "https://claude.com/docs/government/tenant-admin/readiness.md",
@@ -2363,8 +2363,8 @@
       "sha256": "6ff9330de03e5ca190084bf14e54e5aeab8a3ac6ed3415135f81cdd68a68f4ef",
       "bytes": 5336,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:23 GMT",
-      "synced_at": "2026-12-25T11:01:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:53+00:00"
     },
     "government/tenant-admin/seats.md": {
       "url": "https://claude.com/docs/government/tenant-admin/seats.md",
@@ -2373,8 +2373,8 @@
       "sha256": "7815772ad8e50f87896c070b2b9af036621e16dc258293865aa634e733e7ca86",
       "bytes": 4047,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:22 GMT",
-      "synced_at": "2026-12-25T11:01:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:53+00:00"
     },
     "government/tenant-admin/setup-wizard.md": {
       "url": "https://claude.com/docs/government/tenant-admin/setup-wizard.md",
@@ -2383,8 +2383,8 @@
       "sha256": "04fe07f0088ebd7557d4a007fc94cf363d73184f4d0fbc566b94fe4c4c8ba321",
       "bytes": 8047,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:26+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:54+00:00"
     },
     "government/tenant-admin/tenant-restrictions.md": {
       "url": "https://claude.com/docs/government/tenant-admin/tenant-restrictions.md",
@@ -2393,8 +2393,8 @@
       "sha256": "b135d251751c688cb8bc23dec360a812a124ff509ca01885b3e76c63481abd24",
       "bytes": 8476,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:24 GMT",
-      "synced_at": "2026-12-25T11:01:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:54+00:00"
     },
     "government/tenant-admin/usage-keys.md": {
       "url": "https://claude.com/docs/government/tenant-admin/usage-keys.md",
@@ -2403,8 +2403,8 @@
       "sha256": "43221c31de8e6fd33c0d0351be9988db4dfeb3958109a9d306c1466a3b6a287f",
       "bytes": 10026,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:24 GMT",
-      "synced_at": "2026-12-25T11:01:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:54+00:00"
     },
     "government/video-walkthroughs.md": {
       "url": "https://claude.com/docs/government/video-walkthroughs.md",
@@ -2413,8 +2413,8 @@
       "sha256": "855f0ee217fab6cf15992786ee1763fb18d6bca63ef0a583d2db5fb3ab35754a",
       "bytes": 24616,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:27+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:55+00:00"
     },
     "index.md": {
       "url": "https://claude.com/docs/index.md",
@@ -2423,8 +2423,8 @@
       "sha256": "7902ec2c6b219e1c66b3607f71ed811370b4070c1e1831f636c8dc9a7e1a6204",
       "bytes": 6986,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:00:07 GMT",
+      "synced_at": "2027-01-01T11:45:55+00:00"
     },
     "office-agents/admin-console.md": {
       "url": "https://claude.com/docs/office-agents/admin-console.md",
@@ -2433,8 +2433,8 @@
       "sha256": "2b01d45d754dfdc5aeb64d7979e0204bc3eaf43410b89d4fc74f6e14d6721819",
       "bytes": 21789,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:38:57 GMT",
+      "synced_at": "2027-01-01T11:45:55+00:00"
     },
     "office-agents/connectors-and-skills.md": {
       "url": "https://claude.com/docs/office-agents/connectors-and-skills.md",
@@ -2443,8 +2443,8 @@
       "sha256": "350b5f5993dc21449d3616ca4365442156d962430747beca79e9a5ec5415523e",
       "bytes": 3074,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:38:31 GMT",
+      "synced_at": "2027-01-01T11:45:55+00:00"
     },
     "office-agents/data-storage.md": {
       "url": "https://claude.com/docs/office-agents/data-storage.md",
@@ -2453,8 +2453,8 @@
       "sha256": "6fc41df457ce4f9a1eff6de256798e0b86c79858f6cfa96e84f5cea1ac426cfe",
       "bytes": 80172,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:28+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:41:33 GMT",
+      "synced_at": "2027-01-01T11:45:56+00:00"
     },
     "office-agents/dictation.md": {
       "url": "https://claude.com/docs/office-agents/dictation.md",
@@ -2463,8 +2463,8 @@
       "sha256": "d0c6a470a8784fbdc691665c868df2d4ab2e1b3d1ef0dcd0575612b8396ac599",
       "bytes": 2787,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:56+00:00"
     },
     "office-agents/enterprise-readiness.md": {
       "url": "https://claude.com/docs/office-agents/enterprise-readiness.md",
@@ -2473,8 +2473,8 @@
       "sha256": "41ff1c4dd2b89e50a3097a8aad90ff02aa3657b6595201d558621bc9178c245b",
       "bytes": 7611,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:26 GMT",
-      "synced_at": "2026-12-25T11:01:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:56+00:00"
     },
     "office-agents/excel.md": {
       "url": "https://claude.com/docs/office-agents/excel.md",
@@ -2483,8 +2483,8 @@
       "sha256": "8ed98dba23a5f694345bca63cca9b27c0e014456b8694f4dfd7f29722975b5ba",
       "bytes": 13268,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:28 GMT",
-      "synced_at": "2026-12-25T11:01:29+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:55:19 GMT",
+      "synced_at": "2027-01-01T11:45:57+00:00"
     },
     "office-agents/fsi-plugins.md": {
       "url": "https://claude.com/docs/office-agents/fsi-plugins.md",
@@ -2493,8 +2493,8 @@
       "sha256": "7aac44681f6a62489a7abfe3f4392f4a2ff91987f1f5906be59f7abad4b0ea54",
       "bytes": 4825,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:26 GMT",
-      "synced_at": "2026-12-25T11:01:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:57+00:00"
     },
     "office-agents/opentelemetry.md": {
       "url": "https://claude.com/docs/office-agents/opentelemetry.md",
@@ -2503,8 +2503,8 @@
       "sha256": "90b1d3f380cb5471f74e97443003871d13925edd434eb3c5d281dfe9cba716ea",
       "bytes": 48281,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:27 GMT",
-      "synced_at": "2026-12-25T11:01:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:57+00:00"
     },
     "office-agents/outlook.md": {
       "url": "https://claude.com/docs/office-agents/outlook.md",
@@ -2513,8 +2513,8 @@
       "sha256": "97351c0ffd3819ed5d429c949322998df3344132c1855c8e22fda72c745c0700",
       "bytes": 48189,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:30+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:35 GMT",
+      "synced_at": "2027-01-01T11:45:57+00:00"
     },
     "office-agents/overview.md": {
       "url": "https://claude.com/docs/office-agents/overview.md",
@@ -2523,8 +2523,8 @@
       "sha256": "d13e5657ca66e04ca0d41941d152b8ce6be53d0bca9c130a55415c6754b67f8e",
       "bytes": 3300,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:58+00:00"
     },
     "office-agents/performance.md": {
       "url": "https://claude.com/docs/office-agents/performance.md",
@@ -2533,8 +2533,8 @@
       "sha256": "8d21b5ffb21d5e1e657af895bbc7fb52190ebb9856330cc5709823f17c9050e4",
       "bytes": 23479,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:29 GMT",
-      "synced_at": "2026-12-25T11:01:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:58+00:00"
     },
     "office-agents/powerpoint.md": {
       "url": "https://claude.com/docs/office-agents/powerpoint.md",
@@ -2543,8 +2543,8 @@
       "sha256": "7044626693a27b971c9764ed0dc7ece000ba10aaa0ed71c2246923b3c2518e69",
       "bytes": 15346,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:29 GMT",
-      "synced_at": "2026-12-25T11:01:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:58+00:00"
     },
     "office-agents/sensitivity-labels.md": {
       "url": "https://claude.com/docs/office-agents/sensitivity-labels.md",
@@ -2553,8 +2553,8 @@
       "sha256": "e3a372607c876c7c157f9d87f5bc756221de86241ec9295610e394e886ff526f",
       "bytes": 8160,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:30 GMT",
-      "synced_at": "2026-12-25T11:01:31+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:59+00:00"
     },
     "office-agents/third-party-platforms.md": {
       "url": "https://claude.com/docs/office-agents/third-party-platforms.md",
@@ -2563,8 +2563,8 @@
       "sha256": "aca4a94d38ffb52353bd75a7b98ee0a9229ae63201d66bef6d7c49af458f564e",
       "bytes": 115163,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:28 GMT",
-      "synced_at": "2026-12-25T11:01:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:59+00:00"
     },
     "office-agents/word.md": {
       "url": "https://claude.com/docs/office-agents/word.md",
@@ -2573,8 +2573,8 @@
       "sha256": "16f9b0a1c87602b3316647b3afe92c3c3da689f59997b67966898ba28738a40e",
       "bytes": 18216,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:29 GMT",
-      "synced_at": "2026-12-25T11:01:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:45:59+00:00"
     },
     "office-agents/work-across-apps.md": {
       "url": "https://claude.com/docs/office-agents/work-across-apps.md",
@@ -2583,8 +2583,8 @@
       "sha256": "d4fe778379d5d63c74eb80ed92325abf8749ac63fa2a0bab1e5997e2c657f66e",
       "bytes": 7132,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:01 GMT",
-      "synced_at": "2026-12-25T11:01:32+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:35 GMT",
+      "synced_at": "2027-01-01T11:46:00+00:00"
     },
     "plugins/admin.md": {
       "url": "https://claude.com/docs/plugins/admin.md",
@@ -2593,8 +2593,8 @@
       "sha256": "cdb9fcc2a81812d400d9dbfeb9d3950d557fcdeae9b2c9e6814ea384c1701177",
       "bytes": 37954,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:29 GMT",
-      "synced_at": "2026-12-25T11:01:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:06:06 GMT",
+      "synced_at": "2027-01-01T11:46:00+00:00"
     },
     "plugins/build.md": {
       "url": "https://claude.com/docs/plugins/build.md",
@@ -2603,8 +2603,8 @@
       "sha256": "b3addd87969dfd2358bfedb37ea6ce49ae40b1112db539cd15fee8df19623a8c",
       "bytes": 18951,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:03:20 GMT",
+      "synced_at": "2027-01-01T11:46:00+00:00"
     },
     "plugins/create-with-claude.md": {
       "url": "https://claude.com/docs/plugins/create-with-claude.md",
@@ -2613,8 +2613,8 @@
       "sha256": "9d2e06c0beedb726b77f534841fb2bb888cbf5012b17666f3cd15f8ba39c5ff0",
       "bytes": 7482,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:58 GMT",
-      "synced_at": "2026-12-25T11:01:33+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:00:08 GMT",
+      "synced_at": "2027-01-01T11:46:01+00:00"
     },
     "plugins/org-rollout.md": {
       "url": "https://claude.com/docs/plugins/org-rollout.md",
@@ -2623,8 +2623,8 @@
       "sha256": "0f7deda6067b574063fc5058b939072b47b2da86827b4e74bd3bf0a8f0f8b784",
       "bytes": 8639,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:30 GMT",
-      "synced_at": "2026-12-25T11:01:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:03:20 GMT",
+      "synced_at": "2027-01-01T11:46:01+00:00"
     },
     "plugins/org-sync.md": {
       "url": "https://claude.com/docs/plugins/org-sync.md",
@@ -2633,8 +2633,8 @@
       "sha256": "8d461b6f134cfa701327fa43de3ad47119e7d4a313295efbabc1e1f554529f4d",
       "bytes": 12258,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:30 GMT",
-      "synced_at": "2026-12-25T11:01:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:57:14 GMT",
+      "synced_at": "2027-01-01T11:46:01+00:00"
     },
     "plugins/overview.md": {
       "url": "https://claude.com/docs/plugins/overview.md",
@@ -2643,8 +2643,8 @@
       "sha256": "3a9c7766465105906160049772f820346dea2e784973a037942dca8330e525c7",
       "bytes": 19250,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:29 GMT",
-      "synced_at": "2026-12-25T11:01:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:56:45 GMT",
+      "synced_at": "2027-01-01T11:46:01+00:00"
     },
     "plugins/platform-support.md": {
       "url": "https://claude.com/docs/plugins/platform-support.md",
@@ -2653,8 +2653,8 @@
       "sha256": "f9cf29ee22e46a3da83d0465f4a17a51027aa5222c3983bdd9e5a9e90a31daba",
       "bytes": 7831,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:32 GMT",
-      "synced_at": "2026-12-25T11:01:34+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:09:43 GMT",
+      "synced_at": "2027-01-01T11:46:02+00:00"
     },
     "plugins/pre-submission-checklist.md": {
       "url": "https://claude.com/docs/plugins/pre-submission-checklist.md",
@@ -2663,8 +2663,8 @@
       "sha256": "e76eff56d4de5adb775f6a2dcdd7a0d6812c4b5d071f7f486c167ab2018b116f",
       "bytes": 28765,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:31 GMT",
-      "synced_at": "2026-12-25T11:01:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:36 GMT",
+      "synced_at": "2027-01-01T11:46:02+00:00"
     },
     "plugins/quickstart.md": {
       "url": "https://claude.com/docs/plugins/quickstart.md",
@@ -2673,8 +2673,8 @@
       "sha256": "f0f6211030de60e45a318cdbe035378701ca4366a4e668603099fbee612adda2",
       "bytes": 11954,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:09:19 GMT",
+      "synced_at": "2027-01-01T11:46:02+00:00"
     },
     "plugins/scanning.md": {
       "url": "https://claude.com/docs/plugins/scanning.md",
@@ -2683,8 +2683,8 @@
       "sha256": "eaa94a524926b8ee46a87c0f33ae05d0f5ef350560784f85f54b342d0b8a80e8",
       "bytes": 9311,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:33 GMT",
-      "synced_at": "2026-12-25T11:01:35+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:40 GMT",
+      "synced_at": "2027-01-01T11:46:03+00:00"
     },
     "plugins/share.md": {
       "url": "https://claude.com/docs/plugins/share.md",
@@ -2693,8 +2693,8 @@
       "sha256": "4159f97aa7fb7f64b73c79585f5168cadfe644aaac59c2b04ce29f109b6f0efc",
       "bytes": 10690,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:36:59 GMT",
-      "synced_at": "2026-12-25T11:01:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:56 GMT",
+      "synced_at": "2027-01-01T11:46:03+00:00"
     },
     "plugins/submit.md": {
       "url": "https://claude.com/docs/plugins/submit.md",
@@ -2703,8 +2703,8 @@
       "sha256": "afa38e9e44d82a69cc10c4dda30b3bb8f6b376a43d7b45c7468a28cda5f1132f",
       "bytes": 20564,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:33 GMT",
-      "synced_at": "2026-12-25T11:01:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:17 GMT",
+      "synced_at": "2027-01-01T11:46:03+00:00"
     },
     "skills/how-to.md": {
       "url": "https://claude.com/docs/skills/how-to.md",
@@ -2713,8 +2713,8 @@
       "sha256": "aef1be5f90b177ba1332c2d6da8b9b2e720170ec3870af3644fb336fbb35c6a1",
       "bytes": 23695,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:00 GMT",
-      "synced_at": "2026-12-25T11:01:36+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:08:35 GMT",
+      "synced_at": "2027-01-01T11:46:03+00:00"
     },
     "skills/overview.md": {
       "url": "https://claude.com/docs/skills/overview.md",
@@ -2723,18 +2723,18 @@
       "sha256": "c5ae8e08af295a1802988d297e0c496a552097803af91531dfab1f810a8e3111",
       "bytes": 9597,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:33 GMT",
-      "synced_at": "2026-12-25T11:01:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:15:57 GMT",
+      "synced_at": "2027-01-01T11:46:04+00:00"
     },
     "third-party/claude-desktop/admin-console-analytics.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-analytics.md",
       "source": "both",
-      "lastmod": "2026-12-14T21:49:09.943Z",
-      "sha256": "3a5a421082f1ac34a200d8fac7ca3772612185459c09cf4a6d2930faa2899ad3",
-      "bytes": 9201,
+      "lastmod": "2026-12-31T18:11:17.773Z",
+      "sha256": "65dceffac64cc189681d5b9f80ab3a3a52abef056898022fefec58211ea049e9",
+      "bytes": 9279,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:46:04+00:00"
     },
     "third-party/claude-desktop/admin-console-api.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-api.md",
@@ -2743,28 +2743,28 @@
       "sha256": "711de7fe02b12cf4de6ef5d3dd999906222b8a6baab9c735774771f21f4ce37f",
       "bytes": 7464,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:46:05+00:00"
     },
     "third-party/claude-desktop/admin-console-claude-code-hooks.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-hooks.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "cd923b1d749f5fc0931f668f59fa2454cc61ee5e8bb3fe01dee11de0f8646b5d",
-      "bytes": 12372,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "28706f1561d3268060d8e2577b639ae09558969625bd5a08575c47c31756ffd5",
+      "bytes": 12380,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:34 GMT",
-      "synced_at": "2026-12-25T11:01:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:09 GMT",
+      "synced_at": "2027-01-01T11:46:05+00:00"
     },
     "third-party/claude-desktop/admin-console-claude-code-reference.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "1581692f578cf104e3f104f8e922f7ad799b13287e37be500d82b85ea37c60a1",
-      "bytes": 68237,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "9dbd465eee6671dee8ea55d54982ab52f4c4379d34cebc626c68672a521feeca",
+      "bytes": 68668,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:33 GMT",
-      "synced_at": "2026-12-25T11:01:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:35 GMT",
+      "synced_at": "2027-01-01T11:46:06+00:00"
     },
     "third-party/claude-desktop/admin-console-claude-code.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md",
@@ -2773,28 +2773,28 @@
       "sha256": "75da46f389544b02ca0e96bafa442791a0742553c64ba99e519902848f8397df",
       "bytes": 53373,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:38+00:00"
+      "last_modified": "Fri, 01 Jan 2027 11:08:04 GMT",
+      "synced_at": "2027-01-01T11:46:05+00:00"
     },
     "third-party/claude-desktop/admin-console-data.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-data.md",
       "source": "both",
-      "lastmod": "2026-12-17T23:40:18.097Z",
-      "sha256": "f27f75ecea53ce36183eca9a783a9949cf7177a6adf076a84f9a22cbee0fa976",
-      "bytes": 14691,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "7d3f5a2b5eb2f94991af75a9cefecf28ffb099d9246b23e1e83e57465d263d2d",
+      "bytes": 15148,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:34 GMT",
-      "synced_at": "2026-12-25T11:01:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:37 GMT",
+      "synced_at": "2027-01-01T11:46:06+00:00"
     },
     "third-party/claude-desktop/admin-console-migration.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-migration.md",
       "source": "both",
-      "lastmod": "2026-12-15T04:46:45.565Z",
-      "sha256": "e400d59c3dd6307f8c36aa3af42bffe870c72f3e9fda38f6347feac07be7999f",
-      "bytes": 21579,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "4a45e11b1e608018a9ccd241f81a4f57e5d62d31e07d2fb8fd820e8a8514db3b",
+      "bytes": 21784,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:01 GMT",
+      "synced_at": "2027-01-01T11:46:06+00:00"
     },
     "third-party/claude-desktop/admin-console-sign-in.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console-sign-in.md",
@@ -2803,78 +2803,78 @@
       "sha256": "e06eb9dffa35708cb01a600f8ee063d1ed4ca86a47c70c8fb5d6f214e9d5ab1f",
       "bytes": 15253,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:39+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:47:41 GMT",
+      "synced_at": "2027-01-01T11:46:06+00:00"
     },
     "third-party/claude-desktop/admin-console.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/admin-console.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "45794360eac41952fb2378ec22f9da62e5cde4cce09ba74728499eb51b3fa4b2",
-      "bytes": 30882,
+      "lastmod": "2026-12-31T18:47:05.139Z",
+      "sha256": "f6f89b30b3769895c256aefe880731308c6ad5e89f270a48449477a3d52054ea",
+      "bytes": 33252,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:37+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:37 GMT",
+      "synced_at": "2027-01-01T11:46:04+00:00"
     },
     "third-party/claude-desktop/auto-mode.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/auto-mode.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "b381c46171e8a68cdaf74157ae8537ad4d2ffc8165e7d452020ca905f58d3836",
-      "bytes": 18062,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "a2dbd2d9509976e0e1fc819ae3a4ed08a02264034f1a83d9d4e340bebb0fbd0a",
+      "bytes": 17893,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:34 GMT",
-      "synced_at": "2026-12-25T11:01:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:35 GMT",
+      "synced_at": "2027-01-01T11:46:07+00:00"
     },
     "third-party/claude-desktop/bedrock.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/bedrock.md",
       "source": "both",
-      "lastmod": "2026-12-18T23:43:22.960Z",
-      "sha256": "a69138030ad5664174a3fa73455a1a84b339ec7b43168054f6d77c9468745589",
-      "bytes": 35141,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "6210eee48440890e2989a0f17930ca566e16e8aabdba5e77624b44ca7fe54ca9",
+      "bytes": 35664,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:36 GMT",
-      "synced_at": "2026-12-25T11:01:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:07+00:00"
     },
     "third-party/claude-desktop/bootstrap.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/bootstrap.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "5363b252a5bc2f56cc0b3249d298da24ce4ea0006841aedad07c660782ad8afd",
-      "bytes": 47311,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "f7d5b58771f0f6b4297c5d1a39864f8d13d98aec09bc24f1a7796cea5181fb19",
+      "bytes": 48625,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:35 GMT",
-      "synced_at": "2026-12-25T11:01:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:47:37 GMT",
+      "synced_at": "2027-01-01T11:46:07+00:00"
     },
     "third-party/claude-desktop/browser.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/browser.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "f3fface2188dc969b766a9488c1e77f81e13eabd714cc481709c38961e7af122",
-      "bytes": 19319,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ea3600bdfd82a77df7fbcebcfd6732c68a7efb62e9f2a544fea470590cd06688",
+      "bytes": 25955,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:36 GMT",
-      "synced_at": "2026-12-25T11:01:40+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:51:36 GMT",
+      "synced_at": "2027-01-01T11:46:08+00:00"
     },
     "third-party/claude-desktop/built-in-connectors.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "9b79bcfdcb5e6aa86864e793c8de2edb8144875c085a77623279d003daa7c661",
-      "bytes": 6118,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ec067b8c6a4c3ea7208090f44c51398b4d89079852a7101fbe515c4c1d8b67c7",
+      "bytes": 6593,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:36 GMT",
-      "synced_at": "2026-12-25T11:01:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:45:09 GMT",
+      "synced_at": "2027-01-01T11:46:08+00:00"
     },
     "third-party/claude-desktop/chat.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/chat.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "1c45dfea3547b8e9a526eadc5edb699d5aadd8a9084f0fdd8ae269845cd1c5ac",
-      "bytes": 17302,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "7ebd74fe293222be8df4af147db606fecf13ad47c7ae44601ab948c5dd801f40",
+      "bytes": 19696,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:36 GMT",
-      "synced_at": "2026-12-25T11:01:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:35:23 GMT",
+      "synced_at": "2027-01-01T11:46:08+00:00"
     },
     "third-party/claude-desktop/claude-api.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/claude-api.md",
@@ -2883,48 +2883,58 @@
       "sha256": "96cea39640816083c15c4119592533166c177cd58e3386e2b9d596912abefc73",
       "bytes": 16199,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:37 GMT",
-      "synced_at": "2026-12-25T11:01:41+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:09+00:00"
     },
     "third-party/claude-desktop/claude-platform-on-aws.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:58:43.885Z",
-      "sha256": "06e180d6760bbfbbd7044c3214e48f936e0e6a480bcbce1954785d1bad86ca47",
-      "bytes": 17860,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "c8462556c916d806c241573ce790d0631d6483bf772726576dd9d8eaa87e3713",
+      "bytes": 18224,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:10:09 GMT",
+      "synced_at": "2027-01-01T11:46:09+00:00"
     },
     "third-party/claude-desktop/code-keys.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code-keys.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "a63a7463c04229267a6e812b43f0633b6c8ebc0e37439feb440d0a3843d6936a",
-      "bytes": 13926,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "b921472ed16c04da51301e008147807a2d99ee69149dee97fad99fe32418972e",
+      "bytes": 17477,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:37 GMT",
+      "synced_at": "2027-01-01T11:46:09+00:00"
     },
     "third-party/claude-desktop/code-launcher.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code-launcher.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "aa145c6beff37a2f51b3ef99b94531572c2235ce784b035569e5e6a6a4836235",
-      "bytes": 15408,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "e1169efdd3d3d3e17caaed116936642ff04fec0a71ab5c058b972246190cbc6a",
+      "bytes": 15478,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:37 GMT",
-      "synced_at": "2026-12-25T11:01:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:10+00:00"
+    },
+    "third-party/claude-desktop/code-managed-settings.md": {
+      "url": "https://claude.com/docs/third-party/claude-desktop/code-managed-settings.md",
+      "source": "both",
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "ca85b5147dab9f95d9cd0984e6273f9e9f79c4de43e18800de3a9a140fd0f167",
+      "bytes": 6164,
+      "etag": null,
+      "last_modified": "Fri, 01 Jan 2027 05:47:36 GMT",
+      "synced_at": "2027-01-01T11:46:10+00:00"
     },
     "third-party/claude-desktop/code-mods.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code-mods.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "c61f21eaaa2ee2c68dfa543b7accb3b14aba8548a9300d057c2791af89ba41d1",
-      "bytes": 7803,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "e97397bcd725267a8446153b93944242ed23c6ed2de02329b2f64f49a9049a0d",
+      "bytes": 7022,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:10+00:00"
     },
     "third-party/claude-desktop/code-policy-status.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code-policy-status.md",
@@ -2933,118 +2943,118 @@
       "sha256": "c48dfbf9633f1df0a441ec2ea520be9ef4c0ce87d0ed827ac9452349ab4f2817",
       "bytes": 7522,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:11+00:00"
     },
     "third-party/claude-desktop/code-sandbox.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code-sandbox.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "84d641a205793abf7e45735b7c3d29e99f511db30fad7b2caaea649e0be78553",
-      "bytes": 23390,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "4f1ad531dc208790bf3dee64cf1a5fb77cdd6a925169401c547c297b81ab4334",
+      "bytes": 23699,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:43+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:05:26 GMT",
+      "synced_at": "2027-01-01T11:46:11+00:00"
     },
     "third-party/claude-desktop/code.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/code.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "6a17023c9e1650ac22c84e0f8f21e072175eddc51f79ac38980a9d2367242d77",
-      "bytes": 20150,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "1fc0be23300c5eb4df868dc817d07d0b84b049618460201b0efb2a0dfaca5112",
+      "bytes": 20343,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:39 GMT",
-      "synced_at": "2026-12-25T11:01:42+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:20:05 GMT",
+      "synced_at": "2027-01-01T11:46:09+00:00"
     },
     "third-party/claude-desktop/configuration-changelog.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:10:57.356Z",
-      "sha256": "5d93204900dfb1b41a7208e5503c6c0ba330dbefb9215707f1b036a7deefd70a",
-      "bytes": 109845,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "482d357eb9f2a46ee400fecd36546673d172ebd7c2656aee4110a152cbbf94a9",
+      "bytes": 119855,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:38 GMT",
-      "synced_at": "2026-12-25T11:01:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:36:59 GMT",
+      "synced_at": "2027-01-01T11:46:12+00:00"
     },
     "third-party/claude-desktop/configuration-format.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/configuration-format.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "b74daaf83be09dd1cb8ea2a1690015010b351406ec1a22fe5861dd84e3f2fe27",
-      "bytes": 16689,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "f94562617d9c3084259d5ee1cda0e649dd4ceef904fdc2f0d361cf4a32cda8aa",
+      "bytes": 16691,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:39 GMT",
-      "synced_at": "2026-12-25T11:01:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:38 GMT",
+      "synced_at": "2027-01-01T11:46:12+00:00"
     },
     "third-party/claude-desktop/configuration.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/configuration.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "374b535f965f5912787e7ce8f2eddcc97783e42cece202751ae5430a544478f8",
-      "bytes": 243711,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "1255d47c5704afbbe60c567011a0dcf46c6213b59c0c582a3fe7cc39037f8478",
+      "bytes": 259572,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:44+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:36:59 GMT",
+      "synced_at": "2027-01-01T11:46:11+00:00"
     },
     "third-party/claude-desktop/connectors-box.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-box.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "225c7927442f1aa9a2ac1faa9cc38aa7532313bc45a39ca8469032aad330d6e1",
-      "bytes": 5311,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "240f2f39687477da1b1141aab1ca80b9db2daff9709aa2391e31b0c69e2635e7",
+      "bytes": 5314,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:41 GMT",
-      "synced_at": "2026-12-25T11:01:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:38:25 GMT",
+      "synced_at": "2027-01-01T11:46:12+00:00"
     },
     "third-party/claude-desktop/connectors-github.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-github.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "3eb42e2a0e0d1765b7dd4c8078ee51d0c1a88a3a6653b9c86998f789a2922ded",
-      "bytes": 11106,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "d3252c8f43121e977cfc5495c7b3e639f4f0f57223fedd2baa77accea44a5ff0",
+      "bytes": 13007,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:40 GMT",
-      "synced_at": "2026-12-25T11:01:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:12+00:00"
     },
     "third-party/claude-desktop/connectors-google-cloud.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-google-cloud.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "cfa41a9b8c1e713fda86ce6a345186e43576430c3b82b8a3591336aec7996fcd",
-      "bytes": 7841,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "29c2744f0e8b269eea88095de636c73d4f4ca66794e00347e077a4c0a8de65f8",
+      "bytes": 8500,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:42 GMT",
-      "synced_at": "2026-12-25T11:01:45+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:13+00:00"
     },
     "third-party/claude-desktop/connectors-m365-local-permissions.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-m365-local-permissions.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "b6d7d3ef8f5bf1d84d079e4a27cb22ef3d26bf5bc893b814fc49eed7ca3d2275",
-      "bytes": 24229,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "4c32245ada7cdda5aa0ab14ceb49729f6c8d67aa79edc478028c00c8b9742962",
+      "bytes": 24608,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:42 GMT",
-      "synced_at": "2026-12-25T11:01:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:14+00:00"
     },
     "third-party/claude-desktop/connectors-m365-local.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "79ffb34a57573e2af4c412ce326c5f63fe62f14f1360e5fd87b32f439de8dd1a",
-      "bytes": 21597,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ffa755698a14f2a44c775590d9fc2eaf950547f1979f53bde74448a46441e13d",
+      "bytes": 22146,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:41 GMT",
-      "synced_at": "2026-12-25T11:01:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:31 GMT",
+      "synced_at": "2027-01-01T11:46:13+00:00"
     },
     "third-party/claude-desktop/connectors-m365-remote.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-m365-remote.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "1be736a6e2fcae073dd20f77c8a5b4e3f17408913d8f3aa927d596b4483fb887",
-      "bytes": 18019,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "35713250090a7333c2f24ffa57998c97cbe5d75118b1c48b57b5cd14fe22187a",
+      "bytes": 18022,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:40 GMT",
-      "synced_at": "2026-12-25T11:01:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:14+00:00"
     },
     "third-party/claude-desktop/connectors-m365.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-m365.md",
@@ -3053,18 +3063,18 @@
       "sha256": "5ab4e44ad6514df1a9c519ef108240c8c020012803abf7203ee714afc7737871",
       "bytes": 7383,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:42 GMT",
-      "synced_at": "2026-12-25T11:01:46+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:13+00:00"
     },
     "third-party/claude-desktop/connectors-salesforce.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/connectors-salesforce.md",
       "source": "both",
-      "lastmod": "2026-12-15T23:25:07.728Z",
-      "sha256": "4b77fc5246f016ed456d47ef392a30079992718b5a7dee2f1f29113baf241238",
-      "bytes": 6997,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "6e3386dc20e7e92a4ed2a8c76d4361b1838c2e493c03e2ea267b55e2b5d490db",
+      "bytes": 7007,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:41 GMT",
-      "synced_at": "2026-12-25T11:01:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:17:18 GMT",
+      "synced_at": "2027-01-01T11:46:14+00:00"
     },
     "third-party/claude-desktop/credential-helper.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/credential-helper.md",
@@ -3073,28 +3083,28 @@
       "sha256": "d93e736cfe2cd6c892c785e0d91792281664ffdb530da4ef078d8847d4c794ce",
       "bytes": 10933,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:41 GMT",
-      "synced_at": "2026-12-25T11:01:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:53:22 GMT",
+      "synced_at": "2027-01-01T11:46:15+00:00"
     },
     "third-party/claude-desktop/data-storage.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/data-storage.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "8dbe33a67f79ed8dc26717cef2825cc39ac28f068a7e6c9c825663dfbc8267f9",
-      "bytes": 71905,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "5ca8eae7d6d7954db6814e2102f6ca2b6607df397e3ea3bdfc5d4abf5f9b24e1",
+      "bytes": 86485,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:43 GMT",
-      "synced_at": "2026-12-25T11:01:47+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:32 GMT",
+      "synced_at": "2027-01-01T11:46:15+00:00"
     },
     "third-party/claude-desktop/design-and-slides.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/design-and-slides.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "a8c0c30b1cfd37d9f1a432eca6ef9f103023d0a985c7dc79e161f333dbb4dd76",
-      "bytes": 19894,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "1e23652a50f5e444c7778d018fad29771760771feab069bf0eae69ea2d9c1686",
+      "bytes": 31062,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:43 GMT",
-      "synced_at": "2026-12-25T11:01:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:38 GMT",
+      "synced_at": "2027-01-01T11:46:15+00:00"
     },
     "third-party/claude-desktop/entra-broker.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/entra-broker.md",
@@ -3103,38 +3113,38 @@
       "sha256": "704036b23bffc3aab1ef5babf82498e68d23abcf6e3a44584c2c931e4b7506f9",
       "bytes": 18175,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:42 GMT",
-      "synced_at": "2026-12-25T11:01:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:16+00:00"
     },
     "third-party/claude-desktop/extensions.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/extensions.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "e6d04cdb4d48eda5b7cec34c71079c3ef9a0fe668008ff680a53041a4a56b4bb",
-      "bytes": 29315,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "e6dce340396dfc4bbc6350abcf901e78937181ed66c2aa68cdedbfe0a194503d",
+      "bytes": 36228,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:43 GMT",
-      "synced_at": "2026-12-25T11:01:48+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:39 GMT",
+      "synced_at": "2027-01-01T11:46:16+00:00"
     },
     "third-party/claude-desktop/feature-matrix.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/feature-matrix.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "09f7cee7138190c346b9faa5f577dd438c30acda1174677cdec207d4514316dc",
-      "bytes": 10371,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "eb6a36cc90a4d1808ac3931e341801823285ba25bc88956128eb83fa91e790a7",
+      "bytes": 11155,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:44 GMT",
-      "synced_at": "2026-12-25T11:01:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:22 GMT",
+      "synced_at": "2027-01-01T11:46:16+00:00"
     },
     "third-party/claude-desktop/firewall.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/firewall.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "ba2368bf629827945ff7bc832355501c386a6e8a23b73b7b98db669199ee4cb4",
-      "bytes": 20163,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "5559b7cd3cb65f44deb63ab4c539807c32c24e9d04cb2dc833dc80f7dbb334db",
+      "bytes": 21533,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:42 GMT",
-      "synced_at": "2026-12-25T11:01:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:01 GMT",
+      "synced_at": "2027-01-01T11:46:16+00:00"
     },
     "third-party/claude-desktop/foundry.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/foundry.md",
@@ -3143,48 +3153,48 @@
       "sha256": "9a169da1b3c22019f94da89bdcef71a47cc23fac232e9e45d7f7154b5c3c322a",
       "bytes": 27283,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:45 GMT",
-      "synced_at": "2026-12-25T11:01:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:52 GMT",
+      "synced_at": "2027-01-01T11:46:17+00:00"
     },
     "third-party/claude-desktop/gateway-auto-mode.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "c3db78b0b453a157acaaa228b9569a1209b61e8d98639a4dfd4b1087fc4b88d6",
-      "bytes": 29184,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "abf59b9c0ce3412322cd5481481544016a6d2fc32126d4e1804bfddc0611c889",
+      "bytes": 29351,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:43 GMT",
-      "synced_at": "2026-12-25T11:01:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:56:37 GMT",
+      "synced_at": "2027-01-01T11:46:17+00:00"
     },
     "third-party/claude-desktop/gateway-context-window.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-context-window.md",
       "source": "both",
-      "lastmod": "2026-12-15T20:23:03.985Z",
-      "sha256": "29a5e2839d23737437bd726d10917d4582fe836134d69e0270a894780645123a",
-      "bytes": 8250,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "ddb58375b0605d9f0c2d46568146b468278d03444194f51799a9a7f06447d9d8",
+      "bytes": 7747,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:44 GMT",
-      "synced_at": "2026-12-25T11:01:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:46:56 GMT",
+      "synced_at": "2027-01-01T11:46:18+00:00"
     },
     "third-party/claude-desktop/gateway-requirements.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-requirements.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "4f5198f4432d706c529208c713c22441661f0c23c9e5be582d5ebe65d46e7e83",
-      "bytes": 17048,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "880e26d00b132d1f1205c1fbca372bd12397fefa120fef6843ace0e560420005",
+      "bytes": 18209,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:44 GMT",
-      "synced_at": "2026-12-25T11:01:50+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:43 GMT",
+      "synced_at": "2027-01-01T11:46:18+00:00"
     },
     "third-party/claude-desktop/gateway-spend-limits.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-spend-limits.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "a2cc44062044f901875990a786841f3c70f955345ec1bb8224476cfcaeb95961",
-      "bytes": 8750,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ab93cb50fb96099418407d81416977ea630e42d2f8664011437d6c4aaa7cb20f",
+      "bytes": 10028,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:43 GMT",
-      "synced_at": "2026-12-25T11:01:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:18+00:00"
     },
     "third-party/claude-desktop/gateway-sso.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-sso.md",
@@ -3193,8 +3203,8 @@
       "sha256": "e90a6beb391b737b069938e609753129bcc39cdaee6c8d0582e62a97f057f14e",
       "bytes": 14674,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:44 GMT",
-      "synced_at": "2026-12-25T11:01:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:40 GMT",
+      "synced_at": "2027-01-01T11:46:18+00:00"
     },
     "third-party/claude-desktop/gateway-troubleshooting.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway-troubleshooting.md",
@@ -3203,48 +3213,48 @@
       "sha256": "c1f76331edd043788120a8c473c67dfb51bf870260ba69c77c6aebda397bb84b",
       "bytes": 18603,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:48 GMT",
-      "synced_at": "2026-12-25T11:01:51+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:43 GMT",
+      "synced_at": "2027-01-01T11:46:19+00:00"
     },
     "third-party/claude-desktop/gateway.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/gateway.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "2148856d7a416913813581ee72c8905f3b5545e166df1a9a32f45a24c8989893",
-      "bytes": 33348,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "0fbdc58212b471230b9d63877d7b84beccaf636fb3dcf722405861ba33b71ea0",
+      "bytes": 32920,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:47 GMT",
-      "synced_at": "2026-12-25T11:01:49+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:29 GMT",
+      "synced_at": "2027-01-01T11:46:17+00:00"
     },
     "third-party/claude-desktop/google-cloud-anthropic-managed.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:58:43.885Z",
-      "sha256": "f0eaacf9ed4bbfce3aeaa5d6442ce6228e0af78ef024ead26354287e9c87197c",
-      "bytes": 19322,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "eb861fcc762f2d91c8baf4e2f202db2dbeffc681ca063e0e0d88ecd472d2073d",
+      "bytes": 19757,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:45 GMT",
-      "synced_at": "2026-12-25T11:01:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:19+00:00"
     },
     "third-party/claude-desktop/hooks.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/hooks.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "65df661887537dc5ba7c8999d42a57129a79013099c29228e19ba69aeeb91e44",
-      "bytes": 13807,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "a7e128a91bc216afd70c0b27d3cec5d48337e12a8b226a89055ebaa955b0b76e",
+      "bytes": 13997,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:46 GMT",
-      "synced_at": "2026-12-25T11:01:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:37 GMT",
+      "synced_at": "2027-01-01T11:46:19+00:00"
     },
     "third-party/claude-desktop/import.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/import.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "a12e05efb496eaf2e8597afe0b627774c8049f8d5f680376669fd1b92a1a3b09",
-      "bytes": 32351,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "c37935ae3d9efc88586c72b6092390093b9762fca58f1581e728eb33288d043d",
+      "bytes": 34592,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:48 GMT",
-      "synced_at": "2026-12-25T11:01:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:13:45 GMT",
+      "synced_at": "2027-01-01T11:46:20+00:00"
     },
     "third-party/claude-desktop/in-app-configuration.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md",
@@ -3253,28 +3263,28 @@
       "sha256": "85d98e2ce8cb50a1f409155b9d1cc3da15bdde33494bc4267715f4a28dea9157",
       "bytes": 6734,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:26 GMT",
-      "synced_at": "2026-12-25T11:01:52+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:48 GMT",
+      "synced_at": "2027-01-01T11:46:20+00:00"
     },
     "third-party/claude-desktop/installation-troubleshooting.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "42fc3b0a5538c74ad71dcb85195be23249046620985541b6137d87934d5c6fa8",
-      "bytes": 18732,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "7a2b8017babacf42c725389e2420a291db4c113d63e73d843744db82b0990625",
+      "bytes": 19129,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:48 GMT",
-      "synced_at": "2026-12-25T11:01:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:05:20 GMT",
+      "synced_at": "2027-01-01T11:46:21+00:00"
     },
     "third-party/claude-desktop/installation.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/installation.md",
       "source": "both",
-      "lastmod": "2026-12-22T23:18:50.130Z",
-      "sha256": "be070c5ce8766fe172f58ca563bc01224b30ff7ac5dcdaacb1847a613dbc72a5",
-      "bytes": 21282,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "bdf0ee86478a7af2d3e57b785a89b23ebebccf89ae1cf8f39341dd7e2dd8a23e",
+      "bytes": 23126,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:48 GMT",
-      "synced_at": "2026-12-25T11:01:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:43 GMT",
+      "synced_at": "2027-01-01T11:46:20+00:00"
     },
     "third-party/claude-desktop/legal.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/legal.md",
@@ -3283,8 +3293,8 @@
       "sha256": "a411f27f1c0aa255e4306b7eff395d3fb273c7daa1226fd298d3491bd48018a8",
       "bytes": 7618,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:48 GMT",
-      "synced_at": "2026-12-25T11:01:53+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:21+00:00"
     },
     "third-party/claude-desktop/local-access.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/local-access.md",
@@ -3293,58 +3303,58 @@
       "sha256": "1db9ad9419623358c3ef4b6b0f793b773f574a37ee7cad647818f7e01e1df493",
       "bytes": 8956,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:49 GMT",
-      "synced_at": "2026-12-25T11:01:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:21+00:00"
     },
     "third-party/claude-desktop/managed-mcp-servers.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/managed-mcp-servers.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "2630dee4627d93f6052826232a9356b36b11a04f2ce0032ecff0cee9fefd418a",
-      "bytes": 17575,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "f5f2eeb042aa21e52843553ffb264a7a27fce78590e101acb4c4b6e5a48e224b",
+      "bytes": 23377,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:49 GMT",
-      "synced_at": "2026-12-25T11:01:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:18:51 GMT",
+      "synced_at": "2027-01-01T11:46:21+00:00"
     },
     "third-party/claude-desktop/mantle.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/mantle.md",
       "source": "both",
-      "lastmod": "2026-12-18T23:43:22.960Z",
-      "sha256": "125081fb0f7a8b973adcec1f4ede513a0840606225a3226b334852592887fa75",
-      "bytes": 16657,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "3ff4358ddbb55658acbbe09dda5ca1914da206e5d40388de6fbf4ff7f856b86f",
+      "bytes": 16819,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:47 GMT",
-      "synced_at": "2026-12-25T11:01:54+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:22+00:00"
     },
     "third-party/claude-desktop/mcp-sign-in.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md",
       "source": "both",
-      "lastmod": "2026-12-17T17:16:08.194Z",
-      "sha256": "aa868bc2eeb53156b537e0333cf77b1a6fb5d56ac9bd41628117320ba8c4ca3c",
-      "bytes": 23659,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "90c4fcba6f13ff5b327476425d6a46fda528a047fce52e98f0c4d6a7b293aaea",
+      "bytes": 30927,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:49 GMT",
-      "synced_at": "2026-12-25T11:01:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:44 GMT",
+      "synced_at": "2027-01-01T11:46:22+00:00"
     },
     "third-party/claude-desktop/mdm.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/mdm.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "4943bbaccb1b30386dd60505d23ce45d4591a8397597a48296e5e0cbc24f484d",
-      "bytes": 27518,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "11b705da6c54c873dbf0fa28d59f06028b0e63959b08bd0ad23222c804987ebf",
+      "bytes": 27492,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:01:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:27 GMT",
+      "synced_at": "2027-01-01T11:46:22+00:00"
     },
     "third-party/claude-desktop/models.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/models.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "7d7bbf1f756bd52c97f05407c352fd394b43a6fd1ec6bfa3442a62c54e47789a",
-      "bytes": 15675,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "a2deb19f3da1363799745a8584960b16369489abebb279e5145af247e04ba571",
+      "bytes": 22832,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:25 GMT",
-      "synced_at": "2026-12-25T11:01:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:42:43 GMT",
+      "synced_at": "2027-01-01T11:46:23+00:00"
     },
     "third-party/claude-desktop/move-to-claude-enterprise.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/move-to-claude-enterprise.md",
@@ -3353,28 +3363,28 @@
       "sha256": "9047adb01c25439b13791c90d5c901cb5b00d30e199df4a152410e29ed539058",
       "bytes": 46344,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:01:55+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:43:45 GMT",
+      "synced_at": "2027-01-01T11:46:23+00:00"
     },
     "third-party/claude-desktop/move-to-new-device.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/move-to-new-device.md",
       "source": "both",
-      "lastmod": "2026-12-15T20:40:37.376Z",
-      "sha256": "3e2543d9fd05c6c7a093b27d30a69378400481744e66e77723d2c62ab24df61e",
-      "bytes": 38182,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "c60201409fa1d18db3a30d7ee890d605e9f06ba19a1bebd29cf07e39277bb027",
+      "bytes": 39162,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:01:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:56 GMT",
+      "synced_at": "2027-01-01T11:46:23+00:00"
     },
     "third-party/claude-desktop/network-proxy.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/network-proxy.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "cc5479a188c3ec398437d2ef4e75b3b21b92770e5e1d7bf405c3a2ca00bf031f",
-      "bytes": 32607,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "e44e1c49c3a7e15e4489222191ba2186be0d4ea1f75fcb5070da926c3b7bd0b8",
+      "bytes": 31803,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:50 GMT",
-      "synced_at": "2026-12-25T11:01:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:05:24 GMT",
+      "synced_at": "2027-01-01T11:46:24+00:00"
     },
     "third-party/claude-desktop/offline-installation.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/offline-installation.md",
@@ -3383,8 +3393,8 @@
       "sha256": "5d2de1f6411323c65adcbd168c67a4f0e3365e1f3f67545c5dda7c3d9e87ec41",
       "bytes": 26238,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:52 GMT",
-      "synced_at": "2026-12-25T11:01:56+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:42:46 GMT",
+      "synced_at": "2027-01-01T11:46:24+00:00"
     },
     "third-party/claude-desktop/older-servers.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/older-servers.md",
@@ -3393,68 +3403,78 @@
       "sha256": "6696f2d0342e617288ebbcaed8512297cb78beebc06fc480de079baf6fb46326",
       "bytes": 7815,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:01:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:24+00:00"
     },
     "third-party/claude-desktop/organization-plugins.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/organization-plugins.md",
       "source": "both",
-      "lastmod": "2026-12-15T21:21:51.984Z",
-      "sha256": "7593ad3bffb5adf0edf8a2e9710ea655ee517a3ca7483438ddd3fc3cbd41c65a",
-      "bytes": 7267,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ce3803fb49701bbcc69f89b66c717e99b37e0cb91fa13ca0e7087aef4d6a00a5",
+      "bytes": 8020,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:52 GMT",
-      "synced_at": "2026-12-25T11:01:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:10 GMT",
+      "synced_at": "2027-01-01T11:46:25+00:00"
     },
     "third-party/claude-desktop/overview.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/overview.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "8700eb814cc0ebd9f929f5f999307f3925e6c351b2a361cf828ab53bf1206031",
-      "bytes": 17573,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ba083ff31a64d8929226edf7c8aa9956e9684e1369c82cdb1769be5e194aa521",
+      "bytes": 18689,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:52 GMT",
-      "synced_at": "2026-12-25T11:01:57+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:37:01 GMT",
+      "synced_at": "2027-01-01T11:46:25+00:00"
     },
     "third-party/claude-desktop/plugin-marketplaces.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "871b385722f826b68bcbdc8cfdd7a6af2a99ca4d468955aa70f733934ed6878a",
-      "bytes": 27961,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "ef5e2b02d60c6925c239419b8c27ce7823847aa5ac2aac3c623488697fe5382c",
+      "bytes": 31690,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:51 GMT",
-      "synced_at": "2026-12-25T11:01:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:54:55 GMT",
+      "synced_at": "2027-01-01T11:46:25+00:00"
     },
     "third-party/claude-desktop/plugin-mcp-servers.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md",
       "source": "both",
-      "lastmod": "2026-12-15T21:21:51.984Z",
-      "sha256": "f8385335791a28dd1c37b4748020f502d4782147c6431e8b62be613ac4424ea5",
-      "bytes": 12429,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "eb77204536087b1d621a494fb201efd9104b5cf6a6665fb1379fa51b724a56b5",
+      "bytes": 12434,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:53 GMT",
-      "synced_at": "2026-12-25T11:01:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:25+00:00"
     },
     "third-party/claude-desktop/scheduled-tasks.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "0f8afe881d64595c3d08d997db9fe7045242c4eaf50696d41f7421d8dcd15627",
-      "bytes": 10084,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "3ed38b053dde2c5691ebaa3b8823ba6ebc8c3fb389f6e0665ba0361127b974b9",
+      "bytes": 11479,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:53 GMT",
-      "synced_at": "2026-12-25T11:01:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:26+00:00"
+    },
+    "third-party/claude-desktop/security-profiles.md": {
+      "url": "https://claude.com/docs/third-party/claude-desktop/security-profiles.md",
+      "source": "both",
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "98d7d7665e681655cdd7b243f1295d0f3c7c54ee6073128c0ff80b678b6f8fea",
+      "bytes": 7770,
+      "etag": null,
+      "last_modified": "Fri, 01 Jan 2027 04:37:00 GMT",
+      "synced_at": "2027-01-01T11:46:26+00:00"
     },
     "third-party/claude-desktop/ssh-access.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-access.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "a8b2b2e2f93d827ae1c08908ee3c000fad9addd69bcb2132db843ef09519b20b",
-      "bytes": 23759,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "02b33a5f0deb007c30579350d9c369ebd5c8bbac48cbfab7a62808efe88de41c",
+      "bytes": 23116,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:52 GMT",
-      "synced_at": "2026-12-25T11:01:58+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:26+00:00"
     },
     "third-party/claude-desktop/ssh-bedrock.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md",
@@ -3463,8 +3483,8 @@
       "sha256": "bbdc23003bbcc9d0908eed3c10bdb837c0a53a71b425ea25a7dfba55ae62bf80",
       "bytes": 18354,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:01:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:27+00:00"
     },
     "third-party/claude-desktop/ssh-clients.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-clients.md",
@@ -3473,38 +3493,38 @@
       "sha256": "eea9d0417c6a37f5deef6dbba8b3f77474bf94a968e239ae8ac65b60853b35d9",
       "bytes": 11348,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:01:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:42 GMT",
+      "synced_at": "2027-01-01T11:46:27+00:00"
     },
     "third-party/claude-desktop/ssh-disconnects.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-disconnects.md",
       "source": "both",
-      "lastmod": "2026-12-15T20:40:37.376Z",
-      "sha256": "0c7927d5cfbb60b359be4c1f8fc163e7db1e569ea8754f932f82eef0737e7fff",
-      "bytes": 23341,
+      "lastmod": "2026-12-25T14:01:23.786Z",
+      "sha256": "ccbc5b0ebd01628d1db70781453a65e2d2cd29c5668a0b57f42983aabbc79f2c",
+      "bytes": 23190,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:01:59+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:42 GMT",
+      "synced_at": "2027-01-01T11:46:27+00:00"
     },
     "third-party/claude-desktop/ssh-hosts.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md",
       "source": "both",
-      "lastmod": "2026-12-24T01:50:07.354Z",
-      "sha256": "809176bf60b4e142c431446f8804e1b07c671c431af8ef5ae8f6b3eb4bf4ef31",
-      "bytes": 28278,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "bed42c97d95ce5353aab26189a3f094030c17fabfebafa42cfb51f9a9af799cf",
+      "bytes": 28377,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:02:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:27+00:00"
     },
     "third-party/claude-desktop/ssh-plugins.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-plugins.md",
       "source": "both",
-      "lastmod": "2026-12-23T04:07:39.737Z",
-      "sha256": "ec18090ab563376ce59f4ce1f080b444c65b847d308709ffea40b50ea7c74633",
-      "bytes": 18844,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "3701e958f99c3d629e62775a348f195c485ac36ac0f2f4f2cd7cfcd0603c70ee",
+      "bytes": 18775,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:02:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:28+00:00"
     },
     "third-party/claude-desktop/ssh-policy.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-policy.md",
@@ -3513,28 +3533,28 @@
       "sha256": "956a426c88eff14647396aadc3fb81f58bfdb2f0aec32004e1b6744ebde1f48f",
       "bytes": 28720,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:02:00+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:37 GMT",
+      "synced_at": "2027-01-01T11:46:28+00:00"
     },
     "third-party/claude-desktop/ssh-remote-sessions.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md",
       "source": "both",
-      "lastmod": "2026-12-17T23:40:18.097Z",
-      "sha256": "89f9d55a1d893c4f132b75c36c67cc88ccb351d5298d4ca8cfbcd5d0f864330c",
-      "bytes": 16135,
+      "lastmod": "2026-12-30T22:01:23.759Z",
+      "sha256": "d10da3ecc5f5a1a82d2686ff84276aa24b71faff3ebb098416d516e9ae185fe6",
+      "bytes": 17385,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:54 GMT",
-      "synced_at": "2026-12-25T11:02:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 05:20:46 GMT",
+      "synced_at": "2027-01-01T11:46:28+00:00"
     },
     "third-party/claude-desktop/ssh-troubleshooting.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-troubleshooting.md",
       "source": "both",
-      "lastmod": "2026-12-17T21:23:06.751Z",
-      "sha256": "f7bc8d271ea0b3c0a1c81cbfb09f70e6037d850bf9de69cfab26dbee501be53f",
-      "bytes": 36393,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "2f97cc0096feca9c604b3d1f655e699c6bf1bc8bac50f8ff9092c1b4ec7adf5e",
+      "bytes": 36848,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:02:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:29+00:00"
     },
     "third-party/claude-desktop/ssh-windows.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/ssh-windows.md",
@@ -3543,8 +3563,8 @@
       "sha256": "33a23dcd1109efde67009b2b5aeb31f0f559fe5079c65d39d30c77c7f6beac5e",
       "bytes": 23256,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:02:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:24 GMT",
+      "synced_at": "2027-01-01T11:46:29+00:00"
     },
     "third-party/claude-desktop/status-line.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/status-line.md",
@@ -3553,8 +3573,8 @@
       "sha256": "8d76c69894cee23db8707f5152129d38f31c7d3e2578b89bb0c398cfe3590a9b",
       "bytes": 16591,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:56 GMT",
-      "synced_at": "2026-12-25T11:02:01+00:00"
+      "last_modified": "Fri, 01 Jan 2027 06:30:11 GMT",
+      "synced_at": "2027-01-01T11:46:29+00:00"
     },
     "third-party/claude-desktop/telemetry-edr-events.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/telemetry-edr-events.md",
@@ -3563,38 +3583,38 @@
       "sha256": "9be6025bab7fbb5b11b6bb8c482eb4defe5e2610ce130ce8020a6e7f613d0d17",
       "bytes": 6239,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:57 GMT",
-      "synced_at": "2026-12-25T11:02:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:42 GMT",
+      "synced_at": "2027-01-01T11:46:30+00:00"
     },
     "third-party/claude-desktop/telemetry-export.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/telemetry-export.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "3a6a802920bf872d3c5e3519ccbe60e984084fafa994cd9629b8f3f8caae9bd7",
-      "bytes": 23818,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "323d130ec812a91a296330d9f6a5f960ad694fb0d1c5fcc3233b0bfe2e9a2640",
+      "bytes": 25667,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:57 GMT",
-      "synced_at": "2026-12-25T11:02:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:48:42 GMT",
+      "synced_at": "2027-01-01T11:46:30+00:00"
     },
     "third-party/claude-desktop/telemetry.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/telemetry.md",
       "source": "both",
-      "lastmod": "2026-12-22T23:18:50.130Z",
-      "sha256": "80ee87bac9ecde5c822eb1e69ca2b94de727cd76e5ed3f86118dd64841ba9057",
-      "bytes": 24370,
+      "lastmod": "2026-12-31T18:11:17.773Z",
+      "sha256": "e152f1a6d841416812d8c017a541b12d2f53a2df03fd808b1e9af96e412aa8a2",
+      "bytes": 29785,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:55 GMT",
-      "synced_at": "2026-12-25T11:02:02+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:36:46 GMT",
+      "synced_at": "2027-01-01T11:46:30+00:00"
     },
     "third-party/claude-desktop/unified-claude.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/unified-claude.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "a3ea6e5fd51be6982cbefea1266a32954f1b6f727946d995650b8ec8654b9662",
-      "bytes": 6707,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "de99f3a12eee5f4528bbf55f3773a80b92755db67b11e44ff8304832276cab64",
+      "bytes": 13707,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:57 GMT",
-      "synced_at": "2026-12-25T11:02:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:43:39 GMT",
+      "synced_at": "2027-01-01T11:46:31+00:00"
     },
     "third-party/claude-desktop/updates.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/updates.md",
@@ -3603,38 +3623,38 @@
       "sha256": "f4c11f900e5438957783af0ec781636c121fc956147bfb4ee81d13487ae20d4a",
       "bytes": 13097,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:57 GMT",
-      "synced_at": "2026-12-25T11:02:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:38 GMT",
+      "synced_at": "2027-01-01T11:46:31+00:00"
     },
     "third-party/claude-desktop/usage-tags.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/usage-tags.md",
       "source": "both",
-      "lastmod": "2026-12-18T18:06:53.319Z",
-      "sha256": "b8e5f83bdac9ef553e3877ffce56ec5f6d8e488f4c613c03b948e7506118a478",
-      "bytes": 5691,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "80fa8f8f92d0f3f1a546909e6fdb501d618467ad2c094198a5bd9f110f2b6a5e",
+      "bytes": 5991,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:57 GMT",
-      "synced_at": "2026-12-25T11:02:03+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:49:42 GMT",
+      "synced_at": "2027-01-01T11:46:31+00:00"
     },
     "third-party/claude-desktop/vertex.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/vertex.md",
       "source": "both",
-      "lastmod": "2026-12-18T23:43:22.960Z",
-      "sha256": "e6df1bbb2d490faf9a5a3b5ec84baa6da5e8d4787112647c15894a012a89bc62",
-      "bytes": 34910,
+      "lastmod": "2026-12-31T16:54:31.987Z",
+      "sha256": "5411041c40638bd7a936ff22a2ca2a7b1d100a87a00f2129fbc6371b44176568",
+      "bytes": 35622,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:56 GMT",
-      "synced_at": "2026-12-25T11:02:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:39 GMT",
+      "synced_at": "2027-01-01T11:46:31+00:00"
     },
     "third-party/claude-desktop/web-tools.md": {
       "url": "https://claude.com/docs/third-party/claude-desktop/web-tools.md",
       "source": "both",
-      "lastmod": "2026-12-22T19:13:38.547Z",
-      "sha256": "3cd64de619bb23b2e5a847b2e84dbbbed31a7ca31d4af2657c51a78bb4461b4a",
-      "bytes": 32003,
+      "lastmod": "2026-12-30T23:42:31.752Z",
+      "sha256": "49c6dd5f2055c7bf7dbbec7fab67f9fa28ac58c3a9a4ba763846a6e74ae5338e",
+      "bytes": 41900,
       "etag": null,
-      "last_modified": "Fri, 25 Dec 2026 01:37:58 GMT",
-      "synced_at": "2026-12-25T11:02:04+00:00"
+      "last_modified": "Fri, 01 Jan 2027 04:41:34 GMT",
+      "synced_at": "2027-01-01T11:46:32+00:00"
     }
   }
 }
